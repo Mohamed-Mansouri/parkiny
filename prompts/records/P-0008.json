@@ -1,0 +1,11 @@
+{
+  "id": "P-0008",
+  "timestamp": "2026-12-07T15:14:00",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "/speckit-analyze",
+  "sent_prompt": "/speckit-analyze",
+  "enhanced": false,
+  "changes": [],
+  "completed": "2026-12-07T15:15:17"
+}
