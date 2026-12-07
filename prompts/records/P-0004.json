@@ -6,6 +6,8 @@
   "raw_prompt": "B",
   "sent_prompt": "B",
   "enhanced": false,
+  "parent": "P-0003",
+  "in_reply_to": "Can one person be both a Driver and a Parking Owner with the same Google account? A: one role per account | B: Driver, Parking Owner or both, can add the other later | C: both, switching between views",
   "changes": [
     {
       "file": "specs/001-shared-core/spec.md",

@@ -24,6 +24,18 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
    - Copy the prompt **verbatim** (typos included). Pasted blocks are part of it.
    - If the prompt matches the `"enhanced"` text of a file in `prompts/pending/` (made by `tools/enhance.py`),
      set `raw_prompt` to that file's `"raw"`, set `"enhanced": true`, and delete the pending file.
+4. **Follow-up answers**: if the prompt answers a question Claude asked in the previous reply
+   (e.g. a `/speckit-clarify` option like `B`, a "yes", a choice between options), it still gets its
+   own record, plus two extra fields so it stays linked to the prompt that started the exchange:
+   ```json
+   "parent": "P-MMMM",
+   "in_reply_to": "<the question Claude asked, in one line, with the options if any>"
+   ```
+   - `parent` is the **root** prompt (e.g. the `/speckit-clarify` command), not the previous answer:
+     the 2nd, 3rd… answers of the same exchange all point to the same root.
+   - Commit subject: `P-NNNN (reply to P-MMMM): <short summary>`.
+   - A prompt that starts something new (a new command or request) has no `parent`, even if it
+     interrupts an open exchange.
 
 ### 2. At the end of the prompt (last step, even if nothing else changed)
 1. `git add -A`

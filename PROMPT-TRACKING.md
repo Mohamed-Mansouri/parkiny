@@ -12,6 +12,9 @@ idée brute ──► tools/enhance.py (optionnel) ──► prompt amélioré �
 ```
 - Le prompt amélioré doit être envoyé **tel quel** pour être relié au brut.
 - Un prompt envoyé sans enhancer est quand même tracé (`enhanced: false`).
+- Une réponse à une question de Claude (ex. `B` après `/speckit-clarify`) a son propre enregistrement,
+  relié au prompt d'origine par `parent` (et la question posée dans `in_reply_to`).
+  Dans `prompts/PROMPTS.md`, les réponses apparaissent sous ce prompt.
 - Les modifications faites à la main entre deux prompts sont commitées à part (`Prompt-Id: MANUAL`) : jamais attribuées à Claude.
 - Les commits utilisent votre identité git, sans ligne `Co-Authored-By`.
 
