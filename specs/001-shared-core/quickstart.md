@@ -1,0 +1,57 @@
+# Quickstart: Validate the Shared Core
+
+How to run Parkiny locally and prove each user story works. Contracts: [api.md](contracts/api.md),
+[navigation.md](contracts/navigation.md). Data: [data-model.md](data-model.md).
+
+## Prerequisites
+
+- .NET 10 SDK, `dotnet-ef` tool (`dotnet tool install --global dotnet-ef`).
+- SQL Server: LocalDB (Windows) or Docker (also used by the integration tests).
+- A Google Cloud OAuth client (type "Web application") with redirect URI
+  `https://localhost:7180/signin-oidc` (use the HTTPS port of `Parkiny.Api`'s launch profile).
+- Two or three Google accounts for testing roles.
+
+## Setup
+
+```powershell
+cd src/Parkiny.Api
+dotnet user-secrets set "Authentication:Google:ClientId" "<client id>"
+dotnet user-secrets set "Authentication:Google:ClientSecret" "<client secret>"
+dotnet user-secrets set "Parkiny:BootstrapAdmins:0" "<your admin Google email>"
+dotnet user-secrets set "ConnectionStrings:Parkiny" "Server=(localdb)\MSSQLLocalDB;Database=Parkiny;Trusted_Connection=True"
+cd ../..
+dotnet ef database update --project src/Parkiny.Api --context CoreDbContext
+```
+
+Secrets stay in user-secrets, never in `appsettings.json` or git.
+
+## Run
+
+```powershell
+dotnet run --project src/Parkiny.Api      # serves API + Blazor client on the same origin
+dotnet test                               # unit + integration tests (needs Docker or PARKINY_TEST_SQL)
+```
+
+## Validation scenarios
+
+| # | Story | Steps | Expected |
+|---|---|---|---|
+| 1 | US1 sign-in | Open the site, "Sign in with Google" with a new account | `/welcome` asks Driver / Parking Owner / both; Administrator not offered |
+| 2 | US1 | Choose both, continue | `/home`; menu has Driver and Parking Owner groups |
+| 3 | US1 | Sign out, sign in again | Straight to `/home`, no role question |
+| 4 | US1 | While signed out, open `/vehicles` | Sent to Google sign-in, then back to `/vehicles` |
+| 5 | US2 layout | Resize to 360 px | Menu becomes a drawer; no horizontal scroll; choosing an entry closes it |
+| 6 | US2 | As Driver-only, type `/admin/users` | "Access denied"; `GET /api/core/admin/users` returns `403` |
+| 7 | US3 profile | Change name and phone, reload | New values kept, name shown in layout; invalid phone rejected |
+| 8 | US3 | As Driver-only, "Also become a Parking Owner" | Parking Owner group appears in menu |
+| 9 | US4 vehicles | Add `ab-123 cd` (Car), then `AB123CD` | First saved as `AB123CD`; second refused as duplicate |
+| 10 | US5 admin | Sign in with the bootstrap admin email | No role question; Administration › Users visible |
+| 11 | US5 | Suspend the test user while they are signed in elsewhere | Their next click shows "account suspended" |
+| 12 | US5 | Reactivate them | Access back with the same roles and vehicles |
+| 13 | US5 | Try to suspend yourself / remove your own Administrator role | Refused with an explanation |
+
+## Automated checks that must pass
+
+- Integration tests: every endpoint in [api.md](contracts/api.md) called with each role, a
+  suspended user and an onboarding session (SC-004, SC-005).
+- Unit tests: plate normalisation, phone/name validation, last-admin rule, menu building per role set.

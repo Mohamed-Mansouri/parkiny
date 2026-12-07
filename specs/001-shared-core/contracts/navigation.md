@@ -1,0 +1,27 @@
+# UI Contract: Pages and Navigation
+
+All pages are in `Parkiny.Client`. Menu entries are shown only to the roles listed; the API enforces
+the same rules (see [api.md](api.md)).
+
+| Route | Page | Who can open it | In menu |
+|---|---|---|---|
+| `/` | Landing page with "Sign in with Google" | anonymous (signed-in users are sent to `/home`) | – |
+| `/welcome` | Role choice (Driver, Parking Owner, or both) | onboarding session only | – |
+| `/home` | Home: short welcome + shortcuts for the user's roles | any signed-in user | Home |
+| `/profile` | My profile, "Also become …" action | any signed-in user | Profile |
+| `/vehicles` | My vehicles (list, add, edit, remove) | Driver | Driver › My vehicles |
+| `/owner` | Parking Owner placeholder until M1 adds pages | ParkingOwner | Parking Owner › My parkings |
+| `/admin/users` | Users list, search, roles, suspend/reactivate | Administrator | Administration › Users |
+| `/suspended` | "Your account is suspended" + sign out | suspended session | – |
+| `/denied` | "Access denied" | anyone | – |
+
+Rules
+- Not signed in → any protected route redirects to `/bff/login?returnUrl=<route>`.
+- Onboarding session → any route other than `/welcome` redirects to `/welcome`.
+- Suspended → any route shows `/suspended`; any `403 account_suspended` from the API does the same.
+- Route allowed to none of the user's roles → `/denied`.
+- Width ≥ 1024 px: permanent side menu. Below: top bar with menu button opening a drawer; choosing
+  an entry closes it. Everything usable at 360 px with no horizontal scroll.
+- Menu groups: common entries first (Home, Profile), then one group per role held, in the order
+  Driver, Parking Owner, Administration. An entry appears once even if several roles allow it.
+- The layout shows the user's display name and a "Sign out" action.

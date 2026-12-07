@@ -1,0 +1,72 @@
+{
+  "id": "P-0006",
+  "timestamp": "2026-12-07T15:05:43",
+  "branch": "main",
+  "author": "Mohamed",
+  "raw_prompt": "/speckit-plan Solution: Parkiny.Api (.NET 10, hosts the client), Parkiny.Client (Blazor WASM), Parkiny.Shared (DTOs), Parkiny.Tests (xUnit). One folder per module in both Api and Client. Google OIDC + BFF cookie.",
+  "sent_prompt": "/speckit-plan Solution: Parkiny.Api (.NET 10, hosts the client), Parkiny.Client (Blazor WASM), Parkiny.Shared (DTOs), Parkiny.Tests (xUnit). One folder per module in both Api and Client. Google OIDC + BFF cookie.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/contracts/api.md",
+      "added": [
+        [
+          1,
+          84
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/contracts/navigation.md",
+      "added": [
+        [
+          1,
+          27
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/data-model.md",
+      "added": [
+        [
+          1,
+          84
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/plan.md",
+      "added": [
+        [
+          1,
+          120
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          1,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/research.md",
+      "added": [
+        [
+          1,
+          132
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-07T15:07:59"
+}
