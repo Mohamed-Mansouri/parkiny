@@ -1,0 +1,588 @@
+{
+  "id": "P-0010",
+  "timestamp": "2026-12-07T15:42:01",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Yes, fix both, then run /speckit.implement and stop after the Setup and Foundational phases so I can check the build and Google sign-in.\nU3: anonymous calls to /api/core/onboarding return 401, like every other endpoint; 403 only for a signed-in (already onboarded) session; 409 unchanged. Update contracts/api.md and T031.\nC3: in T034, put the sign-in handling in its own service (e.g. ISignInHandler, called from the Google OIDC events). T030 tests call that service directly with a fake Google identity, covering cancelled sign-in and bootstrap admin promotion.",
+  "sent_prompt": "Yes, fix both, then run /speckit.implement and stop after the Setup and Foundational phases so I can check the build and Google sign-in.\nU3: anonymous calls to /api/core/onboarding return 401, like every other endpoint; 403 only for a signed-in (already onboarded) session; 409 unchanged. Update contracts/api.md and T031.\nC3: in T034, put the sign-in handling in its own service (e.g. ISignInHandler, called from the Google OIDC events). T030 tests call that service directly with a fake Google identity, covering cancelled sign-in and bootstrap admin promotion.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": ".editorconfig",
+      "added": [
+        [
+          1,
+          20
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": ".gitignore",
+      "added": [
+        [
+          2,
+          13
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "Directory.Build.props",
+      "added": [
+        [
+          1,
+          9
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "Parkiny.sln",
+      "added": [
+        [
+          1,
+          86
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "dotnet-tools.json",
+      "added": [
+        [
+          1,
+          13
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/contracts/api.md",
+      "added": [
+        [
+          37,
+          37
+        ],
+        [
+          41,
+          42
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          8,
+          8
+        ],
+        [
+          21,
+          21
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          32,
+          38
+        ],
+        [
+          50,
+          52
+        ],
+        [
+          56,
+          60
+        ],
+        [
+          64,
+          71
+        ],
+        [
+          75,
+          77
+        ],
+        [
+          81,
+          83
+        ],
+        [
+          97,
+          98
+        ],
+        [
+          104,
+          104
+        ]
+      ],
+      "deleted_lines": 32
+    },
+    {
+      "file": "src/Parkiny.Api/Bff/CsrfHeaderMiddleware.cs",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs",
+      "added": [
+        [
+          1,
+          86
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/AuthorizationResultHandler.cs",
+      "added": [
+        [
+          1,
+          23
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/CoreClaims.cs",
+      "added": [
+        [
+          1,
+          27
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/CoreClaimsTransformation.cs",
+      "added": [
+        [
+          1,
+          75
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/CurrentUser.cs",
+      "added": [
+        [
+          1,
+          41
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/Policies.cs",
+      "added": [
+        [
+          1,
+          41
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/SuspensionMiddleware.cs",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/CoreModule.cs",
+      "added": [
+        [
+          1,
+          64
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/AccountAction.cs",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs",
+      "added": [
+        [
+          1,
+          55
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/CoreDbContextDesignFactory.cs",
+      "added": [
+        [
+          1,
+          27
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/Migrations/20261207144933_InitialCore.Designer.cs",
+      "added": [
+        [
+          1,
+          144
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/Migrations/20261207144933_InitialCore.cs",
+      "added": [
+        [
+          1,
+          117
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/Migrations/CoreDbContextModelSnapshot.cs",
+      "added": [
+        [
+          1,
+          141
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/User.cs",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/UserRole.cs",
+      "added": [
+        [
+          1,
+          13
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Users/CoreUserService.cs",
+      "added": [
+        [
+          1,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/IModuleEndpoints.cs",
+      "added": [
+        [
+          1,
+          10
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Parkiny.Api.csproj",
+      "added": [
+        [
+          1,
+          25
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Program.cs",
+      "added": [
+        [
+          1,
+          39
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Properties/launchSettings.json",
+      "added": [
+        [
+          1,
+          23
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.Development.json",
+      "added": [
+        [
+          1,
+          8
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.json",
+      "added": [
+        [
+          1,
+          9
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/App.razor",
+      "added": [
+        [
+          1,
+          6
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/ApiErrorHandler.cs",
+      "added": [
+        [
+          1,
+          74
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs",
+      "added": [
+        [
+          1,
+          157
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/CsrfHeaderHandler.cs",
+      "added": [
+        [
+          1,
+          14
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/MainLayout.razor",
+      "added": [
+        [
+          1,
+          3
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Pages/Home.razor",
+      "added": [
+        [
+          1,
+          7
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Pages/NotFound.razor",
+      "added": [
+        [
+          1,
+          5
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Parkiny.Client.csproj",
+      "added": [
+        [
+          1,
+          20
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Program.cs",
+      "added": [
+        [
+          1,
+          27
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Properties/launchSettings.json",
+      "added": [
+        [
+          1,
+          25
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/_Imports.razor",
+      "added": [
+        [
+          1,
+          10
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          1,
+          89
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/index.html",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Enums.cs",
+      "added": [
+        [
+          1,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/ProblemTypes.cs",
+      "added": [
+        [
+          1,
+          14
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/SessionInfo.cs",
+      "added": [
+        [
+          1,
+          31
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Parkiny.Shared.csproj",
+      "added": [
+        [
+          1,
+          9
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/PipelineTests.cs",
+      "added": [
+        [
+          1,
+          139
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          1,
+          124
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          1,
+          64
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/TestAuthHandler.cs",
+      "added": [
+        [
+          1,
+          53
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Parkiny.Tests.csproj",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-07T15:52:34"
+}

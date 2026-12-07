@@ -29,13 +29,13 @@ integration test for every endpoint, including its authorization rules.
 
 **Purpose**: Create the solution and projects described in plan.md
 
-- [ ] T001 Create `Parkiny.sln` at repo root with projects `src/Parkiny.Api` (ASP.NET Core, net10.0), `src/Parkiny.Client` (Blazor WebAssembly standalone, net10.0), `src/Parkiny.Shared` (class library), `tests/Parkiny.Tests` (xUnit); references Api→Client, Api→Shared, Client→Shared, Tests→Api, Tests→Shared
-- [ ] T002 Add packages to `src/Parkiny.Api/Parkiny.Api.csproj`: `Microsoft.AspNetCore.Authentication.OpenIdConnect`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design`, `Microsoft.AspNetCore.Components.WebAssembly.Server`
-- [ ] T003 [P] Add packages to `tests/Parkiny.Tests/Parkiny.Tests.csproj`: `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.MsSql`
-- [ ] T004 [P] Create module folders (with `.gitkeep`) `Core`, `ParkingBuilder`, `Reservations`, `Payments`, `Reviews` under `src/Parkiny.Api/Modules/` and `src/Parkiny.Client/Modules/`
-- [ ] T005 [P] Add `Directory.Build.props` (net10.0, nullable enabled, implicit usings, warnings as errors for nullable) and `.editorconfig` at repo root
-- [ ] T006 [P] Extend `.gitignore` at repo root with .NET entries (`bin/`, `obj/`, `*.user`, `.vs/`, `TestResults/`)
-- [ ] T007 Make the API host the client in `src/Parkiny.Api/Program.cs`: `UseBlazorFrameworkFiles`, `UseStaticFiles`, `MapFallbackToFile("index.html")`, `AddProblemDetails`; check `dotnet run --project src/Parkiny.Api` serves the client
+- [X] T001 Create `Parkiny.sln` at repo root with projects `src/Parkiny.Api` (ASP.NET Core, net10.0), `src/Parkiny.Client` (Blazor WebAssembly standalone, net10.0), `src/Parkiny.Shared` (class library), `tests/Parkiny.Tests` (xUnit); references Api→Client, Api→Shared, Client→Shared, Tests→Api, Tests→Shared
+- [X] T002 Add packages to `src/Parkiny.Api/Parkiny.Api.csproj`: `Microsoft.AspNetCore.Authentication.OpenIdConnect`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design`, `Microsoft.AspNetCore.Components.WebAssembly.Server`
+- [X] T003 [P] Add packages to `tests/Parkiny.Tests/Parkiny.Tests.csproj`: `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.MsSql`
+- [X] T004 [P] Create module folders (with `.gitkeep`) `Core`, `ParkingBuilder`, `Reservations`, `Payments`, `Reviews` under `src/Parkiny.Api/Modules/` and `src/Parkiny.Client/Modules/`
+- [X] T005 [P] Add `Directory.Build.props` (net10.0, nullable enabled, implicit usings, warnings as errors for nullable) and `.editorconfig` at repo root
+- [X] T006 [P] Extend `.gitignore` at repo root with .NET entries (`bin/`, `obj/`, `*.user`, `.vs/`, `TestResults/`)
+- [X] T007 Make the API host the client in `src/Parkiny.Api/Program.cs`: `UseBlazorFrameworkFiles`, `UseStaticFiles`, `MapFallbackToFile("index.html")`, `AddProblemDetails`; check `dotnet run --project src/Parkiny.Api` serves the client
 
 ---
 
@@ -47,40 +47,40 @@ integration test for every endpoint, including its authorization rules.
 
 ### Shared contracts
 
-- [ ] T008 [P] Create enums `Role`, `UserStatus`, `VehicleType` in `src/Parkiny.Shared/Core/Enums.cs` (values from data-model.md `UserRole.Role`, `User.Status`, `Vehicle.Type`), serialized as strings
-- [ ] T009 [P] Create `SessionInfo` and `SessionState` in `src/Parkiny.Shared/Core/SessionInfo.cs` per contracts/api.md
-- [ ] T010 [P] Create problem type constants (`validation`, `forbidden`, `not_found`, `account_suspended`, `already_onboarded`, `duplicate_plate`, `self_action_forbidden`, `last_admin`) in `src/Parkiny.Shared/Core/ProblemTypes.cs`
+- [X] T008 [P] Create enums `Role`, `UserStatus`, `VehicleType` in `src/Parkiny.Shared/Core/Enums.cs` (values from data-model.md `UserRole.Role`, `User.Status`, `Vehicle.Type`), serialized as strings
+- [X] T009 [P] Create `SessionInfo` and `SessionState` in `src/Parkiny.Shared/Core/SessionInfo.cs` per contracts/api.md
+- [X] T010 [P] Create problem type constants (`validation`, `forbidden`, `not_found`, `account_suspended`, `already_onboarded`, `duplicate_plate`, `self_action_forbidden`, `last_admin`) in `src/Parkiny.Shared/Core/ProblemTypes.cs`
 
 ### Data (schema `core`, R7)
 
-- [ ] T011 [P] Create `User` entity in `src/Parkiny.Api/Modules/Core/Data/User.cs` with data-model.md `User.Id`, `User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Phone`, `User.Status`, `User.CreatedAt`, `User.UpdatedAt` and navigation to roles
-- [ ] T012 [P] Create `UserRole` entity in `src/Parkiny.Api/Modules/Core/Data/UserRole.cs` with data-model.md `UserRole.UserId`, `UserRole.Role`, `UserRole.GrantedAt`
-- [ ] T013 [P] Create `AccountAction` entity in `src/Parkiny.Api/Modules/Core/Data/AccountAction.cs` with data-model.md `AccountAction.Id`, `AccountAction.ActorUserId`, `AccountAction.TargetUserId`, `AccountAction.Action`, `AccountAction.Detail`, `AccountAction.At`
-- [ ] T014 Create `CoreDbContext` in `src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs`: default schema `core`, column lengths and required flags from data-model.md (`User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Phone`, `AccountAction.Detail`), enums stored as strings, unique index on `User.GoogleSubject`, indexes on `User.Email` and `User.DisplayName`, composite key (`UserRole.UserId`, `UserRole.Role`)
-- [ ] T015 Add initial migration `InitialCore` in `src/Parkiny.Api/Modules/Core/Data/Migrations/` (depends on T014)
+- [X] T011 [P] Create `User` entity in `src/Parkiny.Api/Modules/Core/Data/User.cs` with data-model.md `User.Id`, `User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Phone`, `User.Status`, `User.CreatedAt`, `User.UpdatedAt` and navigation to roles
+- [X] T012 [P] Create `UserRole` entity in `src/Parkiny.Api/Modules/Core/Data/UserRole.cs` with data-model.md `UserRole.UserId`, `UserRole.Role`, `UserRole.GrantedAt`
+- [X] T013 [P] Create `AccountAction` entity in `src/Parkiny.Api/Modules/Core/Data/AccountAction.cs` with data-model.md `AccountAction.Id`, `AccountAction.ActorUserId`, `AccountAction.TargetUserId`, `AccountAction.Action`, `AccountAction.Detail`, `AccountAction.At`
+- [X] T014 Create `CoreDbContext` in `src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs`: default schema `core`, column lengths and required flags from data-model.md (`User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Phone`, `AccountAction.Detail`), enums stored as strings, unique index on `User.GoogleSubject`, indexes on `User.Email` and `User.DisplayName`, composite key (`UserRole.UserId`, `UserRole.Role`)
+- [X] T015 Add initial migration `InitialCore` in `src/Parkiny.Api/Modules/Core/Data/Migrations/` (depends on T014)
 
 ### Authentication and authorization pipeline (R1–R5)
 
-- [ ] T016 Configure cookie + Google OpenID Connect in `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs`: cookie `__Host-parkiny` (HttpOnly, Secure, SameSite=Lax, 8 h sliding), OIDC code flow + PKCE, `SaveTokens = false`, scopes `openid email profile`, settings from `Authentication:Google` (R1); API paths return 401/403 instead of redirecting
-- [ ] T017 Create `CoreClaimsTransformation` in `src/Parkiny.Api/Modules/Core/Auth/CoreClaimsTransformation.cs`: read the Parkiny user id claim, load the user's `User.Status` and roles from `CoreDbContext` on every request, add role and status claims (R4)
-- [ ] T018 Define policies `Driver`, `ParkingOwner`, `Administrator`, `Onboarding` (onboarding session only: Google identity, no Parkiny account) and a fallback policy (authenticated, onboarded, active) in `src/Parkiny.Api/Modules/Core/Auth/Policies.cs` (R5)
-- [ ] T019 Create `SuspensionMiddleware` in `src/Parkiny.Api/Modules/Core/Auth/SuspensionMiddleware.cs`: suspended user → 403 problem `account_suspended`, except `GET /bff/user` and `POST /bff/logout` (R4, FR-011)
-- [ ] T020 [P] Create `CsrfHeaderMiddleware` in `src/Parkiny.Api/Bff/CsrfHeaderMiddleware.cs`: `/api/*` and `POST /bff/logout` without `X-CSRF: 1` → 403 (R2)
-- [ ] T021 [P] Create `ICurrentUser` and its implementation in `src/Parkiny.Api/Modules/Core/Auth/CurrentUser.cs` (user id, roles, onboarding state from claims)
-- [ ] T022 [P] Create `ICoreUserService` with `GetAsync(userId)` in `src/Parkiny.Api/Modules/Core/Users/CoreUserService.cs` for other modules (contracts/api.md "Services for other modules")
-- [ ] T023 Create `CoreModule.AddCore()` / `MapCoreEndpoints()` in `src/Parkiny.Api/Modules/Core/CoreModule.cs` and wire it in `src/Parkiny.Api/Program.cs`: `CoreDbContext` on `ConnectionStrings:Parkiny`, auth (T016–T018), middleware order (auth → CSRF → suspension → endpoints); add `public partial class Program` for tests
+- [X] T016 Configure cookie + Google OpenID Connect in `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs`: cookie `__Host-parkiny` (HttpOnly, Secure, SameSite=Lax, 8 h sliding), OIDC code flow + PKCE, `SaveTokens = false`, scopes `openid email profile`, settings from `Authentication:Google` (R1); API paths return 401/403 instead of redirecting
+- [X] T017 Create `CoreClaimsTransformation` in `src/Parkiny.Api/Modules/Core/Auth/CoreClaimsTransformation.cs`: read the Parkiny user id claim, load the user's `User.Status` and roles from `CoreDbContext` on every request, add role and status claims (R4)
+- [X] T018 Define policies `Driver`, `ParkingOwner`, `Administrator`, `Onboarding` (onboarding session only: Google identity, no Parkiny account) and a fallback policy (authenticated, onboarded, active) in `src/Parkiny.Api/Modules/Core/Auth/Policies.cs` (R5)
+- [X] T019 Create `SuspensionMiddleware` in `src/Parkiny.Api/Modules/Core/Auth/SuspensionMiddleware.cs`: suspended user → 403 problem `account_suspended`, except `GET /bff/user` and `POST /bff/logout` (R4, FR-011)
+- [X] T020 [P] Create `CsrfHeaderMiddleware` in `src/Parkiny.Api/Bff/CsrfHeaderMiddleware.cs`: `/api/*` and `POST /bff/logout` without `X-CSRF: 1` → 403 (R2)
+- [X] T021 [P] Create `ICurrentUser` and its implementation in `src/Parkiny.Api/Modules/Core/Auth/CurrentUser.cs` (user id, roles, onboarding state from claims)
+- [X] T022 [P] Create `ICoreUserService` with `GetAsync(userId)` in `src/Parkiny.Api/Modules/Core/Users/CoreUserService.cs` for other modules (contracts/api.md "Services for other modules")
+- [X] T023 Create `CoreModule.AddCore()` / `MapCoreEndpoints()` in `src/Parkiny.Api/Modules/Core/CoreModule.cs` and wire it in `src/Parkiny.Api/Program.cs`: `CoreDbContext` on `ConnectionStrings:Parkiny`, auth (T016–T018), middleware order (auth → CSRF → suspension → endpoints); add `public partial class Program` for tests
 
 ### Client plumbing
 
-- [ ] T024 [P] Create `CsrfHeaderHandler` in `src/Parkiny.Client/Auth/CsrfHeaderHandler.cs` and register the `HttpClient` with it in `src/Parkiny.Client/Program.cs`
-- [ ] T025 Create `BffAuthenticationStateProvider` in `src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs` and register it in `src/Parkiny.Client/Program.cs` (after T024): calls `GET /bff/user`, exposes `SessionInfo`, maps roles to claims; refetches `GET /bff/user` on every navigation (`NavigationManager.LocationChanged`) and whenever an API call returns 401/403 (signalled by T026); state `Suspended` → navigate to `/suspended`; roles changed → raise `NotifyAuthenticationStateChanged` so the menu is rebuilt; `RefreshAsync()` for explicit refresh (FR-010, FR-011)
-- [ ] T026 Create `ApiErrorHandler` in `src/Parkiny.Client/Auth/ApiErrorHandler.cs` and register it in `src/Parkiny.Client/Program.cs` (after T025): on any 401/403 asks `BffAuthenticationStateProvider` to refetch the session; 401 → `/bff/login?returnUrl=…`, 403 `account_suspended` → `/suspended`, other problems → readable message
+- [X] T024 [P] Create `CsrfHeaderHandler` in `src/Parkiny.Client/Auth/CsrfHeaderHandler.cs` and register the `HttpClient` with it in `src/Parkiny.Client/Program.cs`
+- [X] T025 Create `BffAuthenticationStateProvider` in `src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs` and register it in `src/Parkiny.Client/Program.cs` (after T024): calls `GET /bff/user`, exposes `SessionInfo`, maps roles to claims; refetches `GET /bff/user` on every navigation (`NavigationManager.LocationChanged`) and whenever an API call returns 401/403 (signalled by T026); state `Suspended` → navigate to `/suspended`; roles changed → raise `NotifyAuthenticationStateChanged` so the menu is rebuilt; `RefreshAsync()` for explicit refresh (FR-010, FR-011)
+- [X] T026 Create `ApiErrorHandler` in `src/Parkiny.Client/Auth/ApiErrorHandler.cs` and register it in `src/Parkiny.Client/Program.cs` (after T025): on any 401/403 asks `BffAuthenticationStateProvider` to refetch the session; 401 → `/bff/login?returnUrl=…`, 403 `account_suspended` → `/suspended`, other problems → readable message
 
 ### Test infrastructure (R11)
 
-- [ ] T027 Create `SqlServerFixture` in `tests/Parkiny.Tests/Integration/SqlServerFixture.cs`: Testcontainers SQL Server, or `PARKINY_TEST_SQL` when set; applies migrations once
-- [ ] T028 Create `ParkinyApiFactory` and `TestAuthHandler` in `tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs` and `tests/Parkiny.Tests/Integration/TestAuthHandler.cs`: fake signed-in user or onboarding session from test headers, helpers to seed users with roles/status and to create clients that send `X-CSRF: 1`
-- [ ] T029 Write pipeline tests in `tests/Parkiny.Tests/Integration/Core/PipelineTests.cs`: anonymous `/api/*` → 401, missing CSRF header → 403, suspended user → 403 `account_suspended`, role change in DB visible on next request
+- [X] T027 Create `SqlServerFixture` in `tests/Parkiny.Tests/Integration/SqlServerFixture.cs`: Testcontainers SQL Server, or `PARKINY_TEST_SQL` when set; applies migrations once
+- [X] T028 Create `ParkinyApiFactory` and `TestAuthHandler` in `tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs` and `tests/Parkiny.Tests/Integration/TestAuthHandler.cs`: fake signed-in user or onboarding session from test headers, helpers to seed users with roles/status and to create clients that send `X-CSRF: 1`
+- [X] T029 Write pipeline tests in `tests/Parkiny.Tests/Integration/Core/PipelineTests.cs`: anonymous `/api/*` → 401, missing CSRF header → 403, suspended user → 403 `account_suspended`, role change in DB visible on next request
 
 **Checkpoint**: Foundation ready – user stories can start in parallel
 
@@ -94,14 +94,14 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 1
 
-- [ ] T030 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/BffEndpointsTests.cs`: `GET /bff/user` for anonymous, onboarding, signed-in and suspended sessions; `/bff/login` challenges and rejects non-local `returnUrl`; `POST /bff/logout` → 204; Google sign-in cancelled or failed (`OnRemoteFailure`) → redirect to `/?error=signin` and no `User` row created; bootstrap admin email → new account created as Administrator, existing account without Administrator promoted, both logged as `RoleAdded` with System actor
-- [ ] T031 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs`: Driver, ParkingOwner, both → 201 with roles saved and `AccountAction` rows; `Administrator` or empty list → 400; onboarding session whose Google subject already has a `User` (double submit / second tab) → 409 `already_onboarded`; signed-in or anonymous session → 403 (policy `Onboarding`)
+- [ ] T030 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/BffEndpointsTests.cs` and `tests/Parkiny.Tests/Integration/Core/SignInHandlerTests.cs` (the sign-in cases call `ISignInHandler` from T034 directly with a fake Google identity, since the test auth handler bypasses Google): `GET /bff/user` for anonymous, onboarding, signed-in and suspended sessions; `/bff/login` challenges and rejects non-local `returnUrl`; `POST /bff/logout` → 204; Google sign-in cancelled or failed (`OnRemoteFailure`) → redirect to `/?error=signin` and no `User` row created; bootstrap admin email → new account created as Administrator, existing account without Administrator promoted, both logged as `RoleAdded` with System actor
+- [ ] T031 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs`: Driver, ParkingOwner, both → 201 with roles saved and `AccountAction` rows; `Administrator` or empty list → 400; onboarding session whose Google subject already has a `User` (double submit / second tab) → 409 `already_onboarded`; signed-in (already onboarded) session → 403 (policy `Onboarding`); anonymous → 401
 - [ ] T032 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/Core/OnboardingRequestTests.cs` for the onboarding validator
 
 ### Implementation for User Story 1
 
 - [ ] T033 [P] [US1] Create `OnboardingRequest` and its validator in `src/Parkiny.Shared/Core/Onboarding.cs`: 1–2 distinct values of data-model.md `UserRole.Role`, narrowed to `Driver` and `ParkingOwner` (FR-003)
-- [ ] T034 [US1] Handle Google sign-in in `src/Parkiny.Api/Modules/Core/Auth/GoogleSignInEvents.cs` (R3): known `User.GoogleSubject` → add user id claim and refresh `User.Email`, and if the email is in `Parkiny:BootstrapAdmins` and the user lacks `Administrator`, add it and log `RoleAdded` with System actor (data-model.md `AccountAction.ActorUserId` = null); unknown with email in `Parkiny:BootstrapAdmins` → create `User` with `Administrator` role, `User.DisplayName` from Google (data-model.md), log `RoleAdded` with System actor; unknown otherwise → onboarding claims (sub, email, name); `OnRemoteFailure` → redirect to `/?error=signin`
+- [ ] T034 [US1] Put the sign-in handling in its own service `ISignInHandler` / `SignInHandler` in `src/Parkiny.Api/Modules/Core/Auth/SignInHandler.cs`, taking a Google identity (sub, email, name) or a failure and returning the session to issue, and call it from the Google OIDC events (`OnTicketReceived`, `OnRemoteFailure`) in `src/Parkiny.Api/Modules/Core/Auth/GoogleSignInEvents.cs` (R3): known `User.GoogleSubject` → add user id claim and refresh `User.Email`, and if the email is in `Parkiny:BootstrapAdmins` and the user lacks `Administrator`, add it and log `RoleAdded` with System actor (data-model.md `AccountAction.ActorUserId` = null); unknown with email in `Parkiny:BootstrapAdmins` → create `User` with `Administrator` role, `User.DisplayName` from Google (data-model.md), log `RoleAdded` with System actor; unknown otherwise → onboarding claims (sub, email, name); `OnRemoteFailure` → redirect to `/?error=signin`
 - [ ] T035 [US1] Create BFF endpoints `GET /bff/login`, `POST /bff/logout`, `GET /bff/user` in `src/Parkiny.Api/Bff/BffEndpoints.cs` per contracts/api.md
 - [ ] T036 [US1] Create `POST /api/core/onboarding` (policy `Onboarding`; 409 `already_onboarded` when a `User` with the session's `User.GoogleSubject` already exists) in `src/Parkiny.Api/Modules/Core/Users/OnboardingEndpoints.cs`: create `User` (data-model.md `User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Status` = Active) with chosen roles, log `RoleAdded` actions with the user as actor, re-issue the cookie with the user id, return `SessionInfo`
 - [ ] T037 [P] [US1] Create landing page `src/Parkiny.Client/Modules/Core/Pages/Landing.razor` (`/`): "Sign in with Google" button, sign-in error message when `?error=signin`, signed-in users sent to `/home`

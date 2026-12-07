@@ -34,11 +34,12 @@ Served by `Parkiny.Api` on the same origin as the client. DTOs live in `Parkiny.
 
 | Method & path | Access | Body | Success | Errors |
 |---|---|---|---|---|
-| `POST /api/core/onboarding` | onboarding session only (policy `Onboarding`) | `{ "roles": ["Driver","ParkingOwner"] }` (1–2 items, no `Administrator`) | `201` + `SessionInfo` | `validation`, `already_onboarded` (409), `forbidden` (403) |
+| `POST /api/core/onboarding` | onboarding session only (policy `Onboarding`) | `{ "roles": ["Driver","ParkingOwner"] }` (1–2 items, no `Administrator`) | `201` + `SessionInfo` | `validation`, `already_onboarded` (409), `forbidden` (403), `401` |
 
 - `409 already_onboarded`: an onboarding session whose Google account already has a Parkiny account
   (double submit, or the role choice completed in another tab).
-- `403 forbidden`: a signed-in session (already onboarded) or an anonymous session.
+- `403 forbidden`: a signed-in session (already onboarded).
+- `401`: an anonymous session, like every other endpoint.
 
 ## My profile and roles (any role)
 

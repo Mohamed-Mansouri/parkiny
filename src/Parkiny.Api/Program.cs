@@ -1,0 +1,39 @@
+using Parkiny.Api.Modules.Core;
+using Parkiny.Shared.Core;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddProblemDetails();
+builder.Services.AddCore(builder.Configuration);
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler();
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+
+// The API hosts the Blazor WebAssembly client: same origin, so the session cookie just works.
+app.UseBlazorFrameworkFiles();
+app.UseStaticFiles();
+
+app.UseRouting();
+app.UseCore();
+app.UseAuthorization();
+
+app.MapStaticAssets();
+app.MapModuleEndpoints();
+
+// Unknown API routes get a 404 problem instead of the client shell.
+app.MapFallback("/api/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound, type: ProblemTypes.NotFound));
+
+// Every other route is a client page: serve index.html to anyone; the client decides what to show.
+app.MapFallbackToFile("index.html").AllowAnonymous();
+
+app.Run();
+
+/// <summary>Entry point, public so integration tests can use WebApplicationFactory.</summary>
+public partial class Program;

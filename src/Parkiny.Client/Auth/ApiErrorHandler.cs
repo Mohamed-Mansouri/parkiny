@@ -1,0 +1,74 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Components;
+using Parkiny.Shared.Core;
+
+namespace Parkiny.Client.Auth;
+
+/// <summary>
+/// Reacts to API errors: any 401/403 makes <see cref="BffAuthenticationStateProvider"/> read the
+/// session again; 401 → sign-in; 403 <c>account_suspended</c> → <c>/suspended</c>.
+/// Other problems are left to the caller, who can turn them into a message with
+/// <see cref="GetMessageAsync"/>.
+/// </summary>
+public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticationStateProvider authState) : DelegatingHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var response = await base.SendAsync(request, cancellationToken);
+        if (response.StatusCode is not (HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden))
+        {
+            return response;
+        }
+
+        _ = authState.RefreshAsync();
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            var returnUrl = "/" + navigation.ToBaseRelativePath(navigation.Uri);
+            navigation.NavigateTo("/bff/login?returnUrl=" + Uri.EscapeDataString(returnUrl), forceLoad: true);
+            return response;
+        }
+
+        var problem = await ReadProblemAsync(response, cancellationToken);
+        if (problem?.Type == ProblemTypes.AccountSuspended)
+        {
+            navigation.NavigateTo("/" + BffAuthenticationStateProvider.SuspendedPath);
+        }
+
+        return response;
+    }
+
+    /// <summary>A readable message for a failed API response (problem details title/detail, or a default).</summary>
+    public static async Task<string> GetMessageAsync(HttpResponseMessage response, CancellationToken cancellationToken = default)
+    {
+        var problem = await ReadProblemAsync(response, cancellationToken);
+        if (problem?.Errors is { Count: > 0 } errors)
+        {
+            return string.Join(" ", errors.SelectMany(e => e.Value));
+        }
+
+        return problem?.Detail ?? problem?.Title ?? response.StatusCode switch
+        {
+            HttpStatusCode.Forbidden => "You are not allowed to do this.",
+            HttpStatusCode.NotFound => "This item no longer exists.",
+            _ => "Something went wrong. Please try again.",
+        };
+    }
+
+    private static async Task<Problem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await response.Content.LoadIntoBufferAsync(cancellationToken); // keep the body readable for the caller
+            return await response.Content.ReadFromJsonAsync<Problem>(cancellationToken);
+        }
+        catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private sealed record Problem(string? Type, string? Title, string? Detail, Dictionary<string, string[]>? Errors);
+}

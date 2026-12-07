@@ -5,7 +5,7 @@ How to run Parkiny locally and prove each user story works. Contracts: [api.md](
 
 ## Prerequisites
 
-- .NET 10 SDK, `dotnet-ef` tool (`dotnet tool install --global dotnet-ef`).
+- .NET 10 SDK; `dotnet-ef` comes from the repo's tool manifest (`dotnet tool restore`).
 - SQL Server: LocalDB (Windows) or Docker (also used by the integration tests).
 - A Google Cloud OAuth client (type "Web application") with redirect URI
   `https://localhost:7180/signin-oidc` (use the HTTPS port of `Parkiny.Api`'s launch profile).
@@ -18,7 +18,7 @@ cd src/Parkiny.Api
 dotnet user-secrets set "Authentication:Google:ClientId" "<client id>"
 dotnet user-secrets set "Authentication:Google:ClientSecret" "<client secret>"
 dotnet user-secrets set "Parkiny:BootstrapAdmins:0" "<your admin Google email>"
-dotnet user-secrets set "ConnectionStrings:Parkiny" "Server=(localdb)\MSSQLLocalDB;Database=Parkiny;Trusted_Connection=True"
+dotnet user-secrets set "ConnectionStrings:Parkiny" "Server=(localdb)\MSSQLLocalDB;Database=Parkiny;Trusted_Connection=True;TrustServerCertificate=True"
 cd ../..
 dotnet ef database update --project src/Parkiny.Api --context CoreDbContext
 ```
