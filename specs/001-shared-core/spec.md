@@ -178,8 +178,10 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   Google name is used only to pre-fill it at first sign-in.
 - A user loses the Driver role: their vehicles are kept but hidden; they reappear if the Driver role
   is given back.
-- A user is suspended while they have the app open: their next action is blocked, without waiting
-  for them to sign out.
+- A user is suspended while they have the app open: their next action or page change is blocked,
+  without waiting for them to sign out.
+- A user's roles change while they have the app open: their menu is updated on their next action
+  or page change.
 - Two Administrators edit the same user at the same time: the last saved change wins and the list
   shows the current state after saving.
 - Licence plate entered with spaces, dashes or lower-case letters: it is stored in a normalised form
@@ -233,8 +235,9 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - **FR-018**: Users MUST be able to edit their display name (required, 2–100 characters) and phone
   number (optional, international format).
 - **FR-019**: Email MUST be read-only on the profile page. A user holding only one of Driver or
-  Parking Owner MUST be able to add the other one from their profile, after a confirmation. Users
-  MUST NOT be able to remove their own roles or give themselves Administrator.
+  Parking Owner MUST be able to add the other one from their profile, after a confirmation. On the
+  profile page, users MUST NOT be able to remove their own roles or give themselves Administrator;
+  an Administrator's own roles are covered by FR-028.
 
 **Vehicles (Driver only)**
 
@@ -256,13 +259,16 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - **FR-027**: Administrators MUST be able to suspend and reactivate accounts, with a confirmation
   step for suspension.
 - **FR-028**: Administrators MUST NOT be able to suspend themselves or remove their own
-  Administrator role.
+  Administrator role. From the Users page they MAY change any of their own other roles (add or
+  remove Driver and Parking Owner), as long as FR-004 holds.
 - **FR-029**: System MUST always keep at least one active Administrator; an action that would leave
   none MUST be refused with an explanation.
-- **FR-030**: System MUST record every role change (including a user adding a role to themselves),
-  suspension and reactivation with who did it, to whom, and when.
+- **FR-030**: System MUST record every role change (including a user adding a role to themselves
+  and the installation-time promotion of FR-031), suspension and reactivation with who did it (a
+  user, or "System"), to whom, and when.
 - **FR-031**: The first Administrator MUST be set up at installation time, without using the app's
-  user interface.
+  user interface. An email listed in the installation settings MUST be given the Administrator role
+  at its next sign-in, even if the account already exists.
 
 ### Key Entities
 
@@ -272,9 +278,9 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   which menu entries and actions are allowed.
 - **Vehicle**: belongs to one Driver. Has a normalised licence plate and a type (Car, Motorcycle,
   Van).
-- **Account action log entry**: records a role change, suspension or reactivation: the
-  person who did it (an Administrator, or the user adding a role to themselves), the affected user,
-  the old and new value, and the date and time.
+- **Account action log entry**: one row per role added/removed, suspension, reactivation: who did
+  it (an Administrator, the user adding a role to themselves, or System for the installation-time
+  promotion), the affected user, the role concerned (for role rows), and the date and time.
 
 ## Success Criteria *(mandatory)*
 

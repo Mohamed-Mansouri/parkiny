@@ -34,12 +34,18 @@ Each section: Decision · Rationale · Alternatives considered.
 ## R3. First sign-in and account creation
 
 - **Decision**: After Google returns, the server looks up the user by Google subject (`sub`).
-  - Found → normal session.
+  - Found → normal session. If the Google email is in `Parkiny:BootstrapAdmins` and the account
+    lacks `Administrator`, the role is added and logged as `RoleAdded` with System as actor
+    (`AccountAction.ActorUserId` = null) (FR-031).
   - Not found → session marked "onboarding" (Google identity only, no Parkiny account yet). The
     only allowed calls are `GET /bff/user`, `POST /api/core/onboarding` and logout. The client
     shows the role choice page. The account row is created when the user submits their roles.
   - The Google email is in `Parkiny:BootstrapAdmins` (server configuration) → the account is created
-    immediately with the Administrator role and no onboarding (FR-031).
+    immediately with the Administrator role and no onboarding, logged as `RoleAdded` with System as
+    actor (FR-031).
+  - Onboarding calls are protected by a dedicated `Onboarding` policy (R5). A second submit from an
+    onboarding session whose Google account now has an account gets `409 already_onboarded`.
+  - Google sign-in cancelled or failed → back to `/?error=signin`, nothing created.
 - **Rationale**: Keeps FR-004 true (no account ever has zero roles) and gives the edge case
   "closes the browser on the role choice page → asked again" for free.
 - **Alternatives considered**: Create the account at callback with no role – breaks FR-004 and
@@ -60,9 +66,12 @@ Each section: Decision · Rationale · Alternatives considered.
 
 ## R5. Authorization
 
-- **Decision**: Named policies `Driver`, `ParkingOwner`, `Administrator`; a fallback policy
+- **Decision**: Named policies `Driver`, `ParkingOwner`, `Administrator`, `Onboarding` (onboarding
+  session only: Google identity, no Parkiny account yet); a fallback policy
   requires an authenticated, onboarded, active user for every endpoint unless marked anonymous.
   The client uses the same role names only to build the menu (`AuthorizeView`), never as security.
+  The client re-reads `GET /bff/user` on every page change and after any `401`/`403`, so a role
+  change or suspension shows in the UI on the user's next action (FR-010, FR-011).
 - **Rationale**: FR-009 / principle II (server-side checks); SC-004 can be proven by integration tests
   that call each endpoint with each role.
 
@@ -71,7 +80,7 @@ Each section: Decision · Rationale · Alternatives considered.
 - **Decision**: Role removal and suspension that touch an Administrator run in a serializable
   transaction that counts active Administrators before saving; if the result would be 0 the change
   is refused with problem type `last_admin`. Self-suspension and self-removal of Administrator are
-  refused earlier with `self_action_forbidden`.
+  refused earlier with `self_action_forbidden`; an Administrator may change their own other roles.
 - **Rationale**: FR-028/FR-029; serializable isolation prevents two Administrators demoting each
   other at the same moment.
 

@@ -63,7 +63,7 @@ integration test for every endpoint, including its authorization rules.
 
 - [ ] T016 Configure cookie + Google OpenID Connect in `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs`: cookie `__Host-parkiny` (HttpOnly, Secure, SameSite=Lax, 8 h sliding), OIDC code flow + PKCE, `SaveTokens = false`, scopes `openid email profile`, settings from `Authentication:Google` (R1); API paths return 401/403 instead of redirecting
 - [ ] T017 Create `CoreClaimsTransformation` in `src/Parkiny.Api/Modules/Core/Auth/CoreClaimsTransformation.cs`: read the Parkiny user id claim, load the user's `User.Status` and roles from `CoreDbContext` on every request, add role and status claims (R4)
-- [ ] T018 Define policies `Driver`, `ParkingOwner`, `Administrator` and a fallback policy (authenticated, onboarded, active) in `src/Parkiny.Api/Modules/Core/Auth/Policies.cs` (R5)
+- [ ] T018 Define policies `Driver`, `ParkingOwner`, `Administrator`, `Onboarding` (onboarding session only: Google identity, no Parkiny account) and a fallback policy (authenticated, onboarded, active) in `src/Parkiny.Api/Modules/Core/Auth/Policies.cs` (R5)
 - [ ] T019 Create `SuspensionMiddleware` in `src/Parkiny.Api/Modules/Core/Auth/SuspensionMiddleware.cs`: suspended user → 403 problem `account_suspended`, except `GET /bff/user` and `POST /bff/logout` (R4, FR-011)
 - [ ] T020 [P] Create `CsrfHeaderMiddleware` in `src/Parkiny.Api/Bff/CsrfHeaderMiddleware.cs`: `/api/*` and `POST /bff/logout` without `X-CSRF: 1` → 403 (R2)
 - [ ] T021 [P] Create `ICurrentUser` and its implementation in `src/Parkiny.Api/Modules/Core/Auth/CurrentUser.cs` (user id, roles, onboarding state from claims)
@@ -73,8 +73,8 @@ integration test for every endpoint, including its authorization rules.
 ### Client plumbing
 
 - [ ] T024 [P] Create `CsrfHeaderHandler` in `src/Parkiny.Client/Auth/CsrfHeaderHandler.cs` and register the `HttpClient` with it in `src/Parkiny.Client/Program.cs`
-- [ ] T025 [P] Create `BffAuthenticationStateProvider` in `src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs`: calls `GET /bff/user`, exposes `SessionInfo`, maps roles to claims, `RefreshAsync()` after role changes
-- [ ] T026 [P] Create `ApiErrorHandler` in `src/Parkiny.Client/Auth/ApiErrorHandler.cs`: 401 → `/bff/login?returnUrl=…`, 403 `account_suspended` → `/suspended`, other problems → readable message
+- [ ] T025 Create `BffAuthenticationStateProvider` in `src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs` and register it in `src/Parkiny.Client/Program.cs` (after T024): calls `GET /bff/user`, exposes `SessionInfo`, maps roles to claims; refetches `GET /bff/user` on every navigation (`NavigationManager.LocationChanged`) and whenever an API call returns 401/403 (signalled by T026); state `Suspended` → navigate to `/suspended`; roles changed → raise `NotifyAuthenticationStateChanged` so the menu is rebuilt; `RefreshAsync()` for explicit refresh (FR-010, FR-011)
+- [ ] T026 Create `ApiErrorHandler` in `src/Parkiny.Client/Auth/ApiErrorHandler.cs` and register it in `src/Parkiny.Client/Program.cs` (after T025): on any 401/403 asks `BffAuthenticationStateProvider` to refetch the session; 401 → `/bff/login?returnUrl=…`, 403 `account_suspended` → `/suspended`, other problems → readable message
 
 ### Test infrastructure (R11)
 
@@ -94,20 +94,20 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 1
 
-- [ ] T030 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/BffEndpointsTests.cs`: `GET /bff/user` for anonymous, onboarding, signed-in and suspended sessions; `/bff/login` challenges and rejects non-local `returnUrl`; `POST /bff/logout` → 204
-- [ ] T031 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs`: Driver, ParkingOwner, both → 201 with roles saved and `AccountAction` rows; `Administrator` or empty list → 400; already onboarded → 409; non-onboarding session → 403
+- [ ] T030 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/BffEndpointsTests.cs`: `GET /bff/user` for anonymous, onboarding, signed-in and suspended sessions; `/bff/login` challenges and rejects non-local `returnUrl`; `POST /bff/logout` → 204; Google sign-in cancelled or failed (`OnRemoteFailure`) → redirect to `/?error=signin` and no `User` row created; bootstrap admin email → new account created as Administrator, existing account without Administrator promoted, both logged as `RoleAdded` with System actor
+- [ ] T031 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs`: Driver, ParkingOwner, both → 201 with roles saved and `AccountAction` rows; `Administrator` or empty list → 400; onboarding session whose Google subject already has a `User` (double submit / second tab) → 409 `already_onboarded`; signed-in or anonymous session → 403 (policy `Onboarding`)
 - [ ] T032 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/Core/OnboardingRequestTests.cs` for the onboarding validator
 
 ### Implementation for User Story 1
 
 - [ ] T033 [P] [US1] Create `OnboardingRequest` and its validator in `src/Parkiny.Shared/Core/Onboarding.cs`: 1–2 distinct values of data-model.md `UserRole.Role`, narrowed to `Driver` and `ParkingOwner` (FR-003)
-- [ ] T034 [US1] Handle Google sign-in in `src/Parkiny.Api/Modules/Core/Auth/GoogleSignInEvents.cs` (R3): known `User.GoogleSubject` → add user id claim and refresh `User.Email`; unknown with email in `Parkiny:BootstrapAdmins` → create `User` with `Administrator` role, `User.DisplayName` from Google (data-model.md); unknown otherwise → onboarding claims (sub, email, name); `OnRemoteFailure` → redirect to `/?error=signin`
+- [ ] T034 [US1] Handle Google sign-in in `src/Parkiny.Api/Modules/Core/Auth/GoogleSignInEvents.cs` (R3): known `User.GoogleSubject` → add user id claim and refresh `User.Email`, and if the email is in `Parkiny:BootstrapAdmins` and the user lacks `Administrator`, add it and log `RoleAdded` with System actor (data-model.md `AccountAction.ActorUserId` = null); unknown with email in `Parkiny:BootstrapAdmins` → create `User` with `Administrator` role, `User.DisplayName` from Google (data-model.md), log `RoleAdded` with System actor; unknown otherwise → onboarding claims (sub, email, name); `OnRemoteFailure` → redirect to `/?error=signin`
 - [ ] T035 [US1] Create BFF endpoints `GET /bff/login`, `POST /bff/logout`, `GET /bff/user` in `src/Parkiny.Api/Bff/BffEndpoints.cs` per contracts/api.md
-- [ ] T036 [US1] Create `POST /api/core/onboarding` in `src/Parkiny.Api/Modules/Core/Users/OnboardingEndpoints.cs`: create `User` (data-model.md `User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Status` = Active) with chosen roles, log `RoleAdded` actions with the user as actor, re-issue the cookie with the user id, return `SessionInfo`
+- [ ] T036 [US1] Create `POST /api/core/onboarding` (policy `Onboarding`; 409 `already_onboarded` when a `User` with the session's `User.GoogleSubject` already exists) in `src/Parkiny.Api/Modules/Core/Users/OnboardingEndpoints.cs`: create `User` (data-model.md `User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Status` = Active) with chosen roles, log `RoleAdded` actions with the user as actor, re-issue the cookie with the user id, return `SessionInfo`
 - [ ] T037 [P] [US1] Create landing page `src/Parkiny.Client/Modules/Core/Pages/Landing.razor` (`/`): "Sign in with Google" button, sign-in error message when `?error=signin`, signed-in users sent to `/home`
 - [ ] T038 [P] [US1] Create role choice page `src/Parkiny.Client/Modules/Core/Pages/Welcome.razor` (`/welcome`): Driver / Parking Owner checkboxes, at least one required, no Administrator option, refreshes auth state then goes to `/home`
 - [ ] T039 [P] [US1] Create home page `src/Parkiny.Client/Modules/Core/Pages/Home.razor` (`/home`) with shortcuts for the user's roles
-- [ ] T040 [US1] Add route guards in `src/Parkiny.Client/Routes.razor` and `src/Parkiny.Client/Auth/RedirectToLogin.razor`: protected route while anonymous → `/bff/login?returnUrl=…`; onboarding session → `/welcome` (contracts/navigation.md rules)
+- [ ] T040 [US1] Add all route guards in `src/Parkiny.Client/Routes.razor` and `src/Parkiny.Client/Auth/RedirectToLogin.razor` (contracts/navigation.md rules): protected route while anonymous → `/bff/login?returnUrl=…`; onboarding session → `/welcome`; suspended session → `/suspended`; route allowed to none of the user's roles → `/denied` (pages added by T045, T046)
 
 **Checkpoint**: Sign-in, role choice and sign-out work end to end
 
@@ -128,8 +128,8 @@ integration test for every endpoint, including its authorization rules.
 - [ ] T042 [P] [US2] Create `NavItem` list and `Navigation.BuildMenu(roles)` in `src/Parkiny.Shared/Core/Navigation.cs` per contracts/navigation.md (kept in Shared so it is unit-testable)
 - [ ] T043 [US2] Create `src/Parkiny.Client/Layout/MainLayout.razor` and `MainLayout.razor.css`: permanent side menu at ≥ 1024 px; below, top bar with menu button and drawer; display name and "Sign out" (posts to `/bff/logout`)
 - [ ] T044 [US2] Create `src/Parkiny.Client/Layout/NavMenu.razor` using `Navigation.BuildMenu`, closing the drawer when an entry is chosen
-- [ ] T045 [P] [US2] Create `src/Parkiny.Client/Modules/Core/Pages/Denied.razor` (`/denied`) and make `Routes.razor` show it for routes none of the user's roles allow
-- [ ] T046 [P] [US2] Create `src/Parkiny.Client/Modules/Core/Pages/Suspended.razor` (`/suspended`) with sign-out; `Routes.razor` sends suspended sessions there
+- [ ] T045 [US2] Create page `src/Parkiny.Client/Modules/Core/Pages/Denied.razor` (`/denied`); routing to it is done by T040
+- [ ] T046 [US2] Create page `src/Parkiny.Client/Modules/Core/Pages/Suspended.razor` (`/suspended`) with sign-out; routing to it is done by T040 and T025
 - [ ] T047 [P] [US2] Create Parking Owner placeholder `src/Parkiny.Client/Modules/Core/Pages/OwnerHome.razor` (`/owner`, ParkingOwner only)
 - [ ] T048 [US2] Base responsive styles in `src/Parkiny.Client/wwwroot/css/app.css`: no horizontal scroll at 360 px, readable forms and tables on small screens
 
@@ -167,7 +167,7 @@ integration test for every endpoint, including its authorization rules.
 ### Tests for User Story 4
 
 - [ ] T054 [P] [US4] Unit tests in `tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs`: upper-casing, space/dash removal, length and character rules of data-model.md `Vehicle.Plate`
-- [ ] T055 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs`: create/list/update/delete, duplicate plate → 409 `duplicate_plate`, same plate for two Drivers allowed, another user's vehicle → 404, user without Driver role → 403
+- [ ] T055 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs`: create/list/update/delete, duplicate plate → 409 `duplicate_plate`, same plate for two Drivers allowed, another user's vehicle → 404, user without Driver role → 403; vehicles kept when the Driver role is removed and listed again, unchanged, after it is given back
 
 ### Implementation for User Story 4
 
@@ -189,8 +189,8 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 5
 
-- [ ] T061 [P] [US5] Unit tests in `tests/Parkiny.Tests/Unit/Core/AdminRulesTests.cs`: at least one role, no self-suspension, no self-removal of Administrator, last active Administrator protected
-- [ ] T062 [P] [US5] Integration tests in `tests/Parkiny.Tests/Integration/Core/AdminEndpointsTests.cs`: list with search and paging; set roles; suspend/reactivate; `self_action_forbidden`; `last_admin` (including two admins demoting each other); non-admin → 403; `AccountAction` rows written; suspended user blocked on next request (SC-005); new roles visible on next request
+- [ ] T061 [P] [US5] Unit tests in `tests/Parkiny.Tests/Unit/Core/AdminRulesTests.cs`: at least one role, no self-suspension, no self-removal of Administrator, an Administrator may add/remove their own Driver and ParkingOwner roles, last active Administrator protected
+- [ ] T062 [P] [US5] Integration tests in `tests/Parkiny.Tests/Integration/Core/AdminEndpointsTests.cs`: list with search and paging; set roles; suspend/reactivate; `self_action_forbidden`; `last_admin` (including two admins demoting each other); non-admin → 403; `AccountAction` rows written; suspended user blocked on next request (SC-005) and `GET /bff/user` returns state `Suspended` (what the client reads on its next navigation, T025); after reactivation `GET /bff/user` returns `SignedIn`; new roles visible on next request and in `GET /bff/user`; an admin changing their own Driver/ParkingOwner roles → 200
 
 ### Implementation for User Story 5
 
@@ -209,8 +209,8 @@ integration test for every endpoint, including its authorization rules.
 - [ ] T068 [P] Authorization matrix test in `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs`: every endpoint of contracts/api.md × anonymous, onboarding, each role, suspended (SC-004)
 - [ ] T069 [P] Write `README.md` at repo root: what Parkiny is, project layout, link to `specs/001-shared-core/quickstart.md`
 - [ ] T070 Security pass on `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs` and `src/Parkiny.Client/`: `SaveTokens = false`, cookie flags, no token or session data in browser storage, `returnUrl` local only, secrets only in user-secrets
-- [ ] T071 Check every page at 360, 768, 1024 and 1440 px and fix `src/Parkiny.Client/wwwroot/css/app.css` (SC-006)
-- [ ] T072 Run quickstart.md scenarios 1–13 and record results in `specs/001-shared-core/validation.md`
+- [ ] T071 Check every page at 360, 768, 1024 and 1440 px, and resize the window across 1024 px while on a page (menu switches side menu ↔ drawer, current page and unsaved form input kept); fix `src/Parkiny.Client/wwwroot/css/app.css` (SC-006)
+- [ ] T072 Run quickstart.md scenarios 1–13 and record results in `specs/001-shared-core/validation.md`, including elapsed time for scenarios 1 (SC-001, < 1 min), 3 (SC-002, < 15 s), 9 (SC-003, < 30 s) and 11 (SC-007, < 30 s), and the server time of the API calls in those scenarios against the < 500 ms target of plan.md
 
 ---
 
@@ -226,7 +226,7 @@ integration test for every endpoint, including its authorization rules.
 ### User Story Dependencies
 
 - **US1 (P1)**: none besides Foundational
-- **US2 (P1)**: none besides Foundational; the full UI flow needs US1's pages to sign in
+- **US2 (P1)**: none besides Foundational; the full UI flow needs US1's pages to sign in, and US1's route guards (T040) redirect to the pages US2 adds (T045, T046)
 - **US3 (P2)**: none besides Foundational (tests seed users directly)
 - **US4 (P2)**: none besides Foundational
 - **US5 (P3)**: none besides Foundational
@@ -240,7 +240,7 @@ integration test for every endpoint, including its authorization rules.
 ### Parallel Opportunities
 
 - Setup: T003–T006
-- Foundational: T008–T013 together; T020–T022 together; T024–T026 together
+- Foundational: T008–T013 together; T020–T022 together; T024 alongside them, then T025 → T026 (both register in client `Program.cs`)
 - After Foundational, one team member per story: e.g. US1+US2, US3, US4, US5
 - Inside each story, all tasks marked [P]
 

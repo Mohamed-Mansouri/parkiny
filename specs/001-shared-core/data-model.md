@@ -32,6 +32,10 @@ Rules:
 - A user has **at least one** role (FR-004). Enforced by the services: removing the last role is refused.
 - At least one **active** user holds `Administrator` at all times (FR-029, R6).
 - A user may add `Driver` or `ParkingOwner` to themselves; never `Administrator` (FR-019).
+- An Administrator may add or remove their own `Driver` / `ParkingOwner` roles from the admin
+  endpoints, but never remove their own `Administrator` role (FR-028).
+- An account whose email is in `Parkiny:BootstrapAdmins` gets `Administrator` at sign-in if it
+  lacks it, logged as `RoleAdded` with System as actor (FR-031, R3).
 
 ## Vehicle (`core.Vehicles`)
 
@@ -54,7 +58,7 @@ Append-only log (FR-030).
 | Field | Type | Rules |
 |---|---|---|
 | Id | long | Primary key, identity |
-| ActorUserId | guid | Who did it (an Administrator, or the user adding a role to themselves) |
+| ActorUserId | guid, nullable | Who did it: an Administrator, the user adding a role to themselves, or `null` = System (bootstrap promotion, R3) |
 | TargetUserId | guid | Affected user |
 | Action | enum `RoleAdded`, `RoleRemoved`, `Suspended`, `Reactivated` | |
 | Detail | string(50) | Role name for role actions, empty otherwise |
@@ -66,11 +70,13 @@ Append-only log (FR-030).
 User account
   (no account) --first sign-in, roles chosen--> Active
   (no account) --first sign-in, email in BootstrapAdmins--> Active [Administrator]
+  Active, no Administrator --sign-in, email in BootstrapAdmins--> Active [+Administrator]
   Active --admin suspends (not self, not last admin)--> Suspended
   Suspended --admin reactivates--> Active   (roles and data unchanged)
 
 Sign-in session
   Anonymous --Google OK, user unknown--> Onboarding --roles submitted--> SignedIn
+  Anonymous --Google cancelled or failed--> Anonymous   (no account created)
   Anonymous --Google OK, user known--> SignedIn
   any --logout--> Anonymous
 ```

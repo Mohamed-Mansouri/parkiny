@@ -34,7 +34,11 @@ Served by `Parkiny.Api` on the same origin as the client. DTOs live in `Parkiny.
 
 | Method & path | Access | Body | Success | Errors |
 |---|---|---|---|---|
-| `POST /api/core/onboarding` | onboarding session only | `{ "roles": ["Driver","ParkingOwner"] }` (1–2 items, no `Administrator`) | `201` + `SessionInfo` | `validation`, `already_onboarded` (409) |
+| `POST /api/core/onboarding` | onboarding session only (policy `Onboarding`) | `{ "roles": ["Driver","ParkingOwner"] }` (1–2 items, no `Administrator`) | `201` + `SessionInfo` | `validation`, `already_onboarded` (409), `forbidden` (403) |
+
+- `409 already_onboarded`: an onboarding session whose Google account already has a Parkiny account
+  (double submit, or the role choice completed in another tab).
+- `403 forbidden`: a signed-in session (already onboarded) or an anonymous session.
 
 ## My profile and roles (any role)
 
@@ -66,7 +70,7 @@ reported as `not_found`.
 | Method & path | Body / query | Success | Errors |
 |---|---|---|---|
 | `GET /api/core/admin/users` | `?search=&page=1&pageSize=25` | `200` `Page<UserSummary>` | |
-| `PUT /api/core/admin/users/{id}/roles` | `{ "roles": ["Driver","Administrator"] }` (≥1) | `200` `UserSummary` | `validation`, `self_action_forbidden`, `last_admin` (409), `not_found` |
+| `PUT /api/core/admin/users/{id}/roles` | `{ "roles": ["Driver","Administrator"] }` (≥1) | `200` `UserSummary` | `validation`, `self_action_forbidden` (only when removing one's own `Administrator`), `last_admin` (409), `not_found` |
 | `POST /api/core/admin/users/{id}/suspend` | – | `200` `UserSummary` | `self_action_forbidden`, `last_admin` (409), `not_found` |
 | `POST /api/core/admin/users/{id}/reactivate` | – | `200` `UserSummary` | `not_found` |
 
@@ -74,6 +78,7 @@ reported as `not_found`.
 `Page<T>`: `{ "items": [T], "page", "pageSize", "total" }`
 
 Every successful role change, suspension and reactivation writes an `AccountAction` row (FR-030).
+An Administrator may add or remove their own `Driver` / `ParkingOwner` roles here (FR-028).
 
 ## Services for other modules (in-process, not HTTP)
 
