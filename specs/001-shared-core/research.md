@@ -128,7 +128,7 @@ Each section: Decision · Rationale · Alternatives considered.
   module. Integration tests use `WebApplicationFactory<Program>` with a test authentication handler
   (pretend user id + onboarding state) and a real SQL Server through Testcontainers
   (`Testcontainers.MsSql`); if Docker isn't available, the connection string can be overridden with
-  `PARKINY_TEST_SQL` (e.g. SQL Server LocalDB).
+  the database in the test project's `appsettings.json` (`ConnectionStrings:ParkinyTests`).
 - **Rationale**: Principle V needs integration tests per endpoint, including authorization;
   a real SQL Server avoids differences from in-memory providers (unique indexes, transactions).
 - **Alternatives considered**: EF Core InMemory / SQLite – don't enforce the same constraints and

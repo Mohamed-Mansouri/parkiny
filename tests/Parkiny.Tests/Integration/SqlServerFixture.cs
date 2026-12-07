@@ -1,16 +1,18 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Parkiny.Api.Modules.Core.Data;
 using Testcontainers.MsSql;
 
 namespace Parkiny.Tests.Integration;
 
 /// <summary>
-/// One SQL Server for the whole test run (research.md R11): a Testcontainers SQL Server, or the
-/// database given by <c>PARKINY_TEST_SQL</c> (e.g. LocalDB) when set. Migrations run once.
+/// One SQL Server for the whole test run (research.md R11): the database in the test project's
+/// <c>appsettings.json</c> (<c>ConnectionStrings:ParkinyTests</c>, the local SQL Server Express), or a
+/// Testcontainers SQL Server when that value is empty. Migrations run once.
 /// </summary>
 public sealed class SqlServerFixture : IAsyncLifetime
 {
-    public const string EnvironmentVariable = "PARKINY_TEST_SQL";
+    public const string ConnectionStringName = "ParkinyTests";
 
     private MsSqlContainer? _container;
 
@@ -18,7 +20,11 @@ public sealed class SqlServerFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var configured = Environment.GetEnvironmentVariable(EnvironmentVariable);
+        var configured = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: true)
+            .Build()
+            .GetConnectionString(ConnectionStringName);
         if (!string.IsNullOrWhiteSpace(configured))
         {
             ConnectionString = configured;

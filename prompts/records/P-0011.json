@@ -1,0 +1,126 @@
+{
+  "id": "P-0011",
+  "timestamp": "2026-12-07T16:43:22",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "move the connection string to the appsetting file rather than an env variable",
+  "sent_prompt": "move the connection string to the appsetting file rather than an env variable",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/plan.md",
+      "added": [
+        [
+          28,
+          28
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          25,
+          27
+        ],
+        [
+          33,
+          33
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/001-shared-core/research.md",
+      "added": [
+        [
+          131,
+          131
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          81,
+          81
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/CoreModule.cs",
+      "added": [
+        [
+          17,
+          17
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/CoreDbContextDesignFactory.cs (deleted)",
+      "added": [],
+      "deleted_lines": 27
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.json",
+      "added": [
+        [
+          2,
+          4
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          2,
+          2
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          23,
+          27
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "tests/Parkiny.Tests/Parkiny.Tests.csproj",
+      "added": [
+        [
+          19,
+          22
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/appsettings.json",
+      "added": [
+        [
+          1,
+          5
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "mid_turn_messages": [
+    "MOHAMED\\SQLEXPRESS"
+  ],
+  "completed": "2026-12-07T16:46:19"
+}

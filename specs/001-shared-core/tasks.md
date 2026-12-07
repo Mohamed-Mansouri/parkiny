@@ -78,7 +78,7 @@ integration test for every endpoint, including its authorization rules.
 
 ### Test infrastructure (R11)
 
-- [X] T027 Create `SqlServerFixture` in `tests/Parkiny.Tests/Integration/SqlServerFixture.cs`: Testcontainers SQL Server, or `PARKINY_TEST_SQL` when set; applies migrations once
+- [X] T027 Create `SqlServerFixture` in `tests/Parkiny.Tests/Integration/SqlServerFixture.cs`: `ConnectionStrings:ParkinyTests` from the test project's `appsettings.json`, or Testcontainers SQL Server when empty; applies migrations once
 - [X] T028 Create `ParkinyApiFactory` and `TestAuthHandler` in `tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs` and `tests/Parkiny.Tests/Integration/TestAuthHandler.cs`: fake signed-in user or onboarding session from test headers, helpers to seed users with roles/status and to create clients that send `X-CSRF: 1`
 - [X] T029 Write pipeline tests in `tests/Parkiny.Tests/Integration/Core/PipelineTests.cs`: anonymous `/api/*` → 401, missing CSRF header → 403, suspended user → 403 `account_suspended`, role change in DB visible on next request
 

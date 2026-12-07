@@ -18,18 +18,19 @@ cd src/Parkiny.Api
 dotnet user-secrets set "Authentication:Google:ClientId" "<client id>"
 dotnet user-secrets set "Authentication:Google:ClientSecret" "<client secret>"
 dotnet user-secrets set "Parkiny:BootstrapAdmins:0" "<your admin Google email>"
-dotnet user-secrets set "ConnectionStrings:Parkiny" "Server=(localdb)\MSSQLLocalDB;Database=Parkiny;Trusted_Connection=True;TrustServerCertificate=True"
 cd ../..
 dotnet ef database update --project src/Parkiny.Api --context CoreDbContext
 ```
 
-Secrets stay in user-secrets, never in `appsettings.json` or git.
+Secrets (Google client id/secret) stay in user-secrets, never in `appsettings.json` or git. The
+connection string is in `src/Parkiny.Api/appsettings.json` (SQL Server Express `MOHAMED\SQLEXPRESS`,
+Windows sign-in, no password); change the server name there for your own machine.
 
 ## Run
 
 ```powershell
 dotnet run --project src/Parkiny.Api      # serves API + Blazor client on the same origin
-dotnet test                               # unit + integration tests (needs Docker or PARKINY_TEST_SQL)
+dotnet test                               # unit + integration tests (database from tests/Parkiny.Tests/appsettings.json, or Docker if emptied)
 ```
 
 ## Validation scenarios

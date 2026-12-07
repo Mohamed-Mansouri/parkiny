@@ -25,7 +25,7 @@ EF Core 10 with SQL Server provider
 **Storage**: SQL Server, schema `core` (`CoreDbContext`, own migrations)
 
 **Testing**: xUnit, `Microsoft.AspNetCore.Mvc.Testing` (WebApplicationFactory), `Testcontainers.MsSql`
-(override with `PARKINY_TEST_SQL`), bUnit not required for this feature
+(or the SQL Server database in the test project's `appsettings.json`), bUnit not required for this feature
 
 **Target Platform**: Web – API on Windows/Linux server; client in current desktop and mobile browsers
 
