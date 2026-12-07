@@ -8,14 +8,22 @@
 
 **Input**: User description: "Parkiny shared core. A visitor signs in with their Google account. On first sign-in they choose a role: Driver or Parking Owner (Administrator can only be granted by an admin). Users manage their profile; a Driver manages their vehicles (licence plate, type). An Administrator lists users, changes a role, and suspends/reactivates an account. A suspended account can no longer do anything. App layout: side menu on desktop, drawer menu on mobile, navigation based on role."
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Can one person be both a Driver and a Parking Owner with the same Google account? → A: Yes. An
+  account can hold Driver, Parking Owner or both; the user picks one or both at first sign-in, can
+  add the other later, and the menu shows the sections of every role they hold.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Sign in with Google and choose a role (Priority: P1)
 
 A visitor opens Parkiny and signs in with their Google account. The first time they sign in, Parkiny
-asks them to choose how they will use the platform: as a **Driver** or as a **Parking Owner**. After
-choosing, they land on the home page for that role. On later visits they go straight to their home
-page. They can sign out at any time.
+asks them how they will use the platform: as a **Driver**, as a **Parking Owner**, or both. After
+choosing, they land on their home page. On later visits they go straight to their home page. They
+can sign out at any time.
 
 **Why this priority**: Every other feature in Parkiny needs a known user with a role. Without this,
 nothing else can be used.
@@ -26,17 +34,21 @@ page and menu appear; sign out and sign in again and check that the role questio
 **Acceptance Scenarios**:
 
 1. **Given** a visitor who has never used Parkiny, **When** they sign in with Google, **Then** they
-   are asked to choose Driver or Parking Owner before reaching any other page.
+   are asked to choose Driver, Parking Owner or both before reaching any other page.
 2. **Given** a new user on the role choice page, **When** they choose Driver, **Then** their account
    is created with the Driver role and they see the Driver home page.
-3. **Given** a new user on the role choice page, **Then** Administrator is not offered as a choice.
-4. **Given** a returning user, **When** they sign in, **Then** they go directly to their role's home
-   page without being asked for a role.
-5. **Given** a signed-in user, **When** they sign out, **Then** they return to the public landing
+3. **Given** a new user on the role choice page, **When** they choose both Driver and Parking Owner,
+   **Then** their account is created with both roles and their menu shows the sections of both.
+4. **Given** a new user on the role choice page, **When** they choose nothing, **Then** they cannot
+   continue until at least one role is selected.
+5. **Given** a new user on the role choice page, **Then** Administrator is not offered as a choice.
+6. **Given** a returning user, **When** they sign in, **Then** they go directly to their home page
+   without being asked for a role.
+7. **Given** a signed-in user, **When** they sign out, **Then** they return to the public landing
    page and protected pages are no longer reachable.
-6. **Given** a visitor who is not signed in, **When** they open any protected page, **Then** they are
+8. **Given** a visitor who is not signed in, **When** they open any protected page, **Then** they are
    asked to sign in first.
-7. **Given** a visitor who cancels or fails the Google sign-in, **When** they return to Parkiny,
+9. **Given** a visitor who cancels or fails the Google sign-in, **When** they return to Parkiny,
    **Then** they see a clear message and can try again; no account is created.
 
 ---
@@ -44,7 +56,7 @@ page and menu appear; sign out and sign in again and check that the role questio
 ### User Story 2 - Role-based app layout and navigation (Priority: P1)
 
 Once signed in, every user sees the same app frame: a side menu on desktop, and a drawer menu
-(opened from a menu button) on small screens. The menu only lists the sections their role can use.
+(opened from a menu button) on small screens. The menu only lists the sections their roles can use.
 
 **Why this priority**: The layout is the frame every module (M1–M4) plugs into; it must exist from
 the first release.
@@ -58,21 +70,24 @@ menu type and that each role sees only its own entries.
    permanent side menu.
 2. **Given** a signed-in user on a 360 px-wide screen, **Then** the menu is hidden behind a menu
    button and opens as a drawer; choosing an entry closes the drawer.
-3. **Given** a Driver, **Then** the menu shows Driver entries (e.g. Profile, My vehicles) and no
-   Parking Owner or Administrator entries.
-4. **Given** a Parking Owner, **Then** the menu shows Parking Owner entries and no Driver-only or
-   Administrator entries.
-5. **Given** an Administrator, **Then** the menu shows the Administrator entries (e.g. Users).
-6. **Given** any user, **When** they open a page their role is not allowed to use (e.g. by typing
-   its address), **Then** they see an "access denied" page and no data from that page is shown.
-7. **Given** any signed-in user, **Then** the layout shows their name and a sign-out action.
+3. **Given** a user who is only a Driver, **Then** the menu shows Driver entries (e.g. Profile, My
+   vehicles) and no Parking Owner or Administrator entries.
+4. **Given** a user who is only a Parking Owner, **Then** the menu shows Parking Owner entries and
+   no Driver-only or Administrator entries.
+5. **Given** a user who is both Driver and Parking Owner, **Then** the menu shows the entries of
+   both roles, grouped by role, and each entry appears once.
+6. **Given** an Administrator, **Then** the menu shows the Administrator entries (e.g. Users).
+7. **Given** any user, **When** they open a page none of their roles may use (e.g. by typing its
+   address), **Then** they see an "access denied" page and no data from that page is shown.
+8. **Given** any signed-in user, **Then** the layout shows their name and a sign-out action.
 
 ---
 
 ### User Story 3 - Manage my profile (Priority: P2)
 
 Any signed-in user can view and edit their profile: display name and phone number. Their email
-address and role are shown but cannot be changed here.
+address and roles are shown. A user who holds only one of Driver or Parking Owner can add the other
+role from their profile.
 
 **Why this priority**: Other modules (reservations, payments, complaints) need correct contact
 details, but sign-in and navigation work without it.
@@ -83,12 +98,15 @@ new values are kept and shown in the layout.
 **Acceptance Scenarios**:
 
 1. **Given** a signed-in user, **When** they open their profile, **Then** they see their display
-   name, email, phone number and role.
+   name, email, phone number and roles.
 2. **Given** a user editing their profile, **When** they save a valid display name and phone number,
    **Then** the changes are kept and a confirmation is shown.
 3. **Given** a user editing their profile, **When** they leave the display name empty or enter an
    invalid phone number, **Then** the form shows which field is wrong and nothing is saved.
-4. **Given** a user on their profile, **Then** email and role are read-only.
+4. **Given** a user on their profile, **Then** email is read-only and roles can't be removed there.
+5. **Given** a user who is only a Driver, **When** they choose "Also become a Parking Owner" and
+   confirm, **Then** they keep the Driver role, gain the Parking Owner role, and the Parking Owner
+   menu entries appear (and the same the other way round).
 
 ---
 
@@ -115,29 +133,30 @@ after reloading.
    the new values.
 5. **Given** a Driver, **When** they remove a vehicle and confirm, **Then** it no longer appears in
    their list.
-6. **Given** a Parking Owner or Administrator, **Then** the My vehicles section is not available.
+6. **Given** a user without the Driver role, **Then** the My vehicles section is not available.
 
 ---
 
 ### User Story 5 - Administrator manages users (Priority: P3)
 
-An Administrator sees the list of all users, can search it, change a user's role, and suspend or
+An Administrator sees the list of all users, can search it, change a user's roles, and suspend or
 reactivate an account. A suspended user can no longer do anything in Parkiny until reactivated.
 
 **Why this priority**: Needed to run the platform safely, but the first users can be served before
 it exists (the first Administrator is set up at installation).
 
-**Independent Test**: As an Administrator, find a user, change their role, suspend them and check
+**Independent Test**: As an Administrator, find a user, change their roles, suspend them and check
 that user can no longer use Parkiny; reactivate them and check access returns.
 
 **Acceptance Scenarios**:
 
 1. **Given** an Administrator, **When** they open Users, **Then** they see every user with name,
-   email, role, status (active/suspended) and sign-up date.
+   email, roles, status (active/suspended) and sign-up date.
 2. **Given** an Administrator, **When** they search by name or email, **Then** only matching users
    are listed.
-3. **Given** an Administrator, **When** they change a user's role to Driver, Parking Owner or
-   Administrator, **Then** the new role applies from that user's next action, including their menu.
+3. **Given** an Administrator, **When** they add or remove any of a user's roles (Driver, Parking
+   Owner, Administrator), **Then** the change applies from that user's next action, including their
+   menu; a user must keep at least one role.
 4. **Given** an Administrator, **When** they suspend an active user and confirm, **Then** that user's
    status becomes Suspended.
 5. **Given** a suspended user who is signed in, **When** they try any action or page, **Then** they
@@ -145,7 +164,7 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 6. **Given** a suspended user, **When** they sign in again with Google, **Then** they see the
    "your account is suspended" page and nothing else.
 7. **Given** a suspended user, **When** an Administrator reactivates them, **Then** they can use
-   Parkiny again with their previous role and data.
+   Parkiny again with their previous roles and data.
 8. **Given** an Administrator, **Then** they cannot suspend themselves or remove their own
    Administrator role.
 9. **Given** only one active Administrator exists, **Then** that account cannot be suspended or
@@ -157,8 +176,8 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   cannot reach other pages until a role is chosen.
 - A user's Google display name changes: Parkiny keeps the display name saved in the profile; the
   Google name is used only to pre-fill it at first sign-in.
-- A Driver's role is changed to Parking Owner: their vehicles are kept but hidden; they reappear if
-  the Driver role is given back.
+- A user loses the Driver role: their vehicles are kept but hidden; they reappear if the Driver role
+  is given back.
 - A user is suspended while they have the app open: their next action is blocked, without waiting
   for them to sign out.
 - Two Administrators edit the same user at the same time: the last saved change wins and the list
@@ -178,9 +197,10 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   is offered.
 - **FR-002**: System MUST create a Parkiny account the first time a Google account signs in,
   identified by that Google account, and pre-fill the display name and email from it.
-- **FR-003**: System MUST require a new user to choose Driver or Parking Owner before using any
-  other part of the app; Administrator MUST NOT be offered.
-- **FR-004**: Each user MUST have exactly one role: Driver, Parking Owner or Administrator.
+- **FR-003**: System MUST require a new user to choose Driver, Parking Owner or both before using
+  any other part of the app; Administrator MUST NOT be offered.
+- **FR-004**: Each user MUST hold one or more roles among Driver, Parking Owner and Administrator,
+  and never zero. A user's permissions and menu are the combination of all their roles.
 - **FR-005**: Roles MUST be stored and managed by Parkiny, not taken from Google.
 - **FR-006**: System MUST let a signed-in user sign out; after sign-out, protected pages and data
   MUST NOT be reachable.
@@ -191,7 +211,7 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 
 **Authorization and suspension**
 
-- **FR-009**: System MUST check the user's role and status on the server for every action and data
+- **FR-009**: System MUST check the user's roles and status on the server for every action and data
   request; hiding a menu entry alone is not enough.
 - **FR-010**: Role and status changes MUST take effect on the affected user's next request, without
   requiring them to sign out.
@@ -202,17 +222,19 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 
 - **FR-012**: The signed-in app MUST show a permanent side menu on desktop widths and a drawer menu
   opened from a menu button on small widths.
-- **FR-013**: The menu MUST list only the entries allowed for the user's role.
+- **FR-013**: The menu MUST list only the entries allowed for the user's roles, each entry once.
 - **FR-014**: All pages of this feature MUST remain usable down to a 360 px screen width.
-- **FR-015**: Opening a page not allowed for the user's role MUST show an "access denied" page.
+- **FR-015**: Opening a page that none of the user's roles allows MUST show an "access denied" page.
 - **FR-016**: The layout MUST show the user's display name and a sign-out action.
 
 **Profile**
 
-- **FR-017**: Users MUST be able to view their display name, email, phone number and role.
+- **FR-017**: Users MUST be able to view their display name, email, phone number and roles.
 - **FR-018**: Users MUST be able to edit their display name (required, 2–100 characters) and phone
   number (optional, international format).
-- **FR-019**: Email and role MUST be read-only on the profile page.
+- **FR-019**: Email MUST be read-only on the profile page. A user holding only one of Driver or
+  Parking Owner MUST be able to add the other one from their profile, after a confirmation. Users
+  MUST NOT be able to remove their own roles or give themselves Administrator.
 
 **Vehicles (Driver only)**
 
@@ -222,42 +244,44 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - **FR-022**: System MUST normalise licence plates (upper-case, spaces and dashes removed) and
   reject a plate already present in the same Driver's list.
 - **FR-023**: Removing a vehicle MUST ask for confirmation.
-- **FR-024**: Only Drivers MUST be able to see and manage vehicles, and only their own.
+- **FR-024**: Only users holding the Driver role MUST be able to see and manage vehicles, and only
+  their own.
 
 **Administration**
 
-- **FR-025**: Administrators MUST be able to list all users with name, email, role, status and
+- **FR-025**: Administrators MUST be able to list all users with name, email, roles, status and
   sign-up date, and search by name or email.
-- **FR-026**: Administrators MUST be able to change any user's role to Driver, Parking Owner or
-  Administrator.
+- **FR-026**: Administrators MUST be able to add or remove any of a user's roles (Driver, Parking
+  Owner, Administrator), as long as the user keeps at least one role.
 - **FR-027**: Administrators MUST be able to suspend and reactivate accounts, with a confirmation
   step for suspension.
 - **FR-028**: Administrators MUST NOT be able to suspend themselves or remove their own
   Administrator role.
 - **FR-029**: System MUST always keep at least one active Administrator; an action that would leave
   none MUST be refused with an explanation.
-- **FR-030**: System MUST record every role change, suspension and reactivation with who did it,
-  to whom, and when.
+- **FR-030**: System MUST record every role change (including a user adding a role to themselves),
+  suspension and reactivation with who did it, to whom, and when.
 - **FR-031**: The first Administrator MUST be set up at installation time, without using the app's
   user interface.
 
 ### Key Entities
 
 - **User**: a person using Parkiny. Linked to one Google account. Has display name, email, optional
-  phone number, one role, a status (Active or Suspended) and a sign-up date.
-- **Role**: Driver, Parking Owner or Administrator. Decides which menu entries and actions are
-  allowed.
+  phone number, one or more roles, a status (Active or Suspended) and a sign-up date.
+- **Role**: Driver, Parking Owner or Administrator. A user can hold several; together they decide
+  which menu entries and actions are allowed.
 - **Vehicle**: belongs to one Driver. Has a normalised licence plate and a type (Car, Motorcycle,
   Van).
 - **Account action log entry**: records a role change, suspension or reactivation: the
-  Administrator who did it, the affected user, the old and new value, and the date and time.
+  person who did it (an Administrator, or the user adding a role to themselves), the affected user,
+  the old and new value, and the date and time.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: A new user can go from the landing page to their role's home page, including choosing
-  a role, in under 1 minute.
+- **SC-001**: A new user can go from the landing page to their home page, including choosing their
+  roles, in under 1 minute.
 - **SC-002**: A returning user reaches their home page in under 15 seconds after choosing to sign in.
 - **SC-003**: A Driver can add a vehicle in under 30 seconds.
 - **SC-004**: 100% of pages and actions restricted to a role are refused to other roles when tested
@@ -270,9 +294,6 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 
 ## Assumptions
 
-- A user has a single role at a time; someone who wants to be both Driver and Parking Owner is out of
-  scope for this version and would need an Administrator to switch their role.
-- Users cannot change their own role after the first choice; only Administrators can.
 - The first Administrator is configured at installation (e.g. by listing their Google email in the
   server settings); later Administrators are promoted from the Users page.
 - Vehicle types are limited to Car, Motorcycle and Van for now; the list can grow later.
