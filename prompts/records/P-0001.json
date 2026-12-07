@@ -1,0 +1,17 @@
+{
+  "id": "P-0001",
+  "timestamp": "2026-12-07T14:27:01",
+  "branch": "main",
+  "author": "Oumayma",
+  "raw_prompt": "/speckit.constitution\nProject: Parkiny, a smart parking management web platform (university project, team of 4).\nStack: Blazor WebAssembly (client) + ASP.NET Core .NET 10 (API, hosts the client, same origin), EF Core, SQL Server.\nAuthentication: Google only, using the BFF pattern (secure server-side cookie, no tokens stored in the browser). Roles (Driver, Parking Owner, Administrator) are managed in our own database.\nUI: desktop-first (main view), responsive down to 360 px is mandatory; no mobile app. The Parking Builder is desktop/tablet only.\nArchitecture: a shared core + 4 modules, each owning its data (no module writes to another module's tables; communication through services/APIs):\n- M1 Parking Builder (parkings, levels, zones, spaces, geometry)\n- M2 Reservations (search, map, booking, QR check-in)\n- M3 Payment & Pricing\n- M4 Reviews & Complaints\nAI: each module has at least one AI feature; AI suggests, a human validates; every AI feature has a non-AI fallback.\nQuality: unit tests for business logic, integration tests for every endpoint. UI language: English.",
+  "sent_prompt": "/speckit.constitution\nProject: Parkiny, a smart parking management web platform (university project, team of 4).\nStack: Blazor WebAssembly (client) + ASP.NET Core .NET 10 (API, hosts the client, same origin), EF Core, SQL Server.\nAuthentication: Google only, using the BFF pattern (secure server-side cookie, no tokens stored in the browser). Roles (Driver, Parking Owner, Administrator) are managed in our own database.\nUI: desktop-first (main view), responsive down to 360 px is mandatory; no mobile app. The Parking Builder is desktop/tablet only.\nArchitecture: a shared core + 4 modules, each owning its data (no module writes to another module's tables; communication through services/APIs):\n- M1 Parking Builder (parkings, levels, zones, spaces, geometry)\n- M2 Reservations (search, map, booking, QR check-in)\n- M3 Payment & Pricing\n- M4 Reviews & Complaints\nAI: each module has at least one AI feature; AI suggests, a human validates; every AI feature has a non-AI fallback.\nQuality: unit tests for business logic, integration tests for every endpoint. UI language: English.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": ".specify/memory/constitution.md",
+      "added": [[1, 3], [7, 47], [49, 53], [55, 55], [57, 57], [59, 61], [63, 63], [65, 70], [72, 72], [74, 79], [83, 88], [90, 90]],
+      "deleted_lines": 35
+    }
+  ],
+  "completed": "2026-12-07T14:27:41"
+}
