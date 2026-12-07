@@ -1,0 +1,22 @@
+{
+  "id": "P-0007",
+  "timestamp": "2026-12-07T15:09:05",
+  "branch": "main",
+  "author": "Mohamed",
+  "raw_prompt": "/speckit-tasks",
+  "sent_prompt": "/speckit-tasks",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          1,
+          290
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-07T15:11:16"
+}

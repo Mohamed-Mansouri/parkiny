@@ -1,0 +1,290 @@
+---
+
+description: "Task list for the Parkiny shared core (accounts, roles, layout)"
+---
+
+# Tasks: Shared Core – Accounts, Roles and App Layout
+
+**Input**: Design documents from `/specs/001-shared-core/`
+
+**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md),
+[data-model.md](data-model.md), [contracts/api.md](contracts/api.md),
+[contracts/navigation.md](contracts/navigation.md), [quickstart.md](quickstart.md)
+
+**Tests**: Included. Constitution principle V requires unit tests for business logic and an
+integration test for every endpoint, including its authorization rules.
+
+**Organization**: Tasks are grouped by user story so each story can be built and tested on its own.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on unfinished tasks)
+- **[Story]**: User story from spec.md (US1–US5)
+- Paths follow plan.md: `src/Parkiny.Api`, `src/Parkiny.Client`, `src/Parkiny.Shared`, `tests/Parkiny.Tests`
+- `R1`–`R11` refer to decisions in research.md
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Create the solution and projects described in plan.md
+
+- [ ] T001 Create `Parkiny.sln` at repo root with projects `src/Parkiny.Api` (ASP.NET Core, net10.0), `src/Parkiny.Client` (Blazor WebAssembly standalone, net10.0), `src/Parkiny.Shared` (class library), `tests/Parkiny.Tests` (xUnit); references Api→Client, Api→Shared, Client→Shared, Tests→Api, Tests→Shared
+- [ ] T002 Add packages to `src/Parkiny.Api/Parkiny.Api.csproj`: `Microsoft.AspNetCore.Authentication.OpenIdConnect`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design`, `Microsoft.AspNetCore.Components.WebAssembly.Server`
+- [ ] T003 [P] Add packages to `tests/Parkiny.Tests/Parkiny.Tests.csproj`: `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.MsSql`
+- [ ] T004 [P] Create module folders (with `.gitkeep`) `Core`, `ParkingBuilder`, `Reservations`, `Payments`, `Reviews` under `src/Parkiny.Api/Modules/` and `src/Parkiny.Client/Modules/`
+- [ ] T005 [P] Add `Directory.Build.props` (net10.0, nullable enabled, implicit usings, warnings as errors for nullable) and `.editorconfig` at repo root
+- [ ] T006 [P] Extend `.gitignore` at repo root with .NET entries (`bin/`, `obj/`, `*.user`, `.vs/`, `TestResults/`)
+- [ ] T007 Make the API host the client in `src/Parkiny.Api/Program.cs`: `UseBlazorFrameworkFiles`, `UseStaticFiles`, `MapFallbackToFile("index.html")`, `AddProblemDetails`; check `dotnet run --project src/Parkiny.Api` serves the client
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: Data, authentication pipeline and test infrastructure every story needs
+
+**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+
+### Shared contracts
+
+- [ ] T008 [P] Create enums `Role`, `UserStatus`, `VehicleType` in `src/Parkiny.Shared/Core/Enums.cs` (values from data-model.md `UserRole.Role`, `User.Status`, `Vehicle.Type`), serialized as strings
+- [ ] T009 [P] Create `SessionInfo` and `SessionState` in `src/Parkiny.Shared/Core/SessionInfo.cs` per contracts/api.md
+- [ ] T010 [P] Create problem type constants (`validation`, `forbidden`, `not_found`, `account_suspended`, `already_onboarded`, `duplicate_plate`, `self_action_forbidden`, `last_admin`) in `src/Parkiny.Shared/Core/ProblemTypes.cs`
+
+### Data (schema `core`, R7)
+
+- [ ] T011 [P] Create `User` entity in `src/Parkiny.Api/Modules/Core/Data/User.cs` with data-model.md `User.Id`, `User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Phone`, `User.Status`, `User.CreatedAt`, `User.UpdatedAt` and navigation to roles
+- [ ] T012 [P] Create `UserRole` entity in `src/Parkiny.Api/Modules/Core/Data/UserRole.cs` with data-model.md `UserRole.UserId`, `UserRole.Role`, `UserRole.GrantedAt`
+- [ ] T013 [P] Create `AccountAction` entity in `src/Parkiny.Api/Modules/Core/Data/AccountAction.cs` with data-model.md `AccountAction.Id`, `AccountAction.ActorUserId`, `AccountAction.TargetUserId`, `AccountAction.Action`, `AccountAction.Detail`, `AccountAction.At`
+- [ ] T014 Create `CoreDbContext` in `src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs`: default schema `core`, column lengths and required flags from data-model.md (`User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Phone`, `AccountAction.Detail`), enums stored as strings, unique index on `User.GoogleSubject`, indexes on `User.Email` and `User.DisplayName`, composite key (`UserRole.UserId`, `UserRole.Role`)
+- [ ] T015 Add initial migration `InitialCore` in `src/Parkiny.Api/Modules/Core/Data/Migrations/` (depends on T014)
+
+### Authentication and authorization pipeline (R1–R5)
+
+- [ ] T016 Configure cookie + Google OpenID Connect in `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs`: cookie `__Host-parkiny` (HttpOnly, Secure, SameSite=Lax, 8 h sliding), OIDC code flow + PKCE, `SaveTokens = false`, scopes `openid email profile`, settings from `Authentication:Google` (R1); API paths return 401/403 instead of redirecting
+- [ ] T017 Create `CoreClaimsTransformation` in `src/Parkiny.Api/Modules/Core/Auth/CoreClaimsTransformation.cs`: read the Parkiny user id claim, load the user's `User.Status` and roles from `CoreDbContext` on every request, add role and status claims (R4)
+- [ ] T018 Define policies `Driver`, `ParkingOwner`, `Administrator` and a fallback policy (authenticated, onboarded, active) in `src/Parkiny.Api/Modules/Core/Auth/Policies.cs` (R5)
+- [ ] T019 Create `SuspensionMiddleware` in `src/Parkiny.Api/Modules/Core/Auth/SuspensionMiddleware.cs`: suspended user → 403 problem `account_suspended`, except `GET /bff/user` and `POST /bff/logout` (R4, FR-011)
+- [ ] T020 [P] Create `CsrfHeaderMiddleware` in `src/Parkiny.Api/Bff/CsrfHeaderMiddleware.cs`: `/api/*` and `POST /bff/logout` without `X-CSRF: 1` → 403 (R2)
+- [ ] T021 [P] Create `ICurrentUser` and its implementation in `src/Parkiny.Api/Modules/Core/Auth/CurrentUser.cs` (user id, roles, onboarding state from claims)
+- [ ] T022 [P] Create `ICoreUserService` with `GetAsync(userId)` in `src/Parkiny.Api/Modules/Core/Users/CoreUserService.cs` for other modules (contracts/api.md "Services for other modules")
+- [ ] T023 Create `CoreModule.AddCore()` / `MapCoreEndpoints()` in `src/Parkiny.Api/Modules/Core/CoreModule.cs` and wire it in `src/Parkiny.Api/Program.cs`: `CoreDbContext` on `ConnectionStrings:Parkiny`, auth (T016–T018), middleware order (auth → CSRF → suspension → endpoints); add `public partial class Program` for tests
+
+### Client plumbing
+
+- [ ] T024 [P] Create `CsrfHeaderHandler` in `src/Parkiny.Client/Auth/CsrfHeaderHandler.cs` and register the `HttpClient` with it in `src/Parkiny.Client/Program.cs`
+- [ ] T025 [P] Create `BffAuthenticationStateProvider` in `src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs`: calls `GET /bff/user`, exposes `SessionInfo`, maps roles to claims, `RefreshAsync()` after role changes
+- [ ] T026 [P] Create `ApiErrorHandler` in `src/Parkiny.Client/Auth/ApiErrorHandler.cs`: 401 → `/bff/login?returnUrl=…`, 403 `account_suspended` → `/suspended`, other problems → readable message
+
+### Test infrastructure (R11)
+
+- [ ] T027 Create `SqlServerFixture` in `tests/Parkiny.Tests/Integration/SqlServerFixture.cs`: Testcontainers SQL Server, or `PARKINY_TEST_SQL` when set; applies migrations once
+- [ ] T028 Create `ParkinyApiFactory` and `TestAuthHandler` in `tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs` and `tests/Parkiny.Tests/Integration/TestAuthHandler.cs`: fake signed-in user or onboarding session from test headers, helpers to seed users with roles/status and to create clients that send `X-CSRF: 1`
+- [ ] T029 Write pipeline tests in `tests/Parkiny.Tests/Integration/Core/PipelineTests.cs`: anonymous `/api/*` → 401, missing CSRF header → 403, suspended user → 403 `account_suspended`, role change in DB visible on next request
+
+**Checkpoint**: Foundation ready – user stories can start in parallel
+
+---
+
+## Phase 3: User Story 1 – Sign in with Google and choose a role (Priority: P1) 🎯 MVP
+
+**Goal**: Visitors sign in with Google; new users choose Driver, Parking Owner or both; returning users go straight to their home page; sign-out works.
+
+**Independent Test**: quickstart.md scenarios 1–4 and 10; tests T030–T032 pass.
+
+### Tests for User Story 1
+
+- [ ] T030 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/BffEndpointsTests.cs`: `GET /bff/user` for anonymous, onboarding, signed-in and suspended sessions; `/bff/login` challenges and rejects non-local `returnUrl`; `POST /bff/logout` → 204
+- [ ] T031 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs`: Driver, ParkingOwner, both → 201 with roles saved and `AccountAction` rows; `Administrator` or empty list → 400; already onboarded → 409; non-onboarding session → 403
+- [ ] T032 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/Core/OnboardingRequestTests.cs` for the onboarding validator
+
+### Implementation for User Story 1
+
+- [ ] T033 [P] [US1] Create `OnboardingRequest` and its validator in `src/Parkiny.Shared/Core/Onboarding.cs`: 1–2 distinct values of data-model.md `UserRole.Role`, narrowed to `Driver` and `ParkingOwner` (FR-003)
+- [ ] T034 [US1] Handle Google sign-in in `src/Parkiny.Api/Modules/Core/Auth/GoogleSignInEvents.cs` (R3): known `User.GoogleSubject` → add user id claim and refresh `User.Email`; unknown with email in `Parkiny:BootstrapAdmins` → create `User` with `Administrator` role, `User.DisplayName` from Google (data-model.md); unknown otherwise → onboarding claims (sub, email, name); `OnRemoteFailure` → redirect to `/?error=signin`
+- [ ] T035 [US1] Create BFF endpoints `GET /bff/login`, `POST /bff/logout`, `GET /bff/user` in `src/Parkiny.Api/Bff/BffEndpoints.cs` per contracts/api.md
+- [ ] T036 [US1] Create `POST /api/core/onboarding` in `src/Parkiny.Api/Modules/Core/Users/OnboardingEndpoints.cs`: create `User` (data-model.md `User.GoogleSubject`, `User.Email`, `User.DisplayName`, `User.Status` = Active) with chosen roles, log `RoleAdded` actions with the user as actor, re-issue the cookie with the user id, return `SessionInfo`
+- [ ] T037 [P] [US1] Create landing page `src/Parkiny.Client/Modules/Core/Pages/Landing.razor` (`/`): "Sign in with Google" button, sign-in error message when `?error=signin`, signed-in users sent to `/home`
+- [ ] T038 [P] [US1] Create role choice page `src/Parkiny.Client/Modules/Core/Pages/Welcome.razor` (`/welcome`): Driver / Parking Owner checkboxes, at least one required, no Administrator option, refreshes auth state then goes to `/home`
+- [ ] T039 [P] [US1] Create home page `src/Parkiny.Client/Modules/Core/Pages/Home.razor` (`/home`) with shortcuts for the user's roles
+- [ ] T040 [US1] Add route guards in `src/Parkiny.Client/Routes.razor` and `src/Parkiny.Client/Auth/RedirectToLogin.razor`: protected route while anonymous → `/bff/login?returnUrl=…`; onboarding session → `/welcome` (contracts/navigation.md rules)
+
+**Checkpoint**: Sign-in, role choice and sign-out work end to end
+
+---
+
+## Phase 4: User Story 2 – Role-based app layout and navigation (Priority: P1)
+
+**Goal**: Side menu on desktop, drawer on small screens; menu built from the user's roles; access-denied and suspended pages.
+
+**Independent Test**: quickstart.md scenarios 5–6; test T041 passes; every role set shows the menu in contracts/navigation.md.
+
+### Tests for User Story 2
+
+- [ ] T041 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/Core/NavigationTests.cs`: for each role set (Driver, ParkingOwner, both, Administrator, Administrator + Driver) the menu has the expected groups and entries, in order, each once
+
+### Implementation for User Story 2
+
+- [ ] T042 [P] [US2] Create `NavItem` list and `Navigation.BuildMenu(roles)` in `src/Parkiny.Shared/Core/Navigation.cs` per contracts/navigation.md (kept in Shared so it is unit-testable)
+- [ ] T043 [US2] Create `src/Parkiny.Client/Layout/MainLayout.razor` and `MainLayout.razor.css`: permanent side menu at ≥ 1024 px; below, top bar with menu button and drawer; display name and "Sign out" (posts to `/bff/logout`)
+- [ ] T044 [US2] Create `src/Parkiny.Client/Layout/NavMenu.razor` using `Navigation.BuildMenu`, closing the drawer when an entry is chosen
+- [ ] T045 [P] [US2] Create `src/Parkiny.Client/Modules/Core/Pages/Denied.razor` (`/denied`) and make `Routes.razor` show it for routes none of the user's roles allow
+- [ ] T046 [P] [US2] Create `src/Parkiny.Client/Modules/Core/Pages/Suspended.razor` (`/suspended`) with sign-out; `Routes.razor` sends suspended sessions there
+- [ ] T047 [P] [US2] Create Parking Owner placeholder `src/Parkiny.Client/Modules/Core/Pages/OwnerHome.razor` (`/owner`, ParkingOwner only)
+- [ ] T048 [US2] Base responsive styles in `src/Parkiny.Client/wwwroot/css/app.css`: no horizontal scroll at 360 px, readable forms and tables on small screens
+
+**Checkpoint**: US1 + US2 give a usable signed-in shell for every role
+
+---
+
+## Phase 5: User Story 3 – Manage my profile (Priority: P2)
+
+**Goal**: Users edit name and phone, see email and roles, and can add the other non-admin role.
+
+**Independent Test**: quickstart.md scenarios 7–8; tests T049–T050 pass.
+
+### Tests for User Story 3
+
+- [ ] T049 [P] [US3] Unit tests in `tests/Parkiny.Tests/Unit/Core/ProfileValidationTests.cs` for the rules of data-model.md `User.DisplayName` and `User.Phone`, including space removal in phone input
+- [ ] T050 [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Core/ProfileEndpointsTests.cs`: `GET`/`PUT /api/core/me` (valid, invalid → 400), `POST /api/core/me/roles` (add Driver/ParkingOwner → 200 + `AccountAction`; Administrator or already held → 400)
+
+### Implementation for User Story 3
+
+- [ ] T051 [P] [US3] Create `Profile`, `UpdateProfileRequest`, `AddRoleRequest` and validators in `src/Parkiny.Shared/Core/Profile.cs` (data-model.md `User.DisplayName`, `User.Phone`; `AddRoleRequest` narrowed to `Driver`/`ParkingOwner`)
+- [ ] T052 [US3] Create profile service and endpoints `GET/PUT /api/core/me`, `POST /api/core/me/roles` in `src/Parkiny.Api/Modules/Core/Users/ProfileEndpoints.cs`: update `User.UpdatedAt`, log `RoleAdded` with the user as actor
+- [ ] T053 [US3] Create `src/Parkiny.Client/Modules/Core/Pages/Profile.razor` (`/profile`): edit form with field errors, read-only email and roles, "Also become a Parking Owner/Driver" with confirmation, then refresh auth state so the menu updates
+
+**Checkpoint**: Profile works for every role
+
+---
+
+## Phase 6: User Story 4 – Driver manages vehicles (Priority: P2)
+
+**Goal**: Drivers add, edit and remove vehicles with normalised, per-driver-unique plates.
+
+**Independent Test**: quickstart.md scenario 9; tests T054–T055 pass.
+
+### Tests for User Story 4
+
+- [ ] T054 [P] [US4] Unit tests in `tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs`: upper-casing, space/dash removal, length and character rules of data-model.md `Vehicle.Plate`
+- [ ] T055 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs`: create/list/update/delete, duplicate plate → 409 `duplicate_plate`, same plate for two Drivers allowed, another user's vehicle → 404, user without Driver role → 403
+
+### Implementation for User Story 4
+
+- [ ] T056 [P] [US4] Create `VehicleDto`, `SaveVehicleRequest`, `PlateNormalizer` and validator in `src/Parkiny.Shared/Core/Vehicles.cs` (data-model.md `Vehicle.Plate`, `Vehicle.Type`)
+- [ ] T057 [P] [US4] Create `Vehicle` entity in `src/Parkiny.Api/Modules/Core/Data/Vehicle.cs` with data-model.md `Vehicle.Id`, `Vehicle.UserId`, `Vehicle.Plate`, `Vehicle.Type`, `Vehicle.CreatedAt`
+- [ ] T058 [US4] Map `Vehicle` in `src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs` (length of `Vehicle.Plate`, enum as string, unique index (`Vehicle.UserId`, `Vehicle.Plate`)) and add migration `AddVehicles` in `src/Parkiny.Api/Modules/Core/Data/Migrations/`
+- [ ] T059 [US4] Create `IVehicleService` + implementation and endpoints `GET/POST/PUT/DELETE /api/core/me/vehicles` in `src/Parkiny.Api/Modules/Core/Vehicles/VehicleService.cs` and `src/Parkiny.Api/Modules/Core/Vehicles/VehicleEndpoints.cs` (policy `Driver`; unique-index violation → `duplicate_plate`; `GetForDriverAsync` for other modules)
+- [ ] T060 [US4] Create `src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor` (`/vehicles`, Driver): list with empty state, add/edit form, remove with confirmation
+
+**Checkpoint**: Drivers can manage vehicles; M2 can use `IVehicleService`
+
+---
+
+## Phase 7: User Story 5 – Administrator manages users (Priority: P3)
+
+**Goal**: Administrators list and search users, change roles, suspend and reactivate, with self and last-admin protection and an action log.
+
+**Independent Test**: quickstart.md scenarios 10–13; tests T061–T062 pass.
+
+### Tests for User Story 5
+
+- [ ] T061 [P] [US5] Unit tests in `tests/Parkiny.Tests/Unit/Core/AdminRulesTests.cs`: at least one role, no self-suspension, no self-removal of Administrator, last active Administrator protected
+- [ ] T062 [P] [US5] Integration tests in `tests/Parkiny.Tests/Integration/Core/AdminEndpointsTests.cs`: list with search and paging; set roles; suspend/reactivate; `self_action_forbidden`; `last_admin` (including two admins demoting each other); non-admin → 403; `AccountAction` rows written; suspended user blocked on next request (SC-005); new roles visible on next request
+
+### Implementation for User Story 5
+
+- [ ] T063 [P] [US5] Create `UserSummary`, `Page<T>`, `SetRolesRequest` (≥ 1 value of data-model.md `UserRole.Role`) in `src/Parkiny.Shared/Core/Admin.cs`
+- [ ] T064 [P] [US5] Create pure rule checks in `src/Parkiny.Api/Modules/Core/Users/AdminRules.cs` (R6)
+- [ ] T065 [US5] Create `AdminUserService` in `src/Parkiny.Api/Modules/Core/Users/AdminUserService.cs`: search on `User.DisplayName`/`User.Email`, 25 per page; role and `User.Status` changes in a serializable transaction counting active Administrators (R6, data-model.md state transitions); writes `AccountAction.Action` and `AccountAction.Detail`
+- [ ] T066 [US5] Create endpoints `GET /api/core/admin/users`, `PUT …/{id}/roles`, `POST …/{id}/suspend`, `POST …/{id}/reactivate` in `src/Parkiny.Api/Modules/Core/Users/AdminEndpoints.cs` (policy `Administrator`)
+- [ ] T067 [US5] Create `src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor` (`/admin/users`): search, paging, role editor, suspend with confirmation, reactivate, error messages for refused actions
+
+**Checkpoint**: All five stories work independently
+
+---
+
+## Phase 8: Polish & Cross-Cutting Concerns
+
+- [ ] T068 [P] Authorization matrix test in `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs`: every endpoint of contracts/api.md × anonymous, onboarding, each role, suspended (SC-004)
+- [ ] T069 [P] Write `README.md` at repo root: what Parkiny is, project layout, link to `specs/001-shared-core/quickstart.md`
+- [ ] T070 Security pass on `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs` and `src/Parkiny.Client/`: `SaveTokens = false`, cookie flags, no token or session data in browser storage, `returnUrl` local only, secrets only in user-secrets
+- [ ] T071 Check every page at 360, 768, 1024 and 1440 px and fix `src/Parkiny.Client/wwwroot/css/app.css` (SC-006)
+- [ ] T072 Run quickstart.md scenarios 1–13 and record results in `specs/001-shared-core/validation.md`
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: none
+- **Foundational (Phase 2)**: after Setup – blocks all stories
+- **US1–US5 (Phases 3–7)**: after Foundational
+- **Polish (Phase 8)**: after the stories you want to ship
+
+### User Story Dependencies
+
+- **US1 (P1)**: none besides Foundational
+- **US2 (P1)**: none besides Foundational; the full UI flow needs US1's pages to sign in
+- **US3 (P2)**: none besides Foundational (tests seed users directly)
+- **US4 (P2)**: none besides Foundational
+- **US5 (P3)**: none besides Foundational
+- Manual checks in quickstart.md need US1 (sign-in) and US2 (layout) first
+
+### Within Each User Story
+
+- Tests first, and they must fail before implementation
+- Shared DTOs/validators and entities → services → endpoints → pages
+
+### Parallel Opportunities
+
+- Setup: T003–T006
+- Foundational: T008–T013 together; T020–T022 together; T024–T026 together
+- After Foundational, one team member per story: e.g. US1+US2, US3, US4, US5
+- Inside each story, all tasks marked [P]
+
+---
+
+## Parallel Example: User Story 4
+
+```text
+Task: "T054 Unit tests for plate normalisation in tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs"
+Task: "T055 Integration tests for vehicle endpoints in tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs"
+Task: "T056 Vehicle DTOs and PlateNormalizer in src/Parkiny.Shared/Core/Vehicles.cs"
+Task: "T057 Vehicle entity in src/Parkiny.Api/Modules/Core/Data/Vehicle.cs"
+```
+
+---
+
+## Implementation Strategy
+
+### MVP First (US1 + US2)
+
+1. Phase 1 Setup → Phase 2 Foundational
+2. Phase 3 (US1) and Phase 4 (US2): sign in, choose roles, see the right menu
+3. **Stop and validate**: quickstart.md scenarios 1–6
+4. Demo
+
+### Incremental Delivery
+
+1. MVP (US1 + US2)
+2. + US3 profile → validate scenarios 7–8
+3. + US4 vehicles → validate scenario 9
+4. + US5 administration → validate scenarios 10–13
+5. Polish
+
+### Team of 4
+
+1. Everyone: Setup + Foundational (split T008–T029)
+2. Then: A = US1, B = US2, C = US3 + US4, D = US5
+3. Merge each story when its tests pass (merge commits, no squash – see PROMPT-TRACKING.md)
+
+---
+
+## Notes
+
+- [P] = different files, no dependency on unfinished tasks
+- Constraint details live in data-model.md; tasks cite `Entity.field` instead of copying them
+- Commit after each task or logical group
+- Stop at any checkpoint to validate a story on its own
