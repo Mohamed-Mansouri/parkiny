@@ -1,0 +1,11 @@
+{
+  "id": "P-0014",
+  "timestamp": "2026-12-08T09:17:50",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Switch to branch 001-shared-core and merge main into it (regular merge commit, no rebase, no squash), so it has the Jira commands and CLAUDE.md changes. If there are conflicts, stop and show them to me instead of resolving them. Then show me git log --oneline -5.",
+  "sent_prompt": "Switch to branch 001-shared-core and merge main into it (regular merge commit, no rebase, no squash), so it has the Jira commands and CLAUDE.md changes. If there are conflicts, stop and show them to me instead of resolving them. Then show me git log --oneline -5.",
+  "enhanced": false,
+  "changes": [],
+  "completed": "2026-12-08T09:18:00"
+}
