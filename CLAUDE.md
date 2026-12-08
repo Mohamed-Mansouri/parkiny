@@ -67,3 +67,7 @@ reached through the Atlassian MCP server in `.mcp.json`.
   Scope changes go into the spec files first, then `/jira-push`.
 - During implementation use `/jira-next` (one ticket = one prompt = one commit) instead of `/speckit-implement`.
 - Never move a ticket to Done: a human does that after review.
+
+## Code rules
+
+- Access checks use authorization policies, never `ICurrentUser.IsInRole` (it ignores suspension).
