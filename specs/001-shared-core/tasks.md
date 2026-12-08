@@ -86,6 +86,19 @@ integration test for every endpoint, including its authorization rules.
 
 ---
 
+## Review fixes (after Foundational review)
+
+**Purpose**: Fixes from the review of T001–T029 (P-0017). Done before Phase 3.
+
+- [ ] T073 [PARK-97] Refuse to start without `Authentication:Google:ClientId`/`ClientSecret` outside the Development and Testing environments in `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs` (clear startup error naming the settings); remove the unused `AuthSetup.IsGoogleConfigured`
+- [ ] T074 [PARK-98] Generic connection strings: `(localdb)\MSSQLLocalDB` default in `src/Parkiny.Api/appsettings.json`, each developer overrides `ConnectionStrings:Parkiny` with user-secrets; remove the machine-specific value from `tests/Parkiny.Tests/appsettings.json` and make `tests/Parkiny.Tests/Integration/SqlServerFixture.cs` use Testcontainers when no reachable local SQL Server is configured; document the overrides in quickstart.md
+- [ ] T075 [PARK-99] Unknown `/bff/*` routes return a 404 problem `not_found` in `src/Parkiny.Api/Program.cs` (like the `/api` fallback); `src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs` handles non-JSON or malformed `/bff/user` replies (keeps the last known session); integration test for `GET /bff/does-not-exist` → 404
+- [ ] T076 [PARK-100] Real-cookie tests in `tests/Parkiny.Tests/Integration/Core/CookieTests.cs` (without `TestAuthHandler`): anonymous `/api/*` → 401 with no redirect, challenged page → redirect to `/bff/login?returnUrl=…`, missing role → 403 with no redirect, cookie `__Host-parkiny` with `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`
+
+**Checkpoint**: review fixes done – Phase 3 can start
+
+---
+
 ## Phase 3: User Story 1 – Sign in with Google and choose a role (Priority: P1) 🎯 MVP
 
 **Goal**: Visitors sign in with Google; new users choose Driver, Parking Owner or both; returning users go straight to their home page; sign-out works.
@@ -220,6 +233,9 @@ integration test for every endpoint, including its authorization rules.
 
 - **Setup (Phase 1)**: none
 - **Foundational (Phase 2)**: after Setup – blocks all stories
+- **Review fixes (T073–T076)**: after Foundational; done before Phase 3
+  - T035 is blocked by T075 (`/bff/*` 404 fallback and client handling of `/bff/user` replies)
+  - T076 relates to T030 (both test the BFF/cookie flow; the cookie check can reuse T030/T035's sign-in once it exists)
 - **US1–US5 (Phases 3–7)**: after Foundational
 - **Polish (Phase 8)**: after the stories you want to ship
 
