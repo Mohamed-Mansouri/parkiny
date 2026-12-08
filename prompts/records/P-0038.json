@@ -1,0 +1,19 @@
+{
+  "id": "P-0038",
+  "timestamp": "2026-12-08T17:22:12",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "/jira-next",
+  "sent_prompt": "/jira-next",
+  "enhanced": false,
+  "changes": [
+    {"file": "specs/001-shared-core/tasks.md", "added": [[117, 117]], "deleted_lines": 1},
+    {"file": "src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs", "added": [[68, 68], [71, 71]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Modules/Core/Auth/GoogleSignInEvents.cs", "added": [[1, 75]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Modules/Core/Auth/SignInHandler.cs", "added": [[2, 4], [8, 9], [53, 197]], "deleted_lines": 2},
+    {"file": "src/Parkiny.Api/Modules/Core/CoreModule.cs", "added": [[30, 30]], "deleted_lines": 0},
+    {"file": "tests/Parkiny.Tests/Integration/Core/SignInHandlerTests.cs", "added": [[15, 15], [39, 39], [53, 53], [68, 68], [88, 88], [105, 131], [147, 147]], "deleted_lines": 8},
+    {"file": "tests/Parkiny.Tests/Unit/Core/GoogleSignInEventsTests.cs", "added": [[1, 48]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-08T17:24:30"
+}

@@ -12,12 +12,11 @@ namespace Parkiny.Tests.Integration.Core;
 /// <summary>
 /// Sign-in rules (tasks.md T030, research.md R3), called on <see cref="ISignInHandler"/> directly with
 /// a fake Google identity because the test auth handler bypasses Google (contracts/api.md
-/// "Sign-in handling"). Written before T034; skipped until it exists.
+/// "Sign-in handling"). Written before T034 (PARK-58); its skips were removed when T034 was done.
 /// </summary>
 [Collection(SqlServerCollection.Name)]
 public sealed class SignInHandlerTests : IDisposable
 {
-    private const string WaitsForT034 = "Waits for T034 (PARK-58)";
     private const string BootstrapAdminEmail = "boss@example.com";
 
     private readonly SqlServerFixture _sql;
@@ -37,7 +36,7 @@ public sealed class SignInHandlerTests : IDisposable
         _api.Dispose();
     }
 
-    [Fact(Skip = WaitsForT034)]
+    [Fact]
     public async Task Known_google_subject_signs_in_with_user_id_claim()
     {
         var userId = await _api.SeedUserAsync([Role.Driver]);
@@ -51,7 +50,7 @@ public sealed class SignInHandlerTests : IDisposable
         Assert.Null(result.RedirectPath);
     }
 
-    [Fact(Skip = WaitsForT034)]
+    [Fact]
     public async Task Unknown_google_subject_starts_onboarding_and_creates_nothing()
     {
         var result = await SignInAsync(new GoogleIdentity("google-new-signin-1", "new@example.com", true, "New User"));
@@ -66,7 +65,7 @@ public sealed class SignInHandlerTests : IDisposable
         Assert.Equal(0, await CountUsersAsync("google-new-signin-1"));
     }
 
-    [Fact(Skip = WaitsForT034)]
+    [Fact]
     public async Task Failed_or_cancelled_google_sign_in_redirects_to_error_and_creates_nothing()
     {
         await using var before = _sql.CreateDbContext();
@@ -86,7 +85,7 @@ public sealed class SignInHandlerTests : IDisposable
         Assert.Equal(usersBefore, await after.Users.CountAsync());
     }
 
-    [Fact(Skip = WaitsForT034)]
+    [Fact]
     public async Task Bootstrap_admin_email_creates_new_account_as_administrator()
     {
         var subject = "google-bootstrap-" + Guid.NewGuid().ToString("N");
@@ -103,7 +102,33 @@ public sealed class SignInHandlerTests : IDisposable
         await AssertRoleAddedBySystemAsync(user.Id);
     }
 
-    [Fact(Skip = WaitsForT034)]
+    [Theory]
+    [InlineData(" X ", "BOSS")] // too short after trim: part of the email before '@'
+    public async Task Bootstrap_admin_with_too_short_google_name_gets_display_name_from_email(string googleName, string expected)
+    {
+        var subject = "google-bootstrap-" + Guid.NewGuid().ToString("N");
+
+        await SignInAsync(new GoogleIdentity(subject, "BOSS@example.com", true, googleName));
+
+        await using var db = _sql.CreateDbContext();
+        Assert.Equal(expected, await db.Users.Where(u => u.GoogleSubject == subject).Select(u => u.DisplayName).SingleAsync());
+    }
+
+    [Fact]
+    public async Task Known_google_subject_refreshes_email_and_second_bootstrap_sign_in_logs_nothing_more()
+    {
+        var userId = await _api.SeedUserAsync([Role.Driver], email: "old@example.com");
+        var subject = await GoogleSubjectAsync(userId);
+
+        await SignInAsync(new GoogleIdentity(subject, BootstrapAdminEmail, true, "The Boss"));
+        await SignInAsync(new GoogleIdentity(subject, BootstrapAdminEmail, true, "The Boss"));
+
+        await using var db = _sql.CreateDbContext();
+        Assert.Equal(BootstrapAdminEmail, await db.Users.Where(u => u.Id == userId).Select(u => u.Email).SingleAsync());
+        await AssertRoleAddedBySystemAsync(userId); // exactly one RoleAdded
+    }
+
+    [Fact]
     public async Task Bootstrap_admin_email_promotes_existing_account_without_administrator()
     {
         var userId = await _api.SeedUserAsync([Role.Driver], email: BootstrapAdminEmail);
@@ -119,7 +144,7 @@ public sealed class SignInHandlerTests : IDisposable
         await AssertRoleAddedBySystemAsync(userId);
     }
 
-    [Fact(Skip = WaitsForT034)]
+    [Fact]
     public async Task Unverified_bootstrap_email_is_not_promoted()
     {
         // Existing account: signs in normally, no Administrator added, nothing logged.

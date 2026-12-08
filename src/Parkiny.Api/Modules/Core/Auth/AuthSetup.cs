@@ -65,8 +65,10 @@ public static class AuthSetup
             return services;
         }
 
+        services.AddScoped<GoogleSignInEvents>();
         auth.AddOpenIdConnect(GoogleScheme, o =>
         {
+            o.EventsType = typeof(GoogleSignInEvents); // sign-in rules (R3) via ISignInHandler
             o.Authority = "https://accounts.google.com";
             o.ClientId = clientId;
             o.ClientSecret = clientSecret;

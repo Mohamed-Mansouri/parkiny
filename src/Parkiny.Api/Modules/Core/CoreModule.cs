@@ -27,6 +27,7 @@ public static class CoreModule
         services.AddScoped<IClaimsTransformation, CoreClaimsTransformation>();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ICoreUserService, CoreUserService>();
+        services.AddScoped<ISignInHandler, SignInHandler>();
         services.AddSingleton<IModuleEndpoints, CoreEndpoints>();
         return services;
     }
