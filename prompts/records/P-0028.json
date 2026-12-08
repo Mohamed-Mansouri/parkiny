@@ -1,0 +1,92 @@
+{
+  "id": "P-0028",
+  "timestamp": "2026-12-08T15:12:56",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Option 2. Conditions:\n- Write the ISignInHandler interface and its input/result types in contracts/api.md first, and show it to me in your summary.\n- Every skipped test has Skip = \"Waits for T034 (PARK-58)\" or \"Waits for T035 (PARK-59)\".\n- Add to the acceptance criteria of PARK-58 and PARK-59 in Jira and tasks.md: \"Remove the matching skips in T030 tests; they must pass.\"\nThen continue T030 to In Review.",
+  "sent_prompt": "Option 2. Conditions:\n- Write the ISignInHandler interface and its input/result types in contracts/api.md first, and show it to me in your summary.\n- Every skipped test has Skip = \"Waits for T034 (PARK-58)\" or \"Waits for T035 (PARK-59)\".\n- Add to the acceptance criteria of PARK-58 and PARK-59 in Jira and tasks.md: \"Remove the matching skips in T030 tests; they must pass.\"\nThen continue T030 to In Review.",
+  "enhanced": false,
+  "parent": "P-0027",
+  "in_reply_to": "T030 tests need ISignInHandler (T034, undefined) and BFF endpoints (T035): 1 write tests + interface, failing; 2 same but tests skipped; 3 block T030 on T034/T035; 4 split T030",
+  "changes": [
+    {
+      "file": "specs/001-shared-core/contracts/api.md",
+      "added": [
+        [
+          18,
+          18
+        ],
+        [
+          33,
+          79
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          110,
+          110
+        ],
+        [
+          117,
+          118
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/SignInHandler.cs",
+      "added": [
+        [
+          1,
+          46
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/BffEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          114
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/SignInHandlerTests.cs",
+      "added": [
+        [
+          1,
+          148
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/FakeGoogleHandler.cs",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          33,
+          34
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-08T15:16:12"
+}

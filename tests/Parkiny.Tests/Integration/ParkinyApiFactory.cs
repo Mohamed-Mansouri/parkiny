@@ -30,7 +30,8 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
         builder.ConfigureTestServices(services =>
         {
             services.AddAuthentication()
-                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
+                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { })
+                .AddScheme<AuthenticationSchemeOptions, FakeGoogleHandler>(AuthSetup.GoogleScheme, _ => { });
             services.PostConfigure<AuthenticationOptions>(o =>
             {
                 o.DefaultScheme = TestAuthHandler.SchemeName;

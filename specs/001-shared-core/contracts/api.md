@@ -15,7 +15,7 @@ Served by `Parkiny.Api` on the same origin as the client. DTOs live in `Parkiny.
 
 | Method & path | Access | Behaviour |
 |---|---|---|
-| `GET /bff/login?returnUrl=/x` | anonymous | Redirects to Google; back to `returnUrl` (local paths only) |
+| `GET /bff/login?returnUrl=/x` | anonymous | Redirects to Google (challenge on scheme `Google`); back to `returnUrl`. Local paths only: a non-local `returnUrl` (e.g. `https://evil.example/`, `//evil.example`) → `400` `validation`, no challenge |
 | `POST /bff/logout` | any session | Ends the session; `204` |
 | `GET /bff/user` | anonymous | Always `200` with `SessionInfo` |
 
@@ -27,6 +27,53 @@ Served by `Parkiny.Api` on the same origin as the client. DTOs live in `Parkiny.
   "displayName": "string | null",
   "email": "string | null",
   "roles": ["Driver", "ParkingOwner"]
+}
+```
+
+## Sign-in handling (in-process, `ISignInHandler`)
+
+The Google OIDC events (`OnTicketReceived`, `OnRemoteFailure`) call this service, so the sign-in
+rules (research.md R3) can be tested without Google. Types live in
+`src/Parkiny.Api/Modules/Core/Auth/SignInHandler.cs` (T034).
+
+```csharp
+/// <summary>The identity Google returned (claims sub, email, name).</summary>
+public sealed record GoogleIdentity(string Subject, string Email, string Name);
+
+public enum SignInOutcome
+{
+    /// <summary>A Parkiny account exists (or was just created for a bootstrap admin).</summary>
+    SignedIn,
+
+    /// <summary>No account yet: the user must choose roles (POST /api/core/onboarding).</summary>
+    Onboarding,
+
+    /// <summary>Google sign-in was cancelled or failed; nothing was created.</summary>
+    Failed,
+}
+
+/// <summary>What to do after Google returns.</summary>
+/// <param name="Principal">Session to issue in the cookie; null when Failed.
+///   SignedIn: claim <c>parkiny:uid</c> only (roles and status come from the database, R4).
+///   Onboarding: claims <c>parkiny:onboarding</c>, <c>parkiny:gsub</c>, <c>parkiny:email</c>, <c>parkiny:name</c>.</param>
+/// <param name="UserId">The Parkiny user id when SignedIn, else null.</param>
+/// <param name="RedirectPath">Where to send the browser when Failed (<c>/?error=signin</c>); null otherwise
+///   (the OIDC handler goes back to the login's <c>returnUrl</c>).</param>
+public sealed record SignInResult(SignInOutcome Outcome, ClaimsPrincipal? Principal, Guid? UserId, string? RedirectPath);
+
+public interface ISignInHandler
+{
+    /// <summary>
+    /// Google returned an identity. Known <c>User.GoogleSubject</c> → SignedIn (email refreshed;
+    /// bootstrap admin without Administrator → role added, <c>RoleAdded</c> logged with System actor).
+    /// Unknown subject with a <c>Parkiny:BootstrapAdmins</c> email (case-insensitive) → account created
+    /// with Administrator, <c>RoleAdded</c> logged with System actor, SignedIn. Unknown otherwise → Onboarding,
+    /// no row created.
+    /// </summary>
+    Task<SignInResult> SignInAsync(GoogleIdentity identity, CancellationToken cancellationToken = default);
+
+    /// <summary>Google sign-in was cancelled or failed → Failed, RedirectPath <c>/?error=signin</c>, nothing created.</summary>
+    SignInResult Failed(string? reason);
 }
 ```
 
