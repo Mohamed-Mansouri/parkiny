@@ -17,4 +17,8 @@
     <ProjectReference Include="..\Parkiny.Shared\Parkiny.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Parkiny.Tests" />
+  </ItemGroup>
+
 </Project>

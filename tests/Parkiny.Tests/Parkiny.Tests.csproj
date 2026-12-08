@@ -25,6 +25,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Parkiny.Api\Parkiny.Api.csproj" />
+    <!-- Aliased: the client's top-level Program would clash with the API's Program (WebApplicationFactory). -->
+    <ProjectReference Include="..\..\src\Parkiny.Client\Parkiny.Client.csproj" Aliases="client" />
     <ProjectReference Include="..\..\src\Parkiny.Shared\Parkiny.Shared.csproj" />
   </ItemGroup>
 

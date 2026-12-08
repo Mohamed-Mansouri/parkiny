@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json;
@@ -27,10 +28,16 @@ public sealed class BffAuthenticationStateProvider : AuthenticationStateProvider
     private Task<AuthenticationState>? _current;
 
     public BffAuthenticationStateProvider(NavigationManager navigation)
+        : this(navigation, new HttpClientHandler())
+    {
+    }
+
+    /// <summary>For tests: a fake handler stands in for the browser's fetch.</summary>
+    internal BffAuthenticationStateProvider(NavigationManager navigation, HttpMessageHandler handler)
     {
         _navigation = navigation;
-        // Own client without ApiErrorHandler: /bff/user always answers 200 and must not loop.
-        _http = new HttpClient { BaseAddress = new Uri(navigation.BaseUri) };
+        // Own client without ApiErrorHandler: errors from /bff/user are handled here and must not loop.
+        _http = new HttpClient(handler) { BaseAddress = new Uri(navigation.BaseUri) };
         _navigation.LocationChanged += OnLocationChanged;
     }
 
@@ -89,20 +96,54 @@ public sealed class BffAuthenticationStateProvider : AuthenticationStateProvider
         }
     }
 
+    /// <summary>
+    /// <c>GET /bff/user</c> normally answers 200 with <see cref="SessionInfo"/>. Otherwise:
+    /// 401 → anonymous; 403 <c>account_suspended</c> → suspended (the caller then redirects to
+    /// <c>/suspended</c>); anything else (unreachable server, other status, a reply that is not
+    /// SessionInfo JSON such as an HTML page) → keep the last known session.
+    /// </summary>
     private async Task<SessionInfo> FetchCoreAsync()
     {
         try
         {
-            var session = await _http.GetFromJsonAsync<SessionInfo>("bff/user") ?? SessionInfo.Anonymous;
+            using var response = await _http.GetAsync("bff/user");
+            var session = response.StatusCode switch
+            {
+                HttpStatusCode.OK => await response.Content.ReadFromJsonAsync<SessionInfo>() ?? SessionInfo.Anonymous,
+                HttpStatusCode.Unauthorized => SessionInfo.Anonymous,
+                HttpStatusCode.Forbidden when await ProblemTypeAsync(response) == ProblemTypes.AccountSuspended =>
+                    new SessionInfo(SessionState.Suspended, Session.UserId, Session.DisplayName, Session.Email, []),
+                _ => null,
+            };
+
+            if (session is null)
+            {
+                Console.Error.WriteLine($"GET /bff/user answered {(int)response.StatusCode}; keeping the last known session.");
+                return Session;
+            }
+
             Session = session;
             return session;
         }
         catch (Exception e) when (e is HttpRequestException or JsonException or NotSupportedException)
         {
-            // Server unreachable, error status, or a reply that is not SessionInfo JSON (e.g. an HTML
-            // page): keep what we knew instead of failing the authentication state.
             Console.Error.WriteLine($"GET /bff/user failed ({e.GetType().Name}: {e.Message}); keeping the last known session.");
             return Session;
+        }
+    }
+
+    private static async Task<string?> ProblemTypeAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("type", out var type)
+                ? type.GetString()
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 
