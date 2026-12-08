@@ -268,7 +268,9 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   user, or "System"), to whom, and when.
 - **FR-031**: The first Administrator MUST be set up at installation time, without using the app's
   user interface. An email listed in the installation settings MUST be given the Administrator role
-  at its next sign-in, even if the account already exists.
+  at its next sign-in, even if the account already exists, but only if the sign-in provider confirms
+  the address belongs to the user (verified email). An unverified listed email gets no Administrator
+  role and is handled like any other sign-in.
 
 ### Key Entities
 
@@ -301,7 +303,7 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 ## Assumptions
 
 - The first Administrator is configured at installation (e.g. by listing their Google email in the
-  server settings); later Administrators are promoted from the Users page.
+  server settings; Google must report it as verified); later Administrators are promoted from the Users page.
 - Vehicle types are limited to Car, Motorcycle and Van for now; the list can grow later.
 - The same licence plate may appear for two different Drivers (e.g. a shared family car).
 - Deleting one's own account, and data export, are out of scope for this feature.
