@@ -1,0 +1,52 @@
+{
+  "id": "P-0013",
+  "timestamp": "2026-12-08T08:19:58",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Create three Claude Code commands exactly from the specs below, as .claude/commands/jira-push.md, .claude/commands/jira-next.md and .claude/commands/jira-backfill.md. Jira site: parkiny.atlassian.net, project key PARK, statuses To Do / In Progress / In Review / Done.\n\nThen add a \"Jira workflow\" section to CLAUDE.md:\n- spec files (spec.md, plan.md, tasks.md) are the source of truth; Jira tracks execution. Scope changes go into the spec files, then /jira-push.\n- during implementation use /jira-next (one ticket = one prompt = one commit) instead of /speckit-implement.\n- never move a ticket to Done: a human does that after review.\n\nFinally, check the Atlassian MCP connection by listing the statuses available in project PARK. Do not create any ticket.\n\n=== jira-push.md ===\nPush the current feature's tasks to Jira project PARK using the Atlassian MCP tools.\n1. Read specs/<current branch>/spec.md and tasks.md.\n2. Create (or reuse if it exists) one Epic named \"<feature number> <feature name>\", description = spec summary + link to spec.md path.\n3. For each phase header in tasks.md: one Story under the Epic.\n4. For each task T### without a [PARK-xx] tag: one Task under its Story.\n   Summary = \"T### <task title>\". Description = task text, files involved, acceptance criteria from the spec, dependencies (blocked by other T###).\n   Label = module (core, m1-builder, m2-reservations, m3-payment, m4-reviews).\n5. Write the created key back into tasks.md next to the task: \"T012 [PARK-34]\".\n6. Never create duplicates: skip tasks already tagged.\n7. Report a table: T###, key, summary.\n\n=== jira-next.md ===\nImplement the next Jira ticket. Argument (optional): a ticket key, e.g. PARK-34.\n1. If no key given, search: project = PARK AND status = \"To Do\" AND issuetype = Task ORDER BY rank. Take the first ticket whose blockers are all Done.\n2. Read the ticket, its Story and Epic, and the matching section of spec.md, plan.md, tasks.md. If something is unclear, stop and ask; do not guess.\n3. Move the ticket to \"In Progress\".\n4. Implement only this ticket's scope. Run the build and the related tests.\n5. If tests fail and you cannot fix them: comment the failure on the ticket, leave it In Progress, stop.\n6. Tick the task in tasks.md. Commit per CLAUDE.md, with the key in the subject: \"P-NNNN: PARK-34 <summary>\".\n7. Comment on the ticket: commit hash, files changed, tests run and result, anything left for the reviewer.\n8. Move the ticket to \"In Review\". Never move a ticket to Done.\n\n=== jira-backfill.md ===\nOne-time import of work done before Jira was set up, into project PARK, using the Atlassian MCP tools.\nRun it once per feature branch (start with 001-shared-core). Do not change any code.\n\nA. Project setup (only if no Epic \"000 Project setup\" exists)\n- Create Epic \"000 Project setup\".\n- Under it, one Task per setup step found in git history before the first feature (Spec Kit init, prompt tracking, constitution v1.0.0, Jira/MCP setup…).\n- Description: what was done, the prompt IDs (from prompts/records) and commit hashes. Set each to Done.\n\nB. Spec phases of the current feature\n- Create (or reuse) the feature Epic, as /jira-push does.\n- Create a Story \"Spec – <feature name>\" under it.\n- Under it, one Task per Spec Kit phase already run: Constitution, Specify, Clarify, Plan, Tasks, Analyze, fixes after analyze.\n  Find them in prompts/records/*.json (prompt starts with /speckit-*, plus follow-up answers via \"parent\").\n- Description: date, prompt IDs, commit hashes, one-line outcome (e.g. Clarify: \"Q1 multi-role accounts → B; …\"), files produced. Set each to Done.\n\nC. Implementation tasks\n- Same as /jira-push for tasks.md, plus:\n  - Task ticked [x]: find its commits (git log --grep \"T0NN\" or the Prompt-Id records that ticked it), put hashes + files in a comment, set Done.\n  - Task not ticked: To Do.\n- Write keys back into tasks.md (\"T012 [PARK-34]\").\n\nRules for every ticket created here\n- Description starts with: \"Backfilled on <today>. Work done on <real date from git>.\"\n- Label \"backfill\".\n- Never create duplicates: check for an existing ticket with the same summary first.\n- Dry run first: print the full list of tickets you would create (summary, type, parent, status) and wait for my \"ok\" before creating anything.\n- End with a table: key, summary, status, prompt IDs, commits.",
+  "sent_prompt": "Create three Claude Code commands exactly from the specs below, as .claude/commands/jira-push.md, .claude/commands/jira-next.md and .claude/commands/jira-backfill.md. Jira site: parkiny.atlassian.net, project key PARK, statuses To Do / In Progress / In Review / Done.\n\nThen add a \"Jira workflow\" section to CLAUDE.md:\n- spec files (spec.md, plan.md, tasks.md) are the source of truth; Jira tracks execution. Scope changes go into the spec files, then /jira-push.\n- during implementation use /jira-next (one ticket = one prompt = one commit) instead of /speckit-implement.\n- never move a ticket to Done: a human does that after review.\n\nFinally, check the Atlassian MCP connection by listing the statuses available in project PARK. Do not create any ticket.\n\n=== jira-push.md ===\nPush the current feature's tasks to Jira project PARK using the Atlassian MCP tools.\n1. Read specs/<current branch>/spec.md and tasks.md.\n2. Create (or reuse if it exists) one Epic named \"<feature number> <feature name>\", description = spec summary + link to spec.md path.\n3. For each phase header in tasks.md: one Story under the Epic.\n4. For each task T### without a [PARK-xx] tag: one Task under its Story.\n   Summary = \"T### <task title>\". Description = task text, files involved, acceptance criteria from the spec, dependencies (blocked by other T###).\n   Label = module (core, m1-builder, m2-reservations, m3-payment, m4-reviews).\n5. Write the created key back into tasks.md next to the task: \"T012 [PARK-34]\".\n6. Never create duplicates: skip tasks already tagged.\n7. Report a table: T###, key, summary.\n\n=== jira-next.md ===\nImplement the next Jira ticket. Argument (optional): a ticket key, e.g. PARK-34.\n1. If no key given, search: project = PARK AND status = \"To Do\" AND issuetype = Task ORDER BY rank. Take the first ticket whose blockers are all Done.\n2. Read the ticket, its Story and Epic, and the matching section of spec.md, plan.md, tasks.md. If something is unclear, stop and ask; do not guess.\n3. Move the ticket to \"In Progress\".\n4. Implement only this ticket's scope. Run the build and the related tests.\n5. If tests fail and you cannot fix them: comment the failure on the ticket, leave it In Progress, stop.\n6. Tick the task in tasks.md. Commit per CLAUDE.md, with the key in the subject: \"P-NNNN: PARK-34 <summary>\".\n7. Comment on the ticket: commit hash, files changed, tests run and result, anything left for the reviewer.\n8. Move the ticket to \"In Review\". Never move a ticket to Done.\n\n=== jira-backfill.md ===\nOne-time import of work done before Jira was set up, into project PARK, using the Atlassian MCP tools.\nRun it once per feature branch (start with 001-shared-core). Do not change any code.\n\nA. Project setup (only if no Epic \"000 Project setup\" exists)\n- Create Epic \"000 Project setup\".\n- Under it, one Task per setup step found in git history before the first feature (Spec Kit init, prompt tracking, constitution v1.0.0, Jira/MCP setup…).\n- Description: what was done, the prompt IDs (from prompts/records) and commit hashes. Set each to Done.\n\nB. Spec phases of the current feature\n- Create (or reuse) the feature Epic, as /jira-push does.\n- Create a Story \"Spec – <feature name>\" under it.\n- Under it, one Task per Spec Kit phase already run: Constitution, Specify, Clarify, Plan, Tasks, Analyze, fixes after analyze.\n  Find them in prompts/records/*.json (prompt starts with /speckit-*, plus follow-up answers via \"parent\").\n- Description: date, prompt IDs, commit hashes, one-line outcome (e.g. Clarify: \"Q1 multi-role accounts → B; …\"), files produced. Set each to Done.\n\nC. Implementation tasks\n- Same as /jira-push for tasks.md, plus:\n  - Task ticked [x]: find its commits (git log --grep \"T0NN\" or the Prompt-Id records that ticked it), put hashes + files in a comment, set Done.\n  - Task not ticked: To Do.\n- Write keys back into tasks.md (\"T012 [PARK-34]\").\n\nRules for every ticket created here\n- Description starts with: \"Backfilled on <today>. Work done on <real date from git>.\"\n- Label \"backfill\".\n- Never create duplicates: check for an existing ticket with the same summary first.\n- Dry run first: print the full list of tickets you would create (summary, type, parent, status) and wait for my \"ok\" before creating anything.\n- End with a table: key, summary, status, prompt IDs, commits.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": ".claude/commands/jira-backfill.md",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": ".claude/commands/jira-next.md",
+      "added": [
+        [
+          1,
+          18
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": ".claude/commands/jira-push.md",
+      "added": [
+        [
+          1,
+          16
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "CLAUDE.md",
+      "added": [
+        [
+          60,
+          69
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-08T08:20:41"
+}

@@ -57,3 +57,13 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
 - Don't push unless the user asks.
 - Never commit secrets (`.env`, credentials, `.claude/settings.local.json`).
 - If the user interrupts a prompt, finish its record and commit at the start of the next prompt, before step 1.1.
+
+## Jira workflow
+
+Jira site `parkiny.atlassian.net`, project `PARK` (statuses To Do / In Progress / In Review / Done),
+reached through the Atlassian MCP server in `.mcp.json`.
+
+- The spec files (`spec.md`, `plan.md`, `tasks.md`) are the source of truth; Jira tracks execution.
+  Scope changes go into the spec files first, then `/jira-push`.
+- During implementation use `/jira-next` (one ticket = one prompt = one commit) instead of `/speckit-implement`.
+- Never move a ticket to Done: a human does that after review.
