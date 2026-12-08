@@ -37,8 +37,10 @@ rules (research.md R3) can be tested without Google. Types live in
 `src/Parkiny.Api/Modules/Core/Auth/SignInHandler.cs` (T034).
 
 ```csharp
-/// <summary>The identity Google returned (claims sub, email, name).</summary>
-public sealed record GoogleIdentity(string Subject, string Email, string Name);
+/// <summary>The identity Google returned (claims sub, email, email_verified, name).</summary>
+/// <param name="EmailVerified">Google's <c>email_verified</c> claim; false when missing or not "true".
+///   The bootstrap admin rules apply only when it is true.</param>
+public sealed record GoogleIdentity(string Subject, string Email, bool EmailVerified, string Name);
 
 public enum SignInOutcome
 {
@@ -68,7 +70,8 @@ public interface ISignInHandler
     /// bootstrap admin without Administrator → role added, <c>RoleAdded</c> logged with System actor).
     /// Unknown subject with a <c>Parkiny:BootstrapAdmins</c> email (case-insensitive) → account created
     /// with Administrator, <c>RoleAdded</c> logged with System actor, SignedIn. Unknown otherwise → Onboarding,
-    /// no row created.
+    /// no row created. Both bootstrap admin rules need <c>EmailVerified</c> true; when it is false the user is
+    /// handled like anyone else (known → SignedIn without promotion, unknown → Onboarding), nothing logged.
     /// </summary>
     Task<SignInResult> SignInAsync(GoogleIdentity identity, CancellationToken cancellationToken = default);
 

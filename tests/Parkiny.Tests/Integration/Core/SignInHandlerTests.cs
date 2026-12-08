@@ -43,7 +43,7 @@ public sealed class SignInHandlerTests : IDisposable
         var userId = await _api.SeedUserAsync([Role.Driver]);
         var subject = await GoogleSubjectAsync(userId);
 
-        var result = await SignInAsync(new GoogleIdentity(subject, "driver@example.com", "Driver"));
+        var result = await SignInAsync(new GoogleIdentity(subject, "driver@example.com", true, "Driver"));
 
         Assert.Equal(SignInOutcome.SignedIn, result.Outcome);
         Assert.Equal(userId, result.UserId);
@@ -54,7 +54,7 @@ public sealed class SignInHandlerTests : IDisposable
     [Fact(Skip = WaitsForT034)]
     public async Task Unknown_google_subject_starts_onboarding_and_creates_nothing()
     {
-        var result = await SignInAsync(new GoogleIdentity("google-new-signin-1", "new@example.com", "New User"));
+        var result = await SignInAsync(new GoogleIdentity("google-new-signin-1", "new@example.com", true, "New User"));
 
         Assert.Equal(SignInOutcome.Onboarding, result.Outcome);
         Assert.Null(result.UserId);
@@ -91,7 +91,7 @@ public sealed class SignInHandlerTests : IDisposable
     {
         var subject = "google-bootstrap-" + Guid.NewGuid().ToString("N");
 
-        var result = await SignInAsync(new GoogleIdentity(subject, "BOSS@example.com", "The Boss"));
+        var result = await SignInAsync(new GoogleIdentity(subject, "BOSS@example.com", true, "The Boss"));
 
         Assert.Equal(SignInOutcome.SignedIn, result.Outcome);
         await using var db = _sql.CreateDbContext();
@@ -109,7 +109,7 @@ public sealed class SignInHandlerTests : IDisposable
         var userId = await _api.SeedUserAsync([Role.Driver], email: BootstrapAdminEmail);
         var subject = await GoogleSubjectAsync(userId);
 
-        var result = await SignInAsync(new GoogleIdentity(subject, BootstrapAdminEmail, "The Boss"));
+        var result = await SignInAsync(new GoogleIdentity(subject, BootstrapAdminEmail, true, "The Boss"));
 
         Assert.Equal(SignInOutcome.SignedIn, result.Outcome);
         Assert.Equal(userId, result.UserId);
@@ -117,6 +117,34 @@ public sealed class SignInHandlerTests : IDisposable
         var roles = await db.UserRoles.Where(r => r.UserId == userId).Select(r => r.Role).ToListAsync();
         Assert.Equal([Role.Driver, Role.Administrator], roles.Order());
         await AssertRoleAddedBySystemAsync(userId);
+    }
+
+    [Fact(Skip = WaitsForT034)]
+    public async Task Unverified_bootstrap_email_is_not_promoted()
+    {
+        // Existing account: signs in normally, no Administrator added, nothing logged.
+        var userId = await _api.SeedUserAsync([Role.Driver], email: BootstrapAdminEmail);
+        var subject = await GoogleSubjectAsync(userId);
+
+        var known = await SignInAsync(new GoogleIdentity(subject, BootstrapAdminEmail, false, "The Boss"));
+
+        Assert.Equal(SignInOutcome.SignedIn, known.Outcome);
+        Assert.Equal(userId, known.UserId);
+        await using (var db = _sql.CreateDbContext())
+        {
+            var roles = await db.UserRoles.Where(r => r.UserId == userId).Select(r => r.Role).ToListAsync();
+            Assert.Equal([Role.Driver], roles);
+            Assert.False(await db.AccountActions.AnyAsync(a => a.TargetUserId == userId));
+        }
+
+        // Unknown subject: onboarding like anyone else, no account created.
+        var newSubject = "google-unverified-" + Guid.NewGuid().ToString("N");
+
+        var unknown = await SignInAsync(new GoogleIdentity(newSubject, BootstrapAdminEmail, false, "The Boss"));
+
+        Assert.Equal(SignInOutcome.Onboarding, unknown.Outcome);
+        Assert.Null(unknown.UserId);
+        Assert.Equal(0, await CountUsersAsync(newSubject));
     }
 
     private async Task<SignInResult> SignInAsync(GoogleIdentity identity)
