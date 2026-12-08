@@ -1,0 +1,13 @@
+{
+  "id": "P-0012",
+  "timestamp": "2026-12-08T08:15:43",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Create a .mcp.json file at the repository root that registers the official Atlassian remote MCP server for this project:\n\n{\n  \"mcpServers\": {\n    \"atlassian\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.atlassian.com/v2/mcp\"\n    }\n  }\n}\n\nIt contains no secrets: each team member authenticates with their own Atlassian account via /mcp. Do not add any credentials or tokens.\nThen tell me the exact steps to reload and authenticate the server from the VS Code extension.",
+  "sent_prompt": "Create a .mcp.json file at the repository root that registers the official Atlassian remote MCP server for this project:\n\n{\n  \"mcpServers\": {\n    \"atlassian\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.atlassian.com/v2/mcp\"\n    }\n  }\n}\n\nIt contains no secrets: each team member authenticates with their own Atlassian account via /mcp. Do not add any credentials or tokens.\nThen tell me the exact steps to reload and authenticate the server from the VS Code extension.",
+  "enhanced": false,
+  "changes": [
+    {"file": ".mcp.json", "added": [[1, 8]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-08T08:16:30"
+}
