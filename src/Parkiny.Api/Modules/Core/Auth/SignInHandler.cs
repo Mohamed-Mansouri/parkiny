@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Core.Data;
+using Parkiny.Api.Modules.Core.Users;
 using Parkiny.Shared.Core;
 
 namespace Parkiny.Api.Modules.Core.Auth;
@@ -56,9 +57,6 @@ public sealed class SignInHandler(CoreDbContext db, IConfiguration config, ILogg
 {
     public const string BootstrapAdminsKey = "Parkiny:BootstrapAdmins";
     public const string ErrorRedirectPath = "/?error=signin";
-
-    private const int DisplayNameMin = 2;
-    private const int DisplayNameMax = 100;
 
     public async Task<SignInResult> SignInAsync(GoogleIdentity identity, CancellationToken cancellationToken = default)
     {
@@ -137,7 +135,7 @@ public sealed class SignInHandler(CoreDbContext db, IConfiguration config, ILogg
             Id = id,
             GoogleSubject = identity.Subject,
             Email = identity.Email,
-            DisplayName = InitialDisplayName(identity),
+            DisplayName = DisplayNames.FromGoogle(identity.Name, identity.Email),
             Status = UserStatus.Active,
             CreatedAt = now,
             UpdatedAt = now,
@@ -162,22 +160,6 @@ public sealed class SignInHandler(CoreDbContext db, IConfiguration config, ILogg
         Detail = nameof(Role.Administrator),
         At = at,
     };
-
-    /// <summary>
-    /// Google name pre-fills User.DisplayName (data-model.md: 2–100 chars after trim): trimmed and cut to
-    /// 100; if shorter than 2, the part of the email before '@' is used instead.
-    /// </summary>
-    private static string InitialDisplayName(GoogleIdentity identity)
-    {
-        var name = identity.Name?.Trim() ?? "";
-        if (name.Length < DisplayNameMin)
-        {
-            var local = identity.Email.Split('@')[0].Trim();
-            name = local.Length >= DisplayNameMin ? local : "Administrator";
-        }
-
-        return name.Length > DisplayNameMax ? name[..DisplayNameMax].TrimEnd() : name;
-    }
 
     private static SignInResult SignedIn(Guid userId)
     {

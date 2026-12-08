@@ -7,18 +7,17 @@ namespace Parkiny.Tests.Integration.Core;
 
 /// <summary>
 /// BFF endpoints <c>GET /bff/user</c>, <c>GET /bff/login</c>, <c>POST /bff/logout</c> (tasks.md T030,
-/// contracts/api.md "BFF endpoints"). Written before T035; skipped until it exists.
+/// contracts/api.md "BFF endpoints"). Written before T035; its skips were removed when T035 was done.
 /// </summary>
 [Collection(SqlServerCollection.Name)]
 public sealed class BffEndpointsTests(SqlServerFixture sql) : IDisposable
 {
-    private const string WaitsForT035 = "Waits for T035 (PARK-59)";
 
     private readonly ParkinyApiFactory _api = new(sql);
 
     public void Dispose() => _api.Dispose();
 
-    [Fact(Skip = WaitsForT035)]
+    [Fact]
     public async Task User_for_anonymous_session_is_anonymous()
     {
         var session = await GetSessionAsync(_api.CreateAnonymousClient());
@@ -28,7 +27,7 @@ public sealed class BffEndpointsTests(SqlServerFixture sql) : IDisposable
         Assert.Empty(session.Roles);
     }
 
-    [Fact(Skip = WaitsForT035)]
+    [Fact]
     public async Task User_for_onboarding_session_shows_google_identity_and_no_roles()
     {
         var client = _api.CreateOnboardingClient("google-bff-1", "new.driver@example.com", "New Driver");
@@ -42,7 +41,7 @@ public sealed class BffEndpointsTests(SqlServerFixture sql) : IDisposable
         Assert.Empty(session.Roles);
     }
 
-    [Fact(Skip = WaitsForT035)]
+    [Fact]
     public async Task User_for_signed_in_session_shows_account_and_roles()
     {
         var userId = await _api.SeedUserAsync([Role.Driver, Role.ParkingOwner], email: "ann@example.com");
@@ -56,7 +55,7 @@ public sealed class BffEndpointsTests(SqlServerFixture sql) : IDisposable
         Assert.Equal([Role.Driver, Role.ParkingOwner], session.Roles.Order());
     }
 
-    [Fact(Skip = WaitsForT035)]
+    [Fact]
     public async Task User_for_suspended_session_answers_200_with_state_suspended()
     {
         var userId = await _api.SeedUserAsync([Role.Driver], UserStatus.Suspended);
@@ -67,7 +66,7 @@ public sealed class BffEndpointsTests(SqlServerFixture sql) : IDisposable
         Assert.Equal(userId, session.UserId);
     }
 
-    [Fact(Skip = WaitsForT035)]
+    [Fact]
     public async Task Login_challenges_google_and_comes_back_to_local_return_url()
     {
         var response = await _api.CreateAnonymousClient().GetAsync("/bff/login?returnUrl=%2Fhome");
@@ -78,7 +77,7 @@ public sealed class BffEndpointsTests(SqlServerFixture sql) : IDisposable
         Assert.Contains("redirect_uri=%2Fhome", location);
     }
 
-    [Theory(Skip = WaitsForT035)]
+    [Theory]
     [InlineData("https%3A%2F%2Fevil.example%2F")]
     [InlineData("%2F%2Fevil.example")]
     public async Task Login_rejects_non_local_return_url(string returnUrl)
@@ -89,7 +88,7 @@ public sealed class BffEndpointsTests(SqlServerFixture sql) : IDisposable
         Assert.Equal(ProblemTypes.Validation, await ProblemTypeAsync(response));
     }
 
-    [Fact(Skip = WaitsForT035)]
+    [Fact]
     public async Task Logout_returns_204()
     {
         var userId = await _api.SeedUserAsync([Role.Driver]);

@@ -9,19 +9,18 @@ namespace Parkiny.Tests.Integration.Core;
 
 /// <summary>
 /// <c>POST /api/core/onboarding</c> (tasks.md T031, contracts/api.md "Onboarding", FR-002, FR-003,
-/// FR-030). Written before T036; skipped until it exists.
+/// FR-030). Written before T036; its skips were removed when T036 was done.
 /// </summary>
 [Collection(SqlServerCollection.Name)]
 public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
 {
-    private const string WaitsForT036 = "Waits for T036 (PARK-60)";
     private const string Path = "/api/core/onboarding";
 
     private readonly ParkinyApiFactory _api = new(sql);
 
     public void Dispose() => _api.Dispose();
 
-    [Theory(Skip = WaitsForT036)]
+    [Theory]
     [InlineData("Driver")]
     [InlineData("ParkingOwner")]
     [InlineData("Driver,ParkingOwner")]
@@ -58,7 +57,7 @@ public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
         });
     }
 
-    [Theory(Skip = WaitsForT036)]
+    [Theory]
     [InlineData("""{ "roles": [1] }""", "roles")] // wrong type: a number where a role name is expected
     [InlineData("""{ "roles": [""", "body")]        // malformed JSON
     public async Task Unreadable_body_is_a_validation_problem_and_creates_nothing(string body, string errorKey)
@@ -79,7 +78,7 @@ public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
         Assert.Equal(0, await CountUsersAsync(subject));
     }
 
-    [Theory(Skip = WaitsForT036)]
+    [Theory]
     [InlineData("Administrator")]
     [InlineData("Driver,Administrator")]
     [InlineData("")]
@@ -95,7 +94,7 @@ public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
         Assert.Equal(0, await CountUsersAsync(subject));
     }
 
-    [Fact(Skip = WaitsForT036)]
+    [Fact]
     public async Task Double_submit_from_the_same_onboarding_session_returns_409()
     {
         var subject = NewSubject();
@@ -112,7 +111,7 @@ public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
         Assert.Equal([Role.Driver], user.Roles.Select(r => r.Role));
     }
 
-    [Fact(Skip = WaitsForT036)]
+    [Fact]
     public async Task Onboarding_session_whose_google_account_already_has_an_account_returns_409()
     {
         // Role choice already completed in another tab: the account exists, this session is still onboarding.
@@ -131,7 +130,7 @@ public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
         Assert.Equal([Role.ParkingOwner], await after.UserRoles.Where(r => r.UserId == userId).Select(r => r.Role).ToListAsync());
     }
 
-    [Fact(Skip = WaitsForT036)]
+    [Fact]
     public async Task Signed_in_session_gets_403()
     {
         var userId = await _api.SeedUserAsync([Role.Driver]);
@@ -142,7 +141,7 @@ public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
         Assert.Equal(ProblemTypes.Forbidden, await ProblemTypeAsync(response));
     }
 
-    [Fact(Skip = WaitsForT036)]
+    [Fact]
     public async Task Anonymous_session_gets_401()
     {
         var response = await _api.CreateAnonymousClient().PostAsJsonAsync(Path, new { roles = new[] { "Driver" } });

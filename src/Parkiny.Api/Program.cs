@@ -1,9 +1,11 @@
+using Parkiny.Api.Http;
 using Parkiny.Api.Modules.Core;
 using Parkiny.Shared.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
+builder.Services.AddUnreadableRequestProblems();
 builder.Services.AddCore(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
@@ -23,6 +25,9 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseCore();
 app.UseAuthorization();
+
+// Unreadable request bodies → 400 validation on every endpoint (contracts/api.md common rules).
+app.UseMiddleware<UnreadableRequestMiddleware>();
 
 app.MapStaticAssets();
 app.MapModuleEndpoints();

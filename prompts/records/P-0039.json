@@ -1,0 +1,24 @@
+{
+  "id": "P-0039",
+  "timestamp": "2026-12-08T17:30:53",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Lighter pace for the rest of 001-shared-core:\n- Do T035 and T036 now, then T037–T040 (the pages) together in one prompt, one commit listing all the keys, each ticket moved to In Review.\n- Only stop for a real blocker (something broken or contradictory). Decide everything else and list your choices in the summary.",
+  "sent_prompt": "Lighter pace for the rest of 001-shared-core:\n- Do T035 and T036 now, then T037–T040 (the pages) together in one prompt, one commit listing all the keys, each ticket moved to In Review.\n- Only stop for a real blocker (something broken or contradictory). Decide everything else and list your choices in the summary.",
+  "enhanced": false,
+  "changes": [
+    {"file": "specs/001-shared-core/contracts/api.md", "added": [[24, 24]], "deleted_lines": 1},
+    {"file": "specs/001-shared-core/tasks.md", "added": [[118, 119]], "deleted_lines": 2},
+    {"file": "src/Parkiny.Api/Bff/BffEndpoints.cs", "added": [[1, 87]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Http/UnreadableRequestMiddleware.cs", "added": [[1, 89]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Modules/Core/Auth/AuthorizationResultHandler.cs", "added": [[3, 3], [10, 10], [16, 16], [18, 18], [20, 29], [32, 32]], "deleted_lines": 4},
+    {"file": "src/Parkiny.Api/Modules/Core/Auth/SignInHandler.cs", "added": [[4, 4], [138, 138]], "deleted_lines": 20},
+    {"file": "src/Parkiny.Api/Modules/Core/CoreModule.cs", "added": [[63, 65]], "deleted_lines": 1},
+    {"file": "src/Parkiny.Api/Modules/Core/Users/DisplayNames.cs", "added": [[1, 24]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Modules/Core/Users/OnboardingEndpoints.cs", "added": [[1, 94]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Program.cs", "added": [[1, 1], [8, 8], [29, 31]], "deleted_lines": 0},
+    {"file": "tests/Parkiny.Tests/Integration/Core/BffEndpointsTests.cs", "added": [[10, 10], [20, 20], [30, 30], [44, 44], [58, 58], [69, 69], [80, 80], [91, 91]], "deleted_lines": 9},
+    {"file": "tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs", "added": [[12, 12], [23, 23], [60, 60], [81, 81], [97, 97], [114, 114], [133, 133], [144, 144]], "deleted_lines": 9}
+  ],
+  "completed": "2026-12-08T17:34:27"
+}

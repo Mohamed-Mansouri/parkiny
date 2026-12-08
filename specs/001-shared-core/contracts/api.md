@@ -21,7 +21,7 @@ Served by `Parkiny.Api` on the same origin as the client. DTOs live in `Parkiny.
 
 | Method & path | Access | Behaviour |
 |---|---|---|
-| `GET /bff/login?returnUrl=/x` | anonymous | Redirects to Google (challenge on scheme `Google`); back to `returnUrl`. Local paths only: a non-local `returnUrl` (e.g. `https://evil.example/`, `//evil.example`) → `400` `validation`, no challenge |
+| `GET /bff/login?returnUrl=/x` | anonymous | Redirects to Google (challenge on scheme `Google`); back to `returnUrl`. Local paths only: a non-local `returnUrl` (e.g. `https://evil.example/`, `//evil.example`) → `400` `validation`, no challenge. No `returnUrl` → `/`. Google not configured (Development without secrets) → `503` problem |
 | `POST /bff/logout` | any session | Ends the session; `204` |
 | `GET /bff/user` | anonymous | Always `200` with `SessionInfo` |
 
