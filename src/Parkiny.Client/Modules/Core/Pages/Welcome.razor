@@ -1,0 +1,84 @@
+@page "/welcome"
+@attribute [Authorize(Policy = ClientPolicies.Onboarding)]
+@* T038: role choice for a new account (FR-003). Same rules as the API (OnboardingValidator);
+   Administrator is never offered. On success the session is read again, then /home. *@
+@inject HttpClient Http
+@inject BffAuthenticationStateProvider Session
+@inject NavigationManager Navigation
+
+<PageTitle>Welcome – Parkiny</PageTitle>
+
+<section class="welcome">
+    <h1>Welcome@(string.IsNullOrEmpty(Session.Session.DisplayName) ? "" : ", " + Session.Session.DisplayName)</h1>
+    <p>How will you use Parkiny? Choose one or both; you can add the other later from your profile.</p>
+
+    <form @onsubmit="SubmitAsync" novalidate>
+        <fieldset disabled="@busy">
+            <legend>I am a…</legend>
+            <label class="choice">
+                <input type="checkbox" @bind="driver" />
+                <span><strong>Driver</strong> – I look for a parking space</span>
+            </label>
+            <label class="choice">
+                <input type="checkbox" @bind="parkingOwner" />
+                <span><strong>Parking Owner</strong> – I rent out parking spaces</span>
+            </label>
+        </fieldset>
+
+        @if (error is not null)
+        {
+            <p class="validation-message" role="alert">@error</p>
+        }
+
+        <button type="submit" class="button primary" disabled="@busy">@(busy ? "Saving…" : "Continue")</button>
+    </form>
+</section>
+
+@code {
+    public const string OnboardingUrl = "api/core/onboarding";
+
+    private bool driver;
+    private bool parkingOwner;
+    private bool busy;
+    private string? error;
+
+    private async Task SubmitAsync()
+    {
+        var roles = new List<string>();
+        if (driver) roles.Add(nameof(Role.Driver));
+        if (parkingOwner) roles.Add(nameof(Role.ParkingOwner));
+
+        var request = new OnboardingRequest(roles);
+        var errors = OnboardingValidator.Validate(request);
+        if (errors.Count > 0)
+        {
+            error = string.Join(" ", errors.Values.SelectMany(m => m));
+            return;
+        }
+
+        busy = true;
+        error = null;
+        try
+        {
+            using var response = await Http.PostAsJsonAsync(OnboardingUrl, request);
+            // 409 already_onboarded: another tab finished first; the account exists, carry on.
+            if (response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                await Session.RefreshAsync();
+                Navigation.NavigateTo(RouteGuard.HomePath, replace: true);
+                return;
+            }
+
+            // 401/403 are handled by ApiErrorHandler (sign-in, /suspended); show the rest.
+            error = await ApiErrorHandler.GetMessageAsync(response);
+        }
+        catch (HttpRequestException)
+        {
+            error = "Parkiny could not be reached. Check your connection and try again.";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

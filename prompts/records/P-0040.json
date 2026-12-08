@@ -1,0 +1,223 @@
+{
+  "id": "P-0040",
+  "timestamp": "2026-12-08T18:15:47",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Do T037–T040 (PARK-61 to PARK-64) in one prompt, one commit, each ticket moved to In Review.\nAlso, in the same commit:\n- Replace the JsonReaderException type-name check in UnreadableRequestMiddleware with JsonException.Path (property path → that field, otherwise \"body\").\n- In Development only, apply pending EF Core migrations automatically at startup (CoreDbContext.Database.Migrate()); add it to quickstart.md.\nI already tested by hand: Google sign-in → /bff/user shows Onboarding; logout → 204, without X-CSRF → 403. Note that on PARK-59 and PARK-60.",
+  "sent_prompt": "Do T037–T040 (PARK-61 to PARK-64) in one prompt, one commit, each ticket moved to In Review.\nAlso, in the same commit:\n- Replace the JsonReaderException type-name check in UnreadableRequestMiddleware with JsonException.Path (property path → that field, otherwise \"body\").\n- In Development only, apply pending EF Core migrations automatically at startup (CoreDbContext.Database.Migrate()); add it to quickstart.md.\nI already tested by hand: Google sign-in → /bff/user shows Onboarding; logout → 204, without X-CSRF → 403. Note that on PARK-59 and PARK-60.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/contracts/api.md",
+      "added": [
+        [
+          16,
+          19
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          27,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          120,
+          123
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Api/Http/UnreadableRequestMiddleware.cs",
+      "added": [
+        [
+          40,
+          42
+        ]
+      ],
+      "deleted_lines": 16
+    },
+    {
+      "file": "src/Parkiny.Api/Program.cs",
+      "added": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          15,
+          22
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/App.razor (deleted)",
+      "added": [],
+      "deleted_lines": 6
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/ClientPolicies.cs",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/RedirectToLogin.razor",
+      "added": [
+        [
+          1,
+          18
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/RouteGuard.cs",
+      "added": [
+        [
+          1,
+          67
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": " (deleted)",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Home.razor",
+      "added": [
+        [
+          1,
+          24
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Landing.razor",
+      "added": [
+        [
+          1,
+          43
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Welcome.razor",
+      "added": [
+        [
+          1,
+          84
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Shortcuts.cs",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Pages/Home.razor (deleted)",
+      "added": [],
+      "deleted_lines": 7
+    },
+    {
+      "file": "src/Parkiny.Client/Program.cs",
+      "added": [
+        [
+          8,
+          8
+        ],
+        [
+          12,
+          12
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Routes.razor",
+      "added": [
+        [
+          1,
+          49
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/_Imports.razor",
+      "added": [
+        [
+          3,
+          4
+        ],
+        [
+          13,
+          14
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          89,
+          179
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs",
+      "added": [
+        [
+          62,
+          65
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs",
+      "added": [
+        [
+          1,
+          103
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-08T18:20:31"
+}

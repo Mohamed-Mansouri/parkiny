@@ -1,0 +1,43 @@
+@page "/"
+@* T037: open to anyone. Signed-in users go to /home; onboarding and suspended sessions are moved by
+   Routes.razor (/welcome, /suspended). ?error=signin is set by the server when Google sign-in was
+   cancelled or failed (contracts/api.md, SignInHandler). *@
+@inject NavigationManager Navigation
+
+<PageTitle>Parkiny</PageTitle>
+
+<section class="landing">
+    <h1>Parkiny</h1>
+    <p class="lead">Find a parking space, or rent out yours.</p>
+
+    @if (SignInFailed)
+    {
+        <p class="alert" role="alert">Sign-in did not complete. Please try again.</p>
+    }
+
+    <button type="button" class="button primary" @onclick="SignIn">Sign in with Google</button>
+</section>
+
+@code {
+    public const string SignInError = "signin";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    [SupplyParameterFromQuery(Name = "error")]
+    private string? Error { get; set; }
+
+    private bool SignInFailed => string.Equals(Error, SignInError, StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AuthState is not null && RouteGuard.StateOf((await AuthState).User) == SessionState.SignedIn)
+        {
+            Navigation.NavigateTo(RouteGuard.HomePath, replace: true);
+        }
+    }
+
+    // /bff/login is a server endpoint (Google challenge): full page load, not client routing.
+    // After Google, onboarding sessions are sent on to /welcome by Routes.razor.
+    private void SignIn() => Navigation.NavigateTo(RouteGuard.LoginUrl(RouteGuard.HomePath), forceLoad: true);
+}

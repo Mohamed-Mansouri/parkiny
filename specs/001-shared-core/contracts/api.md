@@ -13,9 +13,10 @@ Served by `Parkiny.Api` on the same origin as the client. DTOs live in `Parkiny.
 - A request body that can't be read (malformed JSON, a value of the wrong type such as a number where
   a string is expected, or a missing body where one is required) → `400` `validation`, never another
   status or a non-problem error, on every endpoint. `errors` is keyed by the top-level camelCase
-  property that could not be read (e.g. `"roles"` for `{ "roles": [1] }`), or `"body"` when no
-  property can be named (malformed JSON, missing body). Authentication and authorization still come
-  first (`401` / `403` before `400`).
+  property where reading stopped (the JSON error's path: e.g. `"roles"` for `{ "roles": [1] }` and for
+  the malformed `{ "roles": [`), or `"body"` when the error is at the root or there is no JSON to read
+  (`not json`, missing body). Authentication and authorization still come first (`401` / `403` before
+  `400`).
 
 ## BFF endpoints
 

@@ -37,28 +37,15 @@ public sealed class UnreadableRequestMiddleware(RequestDelegate next)
             return Results.Problem(statusCode: ex.StatusCode, title: ex.Message);
         }
 
-        var json = ex.InnerException as JsonException;
-        var (field, message) = json is not null && !IsSyntaxError(json) && TopLevelProperty(json.Path, context) is { } property
+        // JsonException.Path says where reading stopped (malformed JSON or a wrong type alike):
+        // inside a property → that property, at the root or no JSON error at all → "body".
+        var (field, message) = ex.InnerException is JsonException json && TopLevelProperty(json.Path, context) is { } property
             ? (property, ValueMessage)
             : (BodyField, BodyMessage);
 
         return Results.ValidationProblem(
             new Dictionary<string, string[]> { [field] = [message] },
             type: ProblemTypes.Validation);
-    }
-
-    /// <summary>Malformed JSON (reader error) as opposed to a well-formed value of the wrong type.</summary>
-    private static bool IsSyntaxError(Exception ex)
-    {
-        for (var e = ex; e is not null; e = e.InnerException)
-        {
-            if (e.GetType().Name == "JsonReaderException")
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary><c>$.roles[0]</c> → <c>roles</c> (camelCase, as the API's JSON).</summary>

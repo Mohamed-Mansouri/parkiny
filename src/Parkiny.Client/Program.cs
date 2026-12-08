@@ -5,11 +5,11 @@ using Parkiny.Client;
 using Parkiny.Client.Auth;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
-builder.RootComponents.Add<App>("#app");
+builder.RootComponents.Add<Routes>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 // T025: session from the server (GET /bff/user), refreshed on every page change.
-builder.Services.AddAuthorizationCore();
+builder.Services.AddAuthorizationCore(ClientPolicies.Configure); // T040: page access
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<BffAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<BffAuthenticationStateProvider>());

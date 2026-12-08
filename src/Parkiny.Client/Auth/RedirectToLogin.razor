@@ -1,0 +1,18 @@
+@* Shown by Routes.razor when a page refuses the user (AuthorizeRouteView NotAuthorized):
+   anonymous → Google sign-in and back; onboarding → /welcome; suspended → /suspended;
+   signed in without a matching role → /denied (contracts/navigation.md rules). *@
+@inject NavigationManager Navigation
+
+<p role="status">Redirecting…</p>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = AuthState is null ? new System.Security.Claims.ClaimsPrincipal() : (await AuthState).User;
+        var target = RouteGuard.ForRefusal(user, Navigation.ToBaseRelativePath(Navigation.Uri));
+        Navigation.NavigateTo(target, forceLoad: RouteGuard.NeedsPageLoad(target), replace: true);
+    }
+}

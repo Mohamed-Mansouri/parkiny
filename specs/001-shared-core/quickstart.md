@@ -24,6 +24,10 @@ dotnet ef database update --project src/Parkiny.Api --context CoreDbContext
 
 Secrets (Google client id/secret) stay in user-secrets, never in `appsettings.json` or git.
 
+In Development, `dotnet run` also applies pending `CoreDbContext` migrations at startup, so after a
+`git pull` that adds a migration there is nothing to run by hand. The `dotnet ef database update`
+above is still needed in other environments (and is harmless locally).
+
 ### Database
 
 Install SQL Server Express (default instance name SQLEXPRESS). Both connection strings use it with

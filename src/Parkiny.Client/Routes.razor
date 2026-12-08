@@ -1,0 +1,49 @@
+@* Router + route guards (tasks.md T040, contracts/navigation.md):
+   - each page says who may open it ([Authorize] with a ClientPolicies policy or roles); a refused
+     page shows RedirectToLogin, which sends the user to sign-in, /welcome, /suspended or /denied;
+   - on every page change and every session change, an onboarding session is kept on /welcome and a
+     suspended one on /suspended, whatever the page (also pages open to anyone). *@
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<Router AppAssembly="@typeof(Routes).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <Authorizing>
+                <p role="status">Loading…</p>
+            </Authorizing>
+            <NotAuthorized>
+                <RedirectToLogin />
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+</Router>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    // Runs again whenever the session changes (the cascading state is replaced).
+    protected override Task OnParametersSetAsync() => ApplySessionRulesAsync();
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(ApplySessionRulesAsync);
+
+    private async Task ApplySessionRulesAsync()
+    {
+        if (AuthState is null)
+        {
+            return;
+        }
+
+        var state = await AuthState;
+        if (RouteGuard.ForSession(state.User, Navigation.ToBaseRelativePath(Navigation.Uri)) is { } target)
+        {
+            Navigation.NavigateTo(target, replace: true);
+        }
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

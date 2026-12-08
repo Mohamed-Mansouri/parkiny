@@ -59,7 +59,10 @@ public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
 
     [Theory]
     [InlineData("""{ "roles": [1] }""", "roles")] // wrong type: a number where a role name is expected
-    [InlineData("""{ "roles": [""", "body")]        // malformed JSON
+    [InlineData("""{ "roles": [""", "roles")]       // malformed JSON inside a property: JsonException.Path names it
+    [InlineData("""{ "roles": [1,] }""", "roles")]  // malformed JSON (trailing comma) inside a property
+    [InlineData("""not json""", "body")]            // malformed at the root: no property to name
+    [InlineData("", "body")]                        // missing body
     public async Task Unreadable_body_is_a_validation_problem_and_creates_nothing(string body, string errorKey)
     {
         // contracts/api.md common rules: an unreadable body is 400 validation, never a deserialization error.

@@ -1,0 +1,24 @@
+@page "/home"
+@attribute [Authorize(Policy = ClientPolicies.SignedIn)]
+@* T039: short welcome and one shortcut per area the user's roles open (contracts/navigation.md).
+   The full menu comes from Navigation.BuildMenu (T042) in the layout; these are just quick links. *@
+@inject BffAuthenticationStateProvider Session
+
+<PageTitle>Home – Parkiny</PageTitle>
+
+<section class="home">
+    <h1>Hello@(string.IsNullOrEmpty(Session.Session.DisplayName) ? "" : ", " + Session.Session.DisplayName)</h1>
+    <p>What would you like to do?</p>
+
+    <ul class="shortcuts">
+        @foreach (var shortcut in Shortcuts.For(Session.Session.Roles))
+        {
+            <li>
+                <a href="@shortcut.Href">
+                    <strong>@shortcut.Title</strong>
+                    <span>@shortcut.Description</span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>
