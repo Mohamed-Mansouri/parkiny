@@ -6,8 +6,7 @@ How to run Parkiny locally and prove each user story works. Contracts: [api.md](
 ## Prerequisites
 
 - .NET 10 SDK; `dotnet-ef` comes from the repo's tool manifest (`dotnet tool restore`).
-- SQL Server: LocalDB (the default) or your own SQL Server set with user-secrets (below).
-- Docker, for the integration tests when no test database is configured (Testcontainers).
+- Install SQL Server Express (default instance name SQLEXPRESS).
 - A Google Cloud OAuth client (type "Web application") with redirect URI
   `https://localhost:7180/signin-oidc` (use the HTTPS port of `Parkiny.Api`'s launch profile).
 - Two or three Google accounts for testing roles.
@@ -27,27 +26,18 @@ Secrets (Google client id/secret) stay in user-secrets, never in `appsettings.js
 
 ### Database
 
-`src/Parkiny.Api/appsettings.json` defaults to LocalDB (`(localdb)\MSSQLLocalDB`, database `Parkiny`).
-To use your own SQL Server (e.g. SQL Server Express), override it with user-secrets; never commit a
-machine name:
+Install SQL Server Express (default instance name SQLEXPRESS). Both connection strings use it with
+Windows sign-in (no password):
 
-```powershell
-dotnet user-secrets set "ConnectionStrings:Parkiny" "Server=<your server>;Database=Parkiny;Trusted_Connection=True;TrustServerCertificate=True" --project src/Parkiny.Api
-```
-
-The integration tests read `ConnectionStrings:ParkinyTests` from user-secrets (or the environment
-variable `ConnectionStrings__ParkinyTests`). If it is not set, or the server does not answer, they
-start a SQL Server in Docker (Testcontainers):
-
-```powershell
-dotnet user-secrets set "ConnectionStrings:ParkinyTests" "Server=<your server>;Database=ParkinyTests;Trusted_Connection=True;TrustServerCertificate=True" --project tests/Parkiny.Tests
-```
+- App: `src/Parkiny.Api/appsettings.json` → `Server=.\SQLEXPRESS;Database=Parkiny`
+- Tests: `tests/Parkiny.Tests/appsettings.json` → `Server=.\SQLEXPRESS;Database=ParkinyTests`
+  (created and migrated by the tests themselves)
 
 ## Run
 
 ```powershell
 dotnet run --project src/Parkiny.Api      # serves API + Blazor client on the same origin
-dotnet test                               # unit + integration tests (your test database, or Docker)
+dotnet test                               # unit + integration tests (database ParkinyTests on .\SQLEXPRESS)
 ```
 
 ## Validation scenarios
