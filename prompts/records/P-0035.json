@@ -1,0 +1,18 @@
+{
+  "id": "P-0035",
+  "timestamp": "2026-12-08T16:58:10",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Option 2, shape OK. Also:\n- The API reads roles as strings (JsonStringEnumConverter); an unknown value like \"Foo\" → 400 validation with the same \"errors\" format, not a deserialization error. Cover it in T032.\n- Add to CLAUDE.md: \"When a ticket's tests need code from a later ticket: if that code is small and self-contained, swap the ticket order and test the real code; if it is large or cross-cutting, write the contract first and skip the tests with 'Waits for Txxx (PARK-yy)'. Decide yourself and say which in the summary; only ask me if the contract itself is unclear.\"\nThen rank PARK-57 above PARK-56 and continue with T033.",
+  "sent_prompt": "Option 2, shape OK. Also:\n- The API reads roles as strings (JsonStringEnumConverter); an unknown value like \"Foo\" → 400 validation with the same \"errors\" format, not a deserialization error. Cover it in T032.\n- Add to CLAUDE.md: \"When a ticket's tests need code from a later ticket: if that code is small and self-contained, swap the ticket order and test the real code; if it is large or cross-cutting, write the contract first and skip the tests with 'Waits for Txxx (PARK-yy)'. Decide yourself and say which in the summary; only ask me if the contract itself is unclear.\"\nThen rank PARK-57 above PARK-56 and continue with T033.",
+  "enhanced": false,
+  "parent": "P-0034",
+  "in_reply_to": "PARK-56 (T032) needs the onboarding validator from T033: option 1 contract + stub + skipped tests, or option 2 swap order (rank PARK-57 first, recommended)? And is the proposed OnboardingRequest/OnboardingValidator shape OK?",
+  "changes": [
+    {"file": "CLAUDE.md", "added": [[70, 73]], "deleted_lines": 0},
+    {"file": "specs/001-shared-core/contracts/api.md", "added": [[93, 113]], "deleted_lines": 0},
+    {"file": "specs/001-shared-core/tasks.md", "added": [[112, 112], [116, 116]], "deleted_lines": 2},
+    {"file": "src/Parkiny.Shared/Core/Onboarding.cs", "added": [[1, 100]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-08T16:55:29"
+}

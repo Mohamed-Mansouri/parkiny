@@ -90,6 +90,27 @@ public interface ISignInHandler
   (double submit, or the role choice completed in another tab).
 - `403 forbidden`: a signed-in session (already onboarded).
 - `401`: an anonymous session, like every other endpoint.
+- `400 validation`: any rule below broken, including an unknown role value such as `"Foo"` (never a
+  JSON deserialization error); `errors` holds the messages under `"roles"`.
+
+Request and validator (`src/Parkiny.Shared/Core/Onboarding.cs`, shared by the client form and the API, R9):
+
+```csharp
+/// <summary>Body of POST /api/core/onboarding. Roles are read as strings so an unknown value
+/// becomes a validation error, not a deserialization error.</summary>
+public sealed record OnboardingRequest(IReadOnlyList<string>? Roles);
+
+public static class OnboardingValidator
+{
+    /// Empty = valid. Keys are camelCase field names ("roles"), ready for the problem's "errors".
+    /// Rules (FR-003): roles present, 1–2 items, each a role name (case-insensitive; numbers are
+    /// unknown), distinct, only Driver / ParkingOwner.
+    public static IReadOnlyDictionary<string, string[]> Validate(OnboardingRequest request);
+
+    /// The chosen roles of a request that passed Validate.
+    public static IReadOnlyList<Role> Roles(OnboardingRequest request);
+}
+```
 
 ## My profile and roles (any role)
 

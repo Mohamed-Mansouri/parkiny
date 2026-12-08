@@ -67,6 +67,10 @@ reached through the Atlassian MCP server in `.mcp.json`.
   Scope changes go into the spec files first, then `/jira-push`.
 - During implementation use `/jira-next` (one ticket = one prompt = one commit) instead of `/speckit-implement`.
 - Never move a ticket to Done: a human does that after review.
+- When a ticket's tests need code from a later ticket: if that code is small and self-contained, swap the
+  ticket order and test the real code; if it is large or cross-cutting, write the contract first and skip
+  the tests with `Waits for Txxx (PARK-yy)`. Decide yourself and say which in the summary; only ask the user
+  if the contract itself is unclear.
 
 ## Spec rules
 
