@@ -1,0 +1,13 @@
+{
+  "id": "P-0020",
+  "timestamp": "2026-12-08T14:30:16",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Yes, rename them to \"T073 …\" to \"T076 …\".",
+  "sent_prompt": "Yes, rename them to \"T073 …\" to \"T076 …\".",
+  "enhanced": false,
+  "parent": "P-0018",
+  "in_reply_to": "Rename the Jira summaries of PARK-97 to PARK-100 to start with T073 to T076, like the other tickets?",
+  "changes": [],
+  "completed": "2026-12-08T14:30:29"
+}
