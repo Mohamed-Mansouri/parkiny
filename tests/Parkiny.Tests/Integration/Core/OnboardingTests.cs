@@ -59,6 +59,27 @@ public sealed class OnboardingTests(SqlServerFixture sql) : IDisposable
     }
 
     [Theory(Skip = WaitsForT036)]
+    [InlineData("""{ "roles": [1] }""", "roles")] // wrong type: a number where a role name is expected
+    [InlineData("""{ "roles": [""", "body")]        // malformed JSON
+    public async Task Unreadable_body_is_a_validation_problem_and_creates_nothing(string body, string errorKey)
+    {
+        // contracts/api.md common rules: an unreadable body is 400 validation, never a deserialization error.
+        var subject = NewSubject();
+        using var content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+
+        var response = await _api.CreateOnboardingClient(subject).PostAsync(Path, content);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(ProblemTypes.Validation, doc.RootElement.GetProperty("type").GetString());
+        var errors = doc.RootElement.GetProperty("errors");
+        Assert.Equal([errorKey], errors.EnumerateObject().Select(p => p.Name));
+        Assert.NotEmpty(errors.GetProperty(errorKey).EnumerateArray());
+        Assert.Equal(0, await CountUsersAsync(subject));
+    }
+
+    [Theory(Skip = WaitsForT036)]
     [InlineData("Administrator")]
     [InlineData("Driver,Administrator")]
     [InlineData("")]

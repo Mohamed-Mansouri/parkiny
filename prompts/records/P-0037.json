@@ -1,0 +1,17 @@
+{
+  "id": "P-0037",
+  "timestamp": "2026-12-08T17:18:36",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Yes, but globally: any request body that can't be read (malformed JSON, wrong type like a number) returns 400 with the validation problem format, for every endpoint. Do it in T036 (it's the first endpoint with a body), add the T031 case { \"roles\": [1] } → 400 validation, and add the rule to contracts/api.md as a general rule.",
+  "sent_prompt": "Yes, but globally: any request body that can't be read (malformed JSON, wrong type like a number) returns 400 with the validation problem format, for every endpoint. Do it in T036 (it's the first endpoint with a body), add the T031 case { \"roles\": [1] } → 400 validation, and add the rule to contracts/api.md as a general rule.",
+  "enhanced": false,
+  "parent": "P-0036",
+  "in_reply_to": "A JSON number such as { \"roles\": [1] } fails deserialization before the validator; should T036 map it to 400 validation and T031 get a case for it?",
+  "changes": [
+    {"file": "specs/001-shared-core/contracts/api.md", "added": [[13, 18]], "deleted_lines": 0},
+    {"file": "specs/001-shared-core/tasks.md", "added": [[111, 111], [119, 119]], "deleted_lines": 2},
+    {"file": "tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs", "added": [[61, 81]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-08T17:20:01"
+}

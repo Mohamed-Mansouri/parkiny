@@ -10,6 +10,12 @@ Served by `Parkiny.Api` on the same origin as the client. DTOs live in `Parkiny.
   `validation` (`400`, with `errors` per field), `forbidden` (`403`), `not_found` (`404`).
 - JSON, camelCase. Enums as strings: roles `Driver`, `ParkingOwner`, `Administrator`;
   vehicle types `Car`, `Motorcycle`, `Van`; status `Active`, `Suspended`.
+- A request body that can't be read (malformed JSON, a value of the wrong type such as a number where
+  a string is expected, or a missing body where one is required) → `400` `validation`, never another
+  status or a non-problem error, on every endpoint. `errors` is keyed by the top-level camelCase
+  property that could not be read (e.g. `"roles"` for `{ "roles": [1] }`), or `"body"` when no
+  property can be named (malformed JSON, missing body). Authentication and authorization still come
+  first (`401` / `403` before `400`).
 
 ## BFF endpoints
 
