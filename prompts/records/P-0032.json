@@ -1,0 +1,14 @@
+{
+  "id": "P-0032",
+  "timestamp": "2026-12-08T16:42:15",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "1. Confirm FR-031 in spec.md now has the verified-email condition (fix it if not).\n2. Add the \"when a rule changes, update every spec file that mentions it in the same prompt\" rule to CLAUDE.md.\n3. Update jira-push.md: for tasks that already have a key and are To Do, update the Jira description to match tasks.md (never touch status or tickets In Progress/In Review/Done). Then run it to sync PARK-58.",
+  "sent_prompt": "1. Confirm FR-031 in spec.md now has the verified-email condition (fix it if not).\n2. Add the \"when a rule changes, update every spec file that mentions it in the same prompt\" rule to CLAUDE.md.\n3. Update jira-push.md: for tasks that already have a key and are To Do, update the Jira description to match tasks.md (never touch status or tickets In Progress/In Review/Done). Then run it to sync PARK-58.",
+  "enhanced": false,
+  "changes": [
+    {"file": ".claude/commands/jira-push.md", "added": [[17, 23]], "deleted_lines": 2},
+    {"file": "CLAUDE.md", "added": [[71, 76]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-08T16:42:51"
+}

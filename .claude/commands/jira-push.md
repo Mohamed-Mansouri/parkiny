@@ -14,5 +14,10 @@ Push the current feature's tasks to Jira project PARK using the Atlassian MCP to
    Labels = module (core, m1-builder, m2-reservations, m3-payment, m4-reviews) + phase label
    (phase-setup, phase-foundational, phase-us1, phase-us2, …, phase-polish).
 5. Write the created key back into tasks.md next to the task: "T012 [PARK-34]".
-6. Never create duplicates: skip tasks already tagged.
-7. Report a table: T###, key, summary.
+6. Never create duplicates: don't create a ticket for a task already tagged.
+7. For each task already tagged [PARK-xx]: read the ticket's status.
+   - To Do → rebuild the summary and description as in step 4 from the current tasks.md and, if they differ,
+     update them in Jira. Keep labels, links, parent, rank and comments as they are.
+   - In Progress / In Review / Done → don't touch it.
+   Never change a ticket's status here.
+8. Report a table: T###, key, summary, action (created / updated / unchanged / skipped + status).

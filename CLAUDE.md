@@ -68,6 +68,12 @@ reached through the Atlassian MCP server in `.mcp.json`.
 - During implementation use `/jira-next` (one ticket = one prompt = one commit) instead of `/speckit-implement`.
 - Never move a ticket to Done: a human does that after review.
 
+## Spec rules
+
+- When a rule changes, update every spec file that mentions it (`spec.md`, `data-model.md`, `research.md`,
+  `contracts/`, `tasks.md`) in the same prompt, without asking file by file: search the feature's `specs/`
+  folder for the rule and fix each mention, then list the files touched in the summary.
+
 ## Code rules
 
 - Access checks use authorization policies, never `ICurrentUser.IsInRole` (it ignores suspension).
