@@ -88,14 +88,14 @@ integration test for every endpoint, including its authorization rules.
 
 ## Review fixes (after Foundational review)
 
-**Purpose**: Fixes from the review of T001–T029 (P-0017). Done before Phase 3.
+**Purpose**: Fixes from the review of T001–T029 (P-0017). T073–T075 are done before Phase 3; T076 waits for T035 (US1).
 
 - [X] T073 [PARK-97] Refuse to start without `Authentication:Google:ClientId`/`ClientSecret` outside the Development and Testing environments in `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs` (clear startup error naming the settings); remove the unused `AuthSetup.IsGoogleConfigured`
 - [X] T074 [PARK-98] Generic connection strings on the local SQL Server Express default instance (`.\SQLEXPRESS`): database `Parkiny` in `src/Parkiny.Api/appsettings.json`, `ParkinyTests` in `tests/Parkiny.Tests/appsettings.json`; `tests/Parkiny.Tests/Integration/SqlServerFixture.cs` just uses that connection string (no Testcontainers, no user-secrets); quickstart.md says to install SQL Server Express (default instance name SQLEXPRESS)
 - [X] T075 [PARK-99] Unknown `/bff/*` routes return a 404 problem `not_found` in `src/Parkiny.Api/Program.cs` (like the `/api` fallback); `src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs` handles non-JSON or malformed `/bff/user` replies (keeps the last known session); integration test for `GET /bff/does-not-exist` → 404
-- [ ] T076 [PARK-100] Real-cookie tests in `tests/Parkiny.Tests/Integration/Core/CookieTests.cs` (without `TestAuthHandler`): anonymous `/api/*` → 401 with no redirect, challenged page → redirect to `/bff/login?returnUrl=…`, missing role → 403 with no redirect, cookie `__Host-parkiny` with `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`
+- [ ] T076 [PARK-100] Real-cookie tests in `tests/Parkiny.Tests/Integration/Core/CookieTests.cs` (without `TestAuthHandler`, after T035: signs in through the real BFF endpoints): anonymous `/api/*` → 401 with no redirect, challenged page → redirect to `/bff/login?returnUrl=…`, missing role → 403 with no redirect, cookie `__Host-parkiny` with `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`
 
-**Checkpoint**: review fixes done – Phase 3 can start
+**Checkpoint**: T073–T075 done – Phase 3 can start (T076 follows T035)
 
 ---
 
@@ -233,9 +233,9 @@ integration test for every endpoint, including its authorization rules.
 
 - **Setup (Phase 1)**: none
 - **Foundational (Phase 2)**: after Setup – blocks all stories
-- **Review fixes (T073–T076)**: after Foundational; done before Phase 3
+- **Review fixes (T073–T076)**: after Foundational; T073–T075 before Phase 3, T076 after T035
   - T035 is blocked by T075 (`/bff/*` 404 fallback and client handling of `/bff/user` replies)
-  - T076 relates to T030 (both test the BFF/cookie flow; the cookie check can reuse T030/T035's sign-in once it exists)
+  - T076 is blocked by T035 (its cookie tests sign in through the real BFF endpoints), and relates to T030 (both test the BFF/cookie flow)
 - **US1–US5 (Phases 3–7)**: after Foundational
 - **Polish (Phase 8)**: after the stories you want to ship
 

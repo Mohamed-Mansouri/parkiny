@@ -1,0 +1,38 @@
+{
+  "id": "P-0026",
+  "timestamp": "2026-12-08T15:09:33",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Make PARK-100 (T076) blocked by T035 (PARK-59) in Jira and tasks.md, so it's done after the real BFF endpoints exist. Then /jira-next should move on to T030.",
+  "sent_prompt": "Make PARK-100 (T076) blocked by T035 (PARK-59) in Jira and tasks.md, so it's done after the real BFF endpoints exist. Then /jira-next should move on to T030.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          91,
+          91
+        ],
+        [
+          96,
+          96
+        ],
+        [
+          98,
+          98
+        ],
+        [
+          236,
+          236
+        ],
+        [
+          238,
+          238
+        ]
+      ],
+      "deleted_lines": 5
+    }
+  ],
+  "completed": "2026-12-08T15:09:59"
+}
