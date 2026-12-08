@@ -10,7 +10,10 @@ public static class AuthSetup
     public const string GoogleScheme = "Google";
     public const string CookieName = "__Host-parkiny";
 
-    public static IServiceCollection AddParkinyAuthentication(this IServiceCollection services, IConfiguration config)
+    /// <summary>Environment used by the integration tests (WebApplicationFactory).</summary>
+    public const string TestingEnvironment = "Testing";
+
+    public static IServiceCollection AddParkinyAuthentication(this IServiceCollection services, IConfiguration config, IHostEnvironment environment)
     {
         var auth = services.AddAuthentication(o =>
             {
@@ -51,7 +54,14 @@ public static class AuthSetup
         var clientSecret = google["ClientSecret"];
         if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
         {
-            // Without Google settings the app still starts (tests, first build); sign-in is unavailable.
+            if (!environment.IsDevelopment() && !environment.IsEnvironment(TestingEnvironment))
+            {
+                throw new InvalidOperationException(
+                    "Google sign-in is not configured: set 'Authentication:Google:ClientId' and "
+                    + "'Authentication:Google:ClientSecret' (user-secrets or environment variables, never appsettings.json).");
+            }
+
+            // Development and tests start without Google settings; sign-in is unavailable.
             return services;
         }
 
@@ -75,11 +85,6 @@ public static class AuthSetup
 
         return services;
     }
-
-    /// <summary>True when Google sign-in is configured (ClientId and ClientSecret present).</summary>
-    public static bool IsGoogleConfigured(IConfiguration config) =>
-        !string.IsNullOrWhiteSpace(config["Authentication:Google:ClientId"])
-        && !string.IsNullOrWhiteSpace(config["Authentication:Google:ClientSecret"]);
 
     public static bool IsApiRequest(HttpRequest request) =>
         request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/bff");

@@ -4,7 +4,7 @@ using Parkiny.Shared.Core;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
-builder.Services.AddCore(builder.Configuration);
+builder.Services.AddCore(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 

@@ -10,7 +10,7 @@ namespace Parkiny.Api.Modules.Core;
 /// <summary>Registers the shared core: data, authentication, authorization and its endpoints.</summary>
 public static class CoreModule
 {
-    public static IServiceCollection AddCore(this IServiceCollection services, IConfiguration config)
+    public static IServiceCollection AddCore(this IServiceCollection services, IConfiguration config, IHostEnvironment environment)
     {
         var connection = config.GetConnectionString("Parkiny")
             ?? throw new InvalidOperationException(
@@ -20,7 +20,7 @@ public static class CoreModule
             connection,
             sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", CoreDbContext.Schema)));
 
-        services.AddParkinyAuthentication(config);
+        services.AddParkinyAuthentication(config, environment);
         services.AddParkinyAuthorization();
         services.AddHttpContextAccessor();
         services.AddScoped<IClaimsTransformation, CoreClaimsTransformation>();
