@@ -1,0 +1,126 @@
+{
+  "id": "P-0016",
+  "timestamp": "2026-12-08T09:25:03",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "ok 1, with these changes:\n- T001–T029: status In Review (not Done), with the fa3217c comment as planned. I'll review and close them myself.\n- S1 and S2 (Setup, Foundational): In Progress, not Done; I'll close them after reviewing their tasks.\n- Update jira-push.md and jira-backfill.md for option 1: Task parent = Epic, \"relates to\" link to its phase Story, plus a phase label (phase-setup, phase-foundational, phase-us1…).\n- In jira-next.md: after moving a ticket to In Review, if every Task linked to its Story is In Review or Done, add a comment on the Story saying it is ready for review.",
+  "sent_prompt": "ok 1, with these changes:\n- T001–T029: status In Review (not Done), with the fa3217c comment as planned. I'll review and close them myself.\n- S1 and S2 (Setup, Foundational): In Progress, not Done; I'll close them after reviewing their tasks.\n- Update jira-push.md and jira-backfill.md for option 1: Task parent = Epic, \"relates to\" link to its phase Story, plus a phase label (phase-setup, phase-foundational, phase-us1…).\n- In jira-next.md: after moving a ticket to In Review, if every Task linked to its Story is In Review or Done, add a comment on the Story saying it is ready for review.",
+  "enhanced": false,
+  "parent": "P-0015",
+  "in_reply_to": "Dry run of /jira-backfill: Jira can't put a Task under a Story - pick 1 (Task under Epic + relates-to link to phase Story + phase label), 2 (Subtasks under Stories) or 3 (no phase Stories); reply ok + 1/2/3 to create the tickets",
+  "changes": [
+    {
+      "file": ".claude/commands/jira-backfill.md",
+      "added": [
+        [
+          17,
+          20
+        ],
+        [
+          25,
+          25
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": ".claude/commands/jira-next.md",
+      "added": [
+        [
+          19,
+          20
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": ".claude/commands/jira-push.md",
+      "added": [
+        [
+          10,
+          12
+        ],
+        [
+          14,
+          15
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          32,
+          38
+        ],
+        [
+          50,
+          52
+        ],
+        [
+          56,
+          60
+        ],
+        [
+          64,
+          71
+        ],
+        [
+          75,
+          77
+        ],
+        [
+          81,
+          83
+        ],
+        [
+          97,
+          99
+        ],
+        [
+          103,
+          110
+        ],
+        [
+          124,
+          124
+        ],
+        [
+          128,
+          134
+        ],
+        [
+          148,
+          149
+        ],
+        [
+          153,
+          155
+        ],
+        [
+          169,
+          170
+        ],
+        [
+          174,
+          178
+        ],
+        [
+          192,
+          193
+        ],
+        [
+          197,
+          201
+        ],
+        [
+          209,
+          213
+        ]
+      ],
+      "deleted_lines": 72
+    }
+  ],
+  "completed": "2026-12-08T09:39:10"
+}

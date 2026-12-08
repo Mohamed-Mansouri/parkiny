@@ -16,3 +16,5 @@ Implement the next Jira ticket. Argument (optional): a ticket key, e.g. PARK-34.
 6. Tick the task in tasks.md. Commit per CLAUDE.md, with the key in the subject: "P-NNNN: PARK-34 <summary>".
 7. Comment on the ticket: commit hash, files changed, tests run and result, anything left for the reviewer.
 8. Move the ticket to "In Review". Never move a ticket to Done.
+9. Find the ticket's phase Story (its "Relates" link). If every Task linked to that Story is now In Review or Done,
+   add a comment on the Story saying it is ready for review.
