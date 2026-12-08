@@ -14,7 +14,8 @@ public static class CoreModule
     {
         var connection = config.GetConnectionString("Parkiny")
             ?? throw new InvalidOperationException(
-                "Connection string 'ConnectionStrings:Parkiny' is missing. Set it in appsettings.json (see quickstart.md).");
+                "Connection string 'ConnectionStrings:Parkiny' is missing. appsettings.json has a LocalDB default; "
+                + "override it with user-secrets for your own SQL Server (see quickstart.md).");
 
         services.AddDbContext<CoreDbContext>(o => o.UseSqlServer(
             connection,

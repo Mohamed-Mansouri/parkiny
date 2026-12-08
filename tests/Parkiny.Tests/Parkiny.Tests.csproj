@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- Each developer's own test database (ConnectionStrings:ParkinyTests), see quickstart.md. Same id as SqlServerFixture.UserSecretsId. -->
+    <UserSecretsId>parkiny-tests-6f1c2b9e-4d3a-4f7e-9a51-0c8d2e7b1a43</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

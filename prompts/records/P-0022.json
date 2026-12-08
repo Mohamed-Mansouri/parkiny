@@ -1,0 +1,114 @@
+{
+  "id": "P-0022",
+  "timestamp": "2026-12-08T14:36:15",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "/jira-next",
+  "sent_prompt": "/jira-next",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          9,
+          10
+        ],
+        [
+          26,
+          44
+        ],
+        [
+          50,
+          50
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          94,
+          94
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/CoreModule.cs",
+      "added": [
+        [
+          17,
+          18
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.json",
+      "added": [
+        [
+          3,
+          3
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          1,
+          1
+        ],
+        [
+          10,
+          13
+        ],
+        [
+          19,
+          21
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          35,
+          35
+        ],
+        [
+          41,
+          46
+        ],
+        [
+          70,
+          85
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "tests/Parkiny.Tests/Parkiny.Tests.csproj",
+      "added": [
+        [
+          8,
+          9
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/appsettings.json",
+      "added": [
+        [
+          3,
+          3
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-08T14:38:26"
+}
