@@ -30,6 +30,10 @@ app.MapModuleEndpoints();
 // Unknown API routes get a 404 problem instead of the client shell.
 app.MapFallback("/api/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound, type: ProblemTypes.NotFound));
 
+// Same for unknown BFF routes. Anonymous, like the BFF endpoints themselves (/bff/user, /bff/login).
+app.MapFallback("/bff/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound, type: ProblemTypes.NotFound))
+    .AllowAnonymous();
+
 // Every other route is a client page: serve index.html to anyone; the client decides what to show.
 app.MapFallbackToFile("index.html").AllowAnonymous();
 

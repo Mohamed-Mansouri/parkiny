@@ -129,6 +129,27 @@ public sealed class PipelineTests(SqlServerFixture sql) : IDisposable
         Assert.Equal(ProblemTypes.NotFound, await ProblemTypeAsync(response));
     }
 
+    [Fact]
+    public async Task Unknown_bff_route_returns_404_problem_for_anonymous_caller()
+    {
+        var response = await _api.CreateAnonymousClient().GetAsync("/bff/does-not-exist");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(ProblemTypes.NotFound, await ProblemTypeAsync(response));
+    }
+
+    [Fact]
+    public async Task Unknown_bff_route_returns_404_problem_for_signed_in_user()
+    {
+        var userId = await _api.SeedUserAsync([Role.Driver]);
+
+        var response = await _api.CreateUserClient(userId).GetAsync("/bff/does-not-exist");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(ProblemTypes.NotFound, await ProblemTypeAsync(response));
+    }
+
     private static async Task<string?> ProblemTypeAsync(HttpResponseMessage response)
     {
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());

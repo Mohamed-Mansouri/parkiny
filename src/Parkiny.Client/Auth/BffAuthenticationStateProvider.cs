@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Routing;
@@ -96,9 +97,11 @@ public sealed class BffAuthenticationStateProvider : AuthenticationStateProvider
             Session = session;
             return session;
         }
-        catch (HttpRequestException)
+        catch (Exception e) when (e is HttpRequestException or JsonException or NotSupportedException)
         {
-            // Server unreachable: keep what we knew.
+            // Server unreachable, error status, or a reply that is not SessionInfo JSON (e.g. an HTML
+            // page): keep what we knew instead of failing the authentication state.
+            Console.Error.WriteLine($"GET /bff/user failed ({e.GetType().Name}: {e.Message}); keeping the last known session.");
             return Session;
         }
     }
