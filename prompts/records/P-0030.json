@@ -1,0 +1,16 @@
+{
+  "id": "P-0030",
+  "timestamp": "2026-12-08T16:37:02",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Yes, add the verified-email condition to data-model.md and research.md R3 so they match the contract. No code changes.",
+  "sent_prompt": "Yes, add the verified-email condition to data-model.md and research.md R3 so they match the contract. No code changes.",
+  "enhanced": false,
+  "parent": "P-0027",
+  "in_reply_to": "Should I add the verified-email condition to data-model.md (lines 37, 72-73) and research.md R3 so they match the contract?",
+  "changes": [
+    {"file": "specs/001-shared-core/data-model.md", "added": [[37, 39], [73, 74]], "deleted_lines": 4},
+    {"file": "specs/001-shared-core/research.md", "added": [[37, 39], [43, 47]], "deleted_lines": 6}
+  ],
+  "completed": "2026-12-08T16:37:23"
+}

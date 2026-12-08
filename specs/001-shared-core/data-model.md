@@ -34,8 +34,9 @@ Rules:
 - A user may add `Driver` or `ParkingOwner` to themselves; never `Administrator` (FR-019).
 - An Administrator may add or remove their own `Driver` / `ParkingOwner` roles from the admin
   endpoints, but never remove their own `Administrator` role (FR-028).
-- An account whose email is in `Parkiny:BootstrapAdmins` gets `Administrator` at sign-in if it
-  lacks it, logged as `RoleAdded` with System as actor (FR-031, R3).
+- An account whose email is in `Parkiny:BootstrapAdmins` and verified by Google (`email_verified`
+  true) gets `Administrator` at sign-in if it lacks it, logged as `RoleAdded` with System as actor
+  (FR-031, R3). An unverified email gets no promotion.
 
 ## Vehicle (`core.Vehicles`)
 
@@ -69,8 +70,8 @@ Append-only log (FR-030).
 ```text
 User account
   (no account) --first sign-in, roles chosen--> Active
-  (no account) --first sign-in, email in BootstrapAdmins--> Active [Administrator]
-  Active, no Administrator --sign-in, email in BootstrapAdmins--> Active [+Administrator]
+  (no account) --first sign-in, verified email in BootstrapAdmins--> Active [Administrator]
+  Active, no Administrator --sign-in, verified email in BootstrapAdmins--> Active [+Administrator]
   Active --admin suspends (not self, not last admin)--> Suspended
   Suspended --admin reactivates--> Active   (roles and data unchanged)
 

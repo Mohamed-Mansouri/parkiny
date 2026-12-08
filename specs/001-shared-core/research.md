@@ -34,15 +34,17 @@ Each section: Decision · Rationale · Alternatives considered.
 ## R3. First sign-in and account creation
 
 - **Decision**: After Google returns, the server looks up the user by Google subject (`sub`).
-  - Found → normal session. If the Google email is in `Parkiny:BootstrapAdmins` and the account
-    lacks `Administrator`, the role is added and logged as `RoleAdded` with System as actor
-    (`AccountAction.ActorUserId` = null) (FR-031).
+  - Found → normal session. If the Google email is in `Parkiny:BootstrapAdmins`, Google marks it
+    verified (`email_verified` true) and the account lacks `Administrator`, the role is added and
+    logged as `RoleAdded` with System as actor (`AccountAction.ActorUserId` = null) (FR-031).
   - Not found → session marked "onboarding" (Google identity only, no Parkiny account yet). The
     only allowed calls are `GET /bff/user`, `POST /api/core/onboarding` and logout. The client
     shows the role choice page. The account row is created when the user submits their roles.
-  - The Google email is in `Parkiny:BootstrapAdmins` (server configuration) → the account is created
-    immediately with the Administrator role and no onboarding, logged as `RoleAdded` with System as
-    actor (FR-031).
+  - The Google email is in `Parkiny:BootstrapAdmins` (server configuration) and verified
+    (`email_verified` true) → the account is created immediately with the Administrator role and no
+    onboarding, logged as `RoleAdded` with System as actor (FR-031).
+  - An unverified email gets neither rule: the user is handled like anyone else (found → normal
+    session without promotion, not found → onboarding). The address alone is not proof of ownership.
   - Onboarding calls are protected by a dedicated `Onboarding` policy (R5). A second submit from an
     onboarding session whose Google account now has an account gets `409 already_onboarded`.
   - Google sign-in cancelled or failed → back to `/?error=signin`, nothing created.
