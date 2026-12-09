@@ -1,0 +1,44 @@
+{
+  "id": "P-0065",
+  "timestamp": "2026-12-09T15:35:29",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "I replaced the Leaflet files with the correct 1.9.4 version (all of dist/, including images/, in src/Parkiny.Client/wwwroot/lib/leaflet/). Keep D1 as decided: update the script reference if needed and check the map still works with 1.9.4. I'll close VS and run dotnet test -c Debug myself, then do the browser check for US1 + US2.",
+  "sent_prompt": "Leaflet version: Med replaced the files with the correct Leaflet 1.9.4. All of dist/, including images/, is now in src/Parkiny.Client/wwwroot/lib/leaflet/. D1 stays as decided (1.9.4).\n- Update the script reference in index.html (e.g. lib/leaflet/leaflet.js instead of leaflet-global.js) and the CSS reference if needed.\n- Check the map code still works with the 1.9.4 API: pin placed by click, dragged, coordinates shown, and the SVG pin icon. Fix anything that relied on 2.0 beta.\n- Remove the \"version needs Med's decision\" notes from tasks.md and the PARK-110 comment trail (add a comment saying 1.9.4 is in place).\n- Keep the full suite green in Release. Med will close Visual Studio and run dotnet test -c Debug himself, so don't work around the Debug lock.\nDo not start US3; Med will do the browser check for US1 + US2 first.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: what changed, whether anything needed fixing for 1.9.4, test results, commit hash.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Leaflet version: keep the copied 2.0.0-beta.6 (and update D1/B11) or replace it with 1.9.4 as decided in D1 (recommended)?",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          36,
+          36
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/index.html",
+      "added": [
+        [
+          39,
+          40
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/map-picker.js",
+      "added": [
+        [
+          3,
+          3
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-09T15:37:28"
+}

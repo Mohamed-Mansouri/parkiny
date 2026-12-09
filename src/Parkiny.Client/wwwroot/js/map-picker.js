@@ -1,7 +1,6 @@
 // Map pin for a parking's location (002 research.md B11, FR-001): Leaflet with OpenStreetMap tiles, no
 // geocoding. The Owner clicks the map or drags the pin; each new position is sent to .NET. The global `L`
-// comes from wwwroot/lib/leaflet (index.html). Only the class API shared by Leaflet 1.9 and 2.0 is used
-// (new L.Map, L.TileLayer, L.Marker, L.DivIcon), so either version works.
+// comes from Leaflet 1.9.4 in wwwroot/lib/leaflet (index.html; plan D1).
 
 const TUNISIA = [34.0, 9.5];
 const TUNISIA_ZOOM = 6;

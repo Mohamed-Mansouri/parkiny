@@ -33,7 +33,7 @@ integration test for every endpoint, including its authorization rules (research
 
 **Purpose**: Add the new client library and the M1 folders
 
-- [X] T001 Vendor Leaflet 1.9 (`leaflet.js`, `leaflet.css`, `images/`) into `src/Parkiny.Client/wwwroot/lib/leaflet/` with its licence file, and reference the CSS and JS in `src/Parkiny.Client/wwwroot/index.html` (no CDN, B11). Done with the files Med copied by hand, which are Leaflet 2.0.0-beta.6, not 1.9 (index.html loads `leaflet-global.js`); the pin is an SVG icon, so `images/` isn't needed. Keeping 2.0 or going back to 1.9.4 is Med's decision
+- [X] T001 Vendor Leaflet 1.9 (`leaflet.js`, `leaflet.css`, `images/`) into `src/Parkiny.Client/wwwroot/lib/leaflet/` with its licence file, and reference the CSS and JS in `src/Parkiny.Client/wwwroot/index.html` (no CDN, B11). Leaflet 1.9.4 (dist, copied by Med); the pin is an SVG icon, so `images/` is shipped but not used by the map picker
 - [X] T002 [P] Create folders `src/Parkiny.Shared/ParkingBuilder/`, `src/Parkiny.Api/Modules/ParkingBuilder/{Data,Parkings,Layouts,Contracts}/`, `src/Parkiny.Client/Modules/ParkingBuilder/{Pages,Layout,Canvas,Components}/`, `tests/Parkiny.Tests/Unit/ParkingBuilder/`, `tests/Parkiny.Tests/Integration/ParkingBuilder/` (replace the 001 `.gitkeep` files)
 
 ---
