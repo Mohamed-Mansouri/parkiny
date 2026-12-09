@@ -68,6 +68,10 @@ From Google Fonts:
 - **All UI text comes from the resource files; no hard-coded strings in pages.** Resource files:
   `src/Parkiny.Client/Resources/UiText.resx` (French, default) and `UiText.en.resx` (English); a unit test
   checks that both have the same keys.
+  - **Only allowed exception:** the error bar in `src/Parkiny.Client/wwwroot/index.html`
+    (`#blazor-error-ui`). It can appear before the app and its resource files have loaded, so its text is
+    hard-coded in both languages ("Une erreur est survenue. / An unhandled error has occurred."). No other
+    hard-coded UI text is allowed.
 - The API never sends UI text: it returns problem type codes (contracts/api.md) and the client shows the
   localized message for each code (`Problem_<code>` keys).
 - Code, comments, specs and prompts stay in English.
