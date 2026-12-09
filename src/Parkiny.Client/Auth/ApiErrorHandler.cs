@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
+using Parkiny.Client.Localization;
 using Parkiny.Shared.Core;
 
 namespace Parkiny.Client.Auth;
@@ -9,7 +11,7 @@ namespace Parkiny.Client.Auth;
 /// <summary>
 /// Reacts to API errors: any 401/403 makes <see cref="BffAuthenticationStateProvider"/> read the
 /// session again; 401 → sign-in; 403 <c>account_suspended</c> → <c>/suspended</c>.
-/// Other problems are left to the caller, who can turn them into a message with
+/// Other problems are left to the caller, who can turn them into a localized message with
 /// <see cref="GetMessageAsync"/>.
 /// </summary>
 public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticationStateProvider authState) : DelegatingHandler
@@ -40,21 +42,15 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         return response;
     }
 
-    /// <summary>A readable message for a failed API response (problem details title/detail, or a default).</summary>
-    public static async Task<string> GetMessageAsync(HttpResponseMessage response, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// The localized message for a failed API response, chosen by its problem type code
+    /// (<see cref="ProblemMessages"/>). Text sent by the server (title, detail, errors) is never shown.
+    /// </summary>
+    public static async Task<string> GetMessageAsync(
+        HttpResponseMessage response, IStringLocalizer localizer, CancellationToken cancellationToken = default)
     {
         var problem = await ReadProblemAsync(response, cancellationToken);
-        if (problem?.Errors is { Count: > 0 } errors)
-        {
-            return string.Join(" ", errors.SelectMany(e => e.Value));
-        }
-
-        return problem?.Detail ?? problem?.Title ?? response.StatusCode switch
-        {
-            HttpStatusCode.Forbidden => "You are not allowed to do this.",
-            HttpStatusCode.NotFound => "This item no longer exists.",
-            _ => "Something went wrong. Please try again.",
-        };
+        return localizer[ProblemMessages.KeyFor(problem?.Type, response.StatusCode)];
     }
 
     private static async Task<Problem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken cancellationToken)

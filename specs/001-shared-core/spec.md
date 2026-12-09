@@ -310,4 +310,5 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - Effects of suspension or vehicle removal on reservations, payments and reviews are defined by
   modules M2–M4, which will rely on this feature's user status and vehicle list.
 - The Parking Owner home page is a placeholder until M1 Parking Builder adds its sections.
-- UI text is in English (constitution).
+- UI text is in French (default) and English with a language toggle, and pages follow
+  `specs/design/design.md` and its mockups (constitution 1.1.0, principle III).

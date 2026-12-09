@@ -1,17 +1,46 @@
 @* Sign out (FR-006): POST /bff/logout through the API client (adds the X-CSRF header, R2), then a full
-   page load of the landing page so nothing of the old session stays in memory. Used by MainLayout (T043)
-   and the Suspended page (T046). *@
+   page load of the landing page so nothing of the old session stays in memory. Used by MainLayout (T043),
+   the Welcome and Suspended pages. *@
 @inject HttpClient Http
 @inject NavigationManager Nav
 
-<button type="button" class="button" disabled="@busy" @onclick="SignOutAsync">@(busy ? "Signing out…" : "Sign out")</button>
+@switch (Appearance)
+{
+    case SignOutAppearance.Icon:
+        <MudIconButton Icon="@Icons.Material.Outlined.Logout" Variant="Variant.Outlined" Disabled="busy"
+                       Class="@Class" aria-label="@L["SignOut"]" title="@L["SignOut"]" OnClick="SignOutAsync" />
+        break;
+    case SignOutAppearance.Danger:
+        <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="busy" Class="@Class" OnClick="SignOutAsync">
+            @(busy ? L["SignOut_Busy"] : L["SignOut"])
+        </MudButton>
+        break;
+    default:
+        <MudButton Variant="Variant.Text" Color="Color.Default" Disabled="busy" Class="@Class" OnClick="SignOutAsync">
+            @(busy ? L["SignOut_Busy"] : L["SignOut"])
+        </MudButton>
+        break;
+}
 @if (error is not null)
 {
-    <p class="validation-message" role="alert">@error</p>
+    <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@error</MudText>
 }
 
 @code {
     public const string LogoutUrl = "bff/logout";
+
+    public enum SignOutAppearance
+    {
+        Text,
+        Icon,
+        Danger,
+    }
+
+    [Parameter]
+    public SignOutAppearance Appearance { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
 
     private bool busy;
     private string? error;
@@ -29,11 +58,11 @@
                 return;
             }
 
-            error = "Sign-out did not complete. Please try again.";
+            error = L["SignOut_Failed"];
         }
         catch (HttpRequestException)
         {
-            error = "Parkiny could not be reached. Check your connection and try again.";
+            error = L["Common_Unreachable"];
         }
         finally
         {

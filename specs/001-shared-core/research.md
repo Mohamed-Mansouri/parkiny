@@ -115,14 +115,34 @@ Each section: Decision · Rationale · Alternatives considered.
 
 ## R10. Layout: side menu and drawer
 
-- **Decision**: Plain Blazor components + CSS (no UI component library). A `MainLayout` with a
-  side menu shown from 1024 px wide; below that the menu becomes a drawer opened by a menu button
-  and closed when an entry is chosen. Menu entries come from one list (`NavItems`) tagged with the
-  roles allowed to see them; entries are grouped by role and de-duplicated.
-- **Rationale**: Constitution requires a justification for new frameworks; the layout needs are
-  small. Satisfies FR-012–FR-016 and SC-006.
-- **Alternatives considered**: MudBlazor – richer components, faster for later modules
-  (M1 builder, M2 map); can be proposed in a later plan with its justification.
+- **Decision** (revised 2026-12-09, P-0048): MudBlazor components with a `MudTheme` built from
+  `specs/design/design.md` (`Theme/ParkinyTheme.cs`), styled per its mockups 3 and 4. A `MainLayout`
+  with a side menu shown from 1024 px wide; below that the menu becomes a drawer opened by a menu button
+  and closed when an entry is chosen. The side menu / drawer switch itself stays plain CSS at 1024 px
+  (MudBlazor's drawer breakpoints are 960 / 1280 px) so resizing keeps the page. Menu entries come from
+  one list (`Navigation.Items`) tagged with the roles allowed to see them; entries are grouped (General,
+  then one group per role) and de-duplicated.
+- **Rationale**: The team adopted a design system (specs/design/design.md, constitution 1.1.0) whose
+  components and theme MudBlazor provides; M1 (builder), M2 (map, booking) and M3 need richer components
+  (dialogs, inputs, tables) than plain CSS. This is the written justification the constitution asks for
+  a new framework. Satisfies FR-012–FR-016 and SC-006.
+- **Alternatives considered**: Plain Blazor components + CSS (the first decision) – enough for the
+  layout, but every module would rebuild inputs, dialogs and tables; another library (Radzen, Fluent UI)
+  – no gain for this design.
+
+## R12. UI language
+
+- **Decision** (2026-12-09, P-0048): French (default) and English. Standard Blazor WebAssembly
+  localization: `IStringLocalizer<UiText>` with `Resources/UiText.resx` (French, neutral) and
+  `UiText.en.resx`; `BlazorWebAssemblyLoadAllGlobalizationData` so dates and numbers follow the
+  culture. A "FR | EN" toggle saves `fr` or `en` in `localStorage` (not a secret) and reloads; `Program.cs`
+  applies it at startup (`DefaultThreadCurrentCulture` / `DefaultThreadCurrentUICulture`). The API sends
+  problem type codes only; the client shows `Problem_<code>` messages. A unit test checks that both files
+  have the same keys.
+- **Rationale**: Users are French-speaking, the course and code are in English; one language per
+  resource file keeps pages free of text.
+- **Alternatives considered**: English only (former constitution rule); server-side translation of
+  problem details – mixes UI text into the API.
 
 ## R11. Testing
 

@@ -20,7 +20,8 @@ drawer below) whose menu depends on the user's roles. Technical approach in [res
 
 **Primary Dependencies**: ASP.NET Core 10 (minimal APIs, cookie + OpenID Connect authentication),
 Blazor WebAssembly 10, `Microsoft.AspNetCore.Components.WebAssembly.Server` (hosting the client),
-EF Core 10 with SQL Server provider
+EF Core 10 with SQL Server provider, MudBlazor (UI components and theme, R10) and
+`Microsoft.Extensions.Localization` (FR / EN UI text, R12)
 
 **Storage**: SQL Server, schema `core` (`CoreDbContext`, own migrations)
 
@@ -35,7 +36,8 @@ EF Core 10 with SQL Server provider
 (target < 500 ms server time per request at ~50 simultaneous sessions)
 
 **Constraints**: No token readable by browser code; role/status change applies on next request;
-usable at 360 px; UI in English
+usable at 360 px; UI in French (default) and English, all text from resource files; looks right at a
+1536 × 730 viewport (specs/design/design.md)
 
 **Scale/Scope**: ~1,000 users; 9 pages; 15 endpoints
 
@@ -47,10 +49,10 @@ usable at 360 px; UI in English
 |---|---|---|
 | I. Modular Ownership | Feature is the shared core. Tables in schema `core`, mapped only by `CoreDbContext`; other modules use `ICoreUserService` / `IVehicleService` (R7). Folder per module in Api and Client. | ✅ Pass |
 | II. Secure Authentication | Google only; OIDC + BFF cookie, `SaveTokens=false`, `HttpOnly`/`Secure`; roles in Parkiny DB; every endpoint authorized server-side; CSRF header (R1–R5). | ✅ Pass |
-| III. Desktop-First, Responsive | Side menu ≥ 1024 px, drawer below, 360 px validated (R10, quickstart #5). Builder rule not relevant here. English UI. | ✅ Pass |
+| III. Desktop-First, Responsive | Side menu ≥ 1024 px, drawer below, 360 px validated (R10, quickstart #5). Builder rule not relevant here. Pages follow `specs/design/design.md` and its mockups; FR (default) / EN UI from `UiText` resource files, toggle saved in the browser (R12). | ✅ Pass |
 | IV. Human-Validated AI | The shared core is not one of M1–M4 and has no AI feature; no AI output to validate. | ✅ N/A |
 | V. Tests | Unit tests for validation, plate normalisation, last-admin rule, menu building; integration test per endpoint incl. each role, suspended and onboarding sessions (R11). | ✅ Pass |
-| Stack | .NET 10, Blazor WASM, EF Core, SQL Server. No extra framework: no UI library (R10), no Duende BFF (R1). Testcontainers is test-only tooling. | ✅ Pass |
+| Stack | .NET 10, Blazor WASM (with MudBlazor, constitution 1.1.0), EF Core, SQL Server. MudBlazor justified in R10 (design system of specs/design/design.md, needed by M1–M4); no Duende BFF (R1). Testcontainers is test-only tooling. | ✅ Pass |
 
 **Post-design re-check (after Phase 1)**: data model, contracts and quickstart keep all checks above;
 no violations, Complexity Tracking left empty.

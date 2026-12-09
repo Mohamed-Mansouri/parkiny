@@ -1,0 +1,24 @@
+@* Simple header of the pages without the app frame (landing, welcome, suspended; mockups 1 and 2):
+   logo, language toggle and, for visitors not signed in, "Sign in". *@
+@inject NavigationManager Nav
+
+<header class="public-header">
+    <BrandLogo Href="@RouteGuard.LandingPath" />
+    <div class="public-header-actions">
+        <LanguageToggle />
+        @if (ShowSignIn)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Default" Class="header-signin" OnClick="SignIn">
+                @L["Header_SignIn"]
+            </MudButton>
+        }
+    </div>
+</header>
+
+@code {
+    [Parameter]
+    public bool ShowSignIn { get; set; }
+
+    // /bff/login is a server endpoint (Google challenge): full page load, not client routing.
+    private void SignIn() => Nav.NavigateTo(RouteGuard.LoginUrl(RouteGuard.HomePath), forceLoad: true);
+}

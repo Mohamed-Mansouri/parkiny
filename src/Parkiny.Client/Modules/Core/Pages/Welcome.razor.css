@@ -1,0 +1,69 @@
+/* Mockup 2: two role cards side by side (stacked on small screens); the chosen one has a primary
+   border and a light primary background. */
+
+.welcome {
+    padding-top: clamp(1.5rem, 6vh, 4rem);
+}
+
+.role-options {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    margin: 1.5rem 0 0;
+    padding: 0;
+    border: none;
+}
+
+.role-option {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    padding: 1.25rem;
+    border: 2px solid var(--pk-border);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+    cursor: pointer;
+}
+
+    .role-option:hover {
+        border-color: #C7D2F5;
+    }
+
+    .role-option:focus-within {
+        outline: 2px solid var(--pk-primary);
+        outline-offset: 2px;
+    }
+
+    .role-option.selected {
+        border-color: var(--pk-primary);
+        background: #F3F6FE;
+    }
+
+    .role-option input {
+        flex: none;
+        width: 1.35rem;
+        height: 1.35rem;
+        margin: 0.15rem 0 0;
+        accent-color: var(--pk-primary);
+    }
+
+    .role-option strong {
+        display: block;
+        margin-bottom: 0.35rem;
+        font-weight: 500;
+        font-size: 1.2rem;
+        color: var(--pk-text);
+    }
+
+    .role-option span span {
+        color: var(--pk-text-secondary);
+    }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

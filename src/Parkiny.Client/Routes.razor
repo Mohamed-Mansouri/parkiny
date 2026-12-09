@@ -10,7 +10,7 @@
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
             <Authorizing>
-                <p role="status">Loading…</p>
+                <p role="status">@L["Common_Loading"]</p>
             </Authorizing>
             <NotAuthorized>
                 <RedirectToLogin />

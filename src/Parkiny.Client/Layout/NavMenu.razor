@@ -1,20 +1,19 @@
-@* T044: the signed-in menu from Navigation.BuildMenu (contracts/navigation.md, FR-013): common entries,
-   then one titled group per role held, each entry once. Choosing an entry raises OnNavigate so the
-   layout closes the drawer on small screens. *@
+@* T044: the signed-in menu from Navigation.BuildMenu (contracts/navigation.md, FR-013), styled per
+   mockups 3 and 4: a titled group (General, then one per role held), each entry once; the current page
+   is highlighted. Choosing an entry raises OnNavigate so the layout closes the drawer on small screens. *@
 
-<nav class="nav-menu" aria-label="Main menu">
+<nav class="nav-menu" aria-label="@L["Menu_Label"]">
     @foreach (var group in Navigation.BuildMenu(Roles))
     {
-        @if (group.Title is not null)
-        {
-            <p class="nav-group-title">@group.Title</p>
-        }
-
+        <p class="nav-group-title">@L[group.TitleKey]</p>
         <ul>
             @foreach (var item in group.Items)
             {
                 <li>
-                    <NavLink href="@item.Href" Match="NavLinkMatch.Prefix" @onclick="OnNavigate">@item.Title</NavLink>
+                    <NavLink href="@item.Href" Match="NavLinkMatch.Prefix" @onclick="OnNavigate">
+                        <span class="nav-bullet" aria-hidden="true"></span>
+                        <span>@L[item.TitleKey]</span>
+                    </NavLink>
                 </li>
             }
         </ul>

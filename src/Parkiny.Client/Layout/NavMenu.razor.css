@@ -1,4 +1,5 @@
-/* T044: menu entries. NavLink renders its <a> in a child component, hence ::deep. */
+/* T044, mockups 3 and 4: uppercase group titles, entries with a small square bullet, the current page
+   on a light primary background. NavLink renders its <a> in a child component, hence ::deep. */
 
 .nav-menu ul {
     list-style: none;
@@ -7,28 +8,53 @@
 }
 
 .nav-group-title {
-    margin: 0.5rem 0 0.25rem;
+    margin: 0.75rem 0.25rem 0.25rem;
     font-size: 0.8rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #57606a;
+    letter-spacing: 0.08em;
+    color: var(--pk-text-muted);
 }
 
 .nav-menu ::deep a {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem; /* touch target ≥ 44 px */
     padding: 0.5rem 0.75rem;
-    border-radius: 0.4rem;
-    color: inherit;
+    border-radius: var(--pk-radius-control);
+    color: var(--pk-text-secondary);
+    font-size: 1.05rem;
     text-decoration: none;
 }
 
     .nav-menu ::deep a:hover,
     .nav-menu ::deep a:focus-visible {
-        background: #eaeef2;
+        background: var(--pk-background);
+        color: var(--pk-text);
     }
 
     .nav-menu ::deep a.active {
-        background: #1b6ec2;
-        color: #fff;
+        background: var(--pk-primary-light);
+        color: var(--pk-primary);
+        font-weight: 500;
     }
+
+.nav-menu ::deep .nav-bullet {
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: none;
+    border-radius: 2px;
+    background: var(--pk-border);
+}
+
+.nav-menu ::deep a.active .nav-bullet {
+    background: var(--pk-primary);
+}
+
+/* Drawer (mockup 4): no bullets. */
+@media (max-width: 1023.98px) {
+    .nav-menu ::deep .nav-bullet {
+        display: none;
+    }
+}

@@ -26,6 +26,8 @@ Rules
   have their own simple header (mockups 1 and 2 in `specs/design/`).
 - Width ≥ 1024 px: permanent side menu. Below: top bar with menu button opening a drawer; choosing
   an entry closes it. Everything usable at 360 px with no horizontal scroll.
-- Menu groups: common entries first (Home, Profile), then one group per role held, in the order
-  Driver, Parking Owner, Administration. An entry appears once even if several roles allow it.
+- Menu groups: common entries first (group General: Home, My profile), then one group per role held, in
+  the order Driver, Parking Owner, Administration. An entry appears once even if several roles allow it.
+  Titles are resource keys shown in French or English (specs/design/design.md "Language").
 - The layout shows the user's display name and a "Sign out" action.
+- Look of the layout, menu and pages: specs/design/design.md and its mockups.

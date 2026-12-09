@@ -7,8 +7,14 @@
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.AspNetCore.Components.Web.Virtualization
 @using Microsoft.AspNetCore.Components.WebAssembly.Http
+@using Microsoft.Extensions.Localization
 @using Microsoft.JSInterop
+@using MudBlazor
 @using Parkiny.Client
 @using Parkiny.Client.Layout
 @using Parkiny.Client.Auth
+@using Parkiny.Client.Localization
+@using Parkiny.Client.Resources
 @using Parkiny.Shared.Core
+@* All UI text comes from Resources/UiText*.resx (constitution III, specs/design/design.md "Language"). *@
+@inject IStringLocalizer<UiText> L

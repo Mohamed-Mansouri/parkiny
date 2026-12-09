@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI text (French, neutral = default culture). Generated together with its twin so both files keep the same keys
+     (NavigationTests / UiTextTests check it). Keys: Area_Name. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Name" xml:space="preserve"><value>Parkiny</value></data>
+  <data name="Lang_Label" xml:space="preserve"><value>Langue</value></data>
+  <data name="Lang_Fr" xml:space="preserve"><value>FR</value></data>
+  <data name="Lang_En" xml:space="preserve"><value>EN</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Chargement…</value></data>
+  <data name="Common_Redirecting" xml:space="preserve"><value>Redirection…</value></data>
+  <data name="Common_Unreachable" xml:space="preserve"><value>Parkiny est injoignable. Vérifiez votre connexion et réessayez.</value></data>
+  <data name="Header_SignIn" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="SignOut_Busy" xml:space="preserve"><value>Déconnexion…</value></data>
+  <data name="SignOut_Failed" xml:space="preserve"><value>La déconnexion n'a pas abouti. Réessayez.</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Ouvrir le menu</value></data>
+  <data name="Menu_Close" xml:space="preserve"><value>Fermer le menu</value></data>
+  <data name="Menu_Label" xml:space="preserve"><value>Menu principal</value></data>
+  <data name="NavGroup_General" xml:space="preserve"><value>Général</value></data>
+  <data name="NavGroup_Driver" xml:space="preserve"><value>Conducteur</value></data>
+  <data name="NavGroup_Owner" xml:space="preserve"><value>Propriétaire</value></data>
+  <data name="NavGroup_Admin" xml:space="preserve"><value>Administration</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>Accueil</value></data>
+  <data name="Nav_Profile" xml:space="preserve"><value>Mon profil</value></data>
+  <data name="Nav_Vehicles" xml:space="preserve"><value>Mes véhicules</value></data>
+  <data name="Nav_Parkings" xml:space="preserve"><value>Mes parkings</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Utilisateurs</value></data>
+  <data name="Role_Driver" xml:space="preserve"><value>Conducteur</value></data>
+  <data name="Role_ParkingOwner" xml:space="preserve"><value>Propriétaire</value></data>
+  <data name="Role_Administrator" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="Landing_PageTitle" xml:space="preserve"><value>Parkiny – Stationnement intelligent</value></data>
+  <data name="Landing_Badge" xml:space="preserve"><value>Stationnement intelligent</value></data>
+  <data name="Landing_Heading" xml:space="preserve"><value>Trouvez, réservez et payez votre place en quelques secondes.</value></data>
+  <data name="Landing_Lead" xml:space="preserve"><value>Parkiny relie les conducteurs aux parkings : disponibilité en direct, réservation par créneau et paiement en ligne.</value></data>
+  <data name="Landing_Google" xml:space="preserve"><value>Continuer avec Google</value></data>
+  <data name="Landing_Note" xml:space="preserve"><value>Aucun mot de passe à créer. Vous choisirez votre rôle ensuite.</value></data>
+  <data name="Landing_SignInError" xml:space="preserve"><value>La connexion n'a pas abouti. Réessayez.</value></data>
+  <data name="Landing_DemoLabel" xml:space="preserve"><value>Exemple de plan de parking</value></data>
+  <data name="Landing_DemoTitle" xml:space="preserve"><value>Parking Lac 2 · Niveau 1</value></data>
+  <data name="Landing_DemoPlace" xml:space="preserve"><value>Les Berges du Lac, Tunis</value></data>
+  <data name="Landing_DemoFree" xml:space="preserve"><value>{0} places libres</value></data>
+  <data name="Legend_Free" xml:space="preserve"><value>Libre</value></data>
+  <data name="Legend_Occupied" xml:space="preserve"><value>Occupée</value></data>
+  <data name="Legend_Reserved" xml:space="preserve"><value>Réservée</value></data>
+  <data name="Feature_Search_Title" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Feature_Search_Text" xml:space="preserve"><value>Les parkings autour de vous et leurs places libres.</value></data>
+  <data name="Feature_Book_Title" xml:space="preserve"><value>Réserver</value></data>
+  <data name="Feature_Book_Text" xml:space="preserve"><value>Une place précise pour le créneau qui vous arrange.</value></data>
+  <data name="Feature_Pay_Title" xml:space="preserve"><value>Payer</value></data>
+  <data name="Feature_Pay_Text" xml:space="preserve"><value>En ligne, avec un reçu pour chaque réservation.</value></data>
+  <data name="Welcome_PageTitle" xml:space="preserve"><value>Bienvenue – Parkiny</value></data>
+  <data name="Welcome_Hello" xml:space="preserve"><value>Bienvenue, {0}</value></data>
+  <data name="Welcome_HelloNoName" xml:space="preserve"><value>Bienvenue</value></data>
+  <data name="Welcome_Heading" xml:space="preserve"><value>Comment allez-vous utiliser Parkiny ?</value></data>
+  <data name="Welcome_Intro" xml:space="preserve"><value>Choisissez un ou deux rôles. Vous pourrez ajouter l'autre plus tard depuis votre profil.</value></data>
+  <data name="Welcome_RolesLegend" xml:space="preserve"><value>Vos rôles</value></data>
+  <data name="Welcome_Driver" xml:space="preserve"><value>Conducteur</value></data>
+  <data name="Welcome_DriverText" xml:space="preserve"><value>Je cherche, réserve et paie des places de parking.</value></data>
+  <data name="Welcome_Owner" xml:space="preserve"><value>Propriétaire de parking</value></data>
+  <data name="Welcome_OwnerText" xml:space="preserve"><value>Je dessine mes parkings et gère leurs places et tarifs.</value></data>
+  <data name="Welcome_ChooseOne" xml:space="preserve"><value>Choisissez au moins un rôle.</value></data>
+  <data name="Welcome_Continue" xml:space="preserve"><value>Continuer</value></data>
+  <data name="Welcome_Saving" xml:space="preserve"><value>Enregistrement…</value></data>
+  <data name="Home_PageTitle" xml:space="preserve"><value>Accueil – Parkiny</value></data>
+  <data name="Home_Hello" xml:space="preserve"><value>Bonjour {0}</value></data>
+  <data name="Home_HelloNoName" xml:space="preserve"><value>Bonjour</value></data>
+  <data name="Home_Intro" xml:space="preserve"><value>Que voulez-vous faire aujourd'hui ?</value></data>
+  <data name="HomeGroup_General" xml:space="preserve"><value>Général</value></data>
+  <data name="HomeGroup_Driver" xml:space="preserve"><value>Conducteur</value></data>
+  <data name="HomeGroup_Owner" xml:space="preserve"><value>Propriétaire de parking</value></data>
+  <data name="HomeGroup_Admin" xml:space="preserve"><value>Administration</value></data>
+  <data name="Shortcut_Vehicles_Title" xml:space="preserve"><value>Mes véhicules</value></data>
+  <data name="Shortcut_Vehicles_Text" xml:space="preserve"><value>Ajoutez une plaque pour réserver plus vite.</value></data>
+  <data name="Shortcut_Parkings_Title" xml:space="preserve"><value>Mes parkings</value></data>
+  <data name="Shortcut_Parkings_Text" xml:space="preserve"><value>Gérez les parkings que vous louez.</value></data>
+  <data name="Shortcut_Users_Title" xml:space="preserve"><value>Utilisateurs</value></data>
+  <data name="Shortcut_Users_Text" xml:space="preserve"><value>Trouvez des utilisateurs, changez leurs rôles, suspendez des comptes.</value></data>
+  <data name="Shortcut_Profile_Title" xml:space="preserve"><value>Mon profil</value></data>
+  <data name="Shortcut_Profile_Text" xml:space="preserve"><value>Votre nom, votre téléphone et vos rôles.</value></data>
+  <data name="Denied_PageTitle" xml:space="preserve"><value>Accès refusé – Parkiny</value></data>
+  <data name="Denied_Heading" xml:space="preserve"><value>Accès refusé</value></data>
+  <data name="Denied_Text" xml:space="preserve"><value>Vous n'avez pas accès à cette page.</value></data>
+  <data name="Denied_Home" xml:space="preserve"><value>Aller à l'accueil</value></data>
+  <data name="Suspended_PageTitle" xml:space="preserve"><value>Compte suspendu – Parkiny</value></data>
+  <data name="Suspended_Heading" xml:space="preserve"><value>Votre compte est suspendu</value></data>
+  <data name="Suspended_Text" xml:space="preserve"><value>Vous ne pouvez pas utiliser Parkiny tant qu'un administrateur n'a pas réactivé votre compte.</value></data>
+  <data name="Owner_PageTitle" xml:space="preserve"><value>Mes parkings – Parkiny</value></data>
+  <data name="Owner_Heading" xml:space="preserve"><value>Mes parkings</value></data>
+  <data name="Owner_Text" xml:space="preserve"><value>La gestion de vos parkings sera bientôt disponible ici.</value></data>
+  <data name="NotFound_PageTitle" xml:space="preserve"><value>Page introuvable – Parkiny</value></data>
+  <data name="NotFound_Heading" xml:space="preserve"><value>Page introuvable</value></data>
+  <data name="NotFound_Text" xml:space="preserve"><value>Désolé, cette page n'existe pas.</value></data>
+  <data name="Problem_validation" xml:space="preserve"><value>Certaines valeurs ne sont pas valides. Vérifiez le formulaire.</value></data>
+  <data name="Problem_forbidden" xml:space="preserve"><value>Vous n'êtes pas autorisé à faire cela.</value></data>
+  <data name="Problem_not_found" xml:space="preserve"><value>Cet élément n'existe plus.</value></data>
+  <data name="Problem_account_suspended" xml:space="preserve"><value>Votre compte est suspendu.</value></data>
+  <data name="Problem_already_onboarded" xml:space="preserve"><value>Votre compte existe déjà.</value></data>
+  <data name="Problem_duplicate_plate" xml:space="preserve"><value>Cette plaque est déjà dans votre liste.</value></data>
+  <data name="Problem_self_action_forbidden" xml:space="preserve"><value>Vous ne pouvez pas faire cela sur votre propre compte.</value></data>
+  <data name="Problem_last_admin" xml:space="preserve"><value>Il doit toujours rester au moins un administrateur actif.</value></data>
+  <data name="Problem_unknown" xml:space="preserve"><value>Une erreur est survenue. Réessayez.</value></data>
+</root>

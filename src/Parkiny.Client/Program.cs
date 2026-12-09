@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.JSInterop;
+using MudBlazor.Services;
 using Parkiny.Client;
 using Parkiny.Client.Auth;
+using Parkiny.Client.Localization;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<Routes>("#app");
@@ -24,4 +27,14 @@ builder.Services.AddScoped(sp =>
     return new HttpClient(csrf) { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) };
 });
 
-await builder.Build().RunAsync();
+// Design (specs/design/design.md): MudBlazor components and theme; UI text from Resources/UiText*.resx.
+builder.Services.AddMudServices();
+builder.Services.AddLocalization();
+
+var host = builder.Build();
+
+// UI language: the saved choice (FR | EN toggle), French by default. Applied before the app renders;
+// changing it reloads the page.
+UiCulture.Apply(UiCulture.Resolve(await UiCulture.ReadSavedAsync(host.Services.GetRequiredService<IJSRuntime>())));
+
+await host.RunAsync();

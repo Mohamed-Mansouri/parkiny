@@ -1,11 +1,11 @@
 @page "/owner"
 @attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
 @* T047: Parking Owner placeholder until M1 Parking Builder adds its pages (spec Assumptions,
-   contracts/navigation.md "Parking Owner › My parkings"). *@
+   contracts/navigation.md "Parking Owner › My parkings"). Page style of specs/design/design.md. *@
 
-<PageTitle>My parkings – Parkiny</PageTitle>
+<PageTitle>@L["Owner_PageTitle"]</PageTitle>
 
-<section class="page">
-    <h1>My parkings</h1>
-    <p>Managing your parkings will be available here soon.</p>
-</section>
+<div class="page">
+    <h1 class="page-title">@L["Owner_Heading"]</h1>
+    <p class="page-intro">@L["Owner_Text"]</p>
+</div>

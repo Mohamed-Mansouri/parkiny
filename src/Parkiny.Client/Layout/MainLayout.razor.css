@@ -1,23 +1,9 @@
-/* T043: side menu from 1024 px, drawer below (research.md R10, contracts/navigation.md). */
+/* T043, mockups 3 (desktop) and 4 (drawer): side menu from 1024 px, drawer below.
+   Colors, radius and fonts: --pk-* variables in wwwroot/css/app.css (specs/design/design.md). */
 
 .shell {
     min-height: 100vh;
-}
-
-.brand {
-    font-weight: 700;
-    font-size: 1.15rem;
-    color: inherit;
-    text-decoration: none;
-}
-
-/* Pages without the app frame (landing, welcome, suspended): simple header only. */
-.public-header {
-    display: flex;
-    align-items: center;
-    padding: 0.75rem 1rem;
-    background: #fff;
-    border-bottom: 1px solid #d0d7de;
+    background: var(--pk-background);
 }
 
 /* Small screens (default): top bar + drawer. */
@@ -27,42 +13,43 @@
     z-index: 10;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 1rem;
-    background: #fff;
-    border-bottom: 1px solid #d0d7de;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--pk-surface);
+    border-bottom: 1px solid var(--pk-border);
 }
 
-.menu-button {
-    display: inline-flex;
+.topbar-end {
+    margin-left: auto;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 1px solid #d0d7de;
-    border-radius: 0.4rem;
-    background: #fff;
-    font-size: 1.25rem;
-    cursor: pointer;
+    gap: 0.75rem;
 }
 
 .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 30;
-    width: 16rem;
+    width: 18.5rem;
     max-width: 85vw;
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
+    gap: 0.5rem;
+    padding: 1.25rem 1rem 1rem;
     overflow-y: auto;
-    background: #f6f8fa;
-    border-right: 1px solid #d0d7de;
+    background: var(--pk-surface);
+    border-right: 1px solid var(--pk-border);
     transform: translateX(-100%);
     visibility: hidden;
     transition: transform 0.2s ease, visibility 0.2s;
+}
+
+.sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.25rem 0.5rem;
 }
 
 .backdrop {
@@ -79,36 +66,62 @@
     position: fixed;
     inset: 0;
     z-index: 20;
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(20, 22, 28, 0.45);
 }
 
-.user-box {
+.sidebar-foot {
     margin-top: auto;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid #d0d7de;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--pk-border);
+}
+
+/* In the drawer: only "Sign out" in red (mockup 4); the language toggle is in the top bar. */
+.sidebar-lang,
+.user-box {
+    display: none;
+}
+
+.user-box {
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
 }
 
 .user-name {
     font-weight: 600;
+    color: var(--pk-text);
     overflow-wrap: anywhere;
+}
+
+.user-roles {
+    font-size: 0.85rem;
+    color: var(--pk-text-muted);
 }
 
 .content {
     min-width: 0;
 }
 
-/* Desktop: permanent side menu, no top bar or drawer. */
+/* Desktop: permanent side menu (mockup 3), no top bar, close button or backdrop. */
 @media (min-width: 1024px) {
     .shell {
         display: grid;
-        grid-template-columns: 16rem minmax(0, 1fr);
+        grid-template-columns: 18.5rem minmax(0, 1fr);
     }
 
     .topbar,
-    .drawer-open .backdrop {
+    .drawer-open .backdrop,
+    .sidebar-head ::deep .drawer-close,
+    .drawer-signout {
         display: none;
     }
 
@@ -120,5 +133,14 @@
         transform: none;
         visibility: visible;
         transition: none;
+    }
+
+    .sidebar-lang {
+        display: block;
+        padding: 0 0.25rem;
+    }
+
+    .user-box {
+        display: flex;
     }
 }

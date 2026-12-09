@@ -1,0 +1,1058 @@
+{
+  "id": "P-0048",
+  "timestamp": "2026-12-09T09:28:19",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "[Design part of Med's earlier message]\nThen the design change, as one change:\n1. Create specs/design/design.md:\n   - Colors: primary #2448C9 (hover #1A3599, light #E8EDFC), background #F6F7F9, surface #FFFFFF, border #E4E7EC, text #14161C / #475467 / #667085, success #12B76A, error #B42318, AI suggestions #7A5AF8 (dashed outline, light #F6F2FE).\n   - Fonts (Google Fonts): Barlow Semi Condensed 600/700 for headings, Barlow 400/500/600 for text.\n   - Radius: 8–10 px inputs and buttons, 14–16 px cards, 20 px panels. Touch targets ≥ 44 px.\n   - Layout: side menu ≥ 1024 px, drawer below; menu grouped Général / Conducteur / Propriétaire, user + sign-out at the bottom.\n   - Target screen: 15.6\" 1080p laptop at 125% scaling → browser viewport ≈ 1536 × 730. Desktop pages must look right at that size; the Parking Builder must fit 100vh with no page scroll (panels scroll inside if needed).\n   - One section per mockup describing the screen.\n2. Use MudBlazor with a MudTheme built from these values (fonts, palette, radius).\n3. Amend the constitution: \"UI follows specs/design/design.md and its mockups\" (bump the version), and update every spec file that mentions UI styling.\n4. Restyle what exists to match the mockups: landing, welcome, home, and the US2 layout, menu and drawer (mockups 3 and 4), plus /denied, /suspended, /owner in the same style.\n\n[Med's answer on UI language]\nc: both languages with a toggle. French is the default; code, comments, specs and prompts stay in English.\n- Standard Blazor WASM localization: IStringLocalizer with .resx files (fr + en) in Parkiny.Client; <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData> in the client csproj.\n- Toggle \"FR | EN\" in the top bar (and on the landing/welcome plain header). The choice is saved in localStorage and applied at startup in Program.cs (CultureInfo.DefaultThreadCurrentCulture / DefaultThreadCurrentUICulture), page reloads on change.\n- Dates and numbers follow the chosen culture.\n- The API keeps returning problem type codes; the client shows the localized message for each code (no French or English text from the server).\n- Add a unit test that every key exists in both .resx files.\n- Add the rule to the constitution and design.md: \"All UI text comes from the resource files; no hard-coded strings in pages.\"\nThen send the design prompt with this as the UI language line.",
+  "sent_prompt": "Design change, as one change (one commit, per the repo's CLAUDE.md). Med's brief:\n\n1. Create specs/design/design.md:\n   - Colors: primary #2448C9 (hover #1A3599, light #E8EDFC), background #F6F7F9, surface #FFFFFF, border #E4E7EC, text #14161C / #475467 / #667085, success #12B76A, error #B42318, AI suggestions #7A5AF8 (dashed outline, light #F6F2FE).\n   - Fonts (Google Fonts): Barlow Semi Condensed 600/700 for headings, Barlow 400/500/600 for text.\n   - Radius: 8-10 px inputs and buttons, 14-16 px cards, 20 px panels. Touch targets >= 44 px.\n   - Layout: side menu >= 1024 px, drawer below; menu grouped G?n?ral / Conducteur / Propri?taire (localized, see 5), user + sign-out at the bottom.\n   - Target screen: 15.6\" 1080p laptop at 125% scaling -> browser viewport about 1536 x 730. Desktop pages must look right at that size; the Parking Builder must fit 100vh with no page scroll (panels scroll inside if needed).\n   - One section per mockup (the 5 PNGs in specs/design/) describing the screen.\n2. Use MudBlazor with a MudTheme built from these values (fonts, palette, radius).\n3. Amend the constitution: \"UI follows specs/design/design.md and its mockups\" (bump the version), and update every spec file that mentions UI styling or UI language.\n4. Restyle what exists to match the mockups: landing, welcome, home, and the US2 layout, menu and drawer (mockups 3 and 4), plus /denied, /suspended, /owner in the same style. Behaviour stays the same.\n5. UI language: both French and English with a toggle. French is the default. Code, comments, specs and prompts stay in English.\n   - Standard Blazor WASM localization: IStringLocalizer with .resx files (fr + en) in Parkiny.Client; <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData> in the client csproj.\n   - Toggle \"FR | EN\" in the top bar (and on the landing/welcome plain header). The choice is saved in localStorage and applied at startup in Program.cs (CultureInfo.DefaultThreadCurrentCulture / DefaultThreadCurrentUICulture); the page reloads on change.\n   - Dates and numbers follow the chosen culture.\n   - The API keeps returning problem type codes; the client shows the localized message for each code (no French or English text from the server).\n   - Add a unit test that every key exists in both .resx files.\n   - Add the rule to the constitution and design.md: \"All UI text comes from the resource files; no hard-coded strings in pages.\" Replace the existing \"UI is in English\" rule accordingly.\n\nKeep the full suite green (dotnet test). Commit as Mohamed Mansouri. Do not push; do not move tickets to Done.\nReport: what changed (files grouped by area), constitution version, test results, commit hash, and what Med should check in the browser at 1536 x 730 and at 360 px wide, in both FR and EN.\n",
+  "enhanced": true,
+  "parent": "P-0046",
+  "in_reply_to": "UI language: the mockups are in French but the spec and constitution say the UI is in English; which one (or both)?",
+  "changes": [
+    {
+      "file": ".specify/memory/constitution.md",
+      "added": [
+        [
+          45,
+          49
+        ],
+        [
+          69,
+          69
+        ],
+        [
+          94,
+          99
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/001-shared-core/contracts/navigation.md",
+      "added": [
+        [
+          29,
+          31
+        ],
+        [
+          33,
+          33
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/001-shared-core/plan.md",
+      "added": [
+        [
+          23,
+          24
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          52,
+          52
+        ],
+        [
+          55,
+          55
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/001-shared-core/research.md",
+      "added": [
+        [
+          118,
+          145
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "specs/001-shared-core/spec.md",
+      "added": [
+        [
+          313,
+          314
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          1,
+          124
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/ApiErrorHandler.cs",
+      "added": [
+        [
+          5,
+          6
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          45,
+          50
+        ],
+        [
+          53,
+          53
+        ]
+      ],
+      "deleted_lines": 14
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/RedirectToLogin.razor",
+      "added": [
+        [
+          6,
+          6
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/BrandLogo.razor",
+      "added": [
+        [
+          1,
+          16
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/LanguageToggle.razor",
+      "added": [
+        [
+          1,
+          36
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/MainLayout.razor",
+      "added": [
+        [
+          2,
+          7
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          19,
+          25
+        ],
+        [
+          31,
+          36
+        ],
+        [
+          38,
+          53
+        ],
+        [
+          63,
+          64
+        ],
+        [
+          71,
+          71
+        ],
+        [
+          79,
+          80
+        ],
+        [
+          82,
+          88
+        ]
+      ],
+      "deleted_lines": 21
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/MainLayout.razor.css",
+      "added": [
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          34,
+          34
+        ],
+        [
+          38,
+          39
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          48,
+          54
+        ],
+        [
+          69,
+          69
+        ],
+        [
+          72,
+          72
+        ],
+        [
+          76,
+          96
+        ],
+        [
+          101,
+          101
+        ],
+        [
+          105,
+          109
+        ],
+        [
+          114,
+          114
+        ],
+        [
+          118,
+          118
+        ],
+        [
+          122,
+          124
+        ],
+        [
+          137,
+          145
+        ]
+      ],
+      "deleted_lines": 45
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/NavMenu.razor",
+      "added": [
+        [
+          1,
+          3
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          13,
+          16
+        ]
+      ],
+      "deleted_lines": 10
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/NavMenu.razor.css",
+      "added": [
+        [
+          1,
+          2
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          20,
+          23
+        ],
+        [
+          25,
+          27
+        ],
+        [
+          33,
+          34
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          42,
+          60
+        ]
+      ],
+      "deleted_lines": 10
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/PublicHeader.razor",
+      "added": [
+        [
+          1,
+          24
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/SignOutButton.razor",
+      "added": [
+        [
+          2,
+          3
+        ],
+        [
+          7,
+          23
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          32,
+          44
+        ],
+        [
+          61,
+          61
+        ],
+        [
+          65,
+          65
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "src/Parkiny.Client/Localization/ProblemMessages.cs",
+      "added": [
+        [
+          1,
+          44
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Localization/UiCulture.cs",
+      "added": [
+        [
+          1,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Denied.razor",
+      "added": [
+        [
+          3,
+          4
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          8,
+          16
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Home.razor",
+      "added": [
+        [
+          3,
+          5
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          16,
+          40
+        ]
+      ],
+      "deleted_lines": 18
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Landing.razor",
+      "added": [
+        [
+          2,
+          5
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          17,
+          32
+        ],
+        [
+          34,
+          61
+        ],
+        [
+          66,
+          75
+        ]
+      ],
+      "deleted_lines": 13
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Landing.razor.css",
+      "added": [
+        [
+          1,
+          150
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/OwnerHome.razor",
+      "added": [
+        [
+          4,
+          4
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          8,
+          11
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Suspended.razor",
+      "added": [
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          17
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Welcome.razor",
+      "added": [
+        [
+          3,
+          5
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          18
+        ],
+        [
+          20,
+          37
+        ],
+        [
+          39,
+          42
+        ],
+        [
+          44,
+          52
+        ],
+        [
+          69,
+          69
+        ],
+        [
+          71,
+          71
+        ],
+        [
+          89,
+          89
+        ],
+        [
+          93,
+          93
+        ]
+      ],
+      "deleted_lines": 30
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Welcome.razor.css",
+      "added": [
+        [
+          1,
+          69
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Shortcuts.cs",
+      "added": [
+        [
+          5,
+          9
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          21
+        ],
+        [
+          24,
+          28
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          34,
+          38
+        ],
+        [
+          40,
+          44
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "src/Parkiny.Client/Pages/NotFound.razor",
+      "added": [
+        [
+          4,
+          11
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Parkiny.Client.csproj",
+      "added": [
+        [
+          8,
+          9
+        ],
+        [
+          16,
+          17
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Program.cs",
+      "added": [
+        [
+          4,
+          5
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          30,
+          40
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.cs",
+      "added": [
+        [
+          1,
+          13
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          1,
+          106
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          1,
+          106
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Routes.razor",
+      "added": [
+        [
+          13,
+          13
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Theme/ParkinyTheme.cs",
+      "added": [
+        [
+          1,
+          76
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/_Imports.razor",
+      "added": [
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          19,
+          20
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          1,
+          26
+        ],
+        [
+          29,
+          31
+        ],
+        [
+          34,
+          38
+        ],
+        [
+          41,
+          56
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          61,
+          64
+        ],
+        [
+          66,
+          69
+        ],
+        [
+          72,
+          76
+        ],
+        [
+          78,
+          84
+        ],
+        [
+          87,
+          99
+        ],
+        [
+          101,
+          105
+        ],
+        [
+          107,
+          112
+        ],
+        [
+          115,
+          133
+        ],
+        [
+          136,
+          146
+        ],
+        [
+          149,
+          158
+        ],
+        [
+          161,
+          164
+        ],
+        [
+          166,
+          171
+        ],
+        [
+          174,
+          175
+        ],
+        [
+          178,
+          181
+        ],
+        [
+          184,
+          187
+        ],
+        [
+          190,
+          196
+        ],
+        [
+          199,
+          205
+        ],
+        [
+          208,
+          224
+        ],
+        [
+          227,
+          229
+        ],
+        [
+          232,
+          239
+        ],
+        [
+          242,
+          253
+        ],
+        [
+          256,
+          257
+        ],
+        [
+          260,
+          264
+        ],
+        [
+          267,
+          270
+        ],
+        [
+          272,
+          276
+        ],
+        [
+          278,
+          279
+        ],
+        [
+          281,
+          283
+        ],
+        [
+          286,
+          290
+        ],
+        [
+          293,
+          297
+        ],
+        [
+          300,
+          311
+        ],
+        [
+          314,
+          315
+        ],
+        [
+          318,
+          325
+        ],
+        [
+          328,
+          340
+        ],
+        [
+          343,
+          353
+        ],
+        [
+          356,
+          362
+        ],
+        [
+          365,
+          370
+        ],
+        [
+          373,
+          376
+        ],
+        [
+          378,
+          388
+        ]
+      ],
+      "deleted_lines": 171
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/index.html",
+      "added": [
+        [
+          2,
+          2
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          29,
+          29
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          35,
+          36
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/culture.js",
+      "added": [
+        [
+          1,
+          12
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          4,
+          6
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          15,
+          17
+        ],
+        [
+          21,
+          23
+        ],
+        [
+          27,
+          31
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          37,
+          39
+        ],
+        [
+          43,
+          45
+        ],
+        [
+          56,
+          57
+        ],
+        [
+          59,
+          59
+        ],
+        [
+          65,
+          65
+        ],
+        [
+          70,
+          70
+        ]
+      ],
+      "deleted_lines": 26
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          6,
+          8
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          35,
+          35
+        ],
+        [
+          66,
+          66
+        ],
+        [
+          76,
+          77
+        ],
+        [
+          84,
+          84
+        ],
+        [
+          86,
+          86
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          103,
+          103
+        ],
+        [
+          105,
+          105
+        ]
+      ],
+      "deleted_lines": 24
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          1,
+          127
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T09:39:05"
+}
