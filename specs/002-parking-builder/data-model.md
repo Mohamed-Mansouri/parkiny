@@ -124,4 +124,7 @@ Parking 1 ── * Level 1 ── * Zone 1 ── * Space
 Deleting a never-published parking cascades to everything. In a parking that was ever published,
 levels and spaces are only soft-deleted (B9). Zones, aisles and entrances are always deleted
 physically, because nothing outside M1 refers to them. `Space.ZoneId` is set to null when its zone is
-deleted (`ON DELETE SET NULL`), so a soft-deleted space keeps its row.
+deleted, so a soft-deleted space keeps its row. The layout save does this before deleting the zone.
+The database key is `NO ACTION`, because SQL Server refuses a second cascade path from Level to Space
+(Level → Zone → Space next to Level → Space). `Space.ParkingId` is also `NO ACTION`: a parking's spaces
+are deleted through its levels.

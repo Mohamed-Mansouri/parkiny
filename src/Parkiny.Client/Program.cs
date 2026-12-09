@@ -6,6 +6,7 @@ using MudBlazor.Services;
 using Parkiny.Client;
 using Parkiny.Client.Auth;
 using Parkiny.Client.Localization;
+using Parkiny.Client.Modules.ParkingBuilder;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<Routes>("#app");
@@ -26,6 +27,9 @@ builder.Services.AddScoped(sp =>
     var csrf = new CsrfHeaderHandler { InnerHandler = errors };
     return new HttpClient(csrf) { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) };
 });
+
+// M1 Parking Builder: typed client for /api/builder (uses the HttpClient above).
+builder.Services.AddScoped<BuilderApi>();
 
 // Design (specs/design/design.md): MudBlazor components and theme; UI text from Resources/UiText*.resx.
 builder.Services.AddMudServices();

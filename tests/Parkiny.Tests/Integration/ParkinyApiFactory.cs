@@ -7,11 +7,14 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Parkiny.Api.Bff;
 using Parkiny.Api.Modules;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Core.Data;
+using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Shared.Core;
+using Parkiny.Tests.Integration.ParkingBuilder;
 
 namespace Parkiny.Tests.Integration;
 
@@ -22,6 +25,9 @@ namespace Parkiny.Tests.Integration;
 public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFactory<Program>
 {
     public SqlServerFixture Sql => sql;
+
+    /// <summary>M2's future bookings as M1 sees them; empty until a test marks spaces or parkings (002 T017).</summary>
+    public FakeFutureBookings FutureBookings { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -40,6 +46,8 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
                 o.DefaultForbidScheme = TestAuthHandler.SchemeName;
             });
             services.AddSingleton<IModuleEndpoints, ProbeEndpoints>();
+            services.RemoveAll<IFutureBookings>();
+            services.AddSingleton<IFutureBookings>(FutureBookings);
         });
     }
 

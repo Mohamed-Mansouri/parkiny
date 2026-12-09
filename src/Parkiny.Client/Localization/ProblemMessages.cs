@@ -1,5 +1,6 @@
 using System.Net;
 using Parkiny.Shared.Core;
+using Parkiny.Shared.ParkingBuilder;
 
 namespace Parkiny.Client.Localization;
 
@@ -12,7 +13,10 @@ public static class ProblemMessages
     public const string KeyPrefix = "Problem_";
     public const string UnknownKey = KeyPrefix + "unknown";
 
-    /// <summary>Every problem type the API can send (<see cref="ProblemTypes"/>).</summary>
+    /// <summary>Key prefix of one missing item of a <c>publish_incomplete</c> problem (<see cref="PublishMissing"/>).</summary>
+    public const string PublishMissingPrefix = "PublishMissing_";
+
+    /// <summary>Every problem type the API can send (<see cref="ProblemTypes"/>, <see cref="BuilderProblemTypes"/>).</summary>
     public static readonly IReadOnlyList<string> Codes =
     [
         ProblemTypes.Validation,
@@ -23,7 +27,28 @@ public static class ProblemMessages
         ProblemTypes.DuplicatePlate,
         ProblemTypes.SelfActionForbidden,
         ProblemTypes.LastAdmin,
+        .. BuilderProblemTypes.All,
     ];
+
+    /// <summary>Resource key of one item listed in a <c>publish_incomplete</c> problem's <c>missing</c>.</summary>
+    public static string MissingKeyFor(string missingCode) => PublishMissingPrefix + missingCode;
+
+    /// <summary>
+    /// The lines shown under a problem's message: for <c>publish_incomplete</c>, one localized line per
+    /// known <c>missing</c> item (unknown items are skipped: never show server text); for
+    /// <c>spaces_booked</c> and <c>duplicate_space_code</c>, the space codes. Empty for any other problem.
+    /// </summary>
+    public static IReadOnlyList<string> ListItems(
+        string? problemType, IEnumerable<string>? missing, IEnumerable<string>? codes, Func<string, string> localize) =>
+        problemType switch
+        {
+            BuilderProblemTypes.PublishIncomplete => (missing ?? [])
+                .Where(PublishMissing.All.Contains)
+                .Select(m => localize(MissingKeyFor(m)))
+                .ToList(),
+            BuilderProblemTypes.SpacesBooked or BuilderProblemTypes.DuplicateSpaceCode => (codes ?? []).ToList(),
+            _ => [],
+        };
 
     /// <summary>Resource key for a problem: its code if known, else from the status, else the generic one.</summary>
     public static string KeyFor(string? problemType, HttpStatusCode status)

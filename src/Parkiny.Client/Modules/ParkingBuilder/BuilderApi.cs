@@ -1,0 +1,55 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Extensions.Localization;
+using Parkiny.Client.Auth;
+using Parkiny.Client.Resources;
+
+namespace Parkiny.Client.Modules.ParkingBuilder;
+
+/// <summary>
+/// The outcome of one <c>/api/builder</c> call: the reply on success, otherwise what the page shows.
+/// <see cref="Message"/> is the localized problem message, <see cref="ListItems"/> the lines under it
+/// (missing items, space codes), and <see cref="ErrorFields"/> the camelCase fields of a
+/// <c>validation</c> problem, so a form can mark them with its own text.
+/// </summary>
+public sealed record BuilderResult<T>(
+    T? Value,
+    HttpStatusCode Status,
+    string? Message = null,
+    IReadOnlyList<string>? ListItems = null,
+    IReadOnlyCollection<string>? ErrorFields = null)
+{
+    public bool Succeeded => Message is null;
+}
+
+/// <summary>
+/// Typed client for M1's API (contracts/api.md). It uses the app's <see cref="HttpClient"/>, which already
+/// sends the CSRF header and handles 401/403 (<see cref="ApiErrorHandler"/>). Server text is never shown:
+/// failures become localized messages from <c>UiText</c>. The user stories (US1–US8) add the calls.
+/// </summary>
+public sealed class BuilderApi(HttpClient http, IStringLocalizer<UiText> localizer)
+{
+    public const string BaseUrl = "api/builder";
+
+    /// <summary>The HTTP client, for the calls the stories add.</summary>
+    internal HttpClient Http => http;
+
+    /// <summary>Turns a reply into a <see cref="BuilderResult{T}"/>: the JSON body on success, else the localized problem.</summary>
+    internal async Task<BuilderResult<T>> ReadAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken = default)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            var value = response.StatusCode == HttpStatusCode.NoContent
+                ? default
+                : await response.Content.ReadFromJsonAsync<T>(cancellationToken);
+            return new BuilderResult<T>(value, response.StatusCode);
+        }
+
+        return new BuilderResult<T>(
+            default,
+            response.StatusCode,
+            await ApiErrorHandler.GetMessageAsync(response, localizer, cancellationToken),
+            await ApiErrorHandler.GetListItemsAsync(response, localizer, cancellationToken),
+            await ApiErrorHandler.GetErrorFieldsAsync(response, cancellationToken));
+    }
+}

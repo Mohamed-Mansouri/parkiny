@@ -9,6 +9,7 @@ using client::Parkiny.Client.Localization;
 using client::Parkiny.Client.Modules.Core;
 using client::Parkiny.Client.Resources;
 using Parkiny.Shared.Core;
+using Parkiny.Shared.ParkingBuilder;
 
 namespace Parkiny.Tests.Unit.Core;
 
@@ -80,7 +81,8 @@ public sealed class UiTextTests
     [Fact]
     public void Every_problem_type_has_a_message()
     {
-        var codes = typeof(ProblemTypes).GetFields(BindingFlags.Public | BindingFlags.Static)
+        var codes = new[] { typeof(ProblemTypes), typeof(BuilderProblemTypes) }
+            .SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.Static))
             .Where(f => f.IsLiteral)
             .Select(f => (string)f.GetRawConstantValue()!)
             .ToList();
@@ -91,8 +93,16 @@ public sealed class UiTextTests
             k => Assert.True(French.ContainsKey(k), $"Missing UI text key '{k}'"));
     }
 
+    [Fact]
+    public void Every_publish_missing_item_has_a_message() =>
+        Assert.All(
+            PublishMissing.All.Select(ProblemMessages.MissingKeyFor),
+            k => Assert.True(French.ContainsKey(k), $"Missing UI text key '{k}'"));
+
     [Theory]
     [InlineData("duplicate_plate", HttpStatusCode.Conflict, "Problem_duplicate_plate")]
+    [InlineData("publish_incomplete", HttpStatusCode.Conflict, "Problem_publish_incomplete")]
+    [InlineData("spaces_booked", HttpStatusCode.Conflict, "Problem_spaces_booked")]
     [InlineData("last_admin", HttpStatusCode.Conflict, "Problem_last_admin")]
     [InlineData(null, HttpStatusCode.Forbidden, "Problem_forbidden")]
     [InlineData(null, HttpStatusCode.NotFound, "Problem_not_found")]

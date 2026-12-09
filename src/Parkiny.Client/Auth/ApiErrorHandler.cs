@@ -64,6 +64,18 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         return problem?.Errors?.Keys.ToList() ?? [];
     }
 
+    /// <summary>
+    /// The lines to show under the message of a failed API response: the localized missing items of
+    /// <c>publish_incomplete</c>, or the space codes of <c>spaces_booked</c> / <c>duplicate_space_code</c>
+    /// (<see cref="ProblemMessages.ListItems"/>); empty for any other response.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> GetListItemsAsync(
+        HttpResponseMessage response, IStringLocalizer localizer, CancellationToken cancellationToken = default)
+    {
+        var problem = await ReadProblemAsync(response, cancellationToken);
+        return ProblemMessages.ListItems(problem?.Type, problem?.Missing, problem?.Codes, key => localizer[key]);
+    }
+
     private static async Task<Problem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         try
@@ -77,5 +89,11 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         }
     }
 
-    private sealed record Problem(string? Type, string? Title, string? Detail, Dictionary<string, string[]>? Errors);
+    private sealed record Problem(
+        string? Type,
+        string? Title,
+        string? Detail,
+        Dictionary<string, string[]>? Errors,
+        string[]? Missing,
+        string[]? Codes);
 }

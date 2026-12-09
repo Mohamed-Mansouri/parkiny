@@ -103,6 +103,18 @@
   <data name="Problem_self_action_forbidden" xml:space="preserve"><value>You can't do this to your own account.</value></data>
   <data name="Problem_last_admin" xml:space="preserve"><value>There must always be at least one active administrator.</value></data>
   <data name="Problem_unknown" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="Problem_publish_incomplete" xml:space="preserve"><value>The parking can't be published yet. Missing:</value></data>
+  <data name="Problem_has_future_bookings" xml:space="preserve"><value>This parking has upcoming bookings, so it can't be unpublished.</value></data>
+  <data name="Problem_not_published" xml:space="preserve"><value>This parking is already a draft.</value></data>
+  <data name="Problem_parking_published" xml:space="preserve"><value>A published parking can't be deleted. Unpublish it first.</value></data>
+  <data name="Problem_spaces_booked" xml:space="preserve"><value>These spaces have upcoming bookings and can't be removed:</value></data>
+  <data name="Problem_duplicate_space_code" xml:space="preserve"><value>These codes are already used in this parking:</value></data>
+  <data name="PublishMissing_name" xml:space="preserve"><value>the name</value></data>
+  <data name="PublishMissing_address" xml:space="preserve"><value>the address</value></data>
+  <data name="PublishMissing_location" xml:space="preserve"><value>the location on the map</value></data>
+  <data name="PublishMissing_opening_hours" xml:space="preserve"><value>opening hours with at least one open day (or open 24/7)</value></data>
+  <data name="PublishMissing_in_service_space" xml:space="preserve"><value>at least one space in service</value></data>
+  <data name="PublishMissing_entrance" xml:space="preserve"><value>at least one entrance or exit on a level</value></data>
   <data name="Profile_PageTitle" xml:space="preserve"><value>My profile – Parkiny</value></data>
   <data name="Profile_Heading" xml:space="preserve"><value>My profile</value></data>
   <data name="Profile_Intro" xml:space="preserve"><value>Your contact details and roles.</value></data>

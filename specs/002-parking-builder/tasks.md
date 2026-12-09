@@ -23,22 +23,22 @@ integration test for every endpoint, including its authorization rules (research
 - **[Story]**: User story from spec.md (US1–US8)
 - Paths follow plan.md: `src/Parkiny.Api`, `src/Parkiny.Client`, `src/Parkiny.Shared`, `tests/Parkiny.Tests`
 - `B1`–`B16` refer to decisions in research.md; `D1`–`D8` to the decisions confirmed by Med in plan.md
-- Jira: Epic PARK-101 "002 Parking Builder". There is one Story per user story, with its tasks as a
-  checklist inside the Story; the key is on the phase header. The Setup, Foundational and Polish tasks
-  are checklists in the Epic's description.
+- Jira: Epic PARK-101 "002 Parking Builder". It has one Story for Setup & Foundation (PARK-110), one per
+  user story, and one for Polish (PARK-111). Each Story holds its tasks as a checklist, and its key is
+  on the phase header.
 
 ---
 
-## Phase 1: Setup (Shared Infrastructure) [PARK-101]
+## Phase 1: Setup (Shared Infrastructure) [PARK-110]
 
 **Purpose**: Add the new client library and the M1 folders
 
 - [ ] T001 Vendor Leaflet 1.9 (`leaflet.js`, `leaflet.css`, `images/`) into `src/Parkiny.Client/wwwroot/lib/leaflet/` with its licence file, and reference the CSS and JS in `src/Parkiny.Client/wwwroot/index.html` (no CDN, B11)
-- [ ] T002 [P] Create folders `src/Parkiny.Shared/ParkingBuilder/`, `src/Parkiny.Api/Modules/ParkingBuilder/{Data,Parkings,Layouts,Contracts}/`, `src/Parkiny.Client/Modules/ParkingBuilder/{Pages,Layout,Canvas,Components}/`, `tests/Parkiny.Tests/Unit/ParkingBuilder/`, `tests/Parkiny.Tests/Integration/ParkingBuilder/` (replace the 001 `.gitkeep` files)
+- [X] T002 [P] Create folders `src/Parkiny.Shared/ParkingBuilder/`, `src/Parkiny.Api/Modules/ParkingBuilder/{Data,Parkings,Layouts,Contracts}/`, `src/Parkiny.Client/Modules/ParkingBuilder/{Pages,Layout,Canvas,Components}/`, `tests/Parkiny.Tests/Unit/ParkingBuilder/`, `tests/Parkiny.Tests/Integration/ParkingBuilder/` (replace the 001 `.gitkeep` files)
 
 ---
 
-## Phase 2: Foundational (Blocking Prerequisites) [PARK-101]
+## Phase 2: Foundational (Blocking Prerequisites) [PARK-110]
 
 **Purpose**: Shared contracts, schema `builder`, module wiring and test infrastructure every story needs
 
@@ -46,31 +46,31 @@ integration test for every endpoint, including its authorization rules (research
 
 ### Shared contracts
 
-- [ ] T003 [P] Create enums `ParkingStatus`, `SpaceType`, `AisleDirection`, `EntranceKind` in `src/Parkiny.Shared/ParkingBuilder/Enums.cs` (values of data-model.md `Parking.Status`, `Space.Type`, `Aisle.Direction`, `Entrance.Kind`), serialized as strings
-- [ ] T004 [P] Create problem type constants `publish_incomplete`, `has_future_bookings`, `not_published`, `parking_published`, `spaces_booked`, `duplicate_space_code` in `src/Parkiny.Shared/ParkingBuilder/BuilderProblemTypes.cs` (contracts/api.md "Problem types added by M1")
-- [ ] T005 [P] Create DTOs `SaveParkingRequest`, `CreateParkingRequest` (+ `firstLevelName`), `OpeningPeriodDto`, `ParkingSummary`, `ParkingDetails`, `LevelSummary`, `LevelNameRequest`, `LevelOrderRequest`, `LevelLayout` (`ZoneDto`, `SpaceDto`, `AisleDto`, `EntranceDto`) in `src/Parkiny.Shared/ParkingBuilder/Dtos.cs`, exactly as contracts/api.md
-- [ ] T006 [P] Create `Board` constants in `src/Parkiny.Shared/ParkingBuilder/Board.cs`: 2400 × 1400 units, snap 10, zoom 25–200 %, minimum selectable size 20 units (B5, B6, D8)
+- [X] T003 [P] Create enums `ParkingStatus`, `SpaceType`, `AisleDirection`, `EntranceKind` in `src/Parkiny.Shared/ParkingBuilder/Enums.cs` (values of data-model.md `Parking.Status`, `Space.Type`, `Aisle.Direction`, `Entrance.Kind`), serialized as strings
+- [X] T004 [P] Create problem type constants `publish_incomplete`, `has_future_bookings`, `not_published`, `parking_published`, `spaces_booked`, `duplicate_space_code` in `src/Parkiny.Shared/ParkingBuilder/BuilderProblemTypes.cs` (contracts/api.md "Problem types added by M1")
+- [X] T005 [P] Create DTOs `SaveParkingRequest`, `CreateParkingRequest` (+ `firstLevelName`), `OpeningPeriodDto`, `ParkingSummary`, `ParkingDetails`, `LevelSummary`, `LevelNameRequest`, `LevelOrderRequest`, `LevelLayout` (`ZoneDto`, `SpaceDto`, `AisleDto`, `EntranceDto`) in `src/Parkiny.Shared/ParkingBuilder/Dtos.cs`, exactly as contracts/api.md
+- [X] T006 [P] Create `Board` constants in `src/Parkiny.Shared/ParkingBuilder/Board.cs`: 2400 × 1400 units, snap 10, zoom 25–200 %, minimum selectable size 20 units (B5, B6, D8)
 
 ### Data (schema `builder`, B1, B2)
 
-- [ ] T007 [P] Create entities `Parking` and `OpeningPeriod` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/Parking.cs` and `src/Parkiny.Api/Modules/ParkingBuilder/Data/OpeningPeriod.cs` with data-model.md `Parking.Id`, `Parking.OwnerId`, `Parking.Name`, `Parking.Address`, `Parking.Latitude`, `Parking.Longitude`, `Parking.AlwaysOpen`, `Parking.Status`, `Parking.EverPublished`, `Parking.CreatedAt`, `Parking.UpdatedAt`, `OpeningPeriod.ParkingId`, `OpeningPeriod.DayOfWeek`, `OpeningPeriod.Opens`, `OpeningPeriod.Closes`
-- [ ] T008 [P] Create entities `Level`, `Zone`, `Space`, `Aisle`, `Entrance` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/` (one file each) with data-model.md `Level.Name`, `Level.Position`, `Level.RemovedAt`, `Zone.Letter`, `Zone.SpaceCount`, `Zone.Angle`, `Space.ZoneId`, `Space.Code`, `Space.Type`, `Space.OutOfService`, `Space.RemovedAt`, `Space.ParkingId` (denormalised), `Aisle.Direction`, `Entrance.Kind`, and the shape fields `X`, `Y`, `Width`, `Length`, `Rotation`
-- [ ] T009 Create `ParkingBuilderDbContext` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/ParkingBuilderDbContext.cs`: default schema `builder`, own migrations history table `builder.__EFMigrationsHistory`; lengths of data-model.md `Parking.Name`, `Parking.Address`, `Level.Name`, `Zone.Letter`, `Space.Code`; `decimal(9,6)` for `Parking.Latitude`/`Parking.Longitude`; enums as strings; index (`Parking.OwnerId`, `Parking.Status`); key (`OpeningPeriod.ParkingId`, `OpeningPeriod.DayOfWeek`); unique index (`Space.ParkingId`, `Space.Code`) filtered `RemovedAt IS NULL`; `Space.ZoneId` `ON DELETE SET NULL`; cascades from Parking and Level (data-model.md "Relationships") (depends on T007, T008)
-- [ ] T010 Add migration `InitialBuilder` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/` (depends on T009)
+- [X] T007 [P] Create entities `Parking` and `OpeningPeriod` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/Parking.cs` and `src/Parkiny.Api/Modules/ParkingBuilder/Data/OpeningPeriod.cs` with data-model.md `Parking.Id`, `Parking.OwnerId`, `Parking.Name`, `Parking.Address`, `Parking.Latitude`, `Parking.Longitude`, `Parking.AlwaysOpen`, `Parking.Status`, `Parking.EverPublished`, `Parking.CreatedAt`, `Parking.UpdatedAt`, `OpeningPeriod.ParkingId`, `OpeningPeriod.DayOfWeek`, `OpeningPeriod.Opens`, `OpeningPeriod.Closes`
+- [X] T008 [P] Create entities `Level`, `Zone`, `Space`, `Aisle`, `Entrance` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/` (one file each) with data-model.md `Level.Name`, `Level.Position`, `Level.RemovedAt`, `Zone.Letter`, `Zone.SpaceCount`, `Zone.Angle`, `Space.ZoneId`, `Space.Code`, `Space.Type`, `Space.OutOfService`, `Space.RemovedAt`, `Space.ParkingId` (denormalised), `Aisle.Direction`, `Entrance.Kind`, and the shape fields `X`, `Y`, `Width`, `Length`, `Rotation`
+- [X] T009 Create `ParkingBuilderDbContext` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/ParkingBuilderDbContext.cs`: default schema `builder`, own migrations history table `builder.__EFMigrationsHistory`; lengths of data-model.md `Parking.Name`, `Parking.Address`, `Level.Name`, `Zone.Letter`, `Space.Code`; `decimal(9,6)` for `Parking.Latitude`/`Parking.Longitude`; enums as strings; index (`Parking.OwnerId`, `Parking.Status`); key (`OpeningPeriod.ParkingId`, `OpeningPeriod.DayOfWeek`); unique index (`Space.ParkingId`, `Space.Code`) filtered `RemovedAt IS NULL`; `Space.ZoneId` and `Space.ParkingId` `NO ACTION` (the layout save nulls `ZoneId` before deleting a zone); cascades from Parking and Level (data-model.md "Relationships") (depends on T007, T008)
+- [X] T010 Add migration `InitialBuilder` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/` (depends on T009)
 
 ### Module wiring
 
-- [ ] T011 [P] Create `IFutureBookings` and `NoFutureBookings` in `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IFutureBookings.cs` and `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/NoFutureBookings.cs` (contracts/services.md, B8)
-- [ ] T012 [P] Create `ParkingAccess` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingAccess.cs`: loads a parking (and optionally a level that isn't removed) with `OwnerId == ICurrentUser.UserId && Status != Archived`, otherwise `404 not_found` (B15, FR-004, FR-023); no `IsInRole`
-- [ ] T013 Create `ParkingBuilderModule` (`AddParkingBuilder()`, `IModuleEndpoints` mapping group `/api/builder` with `RequireAuthorization(Policies.ParkingOwner)`) in `src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs`: `ParkingBuilderDbContext` on `ConnectionStrings:Parkiny`, `IFutureBookings` → `NoFutureBookings`; wire it in `src/Parkiny.Api/Program.cs` and migrate the new context in Development (depends on T009, T011)
-- [ ] T014 [P] Add the six M1 codes to `src/Parkiny.Client/Localization/ProblemMessages.cs` with `Problem_<code>` keys in `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`; `publish_incomplete` lists one line per `missing` code (`PublishMissing_<code>` keys) and `spaces_booked` / `duplicate_space_code` name the `codes` (design.md "Language")
-- [ ] T015 [P] Create the typed client `BuilderApi` in `src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs` (uses the 001 `HttpClient` with CSRF and error handlers) and register it in `src/Parkiny.Client/Program.cs`; each story adds its calls
+- [X] T011 [P] Create `IFutureBookings` and `NoFutureBookings` in `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IFutureBookings.cs` and `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/NoFutureBookings.cs` (contracts/services.md, B8)
+- [X] T012 [P] Create `ParkingAccess` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingAccess.cs`: loads a parking (and optionally a level that isn't removed) with `OwnerId == ICurrentUser.UserId && Status != Archived`, otherwise `404 not_found` (B15, FR-004, FR-023); no `IsInRole`
+- [X] T013 Create `ParkingBuilderModule` (`AddParkingBuilder()`, `IModuleEndpoints` mapping group `/api/builder` with `RequireAuthorization(Policies.ParkingOwner)`) in `src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs`: `ParkingBuilderDbContext` on `ConnectionStrings:Parkiny`, `IFutureBookings` → `NoFutureBookings`; wire it in `src/Parkiny.Api/Program.cs` and migrate the new context in Development (depends on T009, T011)
+- [X] T014 [P] Add the six M1 codes to `src/Parkiny.Client/Localization/ProblemMessages.cs` with `Problem_<code>` keys in `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`; `publish_incomplete` lists one line per `missing` code (`PublishMissing_<code>` keys) and `spaces_booked` / `duplicate_space_code` name the `codes` (design.md "Language")
+- [X] T015 [P] Create the typed client `BuilderApi` in `src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs` (uses the 001 `HttpClient` with CSRF and error handlers) and register it in `src/Parkiny.Client/Program.cs`; each story adds its calls
 
 ### Test infrastructure
 
-- [ ] T016 Extend `tests/Parkiny.Tests/Integration/SqlServerFixture.cs` to apply `ParkingBuilderDbContext` migrations and clear the `builder` tables in `ResetAsync` (B16)
-- [ ] T017 [P] Create `FakeFutureBookings` in `tests/Parkiny.Tests/Integration/ParkingBuilder/FakeFutureBookings.cs` (marks chosen space ids or parkings as booked) and let `ParkinyApiFactory` replace `IFutureBookings` with it in `tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs`
-- [ ] T018 [P] Create `BuilderTestData` in `tests/Parkiny.Tests/Integration/ParkingBuilder/BuilderTestData.cs`: seed an Owner's parking (draft, published, ever published, archived) with levels and layout directly through `ParkingBuilderDbContext`, and a helper that runs one request as owner, other owner, Driver, Administrator, anonymous and suspended
+- [X] T016 Extend `tests/Parkiny.Tests/Integration/SqlServerFixture.cs` to apply `ParkingBuilderDbContext` migrations and clear the `builder` tables in `ResetAsync` (B16)
+- [X] T017 [P] Create `FakeFutureBookings` in `tests/Parkiny.Tests/Integration/ParkingBuilder/FakeFutureBookings.cs` (marks chosen space ids or parkings as booked) and let `ParkinyApiFactory` replace `IFutureBookings` with it in `tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs`
+- [X] T018 [P] Create `BuilderTestData` in `tests/Parkiny.Tests/Integration/ParkingBuilder/BuilderTestData.cs`: seed an Owner's parking (draft, published, ever published, archived) with levels and layout directly through `ParkingBuilderDbContext`, and a helper that runs one request as owner, other owner, Driver, Administrator, anonymous and suspended
 
 **Checkpoint**: Foundation ready – user stories can start
 
@@ -142,7 +142,7 @@ integration test for every endpoint, including its authorization rules (research
 
 - [ ] T040 [P] [US3] Create `LayoutValidation` in `src/Parkiny.Shared/ParkingBuilder/LayoutValidation.cs` (data-model.md `Space.Code`, `Space.Type`, `Space.Width`, `Space.Length`, `Zone.Letter`, `Zone.SpaceCount`, `Zone.Angle`, `Aisle.Direction`, `Entrance.Kind`; board limits from `Board`, B13)
 - [ ] T041 [P] [US3] Create `ZoneLetters.Next(usedLetters)` in `src/Parkiny.Shared/ParkingBuilder/ZoneLetters.cs` (B7, D2)
-- [ ] T042 [US3] Create `LayoutService` in `src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutService.cs`: `GetAsync` (elements that aren't removed); `SaveAsync` diffs the request against stored rows in one transaction, upper-cases codes, refuses duplicate codes in the parking (`duplicate_space_code` with `codes`), zone letters used on another level and foreign ids (`validation`), asks `IFutureBookings.BookedSpacesAsync` for removed spaces (`spaces_booked` with `codes`), soft-deletes spaces when `Parking.EverPublished` (data-model.md `Space.RemovedAt`, B9), deletes zones, aisles and entrances physically; last save wins (B3)
+- [ ] T042 [US3] Create `LayoutService` in `src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutService.cs`: `GetAsync` (elements that aren't removed); `SaveAsync` diffs the request against stored rows in one transaction, upper-cases codes, refuses duplicate codes in the parking (`duplicate_space_code` with `codes`), zone letters used on another level and foreign ids (`validation`), asks `IFutureBookings.BookedSpacesAsync` for removed spaces (`spaces_booked` with `codes`), soft-deletes spaces when `Parking.EverPublished` (data-model.md `Space.RemovedAt`, B9), deletes zones (after setting `Space.ZoneId` to null for their spaces), aisles and entrances physically; last save wins (B3)
 - [ ] T043 [US3] Create endpoints `GET` and `PUT /api/builder/parkings/{id}/levels/{levelId:guid}/layout` in `src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutEndpoints.cs` (validation via T040, access via `ParkingAccess`)
 - [ ] T044 [P] [US3] Create `src/Parkiny.Client/wwwroot/js/builder-canvas.js` (~40 lines): `setPointerCapture`/`releasePointerCapture` and `toCanvas(svg, clientX, clientY)` through `getScreenCTM().inverse()` (B4)
 - [ ] T045 [P] [US3] Create `src/Parkiny.Client/Modules/ParkingBuilder/Layout/BuilderLayout.razor`: full-screen layout without the side menu, 100vh, no page scroll, panels scroll inside (mockup 5, FR-019, B12, D7)
@@ -264,7 +264,7 @@ integration test for every endpoint, including its authorization rules (research
 
 ---
 
-## Phase 11: Polish & Cross-Cutting Concerns [PARK-101]
+## Phase 11: Polish & Cross-Cutting Concerns [PARK-111]
 
 - [ ] T079 [P] Add every endpoint of contracts/api.md to `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs` (anonymous, onboarding, each role, suspended; SC-002)
 - [ ] T080 [P] Extend `tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs`: no `IsInRole` under `src/Parkiny.Api/Modules/ParkingBuilder/`, every `/api/builder` endpoint has policy `ParkingOwner`, no hard-coded UI text in `src/Parkiny.Client/Modules/ParkingBuilder/` (all FR/EN keys present, checked by `UiTextTests`)
