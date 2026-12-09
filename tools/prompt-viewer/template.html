@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parkiny · Prompt log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#2448C9;--p2:#1A3599;--pl:#E8EDFC;--bg:#F6F7F9;--s:#fff;--b:#E4E7EC;--t:#14161C;--t2:#475467;--t3:#667085;--ok:#067647;--okl:#E3F6EC;--ai:#5925DC;--ail:#F6F2FE;--err:#B42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:400 15px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:'Barlow Semi Condensed',Barlow,sans-serif;margin:0}
+a{color:var(--p)}a:hover{color:var(--p2)}
+header{background:var(--s);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Barlow Semi Condensed',system-ui,sans-serif}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.stat{background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:6px 12px;font-size:13px;color:var(--t2)}
+.stat b{color:var(--t);font-size:16px;margin-right:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 24px;background:var(--s);border-bottom:1px solid var(--b)}
+.bar input,.bar select{height:38px;border:1px solid #D0D5DD;border-radius:8px;padding:0 12px;font:inherit;background:#fff}
+.bar input{flex:1 1 260px;min-width:0}
+.chip{height:34px;padding:0 12px;border-radius:999px;border:1px solid #D0D5DD;background:#fff;font:500 14px Barlow,system-ui,sans-serif;color:var(--t2);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pl);border-color:var(--p);color:var(--p2);font-weight:600}
+main{display:flex;height:calc(100vh - 128px);min-height:420px}
+#list{width:400px;flex:none;overflow:auto;border-right:1px solid var(--b);background:var(--s)}
+.day{position:sticky;top:0;background:#F2F4F7;padding:6px 16px;font:600 12px Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);z-index:1}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #F2F4F7;background:none;padding:10px 16px;cursor:pointer;font:inherit;color:inherit}
+.item:hover{background:#FAFBFC}
+.item[aria-current=true]{background:var(--pl);box-shadow:inset 3px 0 0 var(--p)}
+.item .top{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--t3)}
+.item .id{font:600 13px 'JetBrains Mono',monospace;color:var(--t)}
+.item .txt{margin-top:2px;font-size:14px;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item.reply{padding-left:34px;background:linear-gradient(var(--b),var(--b)) 18px 0/2px 100% no-repeat}
+.item.reply[aria-current=true]{background:var(--pl)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font:600 12px Barlow,system-ui,sans-serif;background:#F2F4F7;color:var(--t2)}
+.tag.kit{background:var(--pl);color:var(--p2)}.tag.ai{background:var(--ail);color:var(--ai)}.tag.jira{background:#FEF0C7;color:#93370D}.tag.code{background:var(--okl);color:var(--ok)}
+#detail{flex:1;min-width:0;overflow:auto;padding:24px 32px 48px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+.head h2{font-size:30px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--t2);font-size:14px;margin:6px 0 18px}
+.card{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.card h3{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:400 13.5px/1.55 'JetBrains Mono',monospace;color:var(--t);max-height:460px;overflow:auto}
+.q{background:var(--ail);border-color:#D9CCF7}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #F2F4F7;vertical-align:top}
+th{font-weight:600;color:var(--t3);font-size:13px}
+td.f{font:400 13px 'JetBrains Mono',monospace;word-break:break-all}
+.plus{color:var(--ok);font-weight:600}.minus{color:var(--err);font-weight:600}
+.thread a{display:inline-block;margin:2px 6px 2px 0}
+.empty{color:var(--t3);padding:40px;text-align:center}
+@media (max-width:900px){main{flex-direction:column;height:auto}#list{width:auto;max-height:45vh}.two{grid-template-columns:1fr}#detail{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">P</div>
+  <div><h1 style="font-size:22px">Parkiny · Prompt log</h1><div style="font-size:13px;color:var(--t3)" id="gen"></div></div>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="Search prompts, files, PARK keys…" aria-label="Search">
+  <select id="branch" aria-label="Branch"></select>
+  <button class="chip" data-f="all" aria-pressed="true">All</button>
+  <button class="chip" data-f="kit" aria-pressed="false">Spec Kit</button>
+  <button class="chip" data-f="jira" aria-pressed="false">Jira</button>
+  <button class="chip" data-f="ai" aria-pressed="false">Enhanced</button>
+  <button class="chip" data-f="reply" aria-pressed="false">Replies</button>
+  <button class="chip" data-f="code" aria-pressed="false">Changed code</button>
+</div>
+<main>
+  <nav id="list" aria-label="Prompts"></nav>
+  <section id="detail" aria-live="polite"></section>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+const R = DATA.records, byId = Object.fromEntries(R.map(r => [r.id, r]));
+const kids = {}; R.forEach(r => { if (r.parent) (kids[r.parent] ||= []).push(r.id); });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isCode = f => /\.(cs|razor|css|js|json|csproj|props|sln|ts|html|py|ps1|yml)$/i.test(f) && !/^prompts\//.test(f);
+const codeChanges = r => (r.changes || []).filter(c => isCode(c.file));
+const dt = s => s ? new Date(s) : null;
+const fmtDay = s => s ? new Date(s).toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long'}) : 'Unknown date';
+const fmtTime = s => s ? new Date(s).toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'}) : '';
+const dur = r => { const a = dt(r.timestamp), b = dt(r.completed); if (!a || !b) return ''; const m = Math.round((b - a) / 60000); return m < 1 ? '< 1 min' : m + ' min'; };
+let filter = 'all', current = null;
+
+document.getElementById('gen').textContent = 'Generated ' + new Date(DATA.generated).toLocaleString() + ' · ' + R.length + ' prompts';
+const totals = R.reduce((t, r) => { t.add += r.added || 0; t.del += r.deleted || 0; t.c += (r.commits || []).length; t.ai += r.enhanced ? 1 : 0; return t; }, {add:0, del:0, c:0, ai:0});
+const jiraAll = new Set(R.flatMap(r => r.jira || []));
+document.getElementById('stats').innerHTML =
+  `<span class="stat"><b>${R.length}</b>prompts</span><span class="stat"><b>${totals.c}</b>commits</span>` +
+  `<span class="stat"><b>${totals.ai}</b>enhanced</span><span class="stat"><b>${jiraAll.size}</b>Jira tickets</span>` +
+  `<span class="stat"><b class="plus">+${totals.add}</b><b class="minus">−${totals.del}</b>lines</span>`;
+
+const branches = [...new Set(R.map(r => r.branch).filter(Boolean))];
+document.getElementById('branch').innerHTML = '<option value="">All branches</option>' + branches.map(b => `<option>${esc(b)}</option>`).join('');
+
+function matches(r) {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const br = document.getElementById('branch').value;
+  if (br && r.branch !== br) return false;
+  if (filter === 'kit' && !(r.kind || '').startsWith('speckit')) return false;
+  if (filter === 'jira' && !(r.jira || []).length && !(r.kind || '').startsWith('jira')) return false;
+  if (filter === 'ai' && !r.enhanced) return false;
+  if (filter === 'reply' && !r.parent) return false;
+  if (filter === 'code' && !codeChanges(r).length) return false;
+  if (!q) return true;
+  const hay = [r.id, r.raw, r.sent, r.inReplyTo, (r.jira || []).join(' '), (r.changes || []).map(c => c.file).join(' '), (r.commits || []).map(c => c.short + ' ' + c.subject).join(' ')].join(' ').toLowerCase();
+  return hay.includes(q);
+}
+
+function tags(r) {
+  let t = '';
+  if (r.kind) t += `<span class="tag ${r.kind.startsWith('speckit') ? 'kit' : 'jira'}">/${esc(r.kind)}</span> `;
+  if (r.enhanced) t += '<span class="tag ai">enhanced</span> ';
+  if (r.parent) t += '<span class="tag">reply</span> ';
+  if (codeChanges(r).length) t += `<span class="tag code">+${r.added} −${r.deleted}</span> `;
+  return t;
+}
+
+function renderList() {
+  const rows = R.filter(matches).slice().reverse();
+  const el = document.getElementById('list');
+  if (!rows.length) { el.innerHTML = '<div class="empty">No prompt matches.</div>'; return; }
+  let html = '', day = '';
+  for (const r of rows) {
+    const d = fmtDay(r.timestamp);
+    if (d !== day) { html += `<div class="day">${esc(d)}</div>`; day = d; }
+    html += `<button class="item ${r.parent ? 'reply' : ''}" data-id="${esc(r.id)}" aria-current="${r.id === current}">
+      <div class="top"><span class="id">${esc(r.id)}</span><span>${fmtTime(r.timestamp)}</span>${tags(r)}</div>
+      <div class="txt">${esc((r.raw || r.broken || '').slice(0, 220))}</div></button>`;
+  }
+  el.innerHTML = html;
+}
+
+function ghLink(commit, file, ranges) {
+  if (!DATA.repo || !commit || /\(deleted\)$/.test(file)) return esc(file);
+  const [a, b] = (ranges && ranges[0]) || [];
+  const anchor = a ? `#L${a}${b && b !== a ? '-L' + b : ''}` : '';
+  return `<a href="${DATA.repo}/blob/${commit}/${encodeURI(file)}${anchor}" target="_blank" rel="noopener">${esc(file)}</a>`;
+}
+
+function renderDetail(id) {
+  const r = byId[id], el = document.getElementById('detail');
+  if (!r) { el.innerHTML = '<div class="empty">Pick a prompt on the left.</div>'; return; }
+  if (r.broken) { el.innerHTML = `<div class="card"><h3>${esc(r.id)}</h3>Record could not be read: ${esc(r.broken)}</div>`; return; }
+  current = id; history.replaceState(null, '', '#' + id);
+  const commit = (r.commits || [])[0]?.hash;
+  let root = r; while (root.parent && byId[root.parent]) root = byId[root.parent];
+  const thread = [root.id, ...(kids[root.id] || [])];
+  let h = `<div class="head"><h2>${esc(r.id)}</h2>${tags(r)}</div>
+    <div class="meta"><span>${esc(r.author || '—')}</span><span>${esc(r.branch || '')}</span>
+    <span>${r.timestamp ? new Date(r.timestamp).toLocaleString() : ''}</span>${dur(r) ? `<span>took ${dur(r)}</span>` : ''}
+    ${(r.jira || []).map(k => `<a href="${DATA.jira}${k}" target="_blank" rel="noopener">${k}</a>`).join(' ')}</div>`;
+  if (thread.length > 1) h += `<div class="card thread"><h3>Conversation</h3>${thread.map(t => t === id ? `<b>${t}</b>` : `<a href="#${t}">${t}</a>`).join(' → ')}</div>`;
+  if (r.inReplyTo) h += `<div class="card q"><h3>Question from Claude</h3><pre>${esc(r.inReplyTo)}</pre></div>`;
+  h += r.enhanced
+    ? `<div class="two"><div class="card"><h3>What Med wrote</h3><pre>${esc(r.raw)}</pre></div><div class="card"><h3>Prompt sent to Claude Code</h3><pre>${esc(r.sent)}</pre></div></div>`
+    : `<div class="card"><h3>Prompt</h3><pre>${esc(r.raw)}</pre></div>`;
+  const ch = r.changes || [];
+  h += `<div class="card"><h3>Files changed (${ch.length})</h3>` + (ch.length
+    ? `<table><thead><tr><th>File</th><th>Lines added / changed</th><th>Deleted</th></tr></thead><tbody>${ch.map(c =>
+        `<tr><td class="f">${ghLink(commit, c.file, c.added)}</td><td>${(c.added || []).map(([a, b]) => a === b ? 'L' + a : `L${a}–${b}`).join(', ') || '—'}</td><td>${c.deleted_lines || 0}</td></tr>`).join('')}</tbody></table>`
+    : '<span style="color:var(--t3)">No file changed (question or answer only).</span>') + '</div>';
+  if ((r.commits || []).length) h += `<div class="card"><h3>Commits</h3>${r.commits.map(c =>
+      `<div>${DATA.repo ? `<a href="${DATA.repo}/commit/${c.hash}" target="_blank" rel="noopener"><code>${c.short}</code></a>` : `<code>${c.short}</code>`} ${esc(c.subject)} <span style="color:var(--t3)">· ${esc(c.author)}</span></div>`).join('')}</div>`;
+  el.innerHTML = h;
+  document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', b.dataset.id === id));
+  document.querySelector('.item[aria-current=true]')?.scrollIntoView({block: 'nearest'});
+}
+
+document.getElementById('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) renderDetail(b.dataset.id); });
+document.getElementById('q').addEventListener('input', renderList);
+document.getElementById('branch').addEventListener('change', renderList);
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  filter = c.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderList();
+}));
+window.addEventListener('hashchange', () => renderDetail(location.hash.slice(1)));
+renderList();
+renderDetail(location.hash.slice(1) || R[R.length - 1]?.id);
+</script>
+</body>
+</html>
