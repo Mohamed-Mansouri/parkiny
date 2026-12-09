@@ -1,0 +1,46 @@
+@inherits ShapeComponent<SpaceDto>
+@* T047: a space (mockup 5): its code at the top, the PMR or EV marker at the bottom, crossed out and
+   greyed when out of service. *@
+
+<g class="shape space @TypeClass @(Element.OutOfService ? "out-of-service" : null) @(Selected ? "selected" : null)"
+   transform="@Place(Element.X, Element.Y, Element.Rotation)"
+   @onpointerdown="Down" @onpointerdown:stopPropagation="true">
+    <title>@Title</title>
+    <rect x="@N(-Element.Width / 2)" y="@N(-Element.Length / 2)" width="@N(Element.Width)" height="@N(Element.Length)" rx="4" />
+    @if (Element.OutOfService)
+    {
+        <path class="space-cross" d="@CrossPath" />
+    }
+    <text class="space-code" x="0" y="@N(-Element.Length / 2 + Math.Min(18, Element.Length * 0.45))"
+          font-size="@N(FontSize)">@Element.Code</text>
+    @if (Element.Type != SpaceType.Standard)
+    {
+        <g>
+            <text class="space-marker" x="0" y="@N(Element.Length / 2 - Math.Min(10, Element.Length * 0.1))"
+                  font-size="@N(FontSize * 0.9)">@Marker</text>
+        </g>
+    }
+</g>
+
+@code {
+    private string TypeClass => Element.Type.ToString().ToLowerInvariant();
+
+    private double FontSize => Math.Clamp(Element.Width * 0.3, 8, 14);
+
+    private string Marker => Element.Type == SpaceType.Pmr ? L["Builder_PmrMarker"] : L["Builder_EvMarker"];
+
+    private string Title => Element.OutOfService
+        ? string.Format(L["Builder_SpaceTitleOutOfService"], Element.Code, L[$"SpaceType_{Element.Type}"])
+        : string.Format(L["Builder_SpaceTitle"], Element.Code, L[$"SpaceType_{Element.Type}"]);
+
+    private string CrossPath
+    {
+        get
+        {
+            var (w, l) = (Element.Width / 2, Element.Length / 2);
+            return $"M {N(-w)} {N(-l)} L {N(w)} {N(l)} M {N(w)} {N(-l)} L {N(-w)} {N(l)}";
+        }
+    }
+
+    private Task Down(PointerEventArgs e) => OnPointerDown.InvokeAsync(new ElementPointer(ElementKind.Space, Element.Id, e));
+}

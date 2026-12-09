@@ -1,0 +1,192 @@
+/* T049, mockup 5: top bar, then tools | canvas | details, all inside the viewport (FR-019). The panels
+   scroll on their own; the page never does. */
+
+.builder-top {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    min-height: 4.5rem;
+    padding: 0.6rem 1.25rem;
+    border-bottom: 1px solid var(--pk-border);
+    background: var(--pk-surface);
+}
+
+    .builder-top ::deep .builder-back {
+        flex: none;
+        width: var(--pk-touch);
+        height: var(--pk-touch);
+        border-radius: var(--pk-radius-control);
+        border-color: var(--pk-border);
+    }
+
+.builder-title {
+    min-width: 0;
+}
+
+    .builder-title h1 {
+        margin: 0;
+        font-family: var(--pk-font-heading);
+        font-size: 1.45rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+.builder-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--pk-text-secondary);
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+    .builder-status.not-saved {
+        color: var(--pk-error);
+    }
+
+.builder-retry {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--pk-primary);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.level-tabs {
+    display: flex;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.25rem;
+    border-radius: 12px;
+    background: var(--pk-background);
+    overflow-x: auto;
+}
+
+.level-tab {
+    flex: none;
+    min-height: 40px;
+    padding: 0 1rem;
+    border: none;
+    border-radius: var(--pk-radius-control);
+    background: none;
+    color: var(--pk-text-secondary);
+    font: inherit;
+    font-size: 1.05rem;
+    cursor: pointer;
+}
+
+    .level-tab.current {
+        background: var(--pk-surface);
+        color: var(--pk-text);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(20, 22, 28, 0.08);
+    }
+
+    .level-tab:focus-visible {
+        outline: 2px solid var(--pk-primary);
+        outline-offset: 1px;
+    }
+
+.builder-message {
+    padding: 2rem 1.5rem;
+}
+
+.builder-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
+}
+
+.builder-panel {
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--pk-surface);
+}
+
+.builder-tools {
+    border-right: 1px solid var(--pk-border);
+}
+
+.builder-properties {
+    border-left: 1px solid var(--pk-border);
+}
+
+.builder-centre {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem 1rem 0;
+}
+
+.builder-problem {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+    .builder-problem p {
+        margin: 0;
+    }
+
+.builder-problem-items {
+    font-weight: 600;
+}
+
+.builder-footer {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3rem;
+    padding: 0 0.5rem 0.25rem;
+    color: var(--pk-text-secondary);
+}
+
+.builder-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+}
+
+    .builder-counts strong {
+        color: var(--pk-text);
+    }
+
+.builder-zoom {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+/* Tablets and small laptops: the tools show only their key letters. */
+@media (max-width: 1199.98px) {
+    .builder-body {
+        grid-template-columns: 76px minmax(0, 1fr) 260px;
+    }
+
+    .builder-top {
+        gap: 0.75rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .builder-status {
+        font-size: 0.85rem;
+    }
+}

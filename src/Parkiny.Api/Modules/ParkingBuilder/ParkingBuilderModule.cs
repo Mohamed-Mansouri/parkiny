@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
+using Parkiny.Api.Modules.ParkingBuilder.Layouts;
 using Parkiny.Api.Modules.ParkingBuilder.Parkings;
 
 namespace Parkiny.Api.Modules.ParkingBuilder;
@@ -29,6 +30,7 @@ public static class ParkingBuilderModule
         services.AddScoped<IFutureBookings, NoFutureBookings>();
         services.AddScoped<ParkingAccess>();
         services.AddScoped<ParkingService>();
+        services.AddScoped<LayoutService>();
         services.AddSingleton<IModuleEndpoints, ParkingBuilderEndpoints>();
         return services;
     }
@@ -46,6 +48,7 @@ public static class ParkingBuilderModule
     {
         public void Map(IEndpointRouteBuilder endpoints) =>
             endpoints.MapParkingBuilderGroup()
-                .MapParkingEndpoints(); // US1, US2
+                .MapParkingEndpoints() // US1, US2
+                .MapLayoutEndpoints(); // US3
     }
 }

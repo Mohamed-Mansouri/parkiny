@@ -62,6 +62,23 @@ public sealed class BuilderApi(HttpClient http, IStringLocalizer<UiText> localiz
         return await ReadAsync<ParkingDetails>(response, cancellationToken);
     }
 
+    /// <summary>The layout of one level (US3).</summary>
+    public async Task<BuilderResult<LevelLayout>> GetLayoutAsync(Guid parkingId, Guid levelId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync(LayoutUrl(parkingId, levelId), cancellationToken);
+        return await ReadAsync<LevelLayout>(response, cancellationToken);
+    }
+
+    /// <summary>Saves the whole layout of one level; the reply is the layout as stored (US3, research.md B3).</summary>
+    public async Task<BuilderResult<LevelLayout>> SaveLayoutAsync(
+        Guid parkingId, Guid levelId, LevelLayout layout, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PutAsJsonAsync(LayoutUrl(parkingId, levelId), layout, cancellationToken);
+        return await ReadAsync<LevelLayout>(response, cancellationToken);
+    }
+
+    private static string LayoutUrl(Guid parkingId, Guid levelId) => $"{ParkingsUrl}/{parkingId}/levels/{levelId}/layout";
+
     /// <summary>Turns a reply into a <see cref="BuilderResult{T}"/>: the JSON body on success, else the localized problem.</summary>
     internal async Task<BuilderResult<T>> ReadAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken = default)
     {

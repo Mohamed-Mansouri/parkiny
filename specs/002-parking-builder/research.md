@@ -74,6 +74,12 @@ and `/parkings` replacing `/owner` (B12).
        matrix.
   - Wheel zoom uses Blazor's `@onwheel:preventDefault`. Keyboard shortcuts (V, P, Z, A, E, Delete)
     use `@onkeydown` on the focused canvas, so neither needs JS.
+  - Editing details chosen while building US3 (P-0066; to confirm by Med): the selected shape has a
+    resize handle on its own bottom-right corner (top-left corner fixed) and a rotate handle above it
+    (15° steps); moving or rotating a zone carries its spaces; a step that would leave the board is not
+    taken; an aisle is drawn in its direction of traffic (its length and one-way arrow follow the drag);
+    deleting one element (Delete key or the panel's button) has no `ConfirmDialog`, as it is a single
+    drawing edit; the builder opens at 50 % zoom.
 - **Rationale**:
   - Med's direction ("JS only if pointer handling needs it"). It does, for the two reasons above;
     everything else stays in C# and is unit-testable.
@@ -132,6 +138,9 @@ and `/parkings` replacing `/owner` (B12).
   - The builder gets the codes and letters used on other levels from `ParkingDetails.spaceCodes` and
     `zoneLetters` (contracts/api.md). The layout save checks both again: a duplicate code is
     `duplicate_space_code`, and a letter used on another level is a `validation` error.
+  - A space placed by hand (US3) gets the first free code `<letter><2 digits>` of the zone it is placed
+    in (and joins that zone), or `P01`, `P02`… outside any zone. A space dragged out of its zone leaves it
+    (keeping its code). *(Chosen while building US3, P-0066; to confirm by Med.)*
 - **Rationale**: per-level letters would make "A01" exist on two levels, which FR-009 forbids.
 - **Alternatives**:
   - Prefix the level ("-1A01"): unusual for drivers.

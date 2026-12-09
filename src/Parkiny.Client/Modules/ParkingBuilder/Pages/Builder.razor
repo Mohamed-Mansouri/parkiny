@@ -1,0 +1,293 @@
+@page "/parkings/{Id:guid}/builder"
+@layout BuilderLayout
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@implements IDisposable
+@inject BuilderApi Api
+@inject NavigationManager Navigation
+@* T049 (US3; FR-008–FR-011, FR-019; mockup 5; contracts/navigation.md "Builder top bar"): the builder,
+   full screen. Top bar: back to "Mes parkings", the parking's name and status line ("Brouillon ·
+   enregistré automatiquement", Saving / Saved / Not saved + retry), the level tabs. Then the tools, the
+   canvas with the level's counts and the zoom in its footer, and the selected element's details.
+   Adding, renaming and moving levels (US5), publishing (US6) and "Aperçu conducteur" (US7) come later;
+   the "ASSISTANT" panel is feature 003. *@
+
+<PageTitle>@PageTitle</PageTitle>
+
+<header class="builder-top">
+    <MudIconButton Class="builder-back" Icon="@Icons.Material.Filled.ChevronLeft" Variant="Variant.Outlined"
+                   aria-label="@L["Builder_Back"]" OnClick="LeaveAsync" />
+
+    <div class="builder-title">
+        <h1>@(parking?.Name ?? L["Builder_Heading"].Value)</h1>
+        @if (parking is not null)
+        {
+            <p class="builder-status @StatusClass" role="status">
+                @string.Format(L["Builder_StatusLine"], L[$"ParkingStatus_{parking.Status}"].Value, SaveText)
+                @if (state?.SaveState == SaveState.NotSaved)
+                {
+                    <button type="button" class="builder-retry" @onclick="RetryAsync">@L["Builder_Retry"]</button>
+                }
+            </p>
+        }
+    </div>
+
+    @if (parking is { Levels.Count: > 0 })
+    {
+        <div class="level-tabs" role="tablist" aria-label="@L["Builder_LevelsLabel"]">
+            @foreach (var level in parking.Levels)
+            {
+                var current = level.Id == levelId;
+                <button type="button" role="tab" class="level-tab @(current ? "current" : null)"
+                        aria-selected="@(current ? "true" : "false")" disabled="@switching"
+                        @onclick="() => OpenLevelAsync(level.Id)">@level.Name</button>
+            }
+        </div>
+    }
+</header>
+
+@if (loadError is not null)
+{
+    <div class="builder-message">
+        <p class="alert-error" role="alert">@loadError</p>
+    </div>
+}
+else if (parking is null)
+{
+    <div class="builder-message">
+        <p role="status">@L["Common_Loading"]</p>
+    </div>
+}
+else if (parking.Levels.Count == 0)
+{
+    <div class="builder-message">
+        <p>@L["Builder_NoLevel"]</p>
+    </div>
+}
+else
+{
+    <div class="builder-body">
+        <aside class="builder-panel builder-tools">
+            @if (state is not null)
+            {
+                <ToolPanel State="state" OnChosen="FocusCanvas" />
+            }
+        </aside>
+
+        <section class="builder-centre" aria-label="@L["Builder_CanvasArea"]">
+            @if (state?.ProblemMessage is { } problem)
+            {
+                <div class="alert-error builder-problem" role="alert">
+                    <div>
+                        <p>@problem</p>
+                        @if (state.ProblemItems.Count > 0)
+                        {
+                            <p class="builder-problem-items">@string.Join(", ", state.ProblemItems)</p>
+                        }
+                    </div>
+                    <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="@L["Builder_DismissProblem"]"
+                                   OnClick="state.DismissProblem" />
+                </div>
+            }
+
+            @if (state is null)
+            {
+                <p role="status">@L["Common_Loading"]</p>
+            }
+            else
+            {
+                <LevelCanvas @ref="canvas" State="state" LevelName="@CurrentLevel?.Name" Zoom="zoom" ZoomChanged="SetZoom" />
+
+                <footer class="builder-footer">
+                    <p class="builder-counts">
+                        <span><strong>@state.Counts.Spaces</strong> @L["Builder_FooterSpaces"]</span>
+                        <span><strong>@state.Counts.Pmr</strong> @L["Builder_FooterPmr"]</span>
+                        <span><strong>@state.Counts.Electric</strong> @L["Builder_FooterElectric"]</span>
+                    </p>
+                    <div class="builder-zoom">
+                        <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" aria-label="@L["Builder_ZoomOut"]"
+                                       Disabled="zoom <= Board.MinZoomPercent" OnClick="() => StepZoom(-1)" />
+                        <span>@string.Format(L["Builder_Zoom"], zoom)</span>
+                        <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" aria-label="@L["Builder_ZoomIn"]"
+                                       Disabled="zoom >= Board.MaxZoomPercent" OnClick="() => StepZoom(1)" />
+                    </div>
+                </footer>
+            }
+        </section>
+
+        <aside class="builder-panel builder-properties">
+            @if (state is not null)
+            {
+                <PropertiesPanel State="state" />
+            }
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    /// <summary>At 50 % the 2400 × 1400 board about fills the centre panel at 1536 × 730 (B5).</summary>
+    private const int DefaultZoom = 50;
+
+    private ParkingDetails? parking;
+    private string? loadError;
+    private Guid levelId;
+    private EditorState? state;
+    private LevelCanvas? canvas;
+    private int zoom = DefaultZoom;
+    private bool switching;
+
+    private LevelSummary? CurrentLevel => parking?.Levels.FirstOrDefault(l => l.Id == levelId);
+
+    private string PageTitle => string.Format(L["Builder_PageTitle"], parking?.Name ?? L["Builder_Heading"].Value);
+
+    private string SaveText => state?.SaveState switch
+    {
+        SaveState.Saving or SaveState.Pending => L["Builder_Saving"],
+        SaveState.NotSaved => L["Builder_NotSaved"],
+        _ => L["Builder_Saved"],
+    };
+
+    private string? StatusClass => state?.SaveState == SaveState.NotSaved ? "not-saved" : null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            var result = await Api.GetParkingAsync(Id);
+            if (result is not { Succeeded: true, Value: { } details })
+            {
+                loadError = result.Message;
+                return;
+            }
+
+            parking = details;
+            if (details.Levels.Count > 0)
+            {
+                await LoadLevelAsync(details.Levels[0].Id);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>Opens another level once the current one is saved; with an unsaved change it stays.</summary>
+    private async Task OpenLevelAsync(Guid id)
+    {
+        if (id == levelId || switching)
+        {
+            return;
+        }
+
+        switching = true;
+        try
+        {
+            if (state is { HasUnsavedChanges: true })
+            {
+                await state.SaveNowAsync();
+                if (state.HasUnsavedChanges)
+                {
+                    return; // Not saved: the status line offers the retry
+                }
+            }
+
+            // Codes and letters of the other levels may have changed: read them again (B7).
+            var result = await Api.GetParkingAsync(Id);
+            if (result is { Succeeded: true, Value: { } details })
+            {
+                parking = details;
+            }
+
+            await LoadLevelAsync(id);
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            switching = false;
+        }
+    }
+
+    private async Task LoadLevelAsync(Guid id)
+    {
+        var result = await Api.GetLayoutAsync(Id, id);
+        if (result is not { Succeeded: true, Value: { } layout })
+        {
+            loadError = result.Message;
+            return;
+        }
+
+        var levelCodes = layout.Spaces.Select(s => s.Code).ToHashSet(StringComparer.Ordinal);
+        var levelLetters = layout.Zones.Select(z => z.Letter).ToHashSet(StringComparer.Ordinal);
+
+        if (state is not null)
+        {
+            state.Changed -= OnStateChanged;
+        }
+
+        levelId = id;
+        state = new EditorState(
+            layout,
+            parking!.SpaceCodes.Where(c => !levelCodes.Contains(c)),
+            parking.ZoneLetters.Where(l => !levelLetters.Contains(l)),
+            SaveAsync);
+        state.Changed += OnStateChanged;
+    }
+
+    private async Task<SaveOutcome> SaveAsync(LevelLayout layout, CancellationToken cancellationToken)
+    {
+        var level = levelId;
+        var result = await Api.SaveLayoutAsync(Id, level, layout, cancellationToken);
+        if (result is { Succeeded: true, Value: { } saved })
+        {
+            return SaveOutcome.Success(saved);
+        }
+
+        // 400 / 409: the layout itself is refused, so the editor goes back to the last saved one (B3).
+        var refused = result.Status is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Conflict;
+        return new SaveOutcome(null, refused, result.Message, result.ListItems);
+    }
+
+    private void OnStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private Task RetryAsync() => state?.RetryAsync() ?? Task.CompletedTask;
+
+    private void SetZoom(int value) => zoom = Math.Clamp(value, Board.MinZoomPercent, Board.MaxZoomPercent);
+
+    private void StepZoom(int direction)
+    {
+        var steps = LevelCanvas.ZoomSteps;
+        var index = steps.ToList().FindIndex(z => z >= zoom);
+        index = index < 0 ? steps.Count - 1 : index;
+        SetZoom(steps[Math.Clamp(index + direction, 0, steps.Count - 1)]);
+    }
+
+    private void FocusCanvas() => canvas?.Focus();
+
+    /// <summary>Back to "Mes parkings", after saving what is still waiting.</summary>
+    private async Task LeaveAsync()
+    {
+        if (state is { HasUnsavedChanges: true })
+        {
+            await state.SaveNowAsync();
+        }
+
+        Navigation.NavigateTo("/parkings");
+    }
+
+    public void Dispose()
+    {
+        if (state is not null)
+        {
+            state.Changed -= OnStateChanged;
+            if (state.HasUnsavedChanges)
+            {
+                _ = state.SaveNowAsync(); // leaving another way (browser back): still send the last change
+            }
+        }
+    }
+}

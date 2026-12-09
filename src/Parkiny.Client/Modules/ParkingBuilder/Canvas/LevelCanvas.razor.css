@@ -1,0 +1,191 @@
+/* T047: canvas look per mockup 5 and design.md colors. Shapes are child components (::deep). */
+
+.canvas-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-panel);
+    background: var(--pk-surface);
+    outline: none;
+}
+
+    .canvas-scroll:focus-visible {
+        box-shadow: 0 0 0 3px var(--pk-primary-light);
+        border-color: var(--pk-primary);
+    }
+
+.level-canvas {
+    display: block;
+    touch-action: none; /* tablets: the canvas gets the drag, the browser doesn't scroll */
+    user-select: none;
+    font-family: var(--pk-font-text);
+}
+
+    .level-canvas.tool-space, .level-canvas.tool-zone, .level-canvas.tool-aisle, .level-canvas.tool-entrance {
+        cursor: crosshair;
+    }
+
+.board {
+    fill: var(--pk-surface);
+}
+
+pattern circle {
+    fill: #C9CED6;
+}
+
+.draw-preview {
+    fill: rgba(36, 72, 201, 0.06);
+    stroke: var(--pk-primary);
+    stroke-width: 2;
+    stroke-dasharray: 8 6;
+    pointer-events: none;
+}
+
+/* Zones */
+::deep .zone rect {
+    fill: rgba(246, 247, 249, 0.6);
+    stroke: #C9CED6;
+    stroke-width: 2;
+    stroke-dasharray: 6 6;
+}
+
+::deep .zone.selected rect {
+    stroke: var(--pk-primary);
+    fill: rgba(232, 237, 252, 0.5);
+}
+
+::deep .zone-label {
+    font-size: 16px;
+    font-weight: 500;
+    fill: var(--pk-text-secondary);
+}
+
+/* Aisles */
+::deep .aisle rect {
+    fill: #EEF0F3;
+    stroke: #C9CED6;
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+}
+
+::deep .aisle.selected rect {
+    stroke: var(--pk-primary);
+    fill: #E8EDFC;
+}
+
+::deep .aisle-label {
+    fill: var(--pk-text-muted);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+::deep .aisle-arrow {
+    fill: none;
+    stroke: var(--pk-text-muted);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* Spaces */
+::deep .space rect {
+    fill: var(--pk-surface);
+    stroke: #98A2B3;
+    stroke-width: 1.5;
+}
+
+::deep .space.selected rect {
+    fill: var(--pk-primary-light);
+    stroke: var(--pk-primary);
+    stroke-width: 3.5;
+}
+
+::deep .space-code {
+    fill: var(--pk-text);
+    font-weight: 500;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+}
+
+::deep .space-marker {
+    font-weight: 600;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+::deep .space.pmr .space-marker {
+    fill: var(--pk-primary);
+}
+
+::deep .space.electric .space-marker {
+    fill: #067647;
+}
+
+::deep .space.out-of-service rect {
+    fill: #F2F4F7;
+    stroke-dasharray: 5 4;
+}
+
+::deep .space.out-of-service .space-code {
+    fill: var(--pk-text-muted);
+}
+
+::deep .space-cross {
+    stroke: #D0D5DD;
+    stroke-width: 1.5;
+    pointer-events: none;
+}
+
+/* Entrances and exits */
+::deep .entrance rect {
+    fill: var(--pk-success);
+}
+
+::deep .entrance.selected rect {
+    stroke: var(--pk-primary);
+    stroke-width: 3;
+}
+
+::deep .entrance-label {
+    fill: #FFFFFF;
+    font-size: 15px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+/* Selection handles */
+.handle {
+    fill: var(--pk-surface);
+    stroke: var(--pk-primary);
+}
+
+    .handle.resize {
+        cursor: nwse-resize;
+    }
+
+    .handle.rotate {
+        cursor: grab;
+    }
+
+.rotate-line {
+    stroke: var(--pk-primary);
+    pointer-events: none;
+}
+
+.level-canvas:not(.read-only) ::deep .shape {
+    cursor: move;
+}
+
+.level-canvas.tool-space ::deep .shape, .level-canvas.tool-zone ::deep .shape,
+.level-canvas.tool-aisle ::deep .shape, .level-canvas.tool-entrance ::deep .shape {
+    cursor: crosshair;
+}

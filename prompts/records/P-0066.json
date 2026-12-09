@@ -1,0 +1,444 @@
+{
+  "id": "P-0066",
+  "timestamp": "2026-12-09T15:58:52",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Yes, delete the leftover 2.0 beta files (leaflet-global.js, its .map, CHANGELOG.md, MIGRATION.md, README.md); keep LICENSE.\nUS1 + US2 checked in the browser and Debug tests pass: all OK.\nNow US3 (draw a level): follow mockup 5 and design.md (no hourly rate field), full-screen builder at 1536×730 with no page scroll, SVG canvas with the small JS interop for pointer handling. Stop after US3 for my browser check.",
+  "sent_prompt": "Med checked US1 + US2 in the browser and ran the Debug tests: all OK.\n\n1. Delete the leftover Leaflet 2.0 beta files from src/Parkiny.Client/wwwroot/lib/leaflet/: leaflet-global.js, leaflet-global.js.map, CHANGELOG.md, MIGRATION.md, README.md. Keep LICENSE.\n\n2. Build US3 (draw a level, PARK-104), in tasks.md order, and nothing beyond it:\n   - Follow the spec, plan, research, data-model, contracts, mockup 5 (specs/design/5-builder.png) and design.md. There is no hourly rate field (prices belong to M3).\n   - Full-screen builder (no side menu, decision D7) that fits a 1536 x 730 viewport with no page scroll; panels scroll inside if needed.\n   - SVG canvas in Blazor, with the small JS interop for pointer handling (pointer capture during drag, screen-to-canvas coordinates), as planned.\n   - All UI text from FR + EN resource keys.\n   - Keep the full suite green in Debug and Release (if Visual Studio locks Debug, say so).\n   - Move PARK-104 to In Review with a comment and tick its checklist.\n\nMed will check in the browser after this prompt, so stop after US3.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: US3 tasks done, commit hash, test results (Debug and Release), any migration, and exactly what Med should check in the browser (FR and EN; at 1536 x 730 with no page scroll, on a tablet width, and the read-only state at 360 px if it applies yet) or decide.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Delete the leftover Leaflet 2.0 beta files (leaflet-global.js and .map, CHANGELOG.md, MIGRATION.md, README.md), keeping LICENSE? Tell me and I'll remove them.",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/research.md",
+      "added": [
+        [
+          77,
+          82
+        ],
+        [
+          141,
+          143
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          136,
+          139
+        ],
+        [
+          143,
+          153
+        ]
+      ],
+      "deleted_lines": 15
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Layouts/.gitkeep (deleted)",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutEndpoints.cs",
+      "added": [
+        [
+          1,
+          45
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutService.cs",
+      "added": [
+        [
+          1,
+          284
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          33,
+          33
+        ],
+        [
+          51,
+          52
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs",
+      "added": [
+        [
+          65,
+          81
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/.gitkeep (deleted)",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/AisleShape.razor",
+      "added": [
+        [
+          1,
+          35
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/DeleteButton.razor",
+      "added": [
+        [
+          1,
+          11
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs",
+      "added": [
+        [
+          1,
+          789
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorTools.cs",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EntranceMarker.razor",
+      "added": [
+        [
+          1,
+          19
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor",
+      "added": [
+        [
+          1,
+          314
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor.css",
+      "added": [
+        [
+          1,
+          191
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/PropertiesPanel.razor",
+      "added": [
+        [
+          1,
+          119
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/PropertiesPanel.razor.css",
+      "added": [
+        [
+          1,
+          77
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ShapeComponent.cs",
+      "added": [
+        [
+          1,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/SpaceShape.razor",
+      "added": [
+        [
+          1,
+          46
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ToolPanel.razor",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ToolPanel.razor.css",
+      "added": [
+        [
+          1,
+          85
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ZoneShape.razor",
+      "added": [
+        [
+          1,
+          16
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Layout/.gitkeep (deleted)",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Layout/BuilderLayout.razor",
+      "added": [
+        [
+          1,
+          17
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Layout/BuilderLayout.razor.css",
+      "added": [
+        [
+          1,
+          13
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor",
+      "added": [
+        [
+          1,
+          293
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor.css",
+      "added": [
+        [
+          1,
+          192
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/_Imports.razor",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          271,
+          337
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          271,
+          337
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          329,
+          340
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/builder-canvas.js",
+      "added": [
+        [
+          1,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/lib/leaflet/CHANGELOG.md (deleted)",
+      "added": [],
+      "deleted_lines": 2677
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/lib/leaflet/MIGRATION.md (deleted)",
+      "added": [],
+      "deleted_lines": 487
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/lib/leaflet/README.md (deleted)",
+      "added": [],
+      "deleted_lines": 43
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/lib/leaflet/leaflet-global.js (deleted)",
+      "added": [],
+      "deleted_lines": 6
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/lib/leaflet/leaflet-global.js.map (deleted)",
+      "added": [],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/LayoutValidation.cs",
+      "added": [
+        [
+          1,
+          195
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/ShapeGeometry.cs",
+      "added": [
+        [
+          1,
+          66
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/ZoneLetters.cs",
+      "added": [
+        [
+          1,
+          49
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LayoutEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          298
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          62,
+          67
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateTests.cs",
+      "added": [
+        [
+          1,
+          440
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/LayoutValidationTests.cs",
+      "added": [
+        [
+          1,
+          155
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/ZoneLettersTests.cs",
+      "added": [
+        [
+          1,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T16:19:54"
+}

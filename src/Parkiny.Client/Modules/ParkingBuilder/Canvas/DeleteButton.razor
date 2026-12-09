@@ -1,0 +1,11 @@
+@* The side panel's delete button (FR-008). The element can also be deleted with the Delete key on the
+   canvas. *@
+
+<MudButton Class="delete-element" Variant="Variant.Outlined" Color="Color.Error" FullWidth="true"
+           StartIcon="@Icons.Material.Outlined.Delete" OnClick="OnDelete">@Label</MudButton>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public EventCallback OnDelete { get; set; }
+}

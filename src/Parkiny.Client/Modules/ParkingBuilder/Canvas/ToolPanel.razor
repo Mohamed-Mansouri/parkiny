@@ -1,0 +1,33 @@
+@* T048 (mockup 5, left panel "DESSINER"): the tools with their keyboard letters, and a hint for the
+   chosen tool. The "ASSISTANT" part of the mockup is feature 003 and isn't shown. *@
+
+<nav class="tool-panel" aria-labelledby="tool-panel-title">
+    <h2 id="tool-panel-title" class="builder-group-title">@L["Builder_ToolsTitle"]</h2>
+    <ul class="tool-list">
+        @foreach (var (tool, key) in EditorTools.All)
+        {
+            var current = State.Tool == tool;
+            <li>
+                <button type="button" class="tool-button @(current ? "current" : null)" aria-pressed="@(current ? "true" : "false")"
+                        aria-keyshortcuts="@key" title="@L[$"Builder_Tool_{tool}"]" @onclick="() => Choose(tool)">
+                    <span class="tool-key" aria-hidden="true">@key</span>
+                    <span class="tool-name">@L[$"Builder_Tool_{tool}"]</span>
+                </button>
+            </li>
+        }
+    </ul>
+    <p class="tool-hint">@L[$"Builder_ToolHint_{State.Tool}"]</p>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
+
+    /// <summary>Raised after a tool is chosen, so the page can give the canvas the keyboard focus.</summary>
+    [Parameter] public EventCallback OnChosen { get; set; }
+
+    private Task Choose(EditorTool tool)
+    {
+        State.SetTool(tool);
+        return OnChosen.InvokeAsync();
+    }
+}

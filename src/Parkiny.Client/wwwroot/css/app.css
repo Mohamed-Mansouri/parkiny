@@ -326,6 +326,18 @@ a.card.primary:hover, a.card.primary:focus-visible {
         border-color: var(--pk-primary-light);
     }
 
+/* Group titles of the builder's panels ("DESSINER", "PLACE SÉLECTIONNÉE", mockup 5): small upper-case
+   muted text, letter-spaced (design.md "Shapes and sizes"). */
+.builder-group-title {
+    margin: 0 0 0.75rem;
+    color: var(--pk-text-muted);
+    font-family: var(--pk-font-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 /* Text for screen readers only. */
 .visually-hidden {
     position: absolute;

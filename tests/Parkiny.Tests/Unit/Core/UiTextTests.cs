@@ -59,7 +59,12 @@ public sealed class UiTextTests
             .Concat(Enum.GetNames<VehicleType>().Select(t => "VehicleType_" + t)) // vehicles page
             .Concat(Enum.GetNames<UserStatus>().Select(s => "Status_" + s)) // users page
             .Concat(new[] { ParkingStatus.Draft, ParkingStatus.Published }.Select(s => "ParkingStatus_" + s)) // Mes parkings, details
-            .Concat(OpeningHours.DayNames.Select(d => "Day_" + d)); // opening hours editor
+            .Concat(OpeningHours.DayNames.Select(d => "Day_" + d)) // opening hours editor
+            .Concat(Enum.GetNames<SpaceType>().Select(t => "SpaceType_" + t)) // builder: canvas, side panel
+            .Concat(Enum.GetNames<AisleDirection>().SelectMany(d => new[] { "AisleDirection_" + d, "Builder_AisleLabel_" + d }))
+            .Concat(Enum.GetNames<EntranceKind>().Select(k => "EntranceKind_" + k))
+            .Concat(Enum.GetNames<client::Parkiny.Client.Modules.ParkingBuilder.Canvas.EditorTool>()
+                .SelectMany(t => new[] { "Builder_Tool_" + t, "Builder_ToolHint_" + t }));
 
         Assert.All(keys, k => Assert.True(French.ContainsKey(k), $"Missing UI text key '{k}'"));
     }

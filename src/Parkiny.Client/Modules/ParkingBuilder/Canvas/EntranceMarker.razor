@@ -1,0 +1,19 @@
+@inherits ShapeComponent<EntranceDto>
+@* T047: an entrance/exit marker (mockup 5: the green "Entrée" pill), centred on its point. Its kind is
+   Entrée, Sortie or Entrée / sortie (D5). *@
+
+<g class="shape entrance @Element.Kind.ToString().ToLowerInvariant() @(Selected ? "selected" : null)"
+   transform="translate(@N(Element.X) @N(Element.Y))" @onpointerdown="Down" @onpointerdown:stopPropagation="true">
+    <title>@Label</title>
+    <rect x="@N(-Width / 2)" y="-16" width="@N(Width)" height="32" rx="8" />
+    <text class="entrance-label" x="0" y="0">@Label</text>
+</g>
+
+@code {
+    private string Label => L[$"EntranceKind_{Element.Kind}"];
+
+    // About 8.5 units per character at the label's 15-unit font, plus padding.
+    private double Width => 24 + (Label.Length * 8.5);
+
+    private Task Down(PointerEventArgs e) => OnPointerDown.InvokeAsync(new ElementPointer(ElementKind.Entrance, Element.Id, e));
+}
