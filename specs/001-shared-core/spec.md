@@ -186,7 +186,9 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   shows the current state after saving.
 - Licence plate entered with spaces, dashes or lower-case letters: it is stored in a normalised form
   (upper-case, no spaces or dashes) so the same plate typed differently counts as a duplicate. The
-  Arabic word تونس in a Tunisian plate is stored as TU ("123 تونس 4567" = "123 TU 4567").
+  Arabic word تونس in a Tunisian plate is stored as TU ("123 تونس 4567" = "123 TU 4567"). With the
+  Arabic word the plate must be 1–3 digits, تونس, 1–4 digits; "تونس" alone, digits on one side only
+  or too many digits are refused with the usual plate error.
 - The screen is resized between desktop and small widths: the menu switches between side menu and
   drawer without losing the current page.
 
@@ -247,8 +249,11 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   normalisation) and a type chosen from: Car, Motorcycle, Van. Most users are in Tunisia, so the
   Tunisian format MUST be accepted: "123 TU 4567" (digits, "TU", digits) is stored and shown as
   `123TU4567`, and so is the same plate written with the Arabic word for Tunisia, "123 تونس 4567"
-  (تونس becomes TU), so both count as the same plate. Plates are not limited to that format (e.g.
-  `AB-123-CD` → `AB123CD` is also accepted); no other Arabic text is accepted.
+  (تونس becomes TU), so both count as the same plate. A plate written with تونس MUST match 1–3
+  digits, تونس, 1–4 digits (spaces, dashes and invisible direction marks around them are ignored);
+  any other use of تونس, including the word alone, is refused with the usual plate error. Latin
+  plates are not limited to that format (e.g. `AB-123-CD` → `AB123CD` is also accepted); no other
+  Arabic text is accepted.
 - **FR-022**: System MUST normalise licence plates (upper-case, spaces and dashes removed) and
   reject a plate already present in the same Driver's list.
 - **FR-023**: Removing a vehicle MUST ask for confirmation.

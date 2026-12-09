@@ -110,12 +110,14 @@ Each section: Decision · Rationale · Alternatives considered.
 - **Decision**:
   - Display name: trimmed, 2–100 characters.
   - Phone: optional, international E.164 form `+` then 8–15 digits (spaces allowed on input, removed).
-  - Licence plate: the Arabic word تونس (Tunisia) replaced by `TU`, then upper-cased, spaces, dashes and
-    invisible direction marks (U+200E, U+200F, U+061C) removed, then 2–15 letters/digits; unique per
-    Driver. This accepts the Tunisian format most users have, in Latin or Arabic (`123 TU 4567` and
-    `123 تونس 4567` → `123TU4567`; Latin checked in P-0052, Arabic added in P-0053), without restricting
-    plates to it. Only that exact word is converted: other Arabic letters and Arabic-Indic digits are
-    still refused.
+  - Licence plate: spaces, dashes and invisible direction marks (U+200E, U+200F, U+061C) removed,
+    then upper-cased, then 2–15 letters/digits; unique per Driver. This accepts the Tunisian format
+    most users have, in Latin or Arabic (`123 TU 4567` and `123 تونس 4567` → `123TU4567`; Latin
+    checked in P-0052, Arabic added in P-0053), without restricting Latin plates to it. If the
+    Arabic word تونس (Tunisia) is present, the cleaned plate must be exactly 1–3 digits, تونس,
+    1–4 digits, and is stored as `<digits>TU<digits>`; anything else with تونس (the word alone,
+    digits on one side only, too many digits) is refused with the usual plate error (P-0054).
+    Other Arabic letters and Arabic-Indic digits are still refused.
   - Vehicle type: `Car`, `Motorcycle`, `Van`.
   - Rules live in `Parkiny.Shared` (shared by client forms and API) and are re-checked on the server.
 - **Rationale**: Same messages on both sides; server stays the authority.

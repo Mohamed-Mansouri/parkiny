@@ -84,7 +84,10 @@
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-card);
     background: var(--pk-surface);
-    overflow: hidden;
+    /* T071: from 768 px to ~1300 px (side menu shown from 1024) the six columns and the no-wrap
+       action buttons are wider than the content; scroll inside the box (app.css .table-wrap)
+       instead of clipping the actions. */
+    overflow-x: auto;
 }
 
 .users-table {

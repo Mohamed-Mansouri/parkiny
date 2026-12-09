@@ -73,12 +73,45 @@ public sealed class PlateNormalizerTests
         Assert.Equal([VehicleValidator.PlateField], VehicleValidator.Validate(new SaveVehicleRequest(input, "Car")).Keys);
     }
 
-    [Fact]
-    public void The_word_alone_gives_TU_like_any_two_letter_plate()
+    // With تونس the plate must be 1–3 digits, تونس, 1–4 digits (P-0054).
+    [Theory]
+    [InlineData("1 تونس 1", "1TU1")]
+    [InlineData("12 تونس 345", "12TU345")]
+    [InlineData("999 تونس 9999", "999TU9999")]
+    [InlineData("-1-تونس-2-", "1TU2")]
+    public void Arabic_tunisian_pattern_is_accepted_at_every_length(string input, string stored)
     {
-        // Only the replacement is new: "TU" then follows the usual 2–15 rule, as "TU" typed in Latin does.
-        Assert.Equal("TU", PlateNormalizer.Normalize("تونس"));
-        Assert.Equal(PlateNormalizer.IsValid("TU"), PlateNormalizer.IsValid(PlateNormalizer.Normalize("تونس")));
+        Assert.Equal(stored, PlateNormalizer.Normalize(input));
+        Assert.True(PlateNormalizer.IsValid(PlateNormalizer.Normalize(input)));
+        Assert.Empty(VehicleValidator.Validate(new SaveVehicleRequest(input, "Car")));
+    }
+
+    [Theory]
+    [InlineData("تونس")]               // the word alone
+    [InlineData("  تونس  ")]
+    [InlineData("123 تونس")]           // digits on one side only
+    [InlineData("تونس 4567")]
+    [InlineData("1234 تونس 4567")]     // 4 digits before
+    [InlineData("123 تونس 45678")]     // 5 digits after
+    [InlineData("AB تونس 4567")]       // letters instead of digits
+    [InlineData("123 تونس 45 تونس 6")] // the word twice
+    [InlineData("TU تونس 1")]
+    public void Any_other_use_of_the_arabic_word_is_refused_with_the_normal_plate_error(string input)
+    {
+        Assert.False(PlateNormalizer.IsValid(PlateNormalizer.Normalize(input)));
+        var errors = VehicleValidator.Validate(new SaveVehicleRequest(input, "Car"));
+        Assert.Equal([VehicleValidator.PlateMessage], errors[VehicleValidator.PlateField]);
+    }
+
+    [Theory]
+    [InlineData("123 TU 4567", "123TU4567")] // Latin plates: rule unchanged, no digit limits
+    [InlineData("1234 TU 45678", "1234TU45678")]
+    [InlineData("TU", "TU")]
+    [InlineData("tu 1", "TU1")]
+    public void Latin_plates_keep_the_usual_rule(string input, string stored)
+    {
+        Assert.Equal(stored, PlateNormalizer.Normalize(input));
+        Assert.True(PlateNormalizer.IsValid(stored));
     }
 
     [Theory]

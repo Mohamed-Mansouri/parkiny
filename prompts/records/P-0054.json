@@ -1,0 +1,182 @@
+{
+  "id": "P-0054",
+  "timestamp": "2026-12-09T11:59:45",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "1. Keep the direction-mark removal (good catch).\n2. Refuse \"تونس\" alone: when the Arabic word is used, require the Tunisian pattern (1–3 digits, تونس, 1–4 digits); otherwise refuse with the normal plate error. Latin plates keep the current rule. Add tests.\nUS2–US5 are tested and I'm closing them in Jira. Then do the Polish phase (T068–T072): authorization matrix test, README, security pass, responsive check at 1536×730 and 360 px, quickstart validation. Run the tests in both Debug and Release. Report what failed.",
+  "sent_prompt": "Med's answers on the Arabic plate change (1ec7837):\n1. Keep removing the direction marks (U+200E, U+200F, U+061C).\n2. Refuse \"تونس\" alone. When the Arabic word is used, the plate must match the Tunisian pattern: 1-3 digits, تونس, 1-4 digits (spaces, dashes and direction marks around them are fine). Then it is normalized to <digits>TU<digits>. Anything else with تونس is refused with the normal plate error (no new message). Latin plates keep the current rule unchanged. Add tests: \"تونس\" alone refused, digits on one side only refused, too many digits refused, valid forms accepted, and \"123 TU 4567\" still accepted as before. Update the spec text where the Arabic form is described.\n\nMed has tested US2-US5 and is closing those tickets in Jira himself; don't touch their status.\n\nThen do the Polish phase, T068-T072 in tasks.md order, all in this one prompt: authorization matrix test, README, security pass, responsive check at 1536 x 730 and 360 px, quickstart validation. Follow each task's description in tasks.md and the spec; do not invent requirements. Move each Polish ticket to In Review with a comment.\n- Run the full suite in both Debug and Release. If Visual Studio locks the Debug build, say so clearly instead of skipping it silently, so Med can close VS and rerun.\n- Report everything that failed (tests, security findings, responsive or quickstart issues): fix what is in scope; list anything you couldn't check (e.g. steps needing a browser or a real Google sign-in) as left for Med.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: plate change, Polish tickets done (key, task), what failed and how it was fixed or what's left, Debug and Release results, commit hash, and what Med must check or decide.\n",
+  "enhanced": true,
+  "parent": "P-0050",
+  "in_reply_to": "P-0053 asked whether to keep removing direction marks and whether the Arabic word تونس alone (or outside the digits-تونس-digits pattern) should be accepted as TU or refused",
+  "changes": [
+    {
+      "file": ".gitignore",
+      "added": [
+        [
+          3,
+          7
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "README.md",
+      "added": [
+        [
+          1,
+          64
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/data-model.md",
+      "added": [
+        [
+          47,
+          47
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          59,
+          59
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/research.md",
+      "added": [
+        [
+          113,
+          120
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/001-shared-core/spec.md",
+      "added": [
+        [
+          189,
+          191
+        ],
+        [
+          252,
+          256
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          222,
+          226
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/001-shared-core/validation.md",
+      "added": [
+        [
+          1,
+          105
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor.css",
+      "added": [
+        [
+          87,
+          90
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Vehicles.cs",
+      "added": [
+        [
+          16,
+          20
+        ],
+        [
+          34,
+          37
+        ],
+        [
+          39,
+          46
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          54,
+          56
+        ],
+        [
+          59,
+          62
+        ]
+      ],
+      "deleted_lines": 12
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs",
+      "added": [
+        [
+          1,
+          175
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs",
+      "added": [
+        [
+          138,
+          140
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs",
+      "added": [
+        [
+          76,
+          111
+        ],
+        [
+          113,
+          114
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs",
+      "added": [
+        [
+          1,
+          138
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T12:09:12"
+}

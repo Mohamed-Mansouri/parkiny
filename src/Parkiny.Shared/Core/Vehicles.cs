@@ -13,9 +13,11 @@ public sealed record SaveVehicleRequest(string? Plate, string? Type);
 
 /// <summary>
 /// Licence plate normalisation (data-model.md <c>Vehicle.Plate</c>, FR-021, FR-022, research.md R9):
-/// the Arabic word تونس (Tunisia) becomes <c>TU</c>, then upper-case, spaces and dashes removed, then
-/// 2–15 letters (A–Z) and digits, so the same plate typed differently counts as a duplicate
-/// ("123 تونس 4567" = "123 TU 4567" = <c>123TU4567</c>). No other Arabic text is accepted.
+/// spaces, dashes and invisible direction marks removed, upper-case, then 2–15 letters (A–Z) and digits,
+/// so the same plate typed differently counts as a duplicate. A plate written with the Arabic word
+/// تونس (Tunisia) must be the Tunisian pattern 1–3 digits, تونس, 1–4 digits; it is stored as
+/// &lt;digits&gt;TU&lt;digits&gt; ("123 تونس 4567" = "123 TU 4567" = <c>123TU4567</c>). Any other use of
+/// تونس, and any other Arabic text, is refused.
 /// </summary>
 public static partial class PlateNormalizer
 {
@@ -29,23 +31,35 @@ public static partial class PlateNormalizer
     public const string TunisiaLatin = "TU";
 
     /// <summary>
-    /// The plate as stored: تونس replaced by TU, upper-case, without spaces, dashes or the invisible
-    /// left-to-right / right-to-left marks that mixed Arabic and Latin input often carries; "" when
-    /// nothing is left.
+    /// The plate as stored: without spaces, dashes or the invisible left-to-right / right-to-left marks
+    /// that mixed Arabic and Latin input often carries, upper-case; "" when nothing is left. A Tunisian
+    /// plate in Arabic (1–3 digits, تونس, 1–4 digits) becomes &lt;digits&gt;TU&lt;digits&gt;; any other
+    /// text containing تونس is returned with the Arabic left in, so <see cref="IsValid"/> refuses it.
     /// </summary>
-    public static string Normalize(string? plate) =>
-        string.Concat((plate ?? "").Replace(TunisiaArabic, TunisiaLatin, StringComparison.Ordinal)
-                .Where(c => !char.IsWhiteSpace(c) && c != '-' && !IsDirectionMark(c)))
-            .ToUpperInvariant();
+    public static string Normalize(string? plate)
+    {
+        var cleaned = string.Concat((plate ?? "").Where(c => !char.IsWhiteSpace(c) && c != '-' && !IsDirectionMark(c)));
+        if (cleaned.Contains(TunisiaArabic, StringComparison.Ordinal))
+        {
+            var tunisian = TunisianArabic().Match(cleaned);
+            return tunisian.Success ? tunisian.Groups[1].Value + TunisiaLatin + tunisian.Groups[2].Value : cleaned;
+        }
 
-    // LEFT-TO-RIGHT MARK, RIGHT-TO-LEFT MARK, ARABIC LETTER MARK: formatting only, never part of a plate.
-    private static bool IsDirectionMark(char c) => c is '‎' or '‏' or '؜';
+        return cleaned.ToUpperInvariant();
+    }
 
     /// <summary>True when a normalised plate has 2–15 characters, each A–Z or 0–9.</summary>
     public static bool IsValid(string normalized) => Allowed().IsMatch(normalized);
 
+    // LEFT-TO-RIGHT MARK, RIGHT-TO-LEFT MARK, ARABIC LETTER MARK: formatting only, never part of a plate.
+    private static bool IsDirectionMark(char c) => c is '‎' or '‏' or '؜';
+
     [GeneratedRegex("^[A-Z0-9]{2,15}$")]
     private static partial Regex Allowed();
+
+    // 1–3 digits, تونس, 1–4 digits (ASCII digits; spaces, dashes and marks already removed).
+    [GeneratedRegex("^([0-9]{1,3})تونس([0-9]{1,4})$")]
+    private static partial Regex TunisianArabic();
 }
 
 /// <summary>Vehicle rules, shared by the vehicles page and the API (FR-021, R9).</summary>

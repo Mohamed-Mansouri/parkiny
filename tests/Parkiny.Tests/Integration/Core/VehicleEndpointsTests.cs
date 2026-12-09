@@ -135,6 +135,9 @@ public sealed class VehicleEndpointsTests(SqlServerFixture sql) : IDisposable
     [Theory]
     [InlineData("A", "Car", "plate")]
     [InlineData("AB 123 !", "Car", "plate")]
+    [InlineData("تونس", "Car", "plate")]
+    [InlineData("123 تونس", "Car", "plate")]
+    [InlineData("1234 تونس 4567", "Car", "plate")]
     [InlineData("AB123", "Truck", "type")]
     public async Task Invalid_values_return_400_and_create_nothing(string plate, string type, string field)
     {

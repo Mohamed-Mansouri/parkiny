@@ -1,5 +1,10 @@
 .claude/settings.local.json
 
+# Secrets: Google client id/secret go in dotnet user-secrets (T070); never commit env files
+.env
+.env.*
+secrets.json
+
 # .NET
 bin/
 obj/
