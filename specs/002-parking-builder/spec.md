@@ -1,0 +1,312 @@
+# Feature Specification: Parking Builder (M1)
+
+**Feature Branch**: `002-parking-builder`
+
+**Created**: 2026-12-09
+
+**Status**: Draft
+
+**Input**: User description: "Module M1 Parking Builder. UI reference: specs/design/5-Builder.png and
+specs/design/design.md.
+- An Owner creates a parking: name, address, location on a map, opening hours.
+- In the builder (desktop/tablet only; on mobile, view only) the Owner draws per level: zones, spaces,
+  aisles, entrances/exits on a canvas.
+- Spaces have a code, a type (Standard / PMR / Électrique), an hourly rate, and can be marked out of
+  service.
+- Auto-fill: draw a zone, give a number of spaces and an angle; the spaces are generated and stay
+  editable.
+- Levels can be added, renamed, reordered, deleted (deletion with confirmation, per the ConfirmDialog
+  rule in design.md).
+- A parking is a draft until the Owner publishes it; only published parkings will be visible to drivers
+  (M2). Editing a published parking is allowed; spaces with future bookings can't be deleted (M2 will
+  tell M1 which ones).
+- The Owner sees only their own parkings; the "Mes parkings" page lists them with status and space
+  counts.
+- Out of scope: AI detection of spaces from a photo is a separate later feature (003), not in this
+  spec."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Create a parking (Priority: P1)
+
+A Parking Owner creates a new parking by giving its name, its address, its location (a point chosen on
+a map) and its opening hours. The parking is created as a draft and opens in the builder. The Owner can
+change these details later.
+
+**Why this priority**: Nothing else in M1 (and nothing in M2) exists without a parking.
+
+**Independent Test**: As a Parking Owner, create a parking with all four details; it is saved as a
+draft, belongs to that Owner and its details can be reopened and changed.
+
+**Acceptance Scenarios**:
+
+1. **Given** a signed-in Parking Owner, **When** they enter a name, an address, a point on the map
+   and opening hours and confirm, **Then** the parking is saved as a draft owned by them and the
+   builder opens on its first level.
+2. **Given** the creation form, **When** a required detail is missing or invalid, **Then** the parking
+   is not created and the faulty field is shown with an explanation.
+3. **Given** an existing parking of theirs, **When** the Owner changes its details, **Then** the new
+   values are saved and the parking keeps its status (draft or published).
+4. **Given** a signed-in user without the Parking Owner role, **When** they try to create a parking,
+   **Then** they are refused.
+
+---
+
+### User Story 2 - List my parkings (Priority: P1)
+
+The "Mes parkings" page lists the Owner's parkings, each with its name, its status (draft or
+published) and its space counts. From the list the Owner opens a parking in the builder or creates a
+new one.
+
+**Why this priority**: It is the Owner's entry point to M1 and the place where they see what is
+published.
+
+**Independent Test**: With two Owners each holding parkings, each Owner's list shows only their own
+parkings with the right status and counts.
+
+**Acceptance Scenarios**:
+
+1. **Given** an Owner with parkings, **When** they open "Mes parkings", **Then** they see each of
+   their parkings with its name, status and space counts, and nothing belonging to another Owner.
+2. **Given** an Owner with no parking, **When** they open "Mes parkings", **Then** they see a message
+   saying so and an action to create one.
+3. **Given** a parking of another Owner, **When** an Owner tries to open, change or publish it
+   directly (e.g. by its link), **Then** they are refused as if it did not exist.
+
+---
+
+### User Story 3 - Draw a level (Priority: P1)
+
+On desktop and tablet, the Owner draws each level of the parking on a canvas: zones, spaces, aisles
+and entrances/exits. They select an element to see and change its details. A space has a code, a type
+(Standard, PMR, Électrique), an hourly rate and an out-of-service flag. Changes are saved as the Owner
+works.
+
+**Why this priority**: The drawn spaces are what drivers will book in M2.
+
+**Independent Test**: On a draft parking, draw a zone, a few spaces, an aisle and an entrance; set a
+space's code, type, rate and out-of-service flag; reopen the parking: everything is as left.
+
+**Acceptance Scenarios**:
+
+1. **Given** a level open in the builder, **When** the Owner places a space, **Then** it appears on
+   the canvas with a code and the type Standard, and its details can be edited in the side panel.
+2. **Given** a selected space, **When** the Owner changes its code, type, hourly rate or
+   out-of-service flag, **Then** the change is saved and shown on the canvas (PMR and EV markers).
+3. **Given** a level, **When** the Owner draws an aisle or places an entrance/exit, **Then** it is
+   saved on that level.
+4. **Given** a selected element, **When** the Owner moves or deletes it, **Then** the change is saved.
+5. **Given** a code already used by another space of the same parking, **When** the Owner gives it to
+   a space, **Then** the change is refused with an explanation.
+6. **Given** the builder, **Then** the footer shows the level's counts (spaces, PMR, electric).
+
+---
+
+### User Story 4 - Auto-fill a zone (Priority: P2)
+
+The Owner draws a zone, gives a number of spaces and an angle, and the spaces are generated inside the
+zone with codes. Each generated space stays editable like any other space. The Owner can change the
+number or the angle and regenerate the spaces.
+
+**Why this priority**: It makes drawing a real parking fast; drawing every space by hand is possible
+but slow.
+
+**Independent Test**: Draw a zone, ask for 10 spaces at 90°: 10 spaces appear inside it with codes;
+change one space's type; the change is kept.
+
+**Acceptance Scenarios**:
+
+1. **Given** a level, **When** the Owner draws a zone and asks for N spaces at an angle, **Then** N
+   spaces are generated inside the zone at that angle, with codes, and the zone shows its count and
+   angle.
+2. **Given** generated spaces, **When** the Owner edits one of them, **Then** it behaves like a space
+   placed by hand.
+3. **Given** a zone, **When** the Owner changes the number or the angle and chooses "Régénérer les
+   places", **Then** the zone's spaces are generated again with the new settings.
+4. **Given** a zone too small for the requested number of spaces, **When** the Owner asks for them,
+   **Then** nothing is generated and the Owner is told why.
+
+---
+
+### User Story 5 - Manage levels (Priority: P2)
+
+The Owner adds levels, renames them, changes their order and deletes them. Deleting a level asks for
+confirmation first.
+
+**Why this priority**: Multi-level parkings are common, but a single-level parking is already useful.
+
+**Independent Test**: Add a level, rename it, move it before another, delete it after confirming:
+each change is saved; cancelling the confirmation keeps the level.
+
+**Acceptance Scenarios**:
+
+1. **Given** a parking, **When** the Owner adds a level, **Then** a new empty level appears in the
+   level tabs.
+2. **Given** a level, **When** the Owner renames it or changes its position, **Then** the tabs show
+   the new name and order.
+3. **Given** a level, **When** the Owner deletes it, **Then** a confirmation names the level and what
+   it contains; only on confirmation are the level and its contents removed.
+4. **Given** the confirmation, **When** the Owner cancels it, **Then** nothing is removed.
+
+---
+
+### User Story 6 - Publish a parking (Priority: P2)
+
+The Owner publishes a draft parking. Only published parkings will be visible to drivers (M2). A
+published parking can still be edited, but a space with future bookings can't be deleted.
+
+**Why this priority**: Publishing is what makes the Owner's work usable by drivers.
+
+**Independent Test**: Publish a draft: its status becomes published in "Mes parkings" and it is
+offered to M2; a draft is not.
+
+**Acceptance Scenarios**:
+
+1. **Given** a draft parking, **When** the Owner publishes it, **Then** its status becomes published
+   and it becomes available to M2.
+2. **Given** a draft parking, **Then** it is never offered to M2.
+3. **Given** a published parking, **When** the Owner edits it, **Then** the changes are saved and the
+   parking stays published.
+4. **Given** a space that M2 reports as having future bookings, **When** the Owner tries to delete it
+   (alone, with its zone, by regenerating its zone or with its level), **Then** the deletion is
+   refused and the Owner is told which spaces are booked.
+
+---
+
+### User Story 7 - View a parking on a small screen (Priority: P3)
+
+On a phone, the Owner can open their parking and see its levels and layout, but not change them. A
+message says that editing needs a tablet or a computer.
+
+**Why this priority**: Owners may check a layout on the go; editing on a phone is not supported
+(constitution III).
+
+**Independent Test**: Open a parking on a 360 px screen: the layout is visible, no editing tool is
+offered and the message is shown.
+
+**Acceptance Scenarios**:
+
+1. **Given** a phone-sized screen, **When** the Owner opens one of their parkings, **Then** they see
+   its levels and layout read-only, with a message that editing needs a tablet or a computer.
+2. **Given** a phone-sized screen, **Then** "Mes parkings" and the parking details are still usable.
+
+---
+
+### Edge Cases
+
+- Two tabs edit the same parking at once: the last saved change wins and the builder shows the saved
+  state after reload.
+- The Owner loses the Parking Owner role or is suspended: their parkings stay as they are, but they
+  can no longer open or change them (per the shared core rules); published parkings stay published.
+- A level is deleted while it holds spaces with future bookings: refused, like deleting those spaces.
+- Regenerating a zone whose spaces include booked ones: refused.
+- The map is unavailable: the Owner can still save the other details; the location stays required
+  before publishing.
+- The builder is opened at a width between phone and tablet, or the window is resized: the builder
+  switches between edit and view-only without losing saved work.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Parkings**
+
+- **FR-001**: Parking Owners MUST be able to create a parking with a name, an address, a location
+  chosen on a map, and opening hours.
+- **FR-002**: A new parking MUST be a draft and MUST start with one level.
+- **FR-003**: Owners MUST be able to change a parking's name, address, location and opening hours at
+  any time, draft or published.
+- **FR-004**: An Owner MUST see and act only on their own parkings; another Owner's parking MUST be
+  refused as not found. Access MUST be checked on the server for every action.
+- **FR-005**: The "Mes parkings" page MUST list the Owner's parkings with name, status (draft or
+  published) and space counts (total, PMR, electric), and let the Owner open one or create a new one.
+
+**Levels**
+
+- **FR-006**: Owners MUST be able to add, rename and reorder levels.
+- **FR-007**: Deleting a level MUST ask for confirmation with the `ConfirmDialog` component (design.md
+  "Confirmations"), naming the level and how many spaces it holds.
+
+**Drawing**
+
+- **FR-008**: On each level, Owners MUST be able to draw zones, spaces, aisles and entrances/exits on
+  a canvas, select an element, move it and delete it.
+- **FR-009**: Each space MUST have a code (unique within the parking), a type (Standard, PMR or
+  Électrique), an hourly rate in TND, and an out-of-service flag.
+- **FR-010**: The builder MUST show the selected space's details in a side panel and the level's
+  counts (spaces, PMR, electric) in its footer, as in mockup 5.
+- **FR-011**: Changes in the builder MUST be saved as the Owner works, and the status line MUST show
+  the parking's status and that changes are saved ("Brouillon · enregistré automatiquement").
+
+**Auto-fill**
+
+- **FR-012**: When the Owner draws a zone and gives a number of spaces and an angle, the system MUST
+  generate that many spaces inside the zone at that angle, with codes, and MUST refuse with an
+  explanation when they don't fit.
+- **FR-013**: Generated spaces MUST be editable like spaces placed by hand.
+- **FR-014**: Owners MUST be able to change a zone's number of spaces or angle and regenerate its
+  spaces.
+
+**Publishing**
+
+- **FR-015**: A parking MUST stay a draft until its Owner publishes it; only published parkings MUST be
+  made available to M2 (drivers).
+- **FR-016**: A published parking MUST remain editable and stay published.
+- **FR-017**: A space with future bookings MUST NOT be deleted, whether directly, with its zone or
+  level, or by regenerating its zone. M1 MUST ask M2 which spaces have future bookings; until M2
+  exists, no space has any.
+
+**Screens**
+
+- **FR-018**: The builder MUST allow editing on desktop and tablet widths only; on smaller screens it
+  MUST show the parking read-only with a message that editing needs a tablet or a computer.
+- **FR-019**: The builder MUST fit the screen height without page scrolling; its panels scroll inside
+  if needed (design.md "Target screen").
+- **FR-020**: The builder and "Mes parkings" MUST follow design.md and mockup 5, in French and English,
+  with all text from the resource files.
+
+### Key Entities
+
+- **Parking**: owned by one Parking Owner; name, address, location (map point), opening hours, status
+  (draft or published).
+- **Level**: belongs to a parking; name and position in the parking's order.
+- **Zone**: an area drawn on a level; may hold auto-fill settings (number of spaces, angle).
+- **Space**: on a level, optionally in a zone; code (unique in the parking), type (Standard, PMR,
+  Électrique), hourly rate (TND), out-of-service flag, position and shape on the canvas.
+- **Aisle**: a lane drawn on a level (the mockup shows a direction, e.g. one-way).
+- **Entrance/exit**: a marker placed on a level.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: An Owner can create a parking and draw a level of 20 spaces with auto-fill in under 5
+  minutes.
+- **SC-002**: 100% of attempts to see or change another Owner's parking are refused, when tested
+  directly, not only through the pages.
+- **SC-003**: 100% of attempts to delete a space with future bookings (directly, by zone, by level or
+  by regeneration) are refused.
+- **SC-004**: Drafts are never offered to M2; a published parking is offered to M2 as soon as it is
+  published.
+- **SC-005**: No change made in the builder is lost when the Owner reloads the page after the save
+  indicator shows it saved.
+- **SC-006**: At 1536 × 730 the builder fits the screen with no page scroll; at 360 px the parking is
+  viewable with no horizontal scroll.
+
+## Assumptions
+
+- Users and roles come from the shared core (001): only users with the Parking Owner role use M1; the
+  "Mes parkings" entry replaces the current owner placeholder page. Administrators get no access to
+  parkings in this feature.
+- Opening hours are set per day of the week (open/close time or closed), with an "open 24/7" option.
+- Codes of generated spaces follow the mockup: zone letter then a two-digit number (A01, A02…); the
+  Owner can change them.
+- Angles offered for auto-fill: 90°, 60°, 45° and 0° (parallel).
+- Rates are in TND (Tunisian dinar), as in the mockup; a space's rate is set per space.
+- Out-of-service spaces stay on the layout and in the counts; M2 will not offer them for booking.
+- "Tablet" means a width of at least 768 px; below that the builder is view-only.
+- Until M2 exists, no space has future bookings, so every space can be deleted.
+- Not in this feature: AI detection of spaces from a photo (feature 003; mockup 5's "ASSISTANT" panel
+  and AI suggestion belong to it). Constitution IV's AI feature for M1 is delivered by 003.
+- Not in Med's description, so not in this feature unless clarified: the mockup's "Aperçu conducteur"
+  button, deleting or unpublishing a parking, and conditions required before publishing.
