@@ -2,8 +2,11 @@
 @inject IJSRuntime JS
 @* T047 (FR-008, research.md B4, B5): the level as one SVG in canvas units on the 2400 × 1400 dotted board,
    zoomed 25–200 % and scrolled inside its panel. Pointer events go to EditorState; builder-canvas.js only
-   captures the pointer during a drag and turns screen points into canvas units. Keyboard (canvas
-   focused): V, P, Z, A, E choose the tool, Delete removes the selection, Escape goes back to Select.
+   captures the pointer during a drag, turns screen points into canvas units and scrolls the panel when
+   panning. It opens fitted to the panel (B5). Panning (B5, for touchpads with no wheel): drag the empty
+   board with the select tool, or hold Space and drag with any tool. Keyboard (canvas focused): V, P, Z,
+   A, E choose the tool, Delete removes the selection (OnDelete: the builder confirms a zone with
+   spaces), Ctrl+Z undoes, Ctrl+Y / Ctrl+Shift+Z redoes, Escape goes back to Select.
    With ReadOnly nothing can be edited (read-only view, US7). *@
 
 <div class="canvas-scroll" @ref="scroller" tabindex="0" role="application"
@@ -67,9 +70,6 @@
 </div>
 
 @code {
-    /// <summary>Zoom steps of the wheel and the footer buttons, in percent (B5).</summary>
-    public static readonly IReadOnlyList<int> ZoomSteps = [25, 50, 75, 100, 125, 150, 200];
-
     [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
 
     [Parameter] public string LevelName { get; set; } = "";
@@ -78,6 +78,9 @@
     [Parameter] public int Zoom { get; set; } = 100;
 
     [Parameter] public EventCallback<int> ZoomChanged { get; set; }
+
+    /// <summary>Delete key: the builder deletes the selection (after a confirmation for a zone with spaces).</summary>
+    [Parameter] public EventCallback OnDelete { get; set; }
 
     /// <summary>The read-only view (US7): nothing can be selected, drawn or moved.</summary>
     [Parameter] public bool ReadOnly { get; set; }
@@ -109,7 +112,21 @@
         if (firstRender)
         {
             module = await JS.InvokeAsync<IJSInProcessObjectReference>("import", "./js/builder-canvas.js");
+            module.InvokeVoid("attach", scroller);
+            await ZoomChanged.InvokeAsync(FitZoom()); // opens with the whole board in view (B5)
         }
+    }
+
+    /// <summary>The zoom that shows the whole board in the panel ("Ajuster" / "Fit").</summary>
+    public int FitZoom()
+    {
+        if (module is null)
+        {
+            return Zoom;
+        }
+
+        var size = module.Invoke<double[]>("size", scroller);
+        return CanvasZoom.Fit(size[0], size[1]);
     }
 
     protected override bool ShouldRender()
@@ -152,11 +169,22 @@
         }
     }
 
+    private bool SpaceHeld => module?.Invoke<bool>("isSpaceHeld", scroller) == true;
+
+    /// <summary>Scrolls the panel with the pointer until it is released (B5).</summary>
+    private void Pan(PointerEventArgs e) => module?.InvokeVoid("pan", scroller, svg, e.PointerId, e.ClientX, e.ClientY);
+
     private void OnBoardDown(PointerEventArgs e)
     {
         Focus();
-        if (ReadOnly || e.Button != 0 || module is null)
+        if (e.Button != 0 || module is null)
         {
+            return;
+        }
+
+        if (ReadOnly || SpaceHeld)
+        {
+            Pan(e);
             return;
         }
 
@@ -174,14 +202,15 @@
                 Capture(e);
                 break;
             default:
-                State.ClearSelection();
+                State.ClearSelection(); // select tool on the empty board: deselect and pan
+                Pan(e);
                 break;
         }
     }
 
     private void OnElementDown(ElementPointer pointer)
     {
-        if (State.Tool != EditorTool.Select)
+        if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld)
         {
             OnBoardDown(pointer.Args); // drawing tools work on top of other elements too
             return;
@@ -261,17 +290,41 @@
         }
     }
 
-    private void OnKeyDown(KeyboardEventArgs e)
+    private async Task OnKeyDown(KeyboardEventArgs e)
     {
-        if (ReadOnly || e.CtrlKey || e.AltKey || e.MetaKey)
+        if (ReadOnly || e.AltKey)
         {
+            return;
+        }
+
+        if (e.CtrlKey || e.MetaKey)
+        {
+            switch (e.Key.ToLowerInvariant())
+            {
+                case "z" when e.ShiftKey:
+                case "y":
+                    State.Redo();
+                    break;
+                case "z":
+                    State.Undo();
+                    break;
+            }
+
             return;
         }
 
         switch (e.Key)
         {
             case "Delete" or "Backspace":
-                State.DeleteSelected();
+                if (OnDelete.HasDelegate)
+                {
+                    await OnDelete.InvokeAsync();
+                }
+                else
+                {
+                    State.DeleteSelected();
+                }
+
                 break;
             case "Escape":
                 State.SetTool(EditorTool.Select);
@@ -289,9 +342,12 @@
 
     private async Task OnWheel(WheelEventArgs e)
     {
-        var index = ZoomSteps.ToList().FindIndex(z => z >= Zoom);
-        index = index < 0 ? ZoomSteps.Count - 1 : index;
-        var next = ZoomSteps[Math.Clamp(e.DeltaY < 0 ? index + 1 : index - 1, 0, ZoomSteps.Count - 1)];
+        if (e.DeltaY == 0)
+        {
+            return; // a sideways touchpad swipe
+        }
+
+        var next = CanvasZoom.Step(Zoom, e.DeltaY < 0 ? 1 : -1);
         if (next != Zoom)
         {
             await ZoomChanged.InvokeAsync(next);

@@ -287,20 +287,31 @@
   <data name="Builder_Zoom" xml:space="preserve"><value>Zoom {0}%</value></data>
   <data name="Builder_ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
   <data name="Builder_ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Builder_ZoomFit" xml:space="preserve"><value>Fit</value></data>
+  <data name="Builder_ZoomFitHint" xml:space="preserve"><value>Show the whole plan</value></data>
+  <data name="Builder_HistoryLabel" xml:space="preserve"><value>Undo and redo</value></data>
+  <data name="Builder_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Builder_UndoHint" xml:space="preserve"><value>Undo the last action (Ctrl+Z)</value></data>
+  <data name="Builder_Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Builder_RedoHint" xml:space="preserve"><value>Redo the undone action (Ctrl+Y)</value></data>
+  <data name="Builder_DeleteZoneTitle" xml:space="preserve"><value>Delete zone {0} and its {1} spaces?</value></data>
+  <data name="Builder_DeleteZoneTitleOne" xml:space="preserve"><value>Delete zone {0} and its space?</value></data>
+  <data name="Builder_DeleteZoneText" xml:space="preserve"><value>The {1} spaces of zone {0} will be deleted with it. Ctrl+Z undoes this.</value></data>
+  <data name="Builder_DeleteZoneTextOne" xml:space="preserve"><value>The space of zone {0} will be deleted with it. Ctrl+Z undoes this.</value></data>
+  <data name="Builder_DeleteZoneConfirm" xml:space="preserve"><value>Delete</value></data>
   <data name="Builder_ToolsTitle" xml:space="preserve"><value>Draw</value></data>
   <data name="Builder_Tool_Select" xml:space="preserve"><value>Select</value></data>
   <data name="Builder_Tool_Space" xml:space="preserve"><value>Space</value></data>
   <data name="Builder_Tool_Zone" xml:space="preserve"><value>Zone (auto-fill)</value></data>
   <data name="Builder_Tool_Aisle" xml:space="preserve"><value>Aisle</value></data>
   <data name="Builder_Tool_Entrance" xml:space="preserve"><value>Entrance / exit</value></data>
-  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Click an element to select it, drag it to move it. Its handles resize and rotate it.</value></data>
+  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Click an element to select it, drag it to move it. Its handles resize and rotate it. Drag the empty plan (or Space + drag) to pan.</value></data>
   <data name="Builder_ToolHint_Space" xml:space="preserve"><value>Click the plan to place a space. Inside a zone, it takes the zone's letter.</value></data>
   <data name="Builder_ToolHint_Zone" xml:space="preserve"><value>Drag on the plan to draw a zone.</value></data>
   <data name="Builder_ToolHint_Aisle" xml:space="preserve"><value>Drag on the plan to draw an aisle, in the direction of traffic.</value></data>
   <data name="Builder_ToolHint_Entrance" xml:space="preserve"><value>Click the plan to place an entrance or an exit.</value></data>
   <data name="Builder_RotateHandle" xml:space="preserve"><value>Rotate</value></data>
   <data name="Builder_ResizeHandle" xml:space="preserve"><value>Resize</value></data>
-  <data name="Builder_PmrMarker" xml:space="preserve"><value>PRM</value></data>
   <data name="Builder_EvMarker" xml:space="preserve"><value>EV</value></data>
   <data name="Builder_SpaceTitle" xml:space="preserve"><value>Space {0} · {1}</value></data>
   <data name="Builder_SpaceTitleOutOfService" xml:space="preserve"><value>Space {0} · {1} · out of service</value></data>
@@ -324,7 +335,7 @@
   <data name="Builder_OutOfService" xml:space="preserve"><value>Out of service</value></data>
   <data name="Builder_DeleteSpace" xml:space="preserve"><value>Delete the space</value></data>
   <data name="Builder_SelectedZone" xml:space="preserve"><value>Selected zone</value></data>
-  <data name="Builder_ZoneNote" xml:space="preserve"><value>Moving or rotating the zone also moves its spaces. If you delete the zone, its spaces stay.</value></data>
+  <data name="Builder_ZoneNote" xml:space="preserve"><value>Moving or rotating the zone also moves its spaces. Deleting the zone also deletes its spaces.</value></data>
   <data name="Builder_DeleteZone" xml:space="preserve"><value>Delete the zone</value></data>
   <data name="Builder_SelectedAisle" xml:space="preserve"><value>Selected aisle</value></data>
   <data name="Builder_Direction" xml:space="preserve"><value>Traffic direction</value></data>

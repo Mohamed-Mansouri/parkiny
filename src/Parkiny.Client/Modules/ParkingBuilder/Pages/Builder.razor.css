@@ -60,6 +60,22 @@
     cursor: pointer;
 }
 
+.builder-history {
+    flex: none;
+    display: flex;
+    gap: 0.25rem;
+}
+
+    .builder-history ::deep .mud-icon-button {
+        border-radius: var(--pk-radius-control);
+        border-color: var(--pk-border);
+    }
+
+.builder-zoom ::deep .builder-fit {
+    margin-left: 0.25rem;
+    text-transform: none;
+}
+
 .level-tabs {
     display: flex;
     gap: 0.25rem;

@@ -54,6 +54,9 @@ public sealed record SaveOutcome(LevelLayout? Saved, bool Refused = false, strin
     public static SaveOutcome Success(LevelLayout saved) => new(saved);
 }
 
+/// <summary>A zone whose deletion must be confirmed: it holds <see cref="SpaceCount"/> spaces (research.md B4).</summary>
+public sealed record ZoneDeletion(string Letter, int SpaceCount);
+
 /// <summary>
 /// The level being edited in the builder (US3; research.md B3, B4, B5): its layout in memory, the tool,
 /// the selection, snapping and the drag / resize / rotate maths, new ids, free codes and zone letters,
@@ -85,6 +88,9 @@ public sealed class EditorState
     /// <summary>Prefix of the code of a space placed outside any zone ("P" for place: P01, P02…).</summary>
     public const string LooseSpacePrefix = "P";
 
+    /// <summary>How many actions Undo can go back (Med asked for at least 20, B4).</summary>
+    public const int HistoryLimit = 50;
+
     private readonly Func<LevelLayout, CancellationToken, Task<SaveOutcome>> save;
     private readonly Func<TimeSpan, CancellationToken, Task> delay;
     private readonly HashSet<string> otherCodes;
@@ -95,6 +101,11 @@ public sealed class EditorState
     private List<AisleDto> aisles = [];
     private List<EntranceDto> entrances = [];
     private LevelLayout lastSaved;
+
+    // Undo / redo (B4): the layout after the last action, and the layouts before (undo) and after (redo) it.
+    private readonly LinkedList<LevelLayout> undo = new();
+    private readonly Stack<LevelLayout> redo = new();
+    private LevelLayout committed;
 
     private CancellationTokenSource? debounce;
     private bool saving;
@@ -120,6 +131,7 @@ public sealed class EditorState
         this.otherCodes = otherCodes.Select(LayoutValidation.NormalizeCode).ToHashSet(StringComparer.Ordinal);
         this.otherLetters = otherLetters.Select(LayoutValidation.NormalizeCode).ToHashSet(StringComparer.Ordinal);
         lastSaved = LayoutValidation.Normalize(layout);
+        committed = lastSaved;
         Load(lastSaved);
     }
 
@@ -381,9 +393,22 @@ public sealed class EditorState
     }
 
     /// <summary>
-    /// Deletes the selected element. A deleted zone's spaces stay, outside any zone (data-model.md
-    /// "Relationships").
+    /// What the builder must confirm before <see cref="DeleteSelected"/>: the selected zone when it holds
+    /// spaces ("Supprimer la zone A et ses 10 places ?"). Null when no dialog is needed: a single space,
+    /// aisle or entrance, or an empty zone (B4; Undo can bring them back).
     /// </summary>
+    public ZoneDeletion? DeletionToConfirm()
+    {
+        if (SelectedZone is not { } zone)
+        {
+            return null;
+        }
+
+        var count = spaces.Count(s => s.ZoneId == zone.Id);
+        return count > 0 ? new ZoneDeletion(zone.Letter ?? "", count) : null;
+    }
+
+    /// <summary>Deletes the selected element; a zone is deleted with its spaces (FR-017, B4).</summary>
     public void DeleteSelected()
     {
         if (SelectedId is not { } id || drag is not null)
@@ -402,7 +427,7 @@ public sealed class EditorState
 
         if (SelectedKind == ElementKind.Zone)
         {
-            spaces = [.. spaces.Select(s => s.ZoneId == id ? s with { ZoneId = null } : s)];
+            spaces.RemoveAll(s => s.ZoneId == id);
         }
 
         (SelectedKind, SelectedId) = (null, null);
@@ -414,6 +439,43 @@ public sealed class EditorState
         {
             Notify();
         }
+    }
+
+    // ---- Undo / redo ----------------------------------------------------------------------------------
+
+    /// <summary>True when an action can be undone (not during a drag).</summary>
+    public bool CanUndo => undo.Count > 0 && drag is null;
+
+    /// <summary>True when an undone action can be done again (not during a drag).</summary>
+    public bool CanRedo => redo.Count > 0 && drag is null;
+
+    /// <summary>
+    /// Ctrl+Z / the top bar's Undo: the level goes back to how it was before the last action (up to
+    /// <see cref="HistoryLimit"/> actions). The result is saved by the normal autosave (B3, B4).
+    /// </summary>
+    public void Undo()
+    {
+        if (!CanUndo)
+        {
+            return;
+        }
+
+        redo.Push(committed);
+        var previous = undo.Last!.Value;
+        undo.RemoveLast();
+        Restore(previous);
+    }
+
+    /// <summary>Ctrl+Y, Ctrl+Shift+Z / the top bar's Redo: does the last undone action again.</summary>
+    public void Redo()
+    {
+        if (!CanRedo)
+        {
+            return;
+        }
+
+        Remember(committed);
+        Restore(redo.Pop());
     }
 
     // ---- Autosave -------------------------------------------------------------------------------------
@@ -475,8 +537,12 @@ public sealed class EditorState
         }
         else if (outcome.Refused)
         {
+            // Back to the stored level. The history is dropped: its steps lead to or through the refused layout.
             drag = null;
             Load(lastSaved);
+            committed = lastSaved;
+            undo.Clear();
+            redo.Clear();
             savedVersion = ++version;
             SaveState = SaveState.Saved;
             (ProblemMessage, ProblemItems) = (outcome.Message, outcome.Items ?? []);
@@ -535,8 +601,34 @@ public sealed class EditorState
         Touch();
     }
 
-    /// <summary>Records a change and (re)starts the 1 s autosave delay.</summary>
+    /// <summary>Records an action (for Undo) and (re)starts the 1 s autosave delay.</summary>
     private void Touch()
+    {
+        Remember(committed);
+        redo.Clear();
+        committed = ToLayout();
+        MarkChanged();
+    }
+
+    /// <summary>Adds a layout to the undo history, dropping the oldest beyond <see cref="HistoryLimit"/>.</summary>
+    private void Remember(LevelLayout layout)
+    {
+        undo.AddLast(layout);
+        if (undo.Count > HistoryLimit)
+        {
+            undo.RemoveFirst();
+        }
+    }
+
+    /// <summary>Shows a layout from the history; it is saved like any change.</summary>
+    private void Restore(LevelLayout layout)
+    {
+        Load(layout);
+        committed = layout;
+        MarkChanged();
+    }
+
+    private void MarkChanged()
     {
         version++;
         if (!saving)

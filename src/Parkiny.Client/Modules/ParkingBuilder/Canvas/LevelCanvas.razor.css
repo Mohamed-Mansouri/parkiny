@@ -17,6 +17,7 @@
 
 .level-canvas {
     display: block;
+    margin: 0 auto; /* centred when the whole board fits (B5) */
     touch-action: none; /* tablets: the canvas gets the drag, the browser doesn't scroll */
     user-select: none;
     font-family: var(--pk-font-text);
@@ -188,4 +189,23 @@ pattern circle {
 .level-canvas.tool-space ::deep .shape, .level-canvas.tool-zone ::deep .shape,
 .level-canvas.tool-aisle ::deep .shape, .level-canvas.tool-entrance ::deep .shape {
     cursor: crosshair;
+}
+
+/* Panning (B5): the empty board with the select tool, or anything while Space is held. */
+.level-canvas.tool-select, .level-canvas.read-only {
+    cursor: grab;
+}
+
+.canvas-scroll.pan-ready .level-canvas, .canvas-scroll.pan-ready .level-canvas ::deep .shape {
+    cursor: grab;
+}
+
+.canvas-scroll.panning .level-canvas, .canvas-scroll.panning .level-canvas ::deep .shape {
+    cursor: grabbing;
+}
+
+/* Wheelchair marker of accessible spaces (B4): the standard symbol, same in both languages. */
+::deep .space-marker-icon {
+    fill: var(--pk-primary);
+    pointer-events: none;
 }

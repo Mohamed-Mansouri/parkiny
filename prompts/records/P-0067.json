@@ -1,0 +1,464 @@
+{
+  "id": "P-0067",
+  "timestamp": "2026-12-09T17:31:18",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "1. Deleting: no dialog for a single space or aisle, but add Undo/Redo (Ctrl+Z / Ctrl+Y, plus buttons in the top bar, at least the last 20 actions) since autosave makes deletions immediate. Deleting a zone that contains spaces DOES use ConfirmDialog (\"Supprimer la zone A et ses 10 places ?\").\n2. P01… codes for loose spaces, and leaving the zone when dragged out: OK.\n3. Default zoom: \"fit to screen\" (the whole board visible) instead of a fixed 50%, with a \"Fit\" button next to −/+. At 1536×730 a 2400-wide board at 50% doesn't fit between the panels.\n4. Wheel zooms: OK, but make sure panning works on a laptop touchpad without a wheel: drag on empty canvas with the select tool, or Space + drag. I'll present on a laptop.\n5. Rotation snap 15°: OK.\n6. Accessible spaces: use the standard wheelchair symbol (inline SVG) as the marker in both languages; label the type \"Accessible\" in English and \"PMR\" in French.",
+  "sent_prompt": "Med's decisions after reviewing US3 (a35adaf). Implement them as part of US3, and record them in the spec, research.md (B4/B7 or wherever they belong) and design.md:\n\n1. Deleting:\n   - No confirmation dialog for deleting a single space, aisle or entrance.\n   - Add Undo/Redo, since autosave makes deletions immediate: Ctrl+Z / Ctrl+Y (also Ctrl+Shift+Z for redo is fine), plus Undo and Redo buttons in the builder's top bar, keeping at least the last 20 actions. Undo/redo results are saved by the normal autosave.\n   - Deleting a zone that contains spaces DOES use ConfirmDialog, naming the zone and its space count, e.g. \"Supprimer la zone A et ses 10 places ?\" (with an EN equivalent). Deleting an empty zone needs no dialog.\n2. P01… codes for spaces outside a zone, and a space leaving its zone when dragged out: confirmed, no change.\n3. Default zoom: \"fit to screen\" (the whole board visible between the panels) instead of a fixed 50 %, plus a \"Fit\" button next to −/+. Reason: at 1536 x 730 a 2400-wide board at 50 % doesn't fit between the panels. Keep the 25-200 % zoom range unless fit needs a lower minimum at 1536 x 730; if it does, say what minimum you used and why.\n4. Wheel zoom: confirmed. Panning must also work on a laptop touchpad with no wheel: drag on empty canvas with the select tool, and Space + drag with any tool. Med will present on a laptop.\n5. Rotation snap 15°: confirmed.\n6. Accessible spaces: use the standard wheelchair symbol (inline SVG) as the marker in both languages. The type label is \"Accessible\" in English and \"PMR\" in French (replaces \"PRM\").\n\nAdd tests where the logic is testable (undo/redo history, fit-zoom computation, zone delete confirmation rule). All new UI text from FR + EN resource keys. Keep the full suite green in Release; try Debug, and if Visual Studio locks it, say so.\nPARK-104 stays In Review; add a comment listing these changes and update its checklist if needed.\nDo not start US4 or anything beyond US3.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: what changed, spec/design files updated, test results, commit hash, and what Med should check in the browser (FR and EN, 1536 x 730, laptop touchpad).\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Decisions for Med after US3: P01 codes outside a zone; a zone carries its spaces; no ConfirmDialog for deleting a single element; the wheel always zooms; default zoom 50 %; aisle drawn in the direction of traffic; EN PMR marker 'PRM'.",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/contracts/navigation.md",
+      "added": [
+        [
+          28,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/002-parking-builder/data-model.md",
+      "added": [
+        [
+          126,
+          129
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/002-parking-builder/plan.md",
+      "added": [
+        [
+          178,
+          178
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/002-parking-builder/quickstart.md",
+      "added": [
+        [
+          27,
+          27
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/002-parking-builder/research.md",
+      "added": [
+        [
+          66,
+          67
+        ],
+        [
+          75,
+          96
+        ],
+        [
+          112,
+          121
+        ],
+        [
+          123,
+          126
+        ],
+        [
+          165,
+          165
+        ]
+      ],
+      "deleted_lines": 17
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          79,
+          95
+        ],
+        [
+          168,
+          168
+        ],
+        [
+          175,
+          182
+        ],
+        [
+          374,
+          377
+        ],
+        [
+          379,
+          380
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          155,
+          160
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          46,
+          50
+        ],
+        [
+          180,
+          187
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/CanvasZoom.cs",
+      "added": [
+        [
+          1,
+          44
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs",
+      "added": [
+        [
+          57,
+          59
+        ],
+        [
+          91,
+          93
+        ],
+        [
+          105,
+          109
+        ],
+        [
+          134,
+          134
+        ],
+        [
+          396,
+          398
+        ],
+        [
+          400,
+          411
+        ],
+        [
+          430,
+          430
+        ],
+        [
+          444,
+          480
+        ],
+        [
+          540,
+          540
+        ],
+        [
+          543,
+          545
+        ],
+        [
+          604,
+          604
+        ],
+        [
+          606,
+          631
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor",
+      "added": [
+        [
+          5,
+          9
+        ],
+        [
+          82,
+          84
+        ],
+        [
+          115,
+          125
+        ],
+        [
+          127,
+          129
+        ],
+        [
+          172,
+          176
+        ],
+        [
+          180,
+          185
+        ],
+        [
+          187,
+          187
+        ],
+        [
+          205,
+          206
+        ],
+        [
+          213,
+          213
+        ],
+        [
+          293,
+          293
+        ],
+        [
+          295,
+          300
+        ],
+        [
+          302,
+          312
+        ],
+        [
+          319,
+          327
+        ],
+        [
+          345,
+          350
+        ]
+      ],
+      "deleted_lines": 14
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor.css",
+      "added": [
+        [
+          20,
+          20
+        ],
+        [
+          193,
+          211
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/PropertiesPanel.razor",
+      "added": [
+        [
+          31,
+          31
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          55,
+          55
+        ],
+        [
+          71,
+          71
+        ],
+        [
+          83,
+          96
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/SpaceShape.razor",
+      "added": [
+        [
+          2,
+          3
+        ],
+        [
+          16,
+          23
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          33,
+          39
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor",
+      "added": [
+        [
+          7,
+          7
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          36,
+          45
+        ],
+        [
+          110,
+          111
+        ],
+        [
+          125,
+          127
+        ],
+        [
+          136,
+          136
+        ],
+        [
+          150,
+          150
+        ],
+        [
+          272,
+          274
+        ],
+        [
+          276,
+          277
+        ],
+        [
+          279,
+          282
+        ],
+        [
+          287,
+          330
+        ]
+      ],
+      "deleted_lines": 14
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor.css",
+      "added": [
+        [
+          63,
+          78
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          290,
+          301
+        ],
+        [
+          308,
+          308
+        ],
+        [
+          338,
+          338
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          290,
+          301
+        ],
+        [
+          308,
+          308
+        ],
+        [
+          338,
+          338
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/builder-canvas.js",
+      "added": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          77
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/CanvasZoomTests.cs",
+      "added": [
+        [
+          1,
+          47
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateTests.cs",
+      "added": [
+        [
+          301,
+          301
+        ],
+        [
+          306,
+          307
+        ],
+        [
+          311,
+          311
+        ],
+        [
+          317,
+          479
+        ]
+      ],
+      "deleted_lines": 4
+    }
+  ],
+  "completed": "2026-12-09T17:44:13"
+}

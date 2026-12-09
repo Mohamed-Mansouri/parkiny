@@ -25,6 +25,7 @@ The top bar shows, from left to right:
 - back to `/parkings`;
 - the parking name, with the status line "Brouillon · enregistré automatiquement" (Saving / Saved /
   Not saved);
+- Undo / Redo (also Ctrl+Z and Ctrl+Y / Ctrl+Shift+Z on the canvas; research.md B4);
 - the level tabs: click to open; double-click or a menu to rename, move or delete (`ConfirmDialog`);
   "+" adds a level;
 - "Aperçu conducteur" (opens `/parkings/{id}/view`);

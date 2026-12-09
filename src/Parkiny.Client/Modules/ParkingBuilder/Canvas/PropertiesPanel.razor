@@ -28,14 +28,14 @@
         <MudCheckBox T="bool" Value="space.OutOfService" ValueChanged="value => State.SetOutOfService(space.Id, value)"
                      Label="@L["Builder_OutOfService"]" Color="Color.Primary" />
 
-        <DeleteButton Label="@L["Builder_DeleteSpace"]" OnDelete="State.DeleteSelected" />
+        <DeleteButton Label="@L["Builder_DeleteSpace"]" OnDelete="Delete" />
     }
     else if (State.SelectedZone is { } zone)
     {
         <h2 id="properties-title" class="builder-group-title">@L["Builder_SelectedZone"]</h2>
         <p class="selected-name">@string.Format(L["Builder_ZoneLabel"], zone.Letter)</p>
         <p class="properties-note">@L["Builder_ZoneNote"]</p>
-        <DeleteButton Label="@L["Builder_DeleteZone"]" OnDelete="State.DeleteSelected" />
+        <DeleteButton Label="@L["Builder_DeleteZone"]" OnDelete="Delete" />
     }
     else if (State.SelectedAisle is { } aisle)
     {
@@ -52,7 +52,7 @@
             </div>
         </fieldset>
         <p class="properties-note">@L["Builder_DirectionNote"]</p>
-        <DeleteButton Label="@L["Builder_DeleteAisle"]" OnDelete="State.DeleteSelected" />
+        <DeleteButton Label="@L["Builder_DeleteAisle"]" OnDelete="Delete" />
     }
     else if (State.SelectedEntrance is { } entrance)
     {
@@ -68,7 +68,7 @@
                 }
             </div>
         </fieldset>
-        <DeleteButton Label="@L["Builder_DeleteEntrance"]" OnDelete="State.DeleteSelected" />
+        <DeleteButton Label="@L["Builder_DeleteEntrance"]" OnDelete="Delete" />
     }
     else
     {
@@ -79,6 +79,20 @@
 
 @code {
     [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
+
+    /// <summary>The delete buttons: the builder deletes the selection (after a confirmation for a zone with spaces).</summary>
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    private Task Delete()
+    {
+        if (OnDelete.HasDelegate)
+        {
+            return OnDelete.InvokeAsync();
+        }
+
+        State.DeleteSelected();
+        return Task.CompletedTask;
+    }
 
     private Guid? shownSpace;
     private string? codeText;

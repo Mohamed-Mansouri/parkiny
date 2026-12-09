@@ -76,6 +76,23 @@ The "hourly rate" in this description was removed by clarification Q1: rates bel
   geocoding.
 - Autosave: if the same level is open in two tabs, the last save wins. This is accepted behaviour.
 
+### Builder decisions after the US3 review (Med, 2026-12-09)
+
+- Deleting a single space, aisle or entrance (or an empty zone) has no confirmation. Because the
+  autosave makes it immediate, the builder has **Undo / Redo** (Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z; buttons
+  in the top bar) over at least the last 20 actions; their result is saved by the normal autosave.
+- Deleting a zone deletes its spaces with it (as FR-017 already says, "with its zone"). When the zone
+  holds spaces, a `ConfirmDialog` names the zone and its space count ("Supprimer la zone A et ses
+  10 places ?").
+- A space placed outside a zone gets a code P01, P02…; a space dragged out of its zone leaves it.
+- The builder opens fitted to the screen (the whole board visible between the panels), with an
+  "Ajuster" / "Fit" button next to − / +; zoom stays 25–200 %.
+- The wheel zooms. The board can also be panned without a wheel (laptop touchpad): drag the empty board
+  with the select tool, or hold Space and drag with any tool.
+- The rotate handle turns in 15° steps.
+- Accessible spaces are marked with the international wheelchair symbol in both languages; the type is
+  called "PMR" in French and "Accessible" in English.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create a parking (Priority: P1)
@@ -148,13 +165,21 @@ space's code, type and out-of-service flag; reopen the parking: everything is as
 
 1. **Given** a level open in the builder, **When** the Owner places a space, **Then** it appears on
    the canvas with a code and the type Standard, and its details can be edited in the side panel.
-2. **Given** a selected space, **When** the Owner changes its code, type or out-of-service flag, **Then** the change is saved and shown on the canvas (PMR and EV markers).
+2. **Given** a selected space, **When** the Owner changes its code, type or out-of-service flag, **Then** the change is saved and shown on the canvas (wheelchair symbol for PMR / accessible, EV marker).
 3. **Given** a level, **When** the Owner draws an aisle or places an entrance/exit, **Then** it is
    saved on that level.
 4. **Given** a selected element, **When** the Owner moves or deletes it, **Then** the change is saved.
 5. **Given** a code already used by another space of the same parking, **When** the Owner gives it to
    a space, **Then** the change is refused with an explanation.
 6. **Given** the builder, **Then** the footer shows the level's counts (spaces, PMR, electric).
+7. **Given** a change made in the builder (e.g. a deleted space), **When** the Owner undoes it
+   (Ctrl+Z or "Annuler"), **Then** the level is back as before and saved; Redo (Ctrl+Y or "Rétablir")
+   makes the change again.
+8. **Given** a zone holding spaces, **When** the Owner deletes it, **Then** a confirmation names the
+   zone and its space count, and confirming deletes the zone with its spaces; a single space, aisle,
+   entrance or an empty zone is deleted without a confirmation.
+9. **Given** the builder opens at 1536 × 730, **Then** the whole board is visible between the panels
+   ("Ajuster" brings it back), and the Owner can pan by dragging the empty board or with Space + drag.
 
 ---
 
@@ -346,9 +371,13 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 **Drawing**
 
 - **FR-008**: On each level, Owners MUST be able to draw zones, spaces, aisles and entrances/exits on
-  a canvas, select an element, move it and delete it.
+  a canvas, select an element, move it and delete it. Deleting a zone MUST delete its spaces and, when
+  it holds spaces, MUST first ask for confirmation with the `ConfirmDialog` component naming the zone
+  and its space count; a single space, aisle, entrance or an empty zone is deleted without one. The
+  builder MUST offer Undo and Redo (keyboard and top-bar buttons) over at least the last 20 actions.
 - **FR-009**: Each space MUST have a code (unique within the parking), a type (Standard, PMR or
-  Électrique) and an out-of-service flag. Spaces have no price: rates are owned by M3 (see FR-021),
+  Électrique; "Accessible" in English, marked with the international wheelchair symbol) and an
+  out-of-service flag. Spaces have no price: rates are owned by M3 (see FR-021),
   and the builder's side panel has no rate field.
 - **FR-010**: The builder MUST show the selected space's details in a side panel and the level's
   counts (spaces, PMR, electric) in its footer, as in mockup 5.

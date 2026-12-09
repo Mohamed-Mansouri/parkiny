@@ -152,6 +152,12 @@ integration test for every endpoint, including its authorization rules (research
 - [X] T049 [US3] Create `src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor` (`/parkings/{id}/builder`, `BuilderLayout`, Parking Owner policy): top bar with back to `/parkings`, parking name and status line ("Brouillon · enregistré automatiquement", Saving / Saved / Not saved), level tabs to switch level; centre `LevelCanvas`; right `PropertiesPanel`; footer with the level's counts and zoom (FR-010, FR-011, contracts/navigation.md "Builder top bar"); the "ASSISTANT" panel is not shown
 - [X] T050 [US3] Add the `Builder_*` keys used by T047–T049 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
 
+**Changes after Med's US3 review (spec "Builder decisions after the US3 review"; research.md B4, B5)**
+
+- [X] T050a [US3] Tests: undo/redo history, at least 20 actions, a drag is one action, saved by the autosave, cleared by a refused save; a zone is deleted with its spaces and only a zone with spaces needs a confirmation (`EditorStateTests.cs`); fit zoom and zoom steps (`tests/Parkiny.Tests/Unit/ParkingBuilder/CanvasZoomTests.cs`)
+- [X] T050b [US3] `EditorState`: Undo/Redo (`HistoryLimit` 50), zone deleted with its spaces, `DeletionToConfirm()`; `CanvasZoom` (fit, steps); `builder-canvas.js`: panel size, Space key, drag to pan; `LevelCanvas`: opens fitted, pan on the empty board (select tool) or with Space + drag, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z; `SpaceShape`: wheelchair symbol for PMR / accessible spaces
+- [X] T050c [US3] `Builder.razor`: Undo / Redo in the top bar, "Ajuster" / "Fit" next to − / +, `ConfirmDialog` before deleting a zone with spaces ("Supprimer la zone A et ses 10 places ?"); the matching `Builder_*` keys in FR and EN (`Builder_PmrMarker` removed)
+
 **Checkpoint**: A level can be drawn and is saved as the Owner works
 
 ---

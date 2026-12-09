@@ -287,20 +287,31 @@
   <data name="Builder_Zoom" xml:space="preserve"><value>Zoom {0} %</value></data>
   <data name="Builder_ZoomIn" xml:space="preserve"><value>Zoomer</value></data>
   <data name="Builder_ZoomOut" xml:space="preserve"><value>Dézoomer</value></data>
+  <data name="Builder_ZoomFit" xml:space="preserve"><value>Ajuster</value></data>
+  <data name="Builder_ZoomFitHint" xml:space="preserve"><value>Afficher tout le plan</value></data>
+  <data name="Builder_HistoryLabel" xml:space="preserve"><value>Annuler et rétablir</value></data>
+  <data name="Builder_Undo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Builder_UndoHint" xml:space="preserve"><value>Annuler la dernière action (Ctrl+Z)</value></data>
+  <data name="Builder_Redo" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="Builder_RedoHint" xml:space="preserve"><value>Rétablir l'action annulée (Ctrl+Y)</value></data>
+  <data name="Builder_DeleteZoneTitle" xml:space="preserve"><value>Supprimer la zone {0} et ses {1} places ?</value></data>
+  <data name="Builder_DeleteZoneTitleOne" xml:space="preserve"><value>Supprimer la zone {0} et sa place ?</value></data>
+  <data name="Builder_DeleteZoneText" xml:space="preserve"><value>Les {1} places de la zone {0} seront supprimées avec elle. Ctrl+Z permet d'annuler.</value></data>
+  <data name="Builder_DeleteZoneTextOne" xml:space="preserve"><value>La place de la zone {0} sera supprimée avec elle. Ctrl+Z permet d'annuler.</value></data>
+  <data name="Builder_DeleteZoneConfirm" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Builder_ToolsTitle" xml:space="preserve"><value>Dessiner</value></data>
   <data name="Builder_Tool_Select" xml:space="preserve"><value>Sélectionner</value></data>
   <data name="Builder_Tool_Space" xml:space="preserve"><value>Place</value></data>
   <data name="Builder_Tool_Zone" xml:space="preserve"><value>Zone (remplissage auto)</value></data>
   <data name="Builder_Tool_Aisle" xml:space="preserve"><value>Allée</value></data>
   <data name="Builder_Tool_Entrance" xml:space="preserve"><value>Entrée / sortie</value></data>
-  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Cliquez sur un élément pour le sélectionner, faites-le glisser pour le déplacer. Les poignées le redimensionnent et le font pivoter.</value></data>
+  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Cliquez sur un élément pour le sélectionner, faites-le glisser pour le déplacer. Les poignées le redimensionnent et le font pivoter. Faites glisser le fond du plan (ou Espace + glisser) pour vous déplacer.</value></data>
   <data name="Builder_ToolHint_Space" xml:space="preserve"><value>Cliquez sur le plan pour placer une place. Dans une zone, elle prend la lettre de la zone.</value></data>
   <data name="Builder_ToolHint_Zone" xml:space="preserve"><value>Faites glisser sur le plan pour dessiner une zone.</value></data>
   <data name="Builder_ToolHint_Aisle" xml:space="preserve"><value>Faites glisser sur le plan pour dessiner une allée, dans le sens de circulation.</value></data>
   <data name="Builder_ToolHint_Entrance" xml:space="preserve"><value>Cliquez sur le plan pour placer une entrée ou une sortie.</value></data>
   <data name="Builder_RotateHandle" xml:space="preserve"><value>Faire pivoter</value></data>
   <data name="Builder_ResizeHandle" xml:space="preserve"><value>Redimensionner</value></data>
-  <data name="Builder_PmrMarker" xml:space="preserve"><value>PMR</value></data>
   <data name="Builder_EvMarker" xml:space="preserve"><value>EV</value></data>
   <data name="Builder_SpaceTitle" xml:space="preserve"><value>Place {0} · {1}</value></data>
   <data name="Builder_SpaceTitleOutOfService" xml:space="preserve"><value>Place {0} · {1} · hors service</value></data>
@@ -324,7 +335,7 @@
   <data name="Builder_OutOfService" xml:space="preserve"><value>Hors service</value></data>
   <data name="Builder_DeleteSpace" xml:space="preserve"><value>Supprimer la place</value></data>
   <data name="Builder_SelectedZone" xml:space="preserve"><value>Zone sélectionnée</value></data>
-  <data name="Builder_ZoneNote" xml:space="preserve"><value>Déplacer ou faire pivoter la zone déplace aussi ses places. Si vous supprimez la zone, ses places restent.</value></data>
+  <data name="Builder_ZoneNote" xml:space="preserve"><value>Déplacer ou faire pivoter la zone déplace aussi ses places. Supprimer la zone supprime aussi ses places.</value></data>
   <data name="Builder_DeleteZone" xml:space="preserve"><value>Supprimer la zone</value></data>
   <data name="Builder_SelectedAisle" xml:space="preserve"><value>Allée sélectionnée</value></data>
   <data name="Builder_Direction" xml:space="preserve"><value>Sens de circulation</value></data>

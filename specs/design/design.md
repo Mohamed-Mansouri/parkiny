@@ -43,7 +43,11 @@ From Google Fonts:
 - **Destructive actions use the `ConfirmDialog` component** (`src/Parkiny.Client/Layout/ConfirmDialog.razor`):
   suspending a user, deleting a vehicle, deleting a parking, unpublishing a parking (it hides the parking
   from all drivers, so it deserves a confirmation; confirmed by Med), regenerating a zone's spaces in the
-  Parking Builder (the zone's spaces and their edits are replaced), and any later action that removes data or blocks someone. Always this component, never an ad-hoc message box.
+  Parking Builder (the zone's spaces and their edits are replaced), deleting a builder zone that holds
+  spaces ("Supprimer la zone A et ses 10 places ?"), and any later action that removes data or blocks someone. Always this component, never an ad-hoc message box.
+  - Exception, the builder's single drawing edits (Med, 2026-12-09): deleting one space, aisle or
+    entrance, or an empty zone, has no dialog; the builder's Undo (Ctrl+Z, top-bar button) brings it
+    back instead.
   - Content: a title (a question, e.g. "Supprimer ce véhicule ?"), one sentence naming what is affected
     (e.g. the plate, or the user's name and email), a **red filled** button named after the action
     ("Supprimer", "Suspendre") on the right, and an outlined "Annuler" / "Cancel" on its left.
@@ -172,6 +176,14 @@ EV markers), an aisle with direction and a green "Entrée" marker; an AI suggest
 dashed AI outline and "Accepter" (filled AI color) / "Ignorer" buttons. Right panel "PLACE SÉLECTIONNÉE":
 code, type (Standard / PMR / Électrique), "Hors service", then the auto-fill settings of the zone
 (places, angle, "Régénérer les places"). Footer: counts (places, PMR, electric) and zoom.
+
+**Added after the US3 review (Med, 2026-12-09):** Undo / Redo icon buttons (outlined, like the back
+button) in the top bar after the parking name, also Ctrl+Z and Ctrl+Y / Ctrl+Shift+Z. The footer's zoom
+has − / + and a text button "Ajuster" / "Fit"; the builder opens fitted, with the whole board visible
+between the panels. The empty board shows a grab cursor with the select tool: dragging it (or Space +
+drag with any tool) pans, for laptop touchpads with no wheel. Accessible spaces show the international
+wheelchair symbol in the primary color instead of a "PMR" text marker, in both languages; the type is
+"PMR" in French and "Accessible" in English. Electric spaces keep the green "EV" marker.
 
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores

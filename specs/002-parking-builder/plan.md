@@ -175,4 +175,4 @@ Med accepted the recommended option in every row (D1–D8). Also confirmed:
 | Addition | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Leaflet (new client JS library) | FR-001: the location is chosen on a map; MudBlazor has no map | Google Maps needs a paid key that is visible in the browser; typed coordinates are not "on a map" |
-| `builder-canvas.js` (~40 lines of JS interop) | Pointer capture for drag, resize and rotate, and screen→SVG coordinates under zoom (B4) | Blazor has no pointer-capture API, and `OffsetX/Y` are relative to the hit child element |
+| `builder-canvas.js` (~110 lines of JS interop) | Pointer capture for drag, resize and rotate, screen→SVG coordinates under zoom, and panning by drag or Space + drag (B4, B5) | Blazor has no pointer-capture API, and `OffsetX/Y` are relative to the hit child element |

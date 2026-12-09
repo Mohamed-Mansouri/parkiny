@@ -63,8 +63,8 @@ and `/parkings` replacing `/owner` (B12).
     one component per element, re-rendered only when that element changes.
   - Tool choice, selection, snapping, drag, resize and rotate maths, auto-fill and validation are all
     C#.
-  - A small JS module (`wwwroot/js/builder-canvas.js`, about 40 lines) is **needed** for two things
-    Blazor can't do:
+  - A small JS module (`wwwroot/js/builder-canvas.js`, about 110 lines with panning) is **needed** for
+    two things Blazor can't do:
     1. **Pointer capture** (`element.setPointerCapture(pointerId)`). Without it, a drag stops as soon as
        the pointer leaves the shape or the canvas, and touch drags on tablets are cut off by the
        browser.
@@ -72,14 +72,28 @@ and `/parkings` replacing `/owner` (B12).
        are relative to whichever child element was hit, and with zoom and the panel's scroll they
        can't be turned into canvas units reliably. The module converts `clientX/Y` with the SVG's own
        matrix.
-  - Wheel zoom uses Blazor's `@onwheel:preventDefault`. Keyboard shortcuts (V, P, Z, A, E, Delete)
-    use `@onkeydown` on the focused canvas, so neither needs JS.
-  - Editing details chosen while building US3 (P-0066; to confirm by Med): the selected shape has a
-    resize handle on its own bottom-right corner (top-left corner fixed) and a rotate handle above it
-    (15° steps); moving or rotating a zone carries its spaces; a step that would leave the board is not
-    taken; an aisle is drawn in its direction of traffic (its length and one-way arrow follow the drag);
-    deleting one element (Delete key or the panel's button) has no `ConfirmDialog`, as it is a single
-    drawing edit; the builder opens at 50 % zoom.
+  - Wheel zoom uses Blazor's `@onwheel:preventDefault`. Keyboard shortcuts (V, P, Z, A, E, Delete,
+    Escape, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z) use `@onkeydown` on the focused canvas, so neither needs JS.
+  - The module also scrolls the panel while panning (B5) and tracks the Space key, because the pan
+    must follow the pointer at its own speed and Space must not scroll the panel.
+  - Editing details (built in US3, P-0066; **confirmed by Med** after the US3 review, P-0067):
+    - the selected shape has a resize handle on its own bottom-right corner (top-left corner fixed) and
+      a rotate handle above it (**15° steps**); moving or rotating a zone carries its spaces; a step that
+      would leave the board is not taken; an aisle is drawn in its direction of traffic (its length and
+      one-way arrow follow the drag);
+    - **deleting**: a single space, aisle or entrance, or an empty zone, goes at once (Delete key or the
+      panel's button) with no `ConfirmDialog`. A zone is deleted **with its spaces** (FR-017 "with its
+      zone"); when it holds spaces, `ConfirmDialog` names it and its space count ("Supprimer la zone A et
+      ses 10 places ?" / "Delete zone A and its 10 spaces?");
+    - **Undo / Redo**, because the autosave makes every deletion immediate: Ctrl+Z, Ctrl+Y or
+      Ctrl+Shift+Z on the canvas, and Undo / Redo buttons in the top bar. `EditorState` keeps the
+      layout before each action (an action = one placement, drawing, side-panel change, deletion, or a
+      whole drag), up to the last **50** actions (Med asked for at least 20). A new action clears Redo.
+      The restored layout is saved by the normal autosave. A save refused by the API (`400`/`409`) goes
+      back to the stored layout and clears the history, whose steps lead through the refused layout;
+    - the **accessible marker** is the international wheelchair symbol (inline SVG, Material
+      "accessible" icon), the same in both languages; the type is "PMR" in French, "Accessible" in
+      English.
 - **Rationale**:
   - Med's direction ("JS only if pointer handling needs it"). It does, for the two reasons above;
     everything else stays in C# and is unit-testable.
@@ -95,13 +109,21 @@ and `/parkings` replacing `/owner` (B12).
 - **Decision**:
   - 1 canvas unit = 1 CSS px at 100 % zoom.
   - Each level is a fixed board of **2400 × 1400 units**, on the dotted background of mockup 5.
-  - Zoom from 25 % to 200 % in steps (wheel, buttons, footer shows "Zoom n %"). The board scrolls
-    inside the centre panel (FR-019).
+  - Zoom from 25 % to 200 % (wheel, − / + through the steps 25, 50, 75, 100, 125, 150, 200; footer
+    shows "Zoom n %"). The board scrolls inside the centre panel (FR-019).
+  - **Fit** (Med, P-0067): the builder opens at the largest whole percent that shows the whole board in
+    the canvas panel, and "Ajuster" / "Fit" next to − / + comes back to it (`CanvasZoom.Fit`). At
+    1536 × 730 the panel is about 980 × 580 px, so the board fits at **40 %**: the 25 % minimum is kept.
+    On a tablet the panel is narrower (about 430 px at 768 px wide); the fit would be about 17 %, so it
+    stays at 25 % and the board scrolls.
+  - **Panning** without a wheel (laptop touchpad, Med presents on a laptop): drag the empty board with
+    the select tool, or hold Space and drag with any tool. The wheel (and a touchpad's two-finger
+    scroll) zooms.
   - Positions snap to a 10-unit grid. There is no metre scale (clarification Q5).
-- **Rationale**: simple, and matches the mockup. At 1536 × 730 the centre panel is about
-  1150 × 560 px, so 2400 × 1400 holds a large single floor at 50 % zoom.
-- **Alternatives**: an infinite board with pan (more interaction code for no requirement), or a
-  metre scale (refused in Q5).
+- **Rationale**: simple, and matches the mockup. The fixed 50 % first chosen did not fit between the
+  panels at 1536 × 730 (2400 × 50 % = 1200 px for about 980 px), hence Fit.
+- **Alternatives**: an infinite board (more interaction code for no requirement), or a metre scale
+  (refused in Q5).
 
 ## B6. Auto-fill (FR-012)
 
@@ -140,7 +162,7 @@ and `/parkings` replacing `/owner` (B12).
     `duplicate_space_code`, and a letter used on another level is a `validation` error.
   - A space placed by hand (US3) gets the first free code `<letter><2 digits>` of the zone it is placed
     in (and joins that zone), or `P01`, `P02`… outside any zone. A space dragged out of its zone leaves it
-    (keeping its code). *(Chosen while building US3, P-0066; to confirm by Med.)*
+    (keeping its code). *(Chosen while building US3, P-0066; confirmed by Med, P-0067.)*
 - **Rationale**: per-level letters would make "A01" exist on two levels, which FR-009 forbids.
 - **Alternatives**:
   - Prefix the level ("-1A01"): unusual for drivers.

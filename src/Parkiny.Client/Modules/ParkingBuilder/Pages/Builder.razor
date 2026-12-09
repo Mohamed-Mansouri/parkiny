@@ -4,10 +4,12 @@
 @implements IDisposable
 @inject BuilderApi Api
 @inject NavigationManager Navigation
+@inject IDialogService Dialogs
 @* T049 (US3; FR-008–FR-011, FR-019; mockup 5; contracts/navigation.md "Builder top bar"): the builder,
    full screen. Top bar: back to "Mes parkings", the parking's name and status line ("Brouillon ·
-   enregistré automatiquement", Saving / Saved / Not saved + retry), the level tabs. Then the tools, the
-   canvas with the level's counts and the zoom in its footer, and the selected element's details.
+   enregistré automatiquement", Saving / Saved / Not saved + retry), Undo / Redo, the level tabs. Then
+   the tools, the canvas with the level's counts and the zoom (−, +, "Ajuster") in its footer, and the
+   selected element's details. Deleting a zone with spaces asks first (ConfirmDialog, research.md B4).
    Adding, renaming and moving levels (US5), publishing (US6) and "Aperçu conducteur" (US7) come later;
    the "ASSISTANT" panel is feature 003. *@
 
@@ -30,6 +32,16 @@
             </p>
         }
     </div>
+
+    @if (state is not null)
+    {
+        <div class="builder-history" role="group" aria-label="@L["Builder_HistoryLabel"]">
+            <MudIconButton Icon="@Icons.Material.Filled.Undo" Variant="Variant.Outlined" Disabled="!state.CanUndo"
+                           aria-label="@L["Builder_Undo"]" title="@L["Builder_UndoHint"]" OnClick="UndoClicked" />
+            <MudIconButton Icon="@Icons.Material.Filled.Redo" Variant="Variant.Outlined" Disabled="!state.CanRedo"
+                           aria-label="@L["Builder_Redo"]" title="@L["Builder_RedoHint"]" OnClick="RedoClicked" />
+        </div>
+    }
 
     @if (parking is { Levels.Count: > 0 })
     {
@@ -95,7 +107,8 @@ else
             }
             else
             {
-                <LevelCanvas @ref="canvas" State="state" LevelName="@CurrentLevel?.Name" Zoom="zoom" ZoomChanged="SetZoom" />
+                <LevelCanvas @ref="canvas" State="state" LevelName="@CurrentLevel?.Name" Zoom="zoom" ZoomChanged="SetZoom"
+                             OnDelete="DeleteSelectedAsync" />
 
                 <footer class="builder-footer">
                     <p class="builder-counts">
@@ -109,6 +122,9 @@ else
                         <span>@string.Format(L["Builder_Zoom"], zoom)</span>
                         <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" aria-label="@L["Builder_ZoomIn"]"
                                        Disabled="zoom >= Board.MaxZoomPercent" OnClick="() => StepZoom(1)" />
+                        <MudButton Class="builder-fit" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.FitScreen" title="@L["Builder_ZoomFitHint"]"
+                                   OnClick="FitZoom">@L["Builder_ZoomFit"]</MudButton>
                     </div>
                 </footer>
             }
@@ -117,7 +133,7 @@ else
         <aside class="builder-panel builder-properties">
             @if (state is not null)
             {
-                <PropertiesPanel State="state" />
+                <PropertiesPanel State="state" OnDelete="DeleteSelectedAsync" />
             }
         </aside>
     </div>
@@ -126,15 +142,12 @@ else
 @code {
     [Parameter] public Guid Id { get; set; }
 
-    /// <summary>At 50 % the 2400 × 1400 board about fills the centre panel at 1536 × 730 (B5).</summary>
-    private const int DefaultZoom = 50;
-
     private ParkingDetails? parking;
     private string? loadError;
     private Guid levelId;
     private EditorState? state;
     private LevelCanvas? canvas;
-    private int zoom = DefaultZoom;
+    private int zoom = Board.MinZoomPercent; // the canvas fits the board as soon as it is shown (B5)
     private bool switching;
 
     private LevelSummary? CurrentLevel => parking?.Levels.FirstOrDefault(l => l.Id == levelId);
@@ -256,17 +269,64 @@ else
 
     private Task RetryAsync() => state?.RetryAsync() ?? Task.CompletedTask;
 
-    private void SetZoom(int value) => zoom = Math.Clamp(value, Board.MinZoomPercent, Board.MaxZoomPercent);
+    private void SetZoom(int value) => zoom = CanvasZoom.Clamp(value);
 
-    private void StepZoom(int direction)
+    private void StepZoom(int direction) => SetZoom(CanvasZoom.Step(zoom, direction));
+
+    /// <summary>"Ajuster" / "Fit": the whole board between the panels (B5).</summary>
+    private void FitZoom()
     {
-        var steps = LevelCanvas.ZoomSteps;
-        var index = steps.ToList().FindIndex(z => z >= zoom);
-        index = index < 0 ? steps.Count - 1 : index;
-        SetZoom(steps[Math.Clamp(index + direction, 0, steps.Count - 1)]);
+        if (canvas is not null)
+        {
+            SetZoom(canvas.FitZoom());
+        }
     }
 
     private void FocusCanvas() => canvas?.Focus();
+
+    private void UndoClicked()
+    {
+        state?.Undo();
+        FocusCanvas(); // so Ctrl+Z / Ctrl+Y keep working after a click on the button
+    }
+
+    private void RedoClicked()
+    {
+        state?.Redo();
+        FocusCanvas();
+    }
+
+    /// <summary>
+    /// Delete key or the panel's button. A zone with spaces is deleted with them, so it asks first
+    /// ("Supprimer la zone A et ses 10 places ?"); anything else goes at once and Undo brings it back (B4).
+    /// </summary>
+    private async Task DeleteSelectedAsync()
+    {
+        if (state is null)
+        {
+            return;
+        }
+
+        if (state.DeletionToConfirm() is { } zone)
+        {
+            var one = zone.SpaceCount == 1;
+            var confirmed = await ConfirmDialog.ShowAsync(
+                Dialogs,
+                one ? string.Format(L["Builder_DeleteZoneTitleOne"], zone.Letter)
+                    : string.Format(L["Builder_DeleteZoneTitle"], zone.Letter, zone.SpaceCount),
+                one ? string.Format(L["Builder_DeleteZoneTextOne"], zone.Letter)
+                    : string.Format(L["Builder_DeleteZoneText"], zone.Letter, zone.SpaceCount),
+                L["Builder_DeleteZoneConfirm"]);
+            if (!confirmed)
+            {
+                FocusCanvas();
+                return;
+            }
+        }
+
+        state.DeleteSelected();
+        FocusCanvas();
+    }
 
     /// <summary>Back to "Mes parkings", after saving what is still waiting.</summary>
     private async Task LeaveAsync()

@@ -298,22 +298,185 @@ public sealed class EditorStateTests
     }
 
     [Fact]
-    public void Delete_removes_the_selection_and_a_zones_spaces_stay()
+    public void Delete_removes_the_selection_and_a_zone_goes_with_its_spaces()
     {
         var editor = new Harness().Create();
         var zone = editor.DrawZone(100, 100, 700, 300);
         var space = editor.PlaceSpace(150, 200);
-        var other = editor.PlaceSpace(1000, 1000);
+        var loose = editor.PlaceSpace(1000, 1000);
+        var other = editor.PlaceSpace(1200, 1000);
 
         editor.Select(ElementKind.Space, other.Id);
         editor.DeleteSelected();
-        Assert.Equal([space.Id], editor.Spaces.Select(s => s.Id));
+        Assert.Equal([space.Id, loose.Id], editor.Spaces.Select(s => s.Id));
         Assert.Null(editor.SelectedId);
 
         editor.Select(ElementKind.Zone, zone.Id);
         editor.DeleteSelected();
         Assert.Empty(editor.Zones);
-        Assert.Null(Assert.Single(editor.Spaces).ZoneId);
+        Assert.Equal([loose.Id], editor.Spaces.Select(s => s.Id)); // FR-017: "with its zone"
+    }
+
+    [Fact]
+    public void Only_a_zone_with_spaces_needs_a_confirmation_naming_its_letter_and_space_count()
+    {
+        var editor = new Harness().Create();
+        var full = editor.DrawZone(100, 100, 700, 300);
+        for (var x = 150; x <= 650; x += 100)
+        {
+            editor.PlaceSpace(x, 200);
+        }
+
+        var empty = editor.DrawZone(100, 600, 700, 800);
+        var aisle = editor.DrawAisle(900, 100, 1500, 170);
+        var entrance = editor.PlaceEntrance(2000, 100);
+        var loose = editor.PlaceSpace(2000, 1000);
+
+        editor.Select(ElementKind.Zone, full.Id);
+        Assert.Equal(new ZoneDeletion("A", 6), editor.DeletionToConfirm());
+
+        editor.Select(ElementKind.Zone, empty.Id);
+        Assert.Null(editor.DeletionToConfirm());
+        editor.Select(ElementKind.Space, loose.Id);
+        Assert.Null(editor.DeletionToConfirm());
+        editor.Select(ElementKind.Aisle, aisle.Id);
+        Assert.Null(editor.DeletionToConfirm());
+        editor.Select(ElementKind.Entrance, entrance.Id);
+        Assert.Null(editor.DeletionToConfirm());
+        editor.ClearSelection();
+        Assert.Null(editor.DeletionToConfirm());
+    }
+
+    // ---- Undo / redo ----------------------------------------------------------------------------------
+
+    [Fact]
+    public void Undo_and_redo_walk_back_and_forth_through_the_actions()
+    {
+        var editor = new Harness().Create();
+        Assert.False(editor.CanUndo);
+        Assert.False(editor.CanRedo);
+
+        var first = editor.PlaceSpace(100, 100);
+        var second = editor.PlaceSpace(300, 100);
+        editor.SetSpaceType(second.Id, SpaceType.Pmr);
+
+        editor.Undo();
+        Assert.Equal(SpaceType.Standard, editor.Spaces[1].Type);
+        editor.Undo();
+        Assert.Equal([first.Id], editor.Spaces.Select(s => s.Id));
+        Assert.True(editor.CanRedo);
+
+        editor.Redo();
+        Assert.Equal([first.Id, second.Id], editor.Spaces.Select(s => s.Id));
+        editor.Redo();
+        Assert.Equal(SpaceType.Pmr, editor.Spaces[1].Type);
+        Assert.False(editor.CanRedo);
+
+        editor.Undo();
+        editor.Undo();
+        editor.Undo();
+        Assert.Empty(editor.Spaces);
+        Assert.False(editor.CanUndo);
+        editor.Undo(); // nothing left: no change
+        Assert.Empty(editor.Spaces);
+    }
+
+    [Fact]
+    public void Undo_brings_back_a_deleted_zone_with_its_spaces_and_a_whole_drag_is_one_action()
+    {
+        var editor = new Harness().Create();
+        var zone = editor.DrawZone(100, 100, 700, 300);
+        editor.PlaceSpace(150, 200);
+        editor.PlaceSpace(250, 200);
+
+        editor.BeginMove(ElementKind.Zone, zone.Id, 400, 200);
+        editor.DragTo(450, 200);
+        editor.DragTo(500, 250);
+        Assert.False(editor.CanUndo); // not during a drag
+        editor.EndDrag();
+        Assert.Equal(500, editor.Zones[0].X);
+
+        editor.Select(ElementKind.Zone, zone.Id);
+        editor.DeleteSelected();
+        Assert.Empty(editor.Zones);
+        Assert.Empty(editor.Spaces);
+
+        editor.Undo();
+        Assert.Single(editor.Zones);
+        Assert.All(editor.Spaces, s => Assert.Equal(zone.Id, s.ZoneId));
+        Assert.Equal(2, editor.Spaces.Count);
+
+        editor.Undo(); // the whole drag at once
+        Assert.Equal(400, editor.Zones[0].X);
+    }
+
+    [Fact]
+    public void A_new_action_after_undo_clears_redo()
+    {
+        var editor = new Harness().Create();
+        editor.PlaceSpace(100, 100);
+        editor.Undo();
+        Assert.True(editor.CanRedo);
+
+        editor.PlaceEntrance(500, 500);
+        Assert.False(editor.CanRedo);
+        Assert.Empty(editor.Spaces);
+    }
+
+    [Fact]
+    public void Undo_keeps_at_least_the_last_20_actions()
+    {
+        Assert.True(EditorState.HistoryLimit >= 20);
+        var editor = new Harness().Create();
+        for (var i = 0; i < EditorState.HistoryLimit + 5; i++)
+        {
+            editor.PlaceEntrance(10 * i, 100);
+        }
+
+        var undone = 0;
+        while (editor.CanUndo)
+        {
+            editor.Undo();
+            undone++;
+        }
+
+        Assert.Equal(EditorState.HistoryLimit, undone);
+        Assert.Equal(5, editor.Entrances.Count); // the 5 oldest actions are out of the history
+    }
+
+    [Fact]
+    public async Task Undo_and_redo_are_saved_by_the_autosave()
+    {
+        var harness = new Harness();
+        var editor = harness.Create();
+        editor.PlaceSpace(100, 100);
+        await harness.ElapseAsync();
+        Assert.Single(harness.Sent[^1].Spaces);
+
+        editor.Undo();
+        Assert.Equal(SaveState.Pending, editor.SaveState);
+        await harness.ElapseAsync();
+        Assert.Empty(harness.Sent[^1].Spaces);
+
+        editor.Redo();
+        await harness.ElapseAsync();
+        Assert.Single(harness.Sent[^1].Spaces);
+        Assert.Equal(SaveState.Saved, editor.SaveState);
+    }
+
+    [Fact]
+    public async Task A_refused_save_clears_the_history()
+    {
+        var harness = new Harness();
+        harness.Replies.Enqueue(_ => new SaveOutcome(null, Refused: true, Message: "refused"));
+        var editor = harness.Create();
+        editor.PlaceSpace(100, 100);
+
+        await editor.SaveNowAsync();
+
+        Assert.Empty(editor.Spaces);
+        Assert.False(editor.CanUndo);
+        Assert.False(editor.CanRedo);
     }
 
     [Fact]
