@@ -134,17 +134,17 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 2
 
-- [ ] T041 [PARK-65] [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/Core/NavigationTests.cs`: for each role set (Driver, ParkingOwner, both, Administrator, Administrator + Driver) the menu has the expected groups and entries, in order, each once
+- [X] T041 [PARK-65] [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/Core/NavigationTests.cs`: for each role set (Driver, ParkingOwner, both, Administrator, Administrator + Driver) the menu has the expected groups and entries, in order, each once
 
 ### Implementation for User Story 2
 
-- [ ] T042 [PARK-66] [P] [US2] Create `NavItem` list and `Navigation.BuildMenu(roles)` in `src/Parkiny.Shared/Core/Navigation.cs` per contracts/navigation.md (kept in Shared so it is unit-testable)
-- [ ] T043 [PARK-67] [US2] Create `src/Parkiny.Client/Layout/MainLayout.razor` and `MainLayout.razor.css`: permanent side menu at ≥ 1024 px; below, top bar with menu button and drawer; display name and "Sign out" (posts to `/bff/logout`)
-- [ ] T044 [PARK-68] [US2] Create `src/Parkiny.Client/Layout/NavMenu.razor` using `Navigation.BuildMenu`, closing the drawer when an entry is chosen
-- [ ] T045 [PARK-69] [US2] Create page `src/Parkiny.Client/Modules/Core/Pages/Denied.razor` (`/denied`); routing to it is done by T040
-- [ ] T046 [PARK-70] [US2] Create page `src/Parkiny.Client/Modules/Core/Pages/Suspended.razor` (`/suspended`) with sign-out; routing to it is done by T040 and T025
-- [ ] T047 [PARK-71] [P] [US2] Create Parking Owner placeholder `src/Parkiny.Client/Modules/Core/Pages/OwnerHome.razor` (`/owner`, ParkingOwner only)
-- [ ] T048 [PARK-72] [US2] Base responsive styles in `src/Parkiny.Client/wwwroot/css/app.css`: no horizontal scroll at 360 px, readable forms and tables on small screens
+- [X] T042 [PARK-66] [P] [US2] Create `NavItem` list and `Navigation.BuildMenu(roles)` in `src/Parkiny.Shared/Core/Navigation.cs` per contracts/navigation.md (kept in Shared so it is unit-testable)
+- [X] T043 [PARK-67] [US2] Create `src/Parkiny.Client/Layout/MainLayout.razor` and `MainLayout.razor.css`: permanent side menu at ≥ 1024 px; below, top bar with menu button and drawer; display name and "Sign out" (posts to `/bff/logout`)
+- [X] T044 [PARK-68] [US2] Create `src/Parkiny.Client/Layout/NavMenu.razor` using `Navigation.BuildMenu`, closing the drawer when an entry is chosen
+- [X] T045 [PARK-69] [US2] Create page `src/Parkiny.Client/Modules/Core/Pages/Denied.razor` (`/denied`); routing to it is done by T040
+- [X] T046 [PARK-70] [US2] Create page `src/Parkiny.Client/Modules/Core/Pages/Suspended.razor` (`/suspended`) with sign-out; routing to it is done by T040 and T025
+- [X] T047 [PARK-71] [P] [US2] Create Parking Owner placeholder `src/Parkiny.Client/Modules/Core/Pages/OwnerHome.razor` (`/owner`, ParkingOwner only)
+- [X] T048 [PARK-72] [US2] Base responsive styles in `src/Parkiny.Client/wwwroot/css/app.css`: no horizontal scroll at 360 px, readable forms and tables on small screens
 
 **Checkpoint**: US1 + US2 give a usable signed-in shell for every role
 

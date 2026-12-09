@@ -1,0 +1,12 @@
+@page "/suspended"
+@attribute [Authorize(Policy = ClientPolicies.Suspended)]
+@* T046 (FR-011, US5 scenarios 5–6): the only page a suspended session can see, with sign-out.
+   Routing to it is done by RouteGuard (T040) and BffAuthenticationStateProvider (T025). *@
+
+<PageTitle>Account suspended – Parkiny</PageTitle>
+
+<section class="page">
+    <h1>Your account is suspended</h1>
+    <p>You can't use Parkiny until an administrator reactivates your account.</p>
+    <SignOutButton />
+</section>

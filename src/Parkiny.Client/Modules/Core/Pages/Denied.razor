@@ -1,0 +1,11 @@
+@page "/denied"
+@* T045 (FR-015): shown when a page none of the user's roles allows is opened; open to anyone and
+   shows no data. Routing to it is done by RouteGuard / RedirectToLogin (T040). *@
+
+<PageTitle>Access denied – Parkiny</PageTitle>
+
+<section class="page">
+    <h1>Access denied</h1>
+    <p>You don't have access to this page.</p>
+    <p><a class="button" href="@RouteGuard.HomePath">Go to the home page</a></p>
+</section>

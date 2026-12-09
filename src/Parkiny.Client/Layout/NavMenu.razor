@@ -1,0 +1,32 @@
+@* T044: the signed-in menu from Navigation.BuildMenu (contracts/navigation.md, FR-013): common entries,
+   then one titled group per role held, each entry once. Choosing an entry raises OnNavigate so the
+   layout closes the drawer on small screens. *@
+
+<nav class="nav-menu" aria-label="Main menu">
+    @foreach (var group in Navigation.BuildMenu(Roles))
+    {
+        @if (group.Title is not null)
+        {
+            <p class="nav-group-title">@group.Title</p>
+        }
+
+        <ul>
+            @foreach (var item in group.Items)
+            {
+                <li>
+                    <NavLink href="@item.Href" Match="NavLinkMatch.Prefix" @onclick="OnNavigate">@item.Title</NavLink>
+                </li>
+            }
+        </ul>
+    }
+</nav>
+
+@code {
+    /// <summary>The roles the user holds (from the session).</summary>
+    [Parameter, EditorRequired]
+    public IEnumerable<Role> Roles { get; set; } = [];
+
+    /// <summary>Raised when an entry is chosen.</summary>
+    [Parameter]
+    public EventCallback OnNavigate { get; set; }
+}

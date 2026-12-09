@@ -1,0 +1,115 @@
+/* T043: side menu from 1024 px, drawer below (research.md R10, contracts/navigation.md). */
+
+.shell {
+    min-height: 100vh;
+}
+
+.brand {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Small screens (default): top bar + drawer. */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: #fff;
+    border-bottom: 1px solid #d0d7de;
+}
+
+.menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid #d0d7de;
+    border-radius: 0.4rem;
+    background: #fff;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: 16rem;
+    max-width: 85vw;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    overflow-y: auto;
+    background: #f6f8fa;
+    border-right: 1px solid #d0d7de;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+}
+
+.backdrop {
+    display: none;
+}
+
+.drawer-open .sidebar {
+    transform: none;
+    visibility: visible;
+}
+
+.drawer-open .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.user-box {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #d0d7de;
+}
+
+.user-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.content {
+    min-width: 0;
+}
+
+/* Desktop: permanent side menu, no top bar or drawer. */
+@media (min-width: 1024px) {
+    .shell {
+        display: grid;
+        grid-template-columns: 16rem minmax(0, 1fr);
+    }
+
+    .topbar,
+    .drawer-open .backdrop {
+        display: none;
+    }
+
+    .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        max-width: none;
+        transform: none;
+        visibility: visible;
+        transition: none;
+    }
+}

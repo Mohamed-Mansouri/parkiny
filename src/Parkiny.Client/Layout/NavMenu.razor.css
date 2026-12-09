@@ -1,0 +1,34 @@
+/* T044: menu entries. NavLink renders its <a> in a child component, hence ::deep. */
+
+.nav-menu ul {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+}
+
+.nav-group-title {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #57606a;
+}
+
+.nav-menu ::deep a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.4rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+    .nav-menu ::deep a:hover,
+    .nav-menu ::deep a:focus-visible {
+        background: #eaeef2;
+    }
+
+    .nav-menu ::deep a.active {
+        background: #1b6ec2;
+        color: #fff;
+    }

@@ -1,0 +1,43 @@
+@* Sign out (FR-006): POST /bff/logout through the API client (adds the X-CSRF header, R2), then a full
+   page load of the landing page so nothing of the old session stays in memory. Used by MainLayout (T043)
+   and the Suspended page (T046). *@
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<button type="button" class="button" disabled="@busy" @onclick="SignOutAsync">@(busy ? "Signing out…" : "Sign out")</button>
+@if (error is not null)
+{
+    <p class="validation-message" role="alert">@error</p>
+}
+
+@code {
+    public const string LogoutUrl = "bff/logout";
+
+    private bool busy;
+    private string? error;
+
+    private async Task SignOutAsync()
+    {
+        busy = true;
+        error = null;
+        try
+        {
+            using var response = await Http.PostAsync(LogoutUrl, null);
+            if (response.IsSuccessStatusCode)
+            {
+                Nav.NavigateTo(RouteGuard.LandingPath, forceLoad: true);
+                return;
+            }
+
+            error = "Sign-out did not complete. Please try again.";
+        }
+        catch (HttpRequestException)
+        {
+            error = "Parkiny could not be reached. Check your connection and try again.";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

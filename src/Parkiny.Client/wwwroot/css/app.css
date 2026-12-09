@@ -87,18 +87,84 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
-/* Core pages (T037–T039). Layout and menu come with T043/T044. */
+/* Core pages (T037–T039, T045–T047). Layout and menu: Layout/MainLayout.razor.css, NavMenu.razor.css. */
 html, body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     margin: 0;
     color: #1f2328;
 }
 
-.landing, .welcome, .home {
+/* T048: usable down to 360 px with no horizontal scroll (FR-014, SC-006). */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    overflow-wrap: break-word;
+}
+
+img, svg, video {
+    max-width: 100%;
+    height: auto;
+}
+
+input, select, textarea, button {
+    font: inherit;
+    max-width: 100%;
+}
+
+input:not([type=checkbox]):not([type=radio]), select, textarea {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid #d0d7de;
+    border-radius: 0.4rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.form-field {
+    margin-bottom: 1rem;
+}
+
+/* Wide tables scroll inside their own box instead of widening the page. */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid #d0d7de;
+}
+
+.landing, .welcome, .home, .page {
     max-width: 40rem;
     margin: 0 auto;
     padding: 2rem 1rem;
-    box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+    .landing, .welcome, .home, .page {
+        padding: 1.25rem 0.75rem;
+    }
+
+    .button {
+        width: 100%;
+        text-align: center;
+    }
+
+    th, td {
+        padding: 0.4rem;
+    }
 }
 
 .lead {

@@ -1,3 +1,54 @@
 ﻿@inherits LayoutComponentBase
+@* T043 (FR-012, FR-016, research.md R10): the app frame of a signed-in user. From 1024 px a permanent
+   side menu; below, a top bar whose menu button opens the same menu as a drawer. The menu shows the
+   user's display name and "Sign out". Other sessions (anonymous, onboarding, suspended) get the page
+   alone: they have no menu (contracts/navigation.md). Switching between side menu and drawer is CSS
+   only, so resizing keeps the page and any unsaved input. *@
 
-@Body
+<AuthorizeView Policy="@ClientPolicies.SignedIn">
+    <Authorized>
+        <div class="shell @(drawerOpen ? "drawer-open" : null)">
+            <header class="topbar">
+                <button type="button" class="menu-button" aria-label="Menu" aria-controls="app-menu"
+                        aria-expanded="@(drawerOpen ? "true" : "false")" @onclick="ToggleDrawer">
+                    <span aria-hidden="true">☰</span>
+                </button>
+                <a class="brand" href="@RouteGuard.HomePath">Parkiny</a>
+            </header>
+
+            <div class="backdrop" @onclick="CloseDrawer"></div>
+
+            <aside id="app-menu" class="sidebar">
+                <a class="brand" href="@RouteGuard.HomePath" @onclick="CloseDrawer">Parkiny</a>
+                <NavMenu Roles="RolesOf(context.User)" OnNavigate="CloseDrawer" />
+                <div class="user-box">
+                    <span class="user-name">@context.User.Identity?.Name</span>
+                    <SignOutButton />
+                </div>
+            </aside>
+
+            <main class="content">
+                @Body
+            </main>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <main class="content">
+            @Body
+        </main>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private bool drawerOpen;
+
+    private void ToggleDrawer() => drawerOpen = !drawerOpen;
+
+    private void CloseDrawer() => drawerOpen = false;
+
+    // Role claims exist only for a signed-in session (BffAuthenticationStateProvider); they drive the menu only.
+    private static IEnumerable<Role> RolesOf(System.Security.Claims.ClaimsPrincipal user) =>
+        user.FindAll(System.Security.Claims.ClaimTypes.Role)
+            .Select(c => Enum.TryParse<Role>(c.Value, out var role) ? role : (Role?)null)
+            .OfType<Role>();
+}
