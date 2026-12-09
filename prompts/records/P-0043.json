@@ -1,0 +1,22 @@
+{
+  "id": "P-0043",
+  "timestamp": "2026-12-09T08:38:13",
+  "branch": "001-shared-core",
+  "author": "Oumayma",
+  "raw_prompt": "Go ahead with PARK-100",
+  "sent_prompt": "Implement Jira ticket PARK-100 (T076): real-cookie integration tests, as described in the ticket.\nGoal: test the real cookie auth configuration in AuthSetup.cs instead of TestAuthHandler, signing in through the BFF endpoints. Put the tests in tests/Parkiny.Tests/Integration/Core/CookieTests.cs.\nAcceptance (all must pass in dotnet test, along with the existing suite):\n- unauthenticated /api/* returns 401, no redirect (no Location header)\n- unauthenticated protected page redirects to /bff/login?returnUrl=...\n- authenticated user without the required role gets 403, no redirect\n- cookie is named __Host-parkiny with Secure, HttpOnly, SameSite=Lax, Path=/ and no Domain\nConstraints: stay within the ticket's scope. If a test exposes a real bug in AuthSetup.cs, fix it minimally and tell me what changed. Follow the repo's CLAUDE.md conventions. Commit locally when done; do not push and do not move the ticket to Done (In Review is fine if that is the repo convention).\nReport: what you did, files changed, test results, commit hash, and anything I need to test or decide.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [[96, 96]],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/CookieTests.cs",
+      "added": [[1, 206]],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T08:40:40"
+}
