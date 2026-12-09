@@ -1,0 +1,110 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@* T027 (US1, FR-001, research.md B11): the parking's location, placed by hand as a pin on a Leaflet map
+   (wwwroot/js/map-picker.js); no geocoding. If the map can't load, a message says so and the rest of the
+   form still saves (spec edge case); the location stays empty until the map works. *@
+
+<div class="map-picker">
+    <div class="map-picker-map @(unavailable ? "unavailable" : null)" @ref="mapElement"
+         role="application" aria-label="@L["Parkings_MapLabel"]"></div>
+
+    @if (unavailable)
+    {
+        <p class="alert-error" role="alert">@L["Parkings_MapUnavailable"]</p>
+    }
+    else
+    {
+        <p class="map-picker-hint">@L["Parkings_MapHint"]</p>
+    }
+
+    <p class="map-picker-value" aria-live="polite">
+        @if (Value is { } point)
+        {
+            @string.Format(L["Parkings_MapPlaced"], point.Latitude.ToString("0.000000", System.Globalization.CultureInfo.CurrentCulture), point.Longitude.ToString("0.000000", System.Globalization.CultureInfo.CurrentCulture))
+        }
+        else
+        {
+            @L["Parkings_MapNoPin"]
+        }
+    </p>
+</div>
+
+@code {
+    /// <summary>The pin's position, or null when it isn't placed yet.</summary>
+    [Parameter] public GeoPoint? Value { get; set; }
+
+    [Parameter] public EventCallback<GeoPoint?> ValueChanged { get; set; }
+
+    private ElementReference mapElement;
+    private IJSObjectReference? module;
+    private IJSObjectReference? map;
+    private DotNetObjectReference<MapPicker>? self;
+    private GeoPoint? shown;
+    private bool unavailable;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                self = DotNetObjectReference.Create(this);
+                module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/map-picker.js");
+                map = await module.InvokeAsync<IJSObjectReference?>(
+                    "create", mapElement, self, Value?.Latitude, Value?.Longitude, L["Parkings_MapAttribution"].Value);
+            }
+            catch (JSException)
+            {
+                map = null;
+            }
+
+            shown = Value;
+            unavailable = map is null;
+            if (unavailable)
+            {
+                StateHasChanged();
+            }
+
+            return;
+        }
+
+        // The value was changed from outside (e.g. the saved details were loaded): move the pin.
+        if (map is not null && Value != shown)
+        {
+            shown = Value;
+            await map.InvokeVoidAsync("setPin", Value?.Latitude, Value?.Longitude);
+        }
+    }
+
+    /// <summary>Called by map-picker.js when the Owner clicks the map or drops the pin.</summary>
+    [JSInvokable]
+    public async Task OnPinMoved(decimal latitude, decimal longitude)
+    {
+        shown = new GeoPoint(latitude, longitude);
+        await ValueChanged.InvokeAsync(shown);
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (map is not null)
+            {
+                await map.InvokeVoidAsync("dispose");
+                await map.DisposeAsync();
+            }
+
+            if (module is not null)
+            {
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is being unloaded: nothing left to clean up.
+        }
+
+        self?.Dispose();
+    }
+}

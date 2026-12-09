@@ -1,0 +1,225 @@
+@page "/parkings/new"
+@page "/parkings/{Id:guid}/details"
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@* T028 (US1, FR-001–FR-003, FR-025; contracts/navigation.md): create a parking, or change an existing
+   one's details. Name, address (free text, no geocoding), a pin placed by hand on the map, opening hours,
+   and on create the first level's name. Saving a new parking opens it in the builder; saving an existing
+   one keeps its status. Same rules as the API (ParkingValidation); messages come from the UI resources,
+   never from the validator or the server. *@
+@inject BuilderApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>@L[IsNew ? "Parkings_NewPageTitle" : "Parkings_DetailsPageTitle"]</PageTitle>
+
+<div class="page parking-details">
+    <MudButton Href="/parkings" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Class="back-link">
+        @L["Parkings_BackToList"]
+    </MudButton>
+
+    <div class="parking-details-head">
+        <h1 class="page-title">@Heading</h1>
+        @if (status is { } current)
+        {
+            <span class="parking-status @current.ToString().ToLowerInvariant()">@L[$"ParkingStatus_{current}"]</span>
+        }
+    </div>
+    <p class="page-intro">@L[IsNew ? "Parkings_NewIntro" : "Parkings_DetailsIntro"]</p>
+
+    @if (savedMessage is not null)
+    {
+        <p class="alert-success" role="status">@savedMessage</p>
+    }
+
+    @if (loadError is not null)
+    {
+        <p class="alert-error" role="alert">@loadError</p>
+    }
+    else if (!loaded)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else
+    {
+        <form @onsubmit="SaveAsync" novalidate>
+            <section class="panel parking-section" aria-labelledby="parking-info-title">
+                <h2 id="parking-info-title" class="panel-title">@L["Parkings_InfoTitle"]</h2>
+                <div class="parking-fields">
+                    <MudTextField T="string" @bind-Value="name" @bind-Value:after="ClearSaved" Label="@L["Parkings_Name"]"
+                                  Variant="Variant.Outlined" Required="true" Disabled="saving" MaxLength="ParkingValidation.NameMax"
+                                  autocomplete="off" Error="nameError" ErrorText="@L["Parkings_NameError"]" />
+                    <MudTextField T="string" @bind-Value="address" @bind-Value:after="ClearSaved" Label="@L["Parkings_Address"]"
+                                  HelperText="@L["Parkings_AddressHelp"]" Variant="Variant.Outlined" Required="true" Disabled="saving"
+                                  Lines="2" MaxLength="ParkingValidation.AddressMax" autocomplete="off"
+                                  Error="addressError" ErrorText="@L["Parkings_AddressError"]" />
+                    @if (IsNew)
+                    {
+                        <MudTextField T="string" @bind-Value="firstLevelName" Label="@L["Parkings_FirstLevelName"]"
+                                      HelperText="@L["Parkings_FirstLevelNameHelp"]" Variant="Variant.Outlined" Required="true"
+                                      Disabled="saving" MaxLength="ParkingValidation.LevelNameMax" autocomplete="off"
+                                      Error="levelNameError" ErrorText="@L["Parkings_FirstLevelNameError"]" />
+                    }
+                </div>
+            </section>
+
+            <section class="panel parking-section" aria-labelledby="parking-location-title">
+                <h2 id="parking-location-title" class="panel-title">@L["Parkings_LocationTitle"]</h2>
+                <p class="panel-note">@L["Parkings_LocationNote"]</p>
+                <MapPicker @bind-Value="location" @bind-Value:after="ClearSaved" />
+                @if (locationError)
+                {
+                    <p class="field-error" role="alert">@L["Parkings_LocationError"]</p>
+                }
+            </section>
+
+            <section class="panel parking-section" aria-labelledby="parking-hours-title">
+                <h2 id="parking-hours-title" class="panel-title">@L["Parkings_HoursTitle"]</h2>
+                <p class="panel-note">@L["Parkings_HoursNote"]</p>
+                <OpeningHoursEditor Form="hours" Disabled="saving" OnChange="ClearSaved" />
+                @if (periodsError)
+                {
+                    <p class="field-error" role="alert">@L["Parkings_HoursError"]</p>
+                }
+            </section>
+
+            @if (formError is not null)
+            {
+                <p class="alert-error" role="alert">@formError</p>
+            }
+
+            <div class="panel-actions">
+                <MudButton Href="/parkings" Variant="Variant.Outlined" Disabled="saving">@L["Parkings_Cancel"]</MudButton>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="saving">
+                    @(saving ? L["Parkings_Saving"] : L[IsNew ? "Parkings_Create" : "Parkings_Save"])
+                </MudButton>
+            </div>
+        </form>
+    }
+</div>
+
+@code {
+    /// <summary>The parking being edited; null on <c>/parkings/new</c>.</summary>
+    [Parameter] public Guid? Id { get; set; }
+
+    private bool IsNew => Id is null;
+
+    private string Heading => IsNew ? L["Parkings_NewHeading"] : savedName ?? L["Parkings_DetailsHeading"].Value;
+
+    private bool loaded;
+    private string? loadError;
+    private ParkingStatus? status;
+    private string? savedName;
+
+    private string? name;
+    private string? address;
+    private string? firstLevelName;
+    private GeoPoint? location;
+    private OpeningHoursForm hours = new();
+
+    private bool nameError;
+    private bool addressError;
+    private bool levelNameError;
+    private bool locationError;
+    private bool periodsError;
+    private string? formError;
+    private string? savedMessage;
+    private bool saving;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        loaded = false;
+        loadError = savedMessage = formError = null;
+        if (Id is not { } id)
+        {
+            firstLevelName = L["Parkings_DefaultLevelName"];
+            loaded = true;
+            return;
+        }
+
+        try
+        {
+            var result = await Api.GetParkingAsync(id);
+            if (result is { Succeeded: true, Value: { } parking })
+            {
+                Show(parking);
+                loaded = true;
+                return;
+            }
+
+            loadError = result.Message;
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    private void Show(ParkingDetails parking)
+    {
+        status = parking.Status;
+        savedName = parking.Name;
+        name = parking.Name;
+        address = parking.Address;
+        location = parking.Latitude is { } lat && parking.Longitude is { } lng ? new GeoPoint(lat, lng) : null;
+        hours = OpeningHoursForm.From(parking.AlwaysOpen, parking.Periods);
+    }
+
+    private void ClearSaved() => savedMessage = null;
+
+    private async Task SaveAsync()
+    {
+        savedMessage = formError = null;
+        var parking = new SaveParkingRequest(name, address, location?.Latitude, location?.Longitude, hours.AlwaysOpen, hours.ToPeriods());
+        var create = new CreateParkingRequest(
+            parking.Name, parking.Address, parking.Latitude, parking.Longitude, parking.AlwaysOpen, parking.Periods, firstLevelName);
+
+        var errors = IsNew ? ParkingValidation.Validate(create) : ParkingValidation.Validate(parking);
+        if (!MarkFields(errors.Keys))
+        {
+            return; // the form shows which field is wrong; nothing is sent
+        }
+
+        saving = true;
+        try
+        {
+            var result = IsNew ? await Api.CreateParkingAsync(create) : await Api.UpdateParkingAsync(Id!.Value, parking);
+            if (result is { Succeeded: true, Value: { } saved })
+            {
+                if (IsNew)
+                {
+                    // FR-002 / US1: the new draft opens in the builder, on its first level.
+                    Navigation.NavigateTo($"/parkings/{saved.Id}/builder");
+                    return;
+                }
+
+                Show(saved);
+                savedMessage = L["Parkings_Saved"];
+                return;
+            }
+
+            if (MarkFields(result.ErrorFields ?? []))
+            {
+                formError = result.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            formError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    /// <summary>Marks the named fields; true when none of them is a field of this form.</summary>
+    private bool MarkFields(IEnumerable<string> fields)
+    {
+        var set = fields.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        nameError = set.Contains(ParkingValidation.NameField);
+        addressError = set.Contains(ParkingValidation.AddressField);
+        locationError = set.Contains(ParkingValidation.LocationField);
+        periodsError = set.Contains(ParkingValidation.PeriodsField);
+        levelNameError = set.Contains(ParkingValidation.FirstLevelNameField);
+        return !(nameError || addressError || locationError || periodsError || levelNameError);
+    }
+}

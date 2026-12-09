@@ -1,0 +1,60 @@
+/* T027: opening hours, one row per day (design.md: fields with 10 px radius, touch targets ≥ 44 px). */
+
+.opening-days {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.opening-day {
+    display: grid;
+    grid-template-columns: 7.5rem 9rem 1fr;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    min-height: var(--pk-touch);
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--pk-border);
+}
+
+    .opening-day:last-child {
+        border-bottom: none;
+    }
+
+.opening-day-name {
+    font-weight: 600;
+}
+
+.opening-day.closed .opening-day-name {
+    color: var(--pk-text-muted);
+}
+
+.opening-day-times {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.opening-day-note {
+    grid-column: 2 / -1;
+    margin: 0 0 0.25rem;
+    font-size: 0.9rem;
+    color: var(--pk-text-secondary);
+}
+
+    .opening-day-note.error {
+        color: var(--pk-error);
+    }
+
+@media (max-width: 600px) {
+    .opening-day {
+        grid-template-columns: 1fr auto;
+    }
+
+    .opening-day-times,
+    .opening-day-note {
+        grid-column: 1 / -1;
+    }
+}

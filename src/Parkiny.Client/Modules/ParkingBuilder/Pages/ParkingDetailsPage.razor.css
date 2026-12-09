@@ -1,0 +1,45 @@
+/* T028, parking details (design.md "Pages without a mockup": page heading, then white panels 20 px). */
+
+.parking-details {
+    max-width: 52rem;
+}
+
+    .parking-details ::deep .back-link {
+        margin: 0 0 0.5rem -0.75rem;
+    }
+
+.parking-details-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.parking-details .alert-success,
+.parking-details .alert-error {
+    margin: 0 0 1rem;
+}
+
+.parking-section {
+    margin-bottom: 1.25rem;
+}
+
+.panel-title {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+}
+
+.panel-note {
+    margin: -0.5rem 0 1rem;
+}
+
+.parking-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.field-error {
+    margin: 0.5rem 0 0;
+    color: var(--pk-error);
+}

@@ -106,7 +106,7 @@ public sealed class RouteGuardTests
     public void Home_shortcuts_follow_the_roles_in_menu_order_then_profile()
     {
         Assert.Equal(
-            ["/vehicles", "/owner", "/admin/users", "/profile"],
+            ["/vehicles", "/parkings", "/admin/users", "/profile"],
             Shortcuts.For([Role.Administrator, Role.ParkingOwner, Role.Driver]).Select(s => s.Href));
         Assert.Equal(["/vehicles", "/profile"], Shortcuts.For([Role.Driver]).Select(s => s.Href));
         Assert.Equal(["/profile"], Shortcuts.For([]).Select(s => s.Href));

@@ -305,6 +305,27 @@ a.card.primary:hover, a.card.primary:focus-visible {
     color: var(--pk-text);
 }
 
+/* Parking status (M1: "Mes parkings", details): a pill like the users page status. Draft in the muted
+   colors, published in the primary light colors. */
+.parking-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--pk-background);
+    color: var(--pk-text-secondary);
+    border: 1px solid var(--pk-border);
+}
+
+    .parking-status.published {
+        background: var(--pk-primary-light);
+        color: var(--pk-primary);
+        border-color: var(--pk-primary-light);
+    }
+
 /* Text for screen readers only. */
 .visually-hidden {
     position: absolute;

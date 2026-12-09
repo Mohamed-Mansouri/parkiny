@@ -1,0 +1,83 @@
+@* T027 (US1, FR-025): "open 24/7", or per day closed or one period (open and close time). A period whose
+   close time is earlier than its open time ends the next day (hint shown); equal times are refused. The
+   days' times are kept while 24/7 is on or a day is closed. *@
+
+<div class="opening-hours">
+    <MudSwitch T="bool" Value="Form.AlwaysOpen" ValueChanged="SetAlwaysOpen" Color="Color.Primary" Disabled="Disabled"
+               Label="@L["Parkings_AlwaysOpen"]" />
+
+    @if (!Form.AlwaysOpen)
+    {
+        <ul class="opening-days" aria-label="@L["Parkings_HoursListLabel"]">
+            @foreach (var day in Form.Days)
+            {
+                var dayName = L[$"Day_{Parkiny.Shared.ParkingBuilder.OpeningHours.DayNames[day.Day]}"].Value;
+                <li class="opening-day @(day.Open ? "open" : "closed")">
+                    <span class="opening-day-name">@dayName</span>
+
+                    <MudSwitch T="bool" Value="day.Open" ValueChanged="open => SetOpen(day, open)" Color="Color.Primary"
+                               Disabled="Disabled" Label="@L[day.Open ? "Parkings_DayOpen" : "Parkings_DayClosed"]"
+                               aria-label="@string.Format(L["Parkings_DayOpenAria"], dayName)" />
+
+                    @if (day.Open)
+                    {
+                        <div class="opening-day-times">
+                            <MudTextField T="string" Value="day.Opens" ValueChanged="value => SetTime(day, value, opens: true)"
+                                          InputType="InputType.Time" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          Label="@L["Parkings_Opens"]" Disabled="Disabled" Error="day.IsInvalid"
+                                          aria-label="@string.Format(L["Parkings_OpensAria"], dayName)" />
+                            <MudTextField T="string" Value="day.Closes" ValueChanged="value => SetTime(day, value, opens: false)"
+                                          InputType="InputType.Time" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          Label="@L["Parkings_Closes"]" Disabled="Disabled" Error="day.IsInvalid"
+                                          aria-label="@string.Format(L["Parkings_ClosesAria"], dayName)" />
+                        </div>
+
+                        @if (day.IsInvalid)
+                        {
+                            <p class="opening-day-note error" role="alert">@L["Parkings_DayInvalid"]</p>
+                        }
+                        else if (day.CrossesMidnight)
+                        {
+                            <p class="opening-day-note">@string.Format(L["Parkings_DayCrossesMidnight"], day.Closes)</p>
+                        }
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public OpeningHoursForm Form { get; set; } = default!;
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Raised after any change, so the page can clear its "saved" message or field error.</summary>
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private Task SetAlwaysOpen(bool value)
+    {
+        Form.AlwaysOpen = value;
+        return OnChange.InvokeAsync();
+    }
+
+    private Task SetOpen(OpeningDay day, bool open)
+    {
+        Form.SetOpen(day, open);
+        return OnChange.InvokeAsync();
+    }
+
+    private Task SetTime(OpeningDay day, string? value, bool opens)
+    {
+        if (opens)
+        {
+            day.Opens = value;
+        }
+        else
+        {
+            day.Closes = value;
+        }
+
+        return OnChange.InvokeAsync();
+    }
+}

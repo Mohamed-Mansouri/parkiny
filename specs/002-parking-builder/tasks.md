@@ -33,7 +33,7 @@ integration test for every endpoint, including its authorization rules (research
 
 **Purpose**: Add the new client library and the M1 folders
 
-- [ ] T001 Vendor Leaflet 1.9 (`leaflet.js`, `leaflet.css`, `images/`) into `src/Parkiny.Client/wwwroot/lib/leaflet/` with its licence file, and reference the CSS and JS in `src/Parkiny.Client/wwwroot/index.html` (no CDN, B11)
+- [X] T001 Vendor Leaflet 1.9 (`leaflet.js`, `leaflet.css`, `images/`) into `src/Parkiny.Client/wwwroot/lib/leaflet/` with its licence file, and reference the CSS and JS in `src/Parkiny.Client/wwwroot/index.html` (no CDN, B11). Done with the files Med copied by hand, which are Leaflet 2.0.0-beta.6, not 1.9 (index.html loads `leaflet-global.js`); the pin is an SVG icon, so `images/` isn't needed. Keeping 2.0 or going back to 1.9.4 is Med's decision
 - [X] T002 [P] Create folders `src/Parkiny.Shared/ParkingBuilder/`, `src/Parkiny.Api/Modules/ParkingBuilder/{Data,Parkings,Layouts,Contracts}/`, `src/Parkiny.Client/Modules/ParkingBuilder/{Pages,Layout,Canvas,Components}/`, `tests/Parkiny.Tests/Unit/ParkingBuilder/`, `tests/Parkiny.Tests/Integration/ParkingBuilder/` (replace the 001 `.gitkeep` files)
 
 ---
@@ -84,20 +84,20 @@ integration test for every endpoint, including its authorization rules (research
 
 ### Tests for User Story 1
 
-- [ ] T019 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/OpeningHoursTests.cs`: one period per day, close = open refused, close < open crosses midnight, Friday 18:00–02:00 open at Saturday 01:00 whatever Saturday says, closed at Saturday 02:00, `AlwaysOpen`, day without a period closed (FR-025, B10)
-- [ ] T020 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/ParkingValidationTests.cs`: trimming and lengths of data-model.md `Parking.Name`, `Parking.Address`, `Level.Name` (first level); ranges of `Parking.Latitude`, `Parking.Longitude`; location may be empty on save; errors keyed `name`, `address`, `location`, `periods`, `firstLevelName` (B13)
-- [ ] T021 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingEndpointsTests.cs`: `POST /api/builder/parkings` → `201` Draft with one level at position 0 owned by the caller; invalid body → `400 validation` per field; `GET`/`PUT /api/builder/parkings/{id}` (PUT keeps the status of a draft and of a published parking, replaces opening periods, keeps periods when `alwaysOpen` is set); other owner → `404`; Driver and Administrator → `403`; anonymous → `401`; suspended → `403 account_suspended`
+- [X] T019 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/OpeningHoursTests.cs`: one period per day, close = open refused, close < open crosses midnight, Friday 18:00–02:00 open at Saturday 01:00 whatever Saturday says, closed at Saturday 02:00, `AlwaysOpen`, day without a period closed (FR-025, B10)
+- [X] T020 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/ParkingValidationTests.cs`: trimming and lengths of data-model.md `Parking.Name`, `Parking.Address`, `Level.Name` (first level); ranges of `Parking.Latitude`, `Parking.Longitude`; location may be empty on save; errors keyed `name`, `address`, `location`, `periods`, `firstLevelName` (B13)
+- [X] T021 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingEndpointsTests.cs`: `POST /api/builder/parkings` → `201` Draft with one level at position 0 owned by the caller; invalid body → `400 validation` per field; `GET`/`PUT /api/builder/parkings/{id}` (PUT keeps the status of a draft and of a published parking, replaces opening periods, keeps periods when `alwaysOpen` is set); other owner → `404`; Driver and Administrator → `403`; anonymous → `401`; suspended → `403 account_suspended`
 
 ### Implementation for User Story 1
 
-- [ ] T022 [P] [US1] Create `OpeningHours` in `src/Parkiny.Shared/ParkingBuilder/OpeningHours.cs`: `Validate(periods)` and `IsOpen(alwaysOpen, periods, at)` with the midnight rule (data-model.md `OpeningPeriod.DayOfWeek`, `OpeningPeriod.Closes`; B10)
-- [ ] T023 [P] [US1] Create `ParkingValidation` in `src/Parkiny.Shared/ParkingBuilder/ParkingValidation.cs` for `SaveParkingRequest` and `CreateParkingRequest` (data-model.md `Parking.Name`, `Parking.Address`, `Parking.Latitude`, `Parking.Longitude`, `Level.Name`), same pattern as 001 R9, using `OpeningHours.Validate`
-- [ ] T024 [US1] Create `ParkingService` (create, get, update) in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs`: create sets `Parking.Status` Draft and one level (FR-002); update keeps the status (FR-003) and replaces `OpeningPeriod` rows; `ParkingDetails` with levels in tab order, `spaceCodes` and `zoneLetters` used in the parking (contracts/api.md)
-- [ ] T025 [US1] Create endpoints `POST /api/builder/parkings`, `GET` and `PUT /api/builder/parkings/{id}` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs` (validation via T023, access via `ParkingAccess`)
-- [ ] T026 [P] [US1] Create `src/Parkiny.Client/wwwroot/js/map-picker.js`: Leaflet map with OpenStreetMap tiles and "© OpenStreetMap contributors", centred on Tunisia when there is no pin, click or drag to place the pin, reports the position to .NET; reports a load failure so the form still saves (B11, spec edge case); no geocoding (FR-001)
-- [ ] T027 [P] [US1] Create `src/Parkiny.Client/Modules/ParkingBuilder/Components/MapPicker.razor` (JS module import, two-way latitude/longitude, "map unavailable" message) and `src/Parkiny.Client/Modules/ParkingBuilder/Components/OpeningHoursEditor.razor` ("Ouvert 24h/24, 7j/7" switch; per day "Fermé" or open/close times; hint for a period that crosses midnight; error when close = open)
-- [ ] T028 [US1] Create `src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetails.razor` (`/parkings/new` and `/parkings/{id}/details`, Parking Owner policy, app frame): name, address (free text), `MapPicker`, `OpeningHoursEditor`, first level name on create; field errors from `ParkingValidation` and from the API; saving a new parking navigates to `/parkings/{id}/builder` (contracts/navigation.md)
-- [ ] T029 [US1] Add `Parkings_*` keys used by T027–T028 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T022 [P] [US1] Create `OpeningHours` in `src/Parkiny.Shared/ParkingBuilder/OpeningHours.cs`: `TryParse(periods)` / `IsValid(periods)` and `IsOpen(alwaysOpen, periods, at)` with the midnight rule (data-model.md `OpeningPeriod.DayOfWeek`, `OpeningPeriod.Closes`; B10)
+- [X] T023 [P] [US1] Create `ParkingValidation` in `src/Parkiny.Shared/ParkingBuilder/ParkingValidation.cs` for `SaveParkingRequest` and `CreateParkingRequest` (data-model.md `Parking.Name`, `Parking.Address`, `Parking.Latitude`, `Parking.Longitude`, `Level.Name`), same pattern as 001 R9, using `OpeningHours.IsValid`
+- [X] T024 [US1] Create `ParkingService` (create, get, update) in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs`: create sets `Parking.Status` Draft and one level (FR-002); update keeps the status (FR-003) and replaces `OpeningPeriod` rows; `ParkingDetails` with levels in tab order, `spaceCodes` and `zoneLetters` used in the parking (contracts/api.md)
+- [X] T025 [US1] Create endpoints `POST /api/builder/parkings`, `GET` and `PUT /api/builder/parkings/{id}` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs` (validation via T023, access via `ParkingAccess`)
+- [X] T026 [P] [US1] Create `src/Parkiny.Client/wwwroot/js/map-picker.js`: Leaflet map with OpenStreetMap tiles and "© OpenStreetMap contributors", centred on Tunisia when there is no pin, click or drag to place the pin, reports the position to .NET; reports a load failure so the form still saves (B11, spec edge case); no geocoding (FR-001)
+- [X] T027 [P] [US1] Create `src/Parkiny.Client/Modules/ParkingBuilder/Components/MapPicker.razor` (JS module import, two-way latitude/longitude, "map unavailable" message) and `src/Parkiny.Client/Modules/ParkingBuilder/Components/OpeningHoursEditor.razor` ("Ouvert 24h/24, 7j/7" switch; per day "Fermé" or open/close times; hint for a period that crosses midnight; error when close = open)
+- [X] T028 [US1] Create `src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor` (named so it doesn't clash with the `ParkingDetails` DTO; `/parkings/new` and `/parkings/{id}/details`, Parking Owner policy, app frame): name, address (free text), `MapPicker`, `OpeningHoursEditor`, first level name on create; field errors from `ParkingValidation` and from the API; saving a new parking navigates to `/parkings/{id}/builder` (contracts/navigation.md)
+- [X] T029 [US1] Add `Parkings_*` keys used by T027–T028 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
 
 **Checkpoint**: Owners can create a parking and edit its details
 
@@ -111,15 +111,15 @@ integration test for every endpoint, including its authorization rules (research
 
 ### Tests for User Story 2
 
-- [ ] T030 [P] [US2] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingListTests.cs`: `GET /api/builder/parkings` returns only the caller's parkings, not archived, newest first, with counts of spaces that aren't removed (total, PMR, electric; out-of-service counted; data-model.md "Derived values"); two Owners see disjoint lists; access matrix as T021
-- [ ] T031 [P] [US2] Update `tests/Parkiny.Tests/Unit/Core/NavigationTests.cs` (`Nav_Parkings` and the Parking Owner shortcut point to `/parkings`, and the route exists) and `tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs` (`/parkings` instead of `/owner`)
+- [X] T030 [P] [US2] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingListTests.cs`: `GET /api/builder/parkings` returns only the caller's parkings, not archived, newest first, with counts of spaces that aren't removed (total, PMR, electric; out-of-service counted; data-model.md "Derived values"); two Owners see disjoint lists; access matrix as T021
+- [X] T031 [P] [US2] Update `tests/Parkiny.Tests/Unit/Core/NavigationTests.cs` (`Nav_Parkings` and the Parking Owner shortcut point to `/parkings`, and the route exists) and `tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs` (`/parkings` instead of `/owner`)
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Add `ListAsync` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs` (filters data-model.md `Parking.OwnerId`, `Parking.Status` ≠ Archived; counts by `Space.Type` where `Space.RemovedAt` is null) and `GET /api/builder/parkings` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs`
-- [ ] T033 [US2] Create `src/Parkiny.Client/Modules/ParkingBuilder/Pages/MyParkings.razor` (`/parkings`, Parking Owner policy, app frame): one row/card per parking with name, status chip (Brouillon / Publié), counts; open in the builder; link to details; empty state with "Créer un parking"; usable at 360 px (FR-005)
-- [ ] T034 [US2] Point `Nav_Parkings` and the Parking Owner home shortcut to `/parkings` in `src/Parkiny.Shared/Core/Navigation.cs` (`Navigation.Items`) and `src/Parkiny.Client/Modules/Core/Shortcuts.cs`, and delete `src/Parkiny.Client/Modules/Core/Pages/OwnerHome.razor` (contracts/navigation.md "Menu and home")
-- [ ] T035 [US2] Add the `Parkings_*` keys used by T033 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T032 [US2] Add `ListAsync` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs` (filters data-model.md `Parking.OwnerId`, `Parking.Status` ≠ Archived; counts by `Space.Type` where `Space.RemovedAt` is null) and `GET /api/builder/parkings` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs`
+- [X] T033 [US2] Create `src/Parkiny.Client/Modules/ParkingBuilder/Pages/MyParkings.razor` (`/parkings`, Parking Owner policy, app frame): one row/card per parking with name, status chip (Brouillon / Publié), counts; open in the builder; link to details; empty state with "Créer un parking"; usable at 360 px (FR-005)
+- [X] T034 [US2] Point `Nav_Parkings` and the Parking Owner home shortcut to `/parkings` in `src/Parkiny.Shared/Core/Navigation.cs` (`Navigation.Items`) and `src/Parkiny.Client/Modules/Core/Shortcuts.cs`, and delete `src/Parkiny.Client/Modules/Core/Pages/OwnerHome.razor` (contracts/navigation.md "Menu and home")
+- [X] T035 [US2] Add the `Parkings_*` keys used by T033 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
 
 **Checkpoint**: US1 + US2 = MVP: Owners create and list their parkings
 
@@ -257,7 +257,7 @@ integration test for every endpoint, including its authorization rules (research
 ### Implementation for User Story 8
 
 - [ ] T076 [US8] Add `UnpublishAsync` (`IFutureBookings.HasAnyAsync`, B8) and `DeleteAsync` (physical delete when not `Parking.EverPublished`, otherwise `Parking.Status` Archived; data-model.md "Parking status") to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs`, and `POST …/{id}/unpublish` and `DELETE /api/builder/parkings/{id}` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs`
-- [ ] T077 [US8] Add "Dépublier" (published only) and "Supprimer" (drafts only) with `ConfirmDialog` naming the parking (design.md "Confirmations", FR-024) to `src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetails.razor`, and "Dépublier" next to "Publié" in the top bar of `Builder.razor`; after deleting, go back to `/parkings`
+- [ ] T077 [US8] Add "Dépublier" (published only) and "Supprimer" (drafts only) with `ConfirmDialog` naming the parking (design.md "Confirmations", FR-024) to `src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor`, and "Dépublier" next to "Publié" in the top bar of `Builder.razor`; after deleting, go back to `/parkings`
 - [ ] T078 [US8] Add the `Parkings_Unpublish*` / `Parkings_Delete*` keys used by T077 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
 
 **Checkpoint**: All eight stories work

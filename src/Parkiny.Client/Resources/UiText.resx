@@ -88,9 +88,6 @@
   <data name="Suspended_PageTitle" xml:space="preserve"><value>Compte suspendu – Parkiny</value></data>
   <data name="Suspended_Heading" xml:space="preserve"><value>Votre compte est suspendu</value></data>
   <data name="Suspended_Text" xml:space="preserve"><value>Vous ne pouvez pas utiliser Parkiny tant qu'un administrateur n'a pas réactivé votre compte.</value></data>
-  <data name="Owner_PageTitle" xml:space="preserve"><value>Mes parkings – Parkiny</value></data>
-  <data name="Owner_Heading" xml:space="preserve"><value>Mes parkings</value></data>
-  <data name="Owner_Text" xml:space="preserve"><value>La gestion de vos parkings sera bientôt disponible ici.</value></data>
   <data name="NotFound_PageTitle" xml:space="preserve"><value>Page introuvable – Parkiny</value></data>
   <data name="NotFound_Heading" xml:space="preserve"><value>Page introuvable</value></data>
   <data name="NotFound_Text" xml:space="preserve"><value>Désolé, cette page n'existe pas.</value></data>
@@ -206,4 +203,69 @@
   <data name="Users_Previous" xml:space="preserve"><value>Précédent</value></data>
   <data name="Users_Next" xml:space="preserve"><value>Suivant</value></data>
   <data name="Users_PageOf" xml:space="preserve"><value>Page {0} sur {1}</value></data>
+  <data name="Parkings_PageTitle" xml:space="preserve"><value>Mes parkings – Parkiny</value></data>
+  <data name="Parkings_Heading" xml:space="preserve"><value>Mes parkings</value></data>
+  <data name="Parkings_Intro" xml:space="preserve"><value>Les parkings que vous louez, en brouillon ou publiés.</value></data>
+  <data name="Parkings_CreateAction" xml:space="preserve"><value>Créer un parking</value></data>
+  <data name="Parkings_Empty" xml:space="preserve"><value>Vous n'avez encore aucun parking. Créez-en un pour dessiner ses niveaux et ses places.</value></data>
+  <data name="Parkings_ListLabel" xml:space="preserve"><value>Vos parkings</value></data>
+  <data name="Parkings_Counts" xml:space="preserve"><value>{0} places · {1} PMR · {2} électriques</value></data>
+  <data name="Parkings_OpenAction" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Parkings_OpenAria" xml:space="preserve"><value>Ouvrir {0} dans l'éditeur</value></data>
+  <data name="Parkings_DetailsAction" xml:space="preserve"><value>Détails</value></data>
+  <data name="Parkings_DetailsAria" xml:space="preserve"><value>Détails de {0}</value></data>
+  <data name="ParkingStatus_Draft" xml:space="preserve"><value>Brouillon</value></data>
+  <data name="ParkingStatus_Published" xml:space="preserve"><value>Publié</value></data>
+  <data name="Parkings_NewPageTitle" xml:space="preserve"><value>Créer un parking – Parkiny</value></data>
+  <data name="Parkings_DetailsPageTitle" xml:space="preserve"><value>Détails du parking – Parkiny</value></data>
+  <data name="Parkings_BackToList" xml:space="preserve"><value>Mes parkings</value></data>
+  <data name="Parkings_NewHeading" xml:space="preserve"><value>Créer un parking</value></data>
+  <data name="Parkings_DetailsHeading" xml:space="preserve"><value>Détails du parking</value></data>
+  <data name="Parkings_NewIntro" xml:space="preserve"><value>Renseignez le parking. Il est créé en brouillon et s'ouvre dans l'éditeur pour dessiner son premier niveau.</value></data>
+  <data name="Parkings_DetailsIntro" xml:space="preserve"><value>Modifiez les informations du parking. Son statut ne change pas.</value></data>
+  <data name="Parkings_InfoTitle" xml:space="preserve"><value>Informations</value></data>
+  <data name="Parkings_Name" xml:space="preserve"><value>Nom du parking</value></data>
+  <data name="Parkings_NameError" xml:space="preserve"><value>Le nom doit contenir entre 2 et 100 caractères.</value></data>
+  <data name="Parkings_Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Parkings_AddressHelp" xml:space="preserve"><value>Telle que les conducteurs la liront.</value></data>
+  <data name="Parkings_AddressError" xml:space="preserve"><value>L'adresse doit contenir entre 5 et 200 caractères.</value></data>
+  <data name="Parkings_FirstLevelName" xml:space="preserve"><value>Nom du premier niveau</value></data>
+  <data name="Parkings_FirstLevelNameHelp" xml:space="preserve"><value>Par exemple « Rez-de-chaussée » ou « -1 ». D'autres niveaux pourront être ajoutés dans l'éditeur.</value></data>
+  <data name="Parkings_FirstLevelNameError" xml:space="preserve"><value>Le nom du niveau doit contenir entre 1 et 30 caractères.</value></data>
+  <data name="Parkings_DefaultLevelName" xml:space="preserve"><value>Rez-de-chaussée</value></data>
+  <data name="Parkings_LocationTitle" xml:space="preserve"><value>Emplacement</value></data>
+  <data name="Parkings_LocationNote" xml:space="preserve"><value>Placez l'épingle à l'entrée du parking. L'adresse n'est pas recherchée sur la carte : placez l'épingle vous-même.</value></data>
+  <data name="Parkings_LocationError" xml:space="preserve"><value>La position de l'épingle n'est pas valide. Replacez-la sur la carte.</value></data>
+  <data name="Parkings_MapLabel" xml:space="preserve"><value>Carte : cliquez pour placer l'épingle, faites-la glisser pour la déplacer</value></data>
+  <data name="Parkings_MapUnavailable" xml:space="preserve"><value>La carte n'a pas pu être chargée. Vous pourrez placer l'épingle plus tard.</value></data>
+  <data name="Parkings_MapHint" xml:space="preserve"><value>Cliquez sur la carte pour placer l'épingle, puis faites-la glisser pour l'ajuster.</value></data>
+  <data name="Parkings_MapPlaced" xml:space="preserve"><value>Épingle placée : {0}, {1}</value></data>
+  <data name="Parkings_MapNoPin" xml:space="preserve"><value>Aucune épingle placée.</value></data>
+  <data name="Parkings_MapAttribution" xml:space="preserve"><value>© contributeurs OpenStreetMap</value></data>
+  <data name="Parkings_HoursTitle" xml:space="preserve"><value>Horaires d'ouverture</value></data>
+  <data name="Parkings_HoursNote" xml:space="preserve"><value>Ouvert 24 h/24, ou pour chaque jour une plage d'ouverture ou fermé. Une plage peut se terminer le lendemain.</value></data>
+  <data name="Parkings_HoursError" xml:space="preserve"><value>Corrigez les horaires : l'heure de fermeture doit être différente de l'heure d'ouverture.</value></data>
+  <data name="Parkings_AlwaysOpen" xml:space="preserve"><value>Ouvert 24 h/24, 7 j/7</value></data>
+  <data name="Parkings_HoursListLabel" xml:space="preserve"><value>Horaires par jour</value></data>
+  <data name="Parkings_DayOpen" xml:space="preserve"><value>Ouvert</value></data>
+  <data name="Parkings_DayClosed" xml:space="preserve"><value>Fermé</value></data>
+  <data name="Parkings_DayOpenAria" xml:space="preserve"><value>{0} : ouvert</value></data>
+  <data name="Parkings_Opens" xml:space="preserve"><value>Ouverture</value></data>
+  <data name="Parkings_Closes" xml:space="preserve"><value>Fermeture</value></data>
+  <data name="Parkings_OpensAria" xml:space="preserve"><value>{0} : heure d'ouverture</value></data>
+  <data name="Parkings_ClosesAria" xml:space="preserve"><value>{0} : heure de fermeture</value></data>
+  <data name="Parkings_DayInvalid" xml:space="preserve"><value>Indiquez deux heures différentes.</value></data>
+  <data name="Parkings_DayCrossesMidnight" xml:space="preserve"><value>Se termine le lendemain à {0}.</value></data>
+  <data name="Day_Monday" xml:space="preserve"><value>Lundi</value></data>
+  <data name="Day_Tuesday" xml:space="preserve"><value>Mardi</value></data>
+  <data name="Day_Wednesday" xml:space="preserve"><value>Mercredi</value></data>
+  <data name="Day_Thursday" xml:space="preserve"><value>Jeudi</value></data>
+  <data name="Day_Friday" xml:space="preserve"><value>Vendredi</value></data>
+  <data name="Day_Saturday" xml:space="preserve"><value>Samedi</value></data>
+  <data name="Day_Sunday" xml:space="preserve"><value>Dimanche</value></data>
+  <data name="Parkings_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Parkings_Saving" xml:space="preserve"><value>Enregistrement…</value></data>
+  <data name="Parkings_Create" xml:space="preserve"><value>Créer le parking</value></data>
+  <data name="Parkings_Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Parkings_Saved" xml:space="preserve"><value>Modifications enregistrées.</value></data>
 </root>

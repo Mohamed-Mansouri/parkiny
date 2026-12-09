@@ -57,7 +57,9 @@ public sealed class UiTextTests
             .Concat(Shortcuts.ResourceKeys)
             .Concat(Enum.GetNames<Role>().Select(r => "Role_" + r)) // user box (MainLayout), profile
             .Concat(Enum.GetNames<VehicleType>().Select(t => "VehicleType_" + t)) // vehicles page
-            .Concat(Enum.GetNames<UserStatus>().Select(s => "Status_" + s)); // users page
+            .Concat(Enum.GetNames<UserStatus>().Select(s => "Status_" + s)) // users page
+            .Concat(new[] { ParkingStatus.Draft, ParkingStatus.Published }.Select(s => "ParkingStatus_" + s)) // Mes parkings, details
+            .Concat(OpeningHours.DayNames.Select(d => "Day_" + d)); // opening hours editor
 
         Assert.All(keys, k => Assert.True(French.ContainsKey(k), $"Missing UI text key '{k}'"));
     }
@@ -75,6 +77,23 @@ public sealed class UiTextTests
             .ToList();
 
         Assert.NotEmpty(used);
+        Assert.All(used, u => Assert.True(French.ContainsKey(u.Key), $"{u.File}: missing UI text key '{u.Key}'"));
+    }
+
+    [Fact]
+    public void Every_key_chosen_by_a_condition_in_a_razor_file_exists()
+    {
+        // L[condition ? "KeyA" : "KeyB"]: both keys must exist.
+        var client = Path.Combine(RepoRoot(), "src", "Parkiny.Client");
+        var used = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(
+                    File.ReadAllText(f), @"L\[[^\[\]""]+\?\s*""([A-Za-z0-9_]+)""\s*:\s*""([A-Za-z0-9_]+)""\]")
+                .SelectMany(m => new[] { m.Groups[1].Value, m.Groups[2].Value })
+                .Select(k => (File: Path.GetFileName(f), Key: k)))
+            .ToList();
+
+        Assert.Contains(used, u => u.Key == "Parkings_NewPageTitle");
         Assert.All(used, u => Assert.True(French.ContainsKey(u.Key), $"{u.File}: missing UI text key '{u.Key}'"));
     }
 

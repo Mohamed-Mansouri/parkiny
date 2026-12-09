@@ -28,6 +28,7 @@ public static class ParkingBuilderModule
         // Until M2 exists no space has a future booking; M2 registers its own implementation after this one.
         services.AddScoped<IFutureBookings, NoFutureBookings>();
         services.AddScoped<ParkingAccess>();
+        services.AddScoped<ParkingService>();
         services.AddSingleton<IModuleEndpoints, ParkingBuilderEndpoints>();
         return services;
     }
@@ -43,6 +44,8 @@ public static class ParkingBuilderModule
     /// <summary>M1 endpoints; the user stories (US1–US8) add theirs to the group.</summary>
     private sealed class ParkingBuilderEndpoints : IModuleEndpoints
     {
-        public void Map(IEndpointRouteBuilder endpoints) => endpoints.MapParkingBuilderGroup();
+        public void Map(IEndpointRouteBuilder endpoints) =>
+            endpoints.MapParkingBuilderGroup()
+                .MapParkingEndpoints(); // US1, US2
     }
 }

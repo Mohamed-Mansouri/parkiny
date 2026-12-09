@@ -18,7 +18,7 @@ public static class Shortcuts
     private static readonly (Role Role, string GroupKey, Shortcut Shortcut)[] ByRole =
     [
         (Role.Driver, "HomeGroup_Driver", new("Shortcut_Vehicles_Title", "Shortcut_Vehicles_Text", "/vehicles")),
-        (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_Parkings_Title", "Shortcut_Parkings_Text", "/owner")),
+        (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_Parkings_Title", "Shortcut_Parkings_Text", "/parkings")),
         (Role.Administrator, "HomeGroup_Admin", new("Shortcut_Users_Title", "Shortcut_Users_Text", "/admin/users")),
     ];
 

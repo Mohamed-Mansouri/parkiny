@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.Extensions.Localization;
 using Parkiny.Client.Auth;
 using Parkiny.Client.Resources;
+using Parkiny.Shared.ParkingBuilder;
 
 namespace Parkiny.Client.Modules.ParkingBuilder;
 
@@ -31,8 +32,35 @@ public sealed class BuilderApi(HttpClient http, IStringLocalizer<UiText> localiz
 {
     public const string BaseUrl = "api/builder";
 
-    /// <summary>The HTTP client, for the calls the stories add.</summary>
-    internal HttpClient Http => http;
+    public const string ParkingsUrl = BaseUrl + "/parkings";
+
+    /// <summary>"Mes parkings": the caller's parkings, newest first (US2).</summary>
+    public async Task<BuilderResult<IReadOnlyList<ParkingSummary>>> ListParkingsAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync(ParkingsUrl, cancellationToken);
+        return await ReadAsync<IReadOnlyList<ParkingSummary>>(response, cancellationToken);
+    }
+
+    /// <summary>Creates a draft parking with its first level (US1).</summary>
+    public async Task<BuilderResult<ParkingDetails>> CreateParkingAsync(CreateParkingRequest request, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync(ParkingsUrl, request, cancellationToken);
+        return await ReadAsync<ParkingDetails>(response, cancellationToken);
+    }
+
+    /// <summary>One parking's details and levels (US1).</summary>
+    public async Task<BuilderResult<ParkingDetails>> GetParkingAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{ParkingsUrl}/{id}", cancellationToken);
+        return await ReadAsync<ParkingDetails>(response, cancellationToken);
+    }
+
+    /// <summary>Changes a parking's details; its status is kept (US1, FR-003).</summary>
+    public async Task<BuilderResult<ParkingDetails>> UpdateParkingAsync(Guid id, SaveParkingRequest request, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PutAsJsonAsync($"{ParkingsUrl}/{id}", request, cancellationToken);
+        return await ReadAsync<ParkingDetails>(response, cancellationToken);
+    }
 
     /// <summary>Turns a reply into a <see cref="BuilderResult{T}"/>: the JSON body on success, else the localized problem.</summary>
     internal async Task<BuilderResult<T>> ReadAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken = default)
