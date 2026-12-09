@@ -42,7 +42,12 @@ The "hourly rate" in this description was removed by clarification Q1: rates bel
   be deleted. A draft that was never published is physically deleted; a parking that was ever
   published is never physically deleted: "delete" archives it (hidden from Mes parkings, from drivers
   and from search, but kept so past bookings and payments in M2/M3 still point to it). Delete and
-  unpublish both use `ConfirmDialog` (design.md).
+  unpublish both use `ConfirmDialog` (design.md). Confirmed afterwards: unpublishing keeps its
+  `ConfirmDialog` because it hides the parking from all drivers, so it deserves a confirmation; restoring
+  an archived parking is out of scope for this feature.
+- Q: When the Owner regenerates a zone's spaces after editing some of them, what happens to those
+  edits? → A: Option A. Regenerating replaces all of the zone's spaces (edits are lost), after a
+  `ConfirmDialog` that says how many spaces will be replaced.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -125,7 +130,8 @@ space's code, type and out-of-service flag; reopen the parking: everything is as
 
 The Owner draws a zone, gives a number of spaces and an angle, and the spaces are generated inside the
 zone with codes. Each generated space stays editable like any other space. The Owner can change the
-number or the angle and regenerate the spaces.
+number or the angle and regenerate the spaces; regenerating replaces all of the zone's spaces, so edits
+made to them are lost, and it asks for confirmation first.
 
 **Why this priority**: It makes drawing a real parking fast; drawing every space by hand is possible
 but slow.
@@ -140,9 +146,13 @@ change one space's type; the change is kept.
    angle.
 2. **Given** generated spaces, **When** the Owner edits one of them, **Then** it behaves like a space
    placed by hand.
-3. **Given** a zone, **When** the Owner changes the number or the angle and chooses "Régénérer les
-   places", **Then** the zone's spaces are generated again with the new settings.
-4. **Given** a zone too small for the requested number of spaces, **When** the Owner asks for them,
+3. **Given** a zone with spaces (some edited by hand), **When** the Owner changes the number or the
+   angle and chooses "Régénérer les places", **Then** a confirmation says how many spaces will be
+   replaced, and only on confirmation are all the zone's spaces replaced by new ones with the new
+   settings (edits are lost).
+4. **Given** that confirmation, **When** the Owner cancels it, **Then** the zone and its spaces are
+   unchanged.
+5. **Given** a zone too small for the requested number of spaces, **When** the Owner asks for them,
    **Then** nothing is generated and the Owner is told why.
 
 ---
@@ -305,7 +315,9 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
   explanation when they don't fit.
 - **FR-013**: Generated spaces MUST be editable like spaces placed by hand.
 - **FR-014**: Owners MUST be able to change a zone's number of spaces or angle and regenerate its
-  spaces.
+  spaces. Regenerating MUST replace all of the zone's spaces with new ones (edits made to them are
+  lost) and MUST first ask for confirmation with the `ConfirmDialog` component (design.md
+  "Confirmations"), saying how many spaces will be replaced.
 
 **Publishing**
 
@@ -328,7 +340,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
   it is kept with its levels and spaces, but hidden from "Mes parkings", from drivers and from search,
   and can no longer be opened or changed.
 - **FR-024**: Unpublishing and deleting MUST each ask for confirmation with the `ConfirmDialog`
-  component (design.md "Confirmations"), naming the parking.
+  component (design.md "Confirmations"), naming the parking. Unpublishing is confirmed this way because
+  it hides the parking from all drivers.
 
 **Prices**
 
@@ -395,5 +408,6 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 - Until M2 exists, no space has future bookings, so every space can be deleted.
 - Not in this feature: AI detection of spaces from a photo (feature 003; mockup 5's "ASSISTANT" panel
   and AI suggestion belong to it). Constitution IV's AI feature for M1 is delivered by 003.
+- Not in this feature (confirmed by Med, 2026-12-09): restoring an archived parking.
 - Not in Med's description, so not in this feature unless clarified: the mockup's "Aperçu conducteur"
-  button, and restoring an archived parking.
+  button.

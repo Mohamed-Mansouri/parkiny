@@ -43,6 +43,9 @@
 - Clarification Q1 (2026-12-09) set the publishing conditions (FR-015) and removed prices from M1: rates
   belong to M3 (FR-021). Mockup 5's "Tarif horaire" field is dropped in design.md.
 - Clarification Q2 (2026-12-09) added unpublishing and deleting (user story 8, FR-022–FR-024): a parking
-  that was ever published is archived, never physically deleted.
+  that was ever published is archived, never physically deleted. Med then confirmed the unpublish
+  `ConfirmDialog` and that restoring an archived parking is out of scope.
+- Clarification Q3 (2026-12-09): regenerating a zone replaces all its spaces after a `ConfirmDialog`
+  (FR-014).
 - Constitution IV requires one AI feature per module; M1's is feature 003 (photo detection), which is
   out of scope here by Med's description.

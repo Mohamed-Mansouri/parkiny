@@ -1,0 +1,68 @@
+{
+  "id": "P-0059",
+  "timestamp": "2026-12-09T14:12:21",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Question 3: A.\nUnpublish confirmation: keep it (it hides the parking from all drivers, so it deserves a confirmation).\nRestoring archived parkings: OK, out of scope.",
+  "sent_prompt": "Med's answers:\n1. Clarification question 3: option A. Regenerating replaces all of the zone's spaces (edits are lost), after a ConfirmDialog that says how many spaces will be replaced.\n2. Unpublish confirmation: keep it as you added it in design.md. Reason (record it): unpublishing hides the parking from all drivers, so it deserves a confirmation.\n3. Restoring an archived parking: confirmed out of scope for this feature.\n\nWrite answer 1 into the spec the way /speckit.clarify does (Clarifications section and affected requirements, e.g. FR-014), and record points 2 and 3 as confirmed decisions where relevant. Then continue /speckit.clarify: output only the NEXT question (with options and recommendation) and stop. Do not answer it yourself. If there are no more questions, say so and give the clarify coverage summary instead.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira.\nReport: what changed, the commit hash if any, and the next clarification question (or that clarify is complete).\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Clarify Q3: When the Owner regenerates a zone's spaces after editing some of them, what happens to those edits? (A: replace all after ConfirmDialog [recommended]; B: keep edits by code; C: replace only unedited; D: no regenerate after edits; Short) - plus checks on the unpublish ConfirmDialog in design.md and 'restoring an archived parking' out of scope",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/checklists/requirements.md",
+      "added": [
+        [
+          46,
+          49
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          45,
+          50
+        ],
+        [
+          133,
+          134
+        ],
+        [
+          149,
+          155
+        ],
+        [
+          318,
+          320
+        ],
+        [
+          343,
+          344
+        ],
+        [
+          411,
+          411
+        ],
+        [
+          413,
+          413
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          44,
+          46
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-09T14:12:56"
+}

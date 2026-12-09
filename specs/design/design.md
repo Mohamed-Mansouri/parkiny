@@ -41,8 +41,9 @@ From Google Fonts:
 ## Confirmations
 
 - **Destructive actions use the `ConfirmDialog` component** (`src/Parkiny.Client/Layout/ConfirmDialog.razor`):
-  suspending a user, deleting a vehicle, deleting a parking, unpublishing a parking (it is taken away
-  from drivers), and any later action that removes data or blocks someone. Always this component, never an ad-hoc message box.
+  suspending a user, deleting a vehicle, deleting a parking, unpublishing a parking (it hides the parking
+  from all drivers, so it deserves a confirmation; confirmed by Med), regenerating a zone's spaces in the
+  Parking Builder (the zone's spaces and their edits are replaced), and any later action that removes data or blocks someone. Always this component, never an ad-hoc message box.
   - Content: a title (a question, e.g. "Supprimer ce véhicule ?"), one sentence naming what is affected
     (e.g. the plate, or the user's name and email), a **red filled** button named after the action
     ("Supprimer", "Suspendre") on the right, and an outlined "Annuler" / "Cancel" on its left.
