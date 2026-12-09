@@ -55,6 +55,14 @@ The "hourly rate" in this description was removed by clarification Q1: rates bel
 - Q: What does the mockup's "Aperçu conducteur" button do? → A: It opens the same read-only view as the
   phone view (user story 7), shown at desktop size, so the Owner sees what drivers will see. No separate
   design.
+- Q: How big are the spaces that auto-fill creates in a zone? → A: Option B: the N spaces share the zone
+  evenly at the chosen angle; there is no metre scale. Guard: auto-fill is refused when the resulting
+  spaces would look wrong, i.e. a width:length ratio outside 1:1.5 to 1:3 (a normal space is about
+  1:2), with a message suggesting fewer or more spaces. The "too small to show and select" refusal is
+  kept as well: the ratio guard only checks shape, so a tiny zone can still give well-shaped spaces too
+  small to click.
+- Confirmed (Med, 2026-12-09): Friday 18:00–02:00 keeps the parking open until 02:00 Saturday, whatever
+  Saturday's hours say; holiday closures and several periods per day are out of this feature.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -164,8 +172,12 @@ change one space's type; the change is kept.
    settings (edits are lost).
 4. **Given** that confirmation, **When** the Owner cancels it, **Then** the zone and its spaces are
    unchanged.
-5. **Given** a zone too small for the requested number of spaces, **When** the Owner asks for them,
-   **Then** nothing is generated and the Owner is told why.
+5. **Given** a zone and a number of spaces whose even split at the chosen angle would give spaces with
+   a width:length ratio outside 1:1.5 to 1:3, **When** the Owner asks for them, **Then** nothing is
+   generated and the message suggests fewer spaces (spaces too narrow) or more spaces (spaces too
+   wide).
+6. **Given** a zone so small that the spaces would be too small to show and select on the canvas,
+   **When** the Owner asks for them, **Then** nothing is generated and the Owner is told why.
 
 ---
 
@@ -285,7 +297,7 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 - An archived parking has past bookings or payments in M2/M3: they still refer to it and keep working,
   because archiving keeps the parking and its spaces.
 - A day's period crosses midnight (e.g. Friday 18:00–02:00): the parking is open until 02:00 on
-  Saturday, even if Saturday itself is "closed" or has its own period.
+  Saturday, whatever Saturday's hours say (confirmed by Med).
 - The map is unavailable: the Owner can still save the other details; the location stays required
   before publishing.
 - The builder is opened at a width between phone and tablet, or the window is resized: the builder
@@ -333,8 +345,10 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 **Auto-fill**
 
 - **FR-012**: When the Owner draws a zone and gives a number of spaces and an angle, the system MUST
-  generate that many spaces inside the zone at that angle, with codes, and MUST refuse with an
-  explanation when they don't fit.
+  generate that many spaces sharing the zone evenly at that angle, with codes (there is no metre
+  scale). It MUST refuse, generating nothing, when (a) the spaces would have a width:length ratio
+  outside 1:1.5 to 1:3, with a message suggesting fewer or more spaces, or (b) the spaces would be too
+  small to show and select on the canvas, with an explanation.
 - **FR-013**: Generated spaces MUST be editable like spaces placed by hand.
 - **FR-014**: Owners MUST be able to change a zone's number of spaces or angle and regenerate its
   spaces. Regenerating MUST replace all of the zone's spaces with new ones (edits made to them are
@@ -424,7 +438,7 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
   "Mes parkings" entry replaces the current owner placeholder page. Administrators get no access to
   parkings in this feature.
 - Opening hours follow clarification Q4 (FR-025); exceptional closures on given dates (e.g. holidays)
-  and several periods per day are not in this feature.
+  and several periods per day are not in this feature (confirmed by Med).
 - Codes of generated spaces follow the mockup: zone letter then a two-digit number (A01, A02…); the
   Owner can change them.
 - Angles offered for auto-fill: 90°, 60°, 45° and 0° (parallel).

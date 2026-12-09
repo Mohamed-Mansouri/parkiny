@@ -1,0 +1,272 @@
+# Research: Parking Builder (M1)
+
+Decisions behind [plan.md](plan.md). Each item lists the decision, why it was chosen, and the
+alternatives considered. Items marked **(Med to confirm)** are defaults the plan uses until Med
+decides. They are listed again in plan.md "Open decisions".
+
+## B1. Module boundaries and storage
+
+- **Decision**:
+  - M1 gets its own `ParkingBuilderDbContext`, mapping schema `builder`, with its own migrations and
+    its own migrations history table.
+  - Code lives in `src/Parkiny.Api/Modules/ParkingBuilder`, `src/Parkiny.Client/Modules/ParkingBuilder`
+    and `src/Parkiny.Shared/ParkingBuilder`.
+  - `Parking.OwnerId` holds the shared core's user id, with **no database foreign key** into `core`.
+    The owner is always the caller (`ICurrentUser.UserId`), so nothing else is needed.
+- **Rationale**:
+  - Constitution I: every table belongs to one module, and a module never writes another module's
+    tables.
+  - A separate context and schema keep M1's migrations independent of the core's.
+- **Alternatives**:
+  - Adding M1 tables to `CoreDbContext`: rejected, because it breaks module ownership.
+  - A cross-schema foreign key: rejected, because it ties the two migration histories and the core
+    would have to know about M1.
+
+## B2. Layout storage as structured rows
+
+- **Decision**: one table per element kind, with coordinates in canvas units: `Levels`, `Zones`,
+  `Spaces`, `Aisles`, `Entrances`.
+  - Shapes are rectangles: `X`, `Y` (centre), `Width`, `Length`, and `Rotation` in degrees.
+  - Entrances/exits are points: `X`, `Y`.
+  - See [data-model.md](data-model.md).
+- **Rationale**:
+  - Med's direction.
+  - M2 can query spaces (code, type, out of service, level) with plain SQL through M1's services.
+  - Uniqueness rules (space code per parking) are enforced by the database.
+- **Alternatives**: one JSON layout per level, rejected by Med because M2 could not query spaces.
+
+## B3. Saving: whole-level layout, saved automatically
+
+- **Decision**:
+  - The builder keeps the open level's layout in memory and sends it whole with
+    `PUT …/levels/{levelId}/layout` about 1 s after the last change.
+  - Elements carry client-generated GUIDs. The server compares the request with the stored rows in
+    one transaction: it inserts, updates and removes rows, and refuses the whole save when a rule
+    breaks (duplicate code, booked space removed, invalid shape).
+  - The status line shows Saving / Saved / Not saved (with a retry).
+  - Parking details, levels, publish, unpublish and delete are separate calls.
+- **Rationale**:
+  - FR-011 (saved as the Owner works) and SC-005 (nothing lost after "saved").
+  - One endpoint covers every drawing action.
+  - "Last saved change wins" (spec edge case) needs no merge logic.
+  - A level of a few hundred elements is a few tens of KB.
+- **Alternatives**:
+  - One endpoint per element and action: about 15 endpoints, and many calls while dragging. Rejected.
+  - Save on an explicit button: contradicts mockup 5 ("enregistré automatiquement"). Rejected.
+
+## B4. Canvas: SVG in Blazor, plus a small JS module
+
+- **Decision**:
+  - The level is drawn as one `<svg>` with a `viewBox` in canvas units, rendered by Razor components:
+    one component per element, re-rendered only when that element changes.
+  - Tool choice, selection, snapping, drag, resize and rotate maths, auto-fill and validation are all
+    C#.
+  - A small JS module (`wwwroot/js/builder-canvas.js`, about 40 lines) is **needed** for two things
+    Blazor can't do:
+    1. **Pointer capture** (`element.setPointerCapture(pointerId)`). Without it, a drag stops as soon as
+       the pointer leaves the shape or the canvas, and touch drags on tablets are cut off by the
+       browser.
+    2. **Screen → canvas coordinates** (`svg.getScreenCTM().inverse()`). Blazor's `OffsetX`/`OffsetY`
+       are relative to whichever child element was hit, and with zoom and the panel's scroll they
+       can't be turned into canvas units reliably. The module converts `clientX/Y` with the SVG's own
+       matrix.
+  - Wheel zoom uses Blazor's `@onwheel:preventDefault`. Keyboard shortcuts (V, P, Z, A, E, Delete)
+    use `@onkeydown` on the focused canvas, so neither needs JS.
+- **Rationale**:
+  - Med's direction ("JS only if pointer handling needs it"). It does, for the two reasons above;
+    everything else stays in C# and is unit-testable.
+  - SVG keeps shapes crisp at any zoom, gives each element its own hit area and CSS styles (e.g. the
+    dashed AI outline later in 003), and is readable by tests.
+- **Alternatives**:
+  - HTML `<canvas>` through JS: everything would be drawn and hit-tested in JS and hard to test. Rejected.
+  - A diagram library (e.g. Blazor.Diagrams): another framework that needs a written justification
+    (constitution stack rule), and it is node/link oriented rather than floor-plan oriented. Rejected.
+
+## B5. Canvas units, size and zoom
+
+- **Decision**:
+  - 1 canvas unit = 1 CSS px at 100 % zoom.
+  - Each level is a fixed board of **2400 × 1400 units**, on the dotted background of mockup 5.
+  - Zoom from 25 % to 200 % in steps (wheel, buttons, footer shows "Zoom n %"). The board scrolls
+    inside the centre panel (FR-019).
+  - Positions snap to a 10-unit grid. There is no metre scale (clarification Q5).
+- **Rationale**: simple, and matches the mockup. At 1536 × 730 the centre panel is about
+  1150 × 560 px, so 2400 × 1400 holds a large single floor at 50 % zoom.
+- **Alternatives**: an infinite board with pan (more interaction code for no requirement), or a
+  metre scale (refused in Q5).
+
+## B6. Auto-fill (FR-012)
+
+- **Decision**: a pure function `AutoFill.Generate(zone, count, angle)` in `Parkiny.Shared`, used by
+  the client and covered by unit tests.
+  - **Zone**: a rotatable rectangle. Spaces form **one row** along the zone's long side
+    (mockup 5: "Zone A · 10 places · 90°"). Let L be the long side and D the short side.
+  - **Angles**: 90°, 60°, 45° and 0° (spec assumption).
+    - At **90°**: each space is `L/N` wide and `D` long.
+    - At **θ = 60° or 45°**: spaces are rectangles tilted by `90° − θ`. Width `w = (L/N)·sin θ`,
+      length `l = (D − w·cos θ) / sin θ`, so the tilted rectangle stays inside the zone's depth.
+    - At **0°** (parallel): spaces are `L/N` long, along the row, and `D` wide.
+  - **Ratio guard** (Q5): refuse when `w : l` is outside `1:1.5 … 1:3`. The result says whether the
+    spaces are too narrow (suggest fewer spaces) or too wide (suggest more), plus the count range that
+    would fit. That range is computed by solving the guard for N.
+  - **Size guard** (Q5, kept): refuse when the short side of a space is under **20 units** (20 px at
+    100 % zoom), the smallest the canvas can show with a code and still select. The ratio guard does
+    not cover this case, because a tiny zone can give well-shaped but unclickable spaces.
+  - **Codes**: see B7.
+- **Rationale**: Q5 (even split, no metre scale, both guards). A pure function gives the same result
+  on the client and in tests.
+- **Alternatives**: several rows per zone (not in the spec or the mockup), or parallelogram spaces
+  (harder to edit and hit-test, and a tilted rectangle reads the same).
+
+## B7. Space codes **(Med to confirm)**
+
+- **Decision**:
+  - A code is 1–10 characters: upper-case letters, digits and `-`. It is upper-cased on save and
+    **unique within the parking** (FR-009), enforced by a unique index on
+    `(ParkingId, Code)` among spaces that aren't removed.
+  - Zone letters are given **per parking**, not per level: A, B… on level -1, then C, D… on level 0;
+    after Z comes AA. Auto-fill codes are `<letter><2 digits>`
+    (A01…A99), skipping any code already used in the parking.
+- **Rationale**: per-level letters would make "A01" exist on two levels, which FR-009 forbids.
+- **Alternatives**:
+  - Prefix the level ("-1A01"): unusual for drivers.
+  - Refuse to generate when a code collides: annoying for the Owner.
+
+## B8. Booked spaces and M2 (FR-017, FR-022)
+
+- **Decision**:
+  - M1 defines the port `IFutureBookings` (`Task<IReadOnlySet<Guid>> BookedSpacesAsync(IEnumerable<Guid>
+    spaceIds)` and `Task<bool> HasAnyAsync(Guid parkingId)`).
+  - Until M2 exists, a default `NoFutureBookings` returns "none". M2 will register its own
+    implementation instead ([contracts/services.md](contracts/services.md)).
+  - M1 calls it:
+    - on a layout save that removes spaces;
+    - on regenerate, since it is a layout save;
+    - on level delete;
+    - on unpublish.
+- **Rationale**: Med's "M2 will tell M1 which ones", and constitution I (M1 never reads M2's tables).
+  Tests replace the port with a fake to check the refusals now.
+- **Alternatives**: M2 writing a flag into M1's tables. Rejected: a module must not write another
+  module's tables.
+
+## B9. Removed spaces of a parking that was ever published **(Med to confirm)**
+
+- **Decision**:
+  - While a parking has **never been published**, removing a space, zone, aisle, entrance or level
+    deletes its row.
+  - Once it **has been published**, removed spaces and levels are **soft-deleted** instead: a
+    `RemovedAt` timestamp is set, and they are hidden everywhere in M1 and from M2's lists.
+  - Removed rows don't count for code uniqueness, so a code can be reused.
+- **Rationale**: the same reason Med gave for archiving parkings (Q2). Past bookings and payments
+  (M2/M3) point to spaces, so a deleted space would break that history. It adds no user-visible
+  behaviour.
+- **Alternatives**: always delete physically. That breaks M2/M3 history as soon as M2 exists.
+
+## B10. Opening hours (FR-025)
+
+- **Decision**:
+  - `Parking.AlwaysOpen` (bool), plus a table `OpeningPeriods` (ParkingId, DayOfWeek 0–6 with Monday
+    = 0, Opens, Closes as `time`). A day without a row is "closed".
+  - Rules:
+    - `Closes ≠ Opens`;
+    - `Closes < Opens` means the period crosses midnight;
+    - at most one row per day.
+  - "Opening hours filled" (publishing condition) means `AlwaysOpen` or at least one period
+    **(Med to confirm)**: a parking closed on every day can't be published.
+  - A shared `OpeningHours.IsOpen(at)` helper, unit-tested, applies "Friday 18:00–02:00 covers
+    Saturday 00:00–02:00 whatever Saturday says". M2 will need it.
+- **Rationale**: Q4 and Med's confirmation.
+- **Alternatives**: a JSON column (not queryable by M2), or 7 fixed columns (awkward for "closed").
+
+## B11. Map: Leaflet with OpenStreetMap **(Med to confirm)**
+
+- **Decision**:
+  - **Leaflet** (JS, about 40 KB) with **OpenStreetMap** tiles, served from `wwwroot/lib/leaflet`
+    (no CDN) and driven by a small interop module `wwwroot/js/map-picker.js`.
+  - The Owner clicks or drags a pin, and the map starts centred on Tunisia.
+  - The page shows the "© OpenStreetMap contributors" attribution, as the tile usage policy requires.
+  - No geocoding: the address is free text and the pin is placed by hand, so no address search
+    service is needed.
+  - Stored as `Latitude` and `Longitude` (decimal(9,6)).
+  - If the map fails to load, the details form still saves and the location stays empty (spec edge
+    case).
+- **Rationale**:
+  - FR-001 asks for a location chosen on a map; MudBlazor has no map component.
+  - Leaflet is free, needs no API key or billing, and M2 (map search) can reuse it.
+  - Constitution stack rule: this is the written justification for a new client library.
+- **Alternatives**:
+  - Google Maps JS API: needs an API key and billing account, and the key would be visible in the
+    browser.
+  - Typing latitude and longitude: not "on a map".
+
+## B12. Screen widths and pages
+
+- **Decision**:
+  - The builder edits from **768 px** wide (tablet) up. Below that, the same SVG components render
+    read-only with the message (FR-018).
+  - "Aperçu conducteur" opens that read-only view at the current size (FR-026).
+  - Width is read with MudBlazor's breakpoint service (`IBrowserViewportService`, built on JS that is
+    already in MudBlazor), and switching keeps the loaded layout (spec edge case).
+  - The builder page uses its own **full-screen layout** without the side menu, as in mockup 5 (back
+    button, top bar, three panels, 100vh).
+  - "Mes parkings" and the details form use the normal app frame.
+- **Rationale**: mockup 5 and design.md "Target screen"; constitution III.
+- **Alternatives**: the builder inside the normal frame. Too narrow at 1536 px once the side menu
+  (272 px) and both panels are shown.
+
+## B13. Validation rules (shared by client and API)
+
+- **Decision**:
+  - **Name**: trimmed, 2–100 characters.
+  - **Address**: trimmed, 5–200 characters.
+  - **Location**: latitude −90…90, longitude −180…180.
+  - **Level name**: trimmed, 1–30 characters, unique within the parking (case-insensitive).
+  - **Space type**: `Standard`, `Pmr`, `Electric`, shown as Standard / PMR / Électrique.
+  - **Aisle direction**: `TwoWay` or `OneWay`. A one-way aisle's arrow points along its length,
+    rotated with the aisle **(Med to confirm)**.
+  - **Entrance/exit kind**: `Entrance`, `Exit` or `EntranceExit`; any kind counts for publishing
+    **(Med to confirm)**.
+  - **Shapes**: width and length > 0, and inside the board.
+  - The rules live in `Parkiny.Shared/ParkingBuilder` (validators like 001's R9) and are checked again
+    on the server.
+- **Rationale**: same pattern as 001 R9: the same messages on both sides, with the server as the
+  authority.
+
+## B14. Publishing check (FR-015)
+
+- **Decision**: a pure `PublishCheck.Missing(parking, layout)` returns the list of missing items as
+  codes:
+  - `name`
+  - `address`
+  - `location`
+  - `opening_hours`
+  - `in_service_space`
+  - `entrance`
+
+  The API returns them in a `409 publish_incomplete` problem (`missing: [...]`). The client shows one
+  localized line per code. Republishing runs the same check.
+- **Rationale**: SC-007 asks for every missing item to be named. The API returns codes, never UI text
+  (constitution III).
+
+## B15. Access
+
+- **Decision**:
+  - Every `/api/builder/*` endpoint requires policy `ParkingOwner` (active user with the role, 001 R5;
+    never `IsInRole`, per CLAUDE.md).
+  - Services load the parking with `OwnerId == caller && Status != Archived`. Anything else is
+    `404 not_found`, so another Owner's or an archived parking looks like it doesn't exist (FR-004,
+    FR-023).
+  - Suspended users are already blocked by the core's suspension middleware.
+- **Rationale**: SC-002; reuses 001 as is.
+
+## B16. Tests
+
+- **Decision**:
+  - **Unit tests**: `AutoFill` (each angle, both guards, suggested range, codes), `OpeningHours`
+    (validation, midnight crossing, `IsOpen`), `PublishCheck`, the layout validator (codes, shapes),
+    and the zone-letter allocator.
+  - **Integration tests**: each endpoint × {owner, other owner, Driver, Administrator, anonymous,
+    suspended}, plus archived parkings and booked spaces through a fake `IFutureBookings`.
+  - `SqlServerFixture.ResetAsync` also clears the `builder` tables.
+  - No bUnit: canvas maths is in C# services that are tested directly.
+- **Rationale**: constitution V.

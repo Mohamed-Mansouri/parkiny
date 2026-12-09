@@ -50,5 +50,8 @@
 - Clarification Q4 (2026-12-09): opening hours, one period per weekday or "closed", or "open 24/7";
   periods may cross midnight; close = open is invalid (FR-025). "Aperçu conducteur" opens the read-only
   view at desktop size (user story 7, FR-026).
+- Clarification Q5 (2026-12-09): auto-fill shares the zone evenly with no metre scale and refuses
+  width:length ratios outside 1:1.5–1:3 as well as spaces too small to select (FR-012). Clarify is
+  closed after 5 questions.
 - Constitution IV requires one AI feature per module; M1's is feature 003 (photo detection), which is
   out of scope here by Med's description.
