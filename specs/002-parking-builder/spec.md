@@ -36,6 +36,13 @@ The "hourly rate" in this description was removed by clarification Q1: rates bel
   are not part of M1: rates are owned by M3 (Paiement & Tarification), per the constitution's data
   ownership, so spaces have no hourly rate and the builder has no rate field. M3 will set base rates
   per parking and space type; a published parking can't be booked until M3 has its rates.
+- Q: Can an Owner delete a parking, or take a published parking offline again? → A: Option B, plus
+  archiving. A published parking with no future bookings can be unpublished (back to draft); until
+  M2 exists "no future bookings" is always true, and M2 will provide the real check. Only drafts can
+  be deleted. A draft that was never published is physically deleted; a parking that was ever
+  published is never physically deleted: "delete" archives it (hidden from Mes parkings, from drivers
+  and from search, but kept so past bookings and payments in M2/M3 still point to it). Delete and
+  unpublish both use `ConfirmDialog` (design.md).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -79,7 +86,8 @@ parkings with the right status and counts.
 **Acceptance Scenarios**:
 
 1. **Given** an Owner with parkings, **When** they open "Mes parkings", **Then** they see each of
-   their parkings with its name, status and space counts, and nothing belonging to another Owner.
+   their parkings with its name, status and space counts, and nothing belonging to another Owner or
+   archived.
 2. **Given** an Owner with no parking, **When** they open "Mes parkings", **Then** they see a message
    saying so and an action to create one.
 3. **Given** a parking of another Owner, **When** an Owner tries to open, change or publish it
@@ -208,6 +216,37 @@ offered and the message is shown.
 
 ---
 
+### User Story 8 - Unpublish or delete a parking (Priority: P3)
+
+The Owner takes a published parking offline (back to draft) when it has no future bookings, and
+deletes drafts. A draft that was never published is removed for good; a parking that was ever
+published is archived instead: it disappears from "Mes parkings", from drivers and from search, but is
+kept so past bookings and payments still refer to it. Both actions ask for confirmation first.
+
+**Why this priority**: Owners need a way to stop offering a parking that closes or to discard a
+mistake, but the main flow (create, draw, publish) comes first.
+
+**Independent Test**: Delete a never-published draft: it is gone. Publish a parking, unpublish it,
+delete it: it no longer appears anywhere for the Owner or drivers, but still exists for M2/M3.
+
+**Acceptance Scenarios**:
+
+1. **Given** a published parking with no future bookings, **When** the Owner unpublishes it and
+   confirms, **Then** it becomes a draft and is no longer offered to M2.
+2. **Given** a published parking with future bookings, **When** the Owner tries to unpublish it,
+   **Then** it is refused and the parking stays published.
+3. **Given** a published parking, **Then** no delete action is offered; it must be unpublished first.
+4. **Given** a draft that was never published, **When** the Owner deletes it and confirms, **Then** it
+   and its levels, zones, spaces, aisles and entrances/exits are removed for good.
+5. **Given** a draft that was published before, **When** the Owner deletes it and confirms, **Then** it
+   is archived: hidden from "Mes parkings", from drivers and from search, and still kept for M2/M3.
+6. **Given** the confirmation for unpublishing or deleting, **When** the Owner cancels it, **Then**
+   nothing changes.
+7. **Given** an archived parking, **When** its Owner tries to open or change it directly, **Then** they
+   are refused as if it did not exist.
+
+---
+
 ### Edge Cases
 
 - Two tabs edit the same parking at once: the last saved change wins and the builder shows the saved
@@ -216,6 +255,9 @@ offered and the message is shown.
   can no longer open or change them (per the shared core rules); published parkings stay published.
 - A level is deleted while it holds spaces with future bookings: refused, like deleting those spaces.
 - Regenerating a zone whose spaces include booked ones: refused.
+- An unpublished parking is published again: the publishing conditions (FR-015) are checked again.
+- An archived parking has past bookings or payments in M2/M3: they still refer to it and keep working,
+  because archiving keeps the parking and its spaces.
 - The map is unavailable: the Owner can still save the other details; the location stays required
   before publishing.
 - The builder is opened at a width between phone and tablet, or the window is resized: the builder
@@ -234,8 +276,9 @@ offered and the message is shown.
   any time, draft or published.
 - **FR-004**: An Owner MUST see and act only on their own parkings; another Owner's parking MUST be
   refused as not found. Access MUST be checked on the server for every action.
-- **FR-005**: The "Mes parkings" page MUST list the Owner's parkings with name, status (draft or
-  published) and space counts (total, PMR, electric), and let the Owner open one or create a new one.
+- **FR-005**: The "Mes parkings" page MUST list the Owner's parkings that are not archived, with name,
+  status (draft or published) and space counts (total, PMR, electric), and let the Owner open one or
+  create a new one.
 
 **Levels**
 
@@ -275,6 +318,18 @@ offered and the message is shown.
   level, or by regenerating its zone. M1 MUST ask M2 which spaces have future bookings; until M2
   exists, no space has any.
 
+**Unpublishing and deleting**
+
+- **FR-022**: Owners MUST be able to unpublish a published parking (it becomes a draft and is no longer
+  offered to M2) only when it has no future bookings. M1 MUST ask M2; until M2 exists, a parking never
+  has future bookings.
+- **FR-023**: Only drafts MUST be deletable. Deleting a draft that was never published MUST remove it
+  and all its contents for good. Deleting a draft that was ever published MUST archive it instead:
+  it is kept with its levels and spaces, but hidden from "Mes parkings", from drivers and from search,
+  and can no longer be opened or changed.
+- **FR-024**: Unpublishing and deleting MUST each ask for confirmation with the `ConfirmDialog`
+  component (design.md "Confirmations"), naming the parking.
+
 **Prices**
 
 - **FR-021**: M1 MUST NOT store or edit prices. M3 will set base rates per parking and space type; a
@@ -292,7 +347,9 @@ offered and the message is shown.
 ### Key Entities
 
 - **Parking**: owned by one Parking Owner; name, address, location (map point), opening hours, status
-  (draft or published).
+  (draft, published or archived), and whether it was ever published. Draft ↔ published (publish,
+  unpublish); draft → archived (delete, if ever published) or removed (delete, if never published).
+  Archived is final in this feature.
 - **Level**: belongs to a parking; name and position in the parking's order.
 - **Zone**: an area drawn on a level; may hold auto-fill settings (number of spaces, angle).
 - **Space**: on a level, optionally in a zone; code (unique in the parking), type (Standard, PMR,
@@ -318,6 +375,9 @@ offered and the message is shown.
   viewable with no horizontal scroll.
 - **SC-007**: 100% of attempts to publish a draft that misses a publishing condition are refused, and
   the refusal names every missing item.
+- **SC-008**: A parking that was ever published is never removed from the records: 100% of deletions
+  of such parkings archive them, and an archived parking never appears in "Mes parkings" or to M2.
+- **SC-009**: 100% of attempts to unpublish a parking with future bookings are refused.
 
 ## Assumptions
 
@@ -336,4 +396,4 @@ offered and the message is shown.
 - Not in this feature: AI detection of spaces from a photo (feature 003; mockup 5's "ASSISTANT" panel
   and AI suggestion belong to it). Constitution IV's AI feature for M1 is delivered by 003.
 - Not in Med's description, so not in this feature unless clarified: the mockup's "Aperçu conducteur"
-  button, and deleting or unpublishing a parking.
+  button, and restoring an archived parking.

@@ -37,11 +37,12 @@
   - opening hours format;
   - auto-fill angles and space codes;
   - tablet width;
-  - "Aperçu conducteur";
-  - deleting or unpublishing a parking.
+  - "Aperçu conducteur".
 - The codes A01…, the "enregistré automatiquement" status line and the 100vh fit come from mockup 5 and
   design.md, the UI reference Med named.
 - Clarification Q1 (2026-12-09) set the publishing conditions (FR-015) and removed prices from M1: rates
   belong to M3 (FR-021). Mockup 5's "Tarif horaire" field is dropped in design.md.
+- Clarification Q2 (2026-12-09) added unpublishing and deleting (user story 8, FR-022–FR-024): a parking
+  that was ever published is archived, never physically deleted.
 - Constitution IV requires one AI feature per module; M1's is feature 003 (photo detection), which is
   out of scope here by Med's description.

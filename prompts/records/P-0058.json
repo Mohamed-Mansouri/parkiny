@@ -1,0 +1,80 @@
+{
+  "id": "P-0058",
+  "timestamp": "2026-12-09T14:09:07",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "B, plus: a parking that was ever published is never physically deleted. \"Delete\" archives it: hidden from Mes parkings, drivers and search, but kept in the database so past bookings and payments (M2/M3) still point to it. Only a draft that was never published is physically deleted. Until M2 exists, \"no future bookings\" is always true; M2 will provide the real check.",
+  "sent_prompt": "Med's answer to clarification question 2: option B, plus:\n- A parking that was ever published is never physically deleted. \"Delete\" archives it: hidden from Mes parkings, from drivers and from search, but kept in the database so past bookings and payments (M2/M3) still point to it.\n- Only a draft that was never published is physically deleted.\n- Unpublish (published -> draft) requires no future bookings. Until M2 exists, \"no future bookings\" is always true; M2 will provide the real check.\n- Delete and unpublish use ConfirmDialog per design.md (delete is destructive; follow design.md for unpublish).\n\nWrite this answer into the spec the way /speckit.clarify does (Clarifications section and the affected stories, requirements, entities/status, success criteria), then continue /speckit.clarify: output only the NEXT question (with options and recommendation) and stop. Do not answer it yourself.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira.\nReport: what changed in the spec, the commit hash if any, and the next clarification question.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Clarify Q2: Can an Owner delete a parking, or take a published parking offline again? (A: delete drafts only; B: delete drafts + unpublish when no future bookings, then delete [recommended]; C: delete any parking without future bookings, no unpublish; D: neither; Short)",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/checklists/requirements.md",
+      "added": [
+        [
+          40,
+          40
+        ],
+        [
+          45,
+          46
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          39,
+          45
+        ],
+        [
+          89,
+          90
+        ],
+        [
+          219,
+          249
+        ],
+        [
+          258,
+          260
+        ],
+        [
+          279,
+          281
+        ],
+        [
+          321,
+          332
+        ],
+        [
+          350,
+          352
+        ],
+        [
+          378,
+          380
+        ],
+        [
+          399,
+          399
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          44,
+          45
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-09T14:10:03"
+}
