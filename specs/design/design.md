@@ -40,10 +40,17 @@ From Google Fonts:
 
 ## Confirmations
 
-- **Destructive actions use a confirmation dialog** (MudBlazor message box: title, one sentence naming
-  what is affected, a confirm button and "Cancel"): suspending a user, deleting a vehicle, deleting a
-  parking, and any later action that removes data or blocks someone. Nothing happens if the dialog is
-  cancelled or closed.
+- **Destructive actions use the `ConfirmDialog` component** (`src/Parkiny.Client/Layout/ConfirmDialog.razor`):
+  suspending a user, deleting a vehicle, deleting a parking, and any later action that removes data or
+  blocks someone. Always this component, never an ad-hoc message box.
+  - Content: a title (a question, e.g. "Supprimer ce véhicule ?"), one sentence naming what is affected
+    (e.g. the plate, or the user's name and email), a **red filled** button named after the action
+    ("Supprimer", "Suspendre") on the right, and an outlined "Annuler" / "Cancel" on its left.
+  - Look: white dialog, 20 px radius, title in the heading font, narrow (extra-small width, full width
+    on phones).
+  - Use: `await ConfirmDialog.ShowAsync(dialogs, title, message, confirmText)` → true only when the red
+    button is chosen; cancel, Escape or a click outside → false and nothing happens. All texts come
+    from the resource files.
 - Non-destructive actions that still need a confirmation (e.g. adding a role to oneself on the profile)
   confirm inline, in the page, without a dialog.
 
@@ -127,7 +134,7 @@ added by those modules, not before.
 backdrop: "Parkiny" and a close button at the top, the same groups and entries as the side menu (no
 bullets, larger rows), and "Se déconnecter" in the error color at the bottom.
 
-### Pages without a mockup (profile, vehicles, denied, suspended, owner placeholder)
+### Pages without a mockup (profile, vehicles, users, denied, suspended, owner placeholder)
 
 Same frame as mockup 3, narrow content column (`page-narrow`): page heading and subtitle, then white
 panels (20 px radius). The profile has two panels: "Informations" (outlined fields: display name, phone
@@ -139,9 +146,18 @@ véhicule" (primary) on the right; with no vehicle, a panel saying so with the s
 white card per vehicle (plate in the heading font, type below, "Modifier" outlined and "Supprimer" in the
 error color on the right; buttons share the width below 480 px). Adding or editing opens a panel above
 the list (plate with a note that spaces and dashes are ignored, type as a select; "Annuler" and
-"Enregistrer"); the card being edited gets a primary border. "Supprimer" opens the confirmation dialog
-("Confirmations"). Success messages: light green box with a green left border; errors: light red box in
-the error color; field errors under the field.
+"Enregistrer"); the card being edited gets a primary border; the plate example is Tunisian
+("123 TU 4567"). "Supprimer" opens `ConfirmDialog` ("Confirmations"). The users page (wide content
+column): search field with "Rechercher", the number of users, then a white table with 16 px radius
+(upper-case muted column titles on a grey row: name, email, roles as light primary pills, status as a
+pill — green dot "Actif" or light red "Suspendu" —, sign-up date in the chosen language, then "Rôles"
+outlined and "Suspendre" in the error color or "Réactiver" in primary). The current admin's row has a
+"vous" pill and no "Suspendre". "Rôles" opens a panel above the table with one checkbox card per role
+(the admin's own Administrator box locked, with a note). "Suspendre" opens `ConfirmDialog`. Paging:
+"Précédent", "Page x sur y", "Suivant" under the table. Below 768 px each row becomes a card with the
+column name above each value and the buttons sharing the width. Success messages: light green box with
+a green left border; errors (including refused actions such as the last administrator): light red box
+in the error color; field errors under the field.
 
 ### 5. Parking Builder (`5-Builder.png`)
 

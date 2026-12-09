@@ -84,7 +84,9 @@ Each section: Decision · Rationale · Alternatives considered.
   is refused with problem type `last_admin`. Self-suspension and self-removal of Administrator are
   refused earlier with `self_action_forbidden`; an Administrator may change their own other roles.
 - **Rationale**: FR-028/FR-029; serializable isolation prevents two Administrators demoting each
-  other at the same moment.
+  other at the same moment. SQL Server then makes one of the two a deadlock victim (error 1205); the
+  service retries it (up to 3 attempts), and the retry sees the other change and is refused
+  (`last_admin`), or the request is already refused by the policy if the caller lost Administrator.
 
 ## R7. Data ownership in SQL Server
 
@@ -109,6 +111,8 @@ Each section: Decision · Rationale · Alternatives considered.
   - Display name: trimmed, 2–100 characters.
   - Phone: optional, international E.164 form `+` then 8–15 digits (spaces allowed on input, removed).
   - Licence plate: upper-cased, spaces and dashes removed, then 2–15 letters/digits; unique per Driver.
+    This accepts the Tunisian format most users have (`123 TU 4567` → `123TU4567`, checked in
+    P-0052: no rule change needed) without restricting plates to it.
   - Vehicle type: `Car`, `Motorcycle`, `Van`.
   - Rules live in `Parkiny.Shared` (shared by client forms and API) and are re-checked on the server.
 - **Rationale**: Same messages on both sides; server stays the authority.

@@ -136,7 +136,7 @@
   <data name="Vehicles_FormAddTitle" xml:space="preserve"><value>Add a vehicle</value></data>
   <data name="Vehicles_FormEditTitle" xml:space="preserve"><value>Edit vehicle</value></data>
   <data name="Vehicles_Plate" xml:space="preserve"><value>Licence plate</value></data>
-  <data name="Vehicles_PlateHelp" xml:space="preserve"><value>Spaces and dashes are ignored, e.g. AB-123-CD</value></data>
+  <data name="Vehicles_PlateHelp" xml:space="preserve"><value>Spaces and dashes are ignored, e.g. 123 TU 4567</value></data>
   <data name="Vehicles_PlateError" xml:space="preserve"><value>The plate must have 2 to 15 letters or digits.</value></data>
   <data name="Vehicles_Type" xml:space="preserve"><value>Vehicle type</value></data>
   <data name="Vehicles_TypeError" xml:space="preserve"><value>Choose a vehicle type.</value></data>
@@ -156,4 +156,42 @@
   <data name="VehicleType_Car" xml:space="preserve"><value>Car</value></data>
   <data name="VehicleType_Motorcycle" xml:space="preserve"><value>Motorcycle</value></data>
   <data name="VehicleType_Van" xml:space="preserve"><value>Van</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Status_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Status_Suspended" xml:space="preserve"><value>Suspended</value></data>
+  <data name="Users_PageTitle" xml:space="preserve"><value>Users – Parkiny</value></data>
+  <data name="Users_Heading" xml:space="preserve"><value>Users</value></data>
+  <data name="Users_Intro" xml:space="preserve"><value>Every Parkiny account: roles, status and sign-up date.</value></data>
+  <data name="Users_Search" xml:space="preserve"><value>Search by name or email</value></data>
+  <data name="Users_SearchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="Users_NoMatch" xml:space="preserve"><value>No user matches this search.</value></data>
+  <data name="Users_Count" xml:space="preserve"><value>{0} user(s)</value></data>
+  <data name="Users_ColName" xml:space="preserve"><value>Name</value></data>
+  <data name="Users_ColEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="Users_ColRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Users_ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Users_ColSignUp" xml:space="preserve"><value>Signed up</value></data>
+  <data name="Users_ColActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Users_You" xml:space="preserve"><value>you</value></data>
+  <data name="Users_EditRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Users_EditRolesAria" xml:space="preserve"><value>Edit the roles of {0}</value></data>
+  <data name="Users_RolesTitle" xml:space="preserve"><value>Roles of {0}</value></data>
+  <data name="Users_RolesLegend" xml:space="preserve"><value>The user's roles</value></data>
+  <data name="Users_OwnAdminLocked" xml:space="preserve"><value>You can't remove your own Administrator role.</value></data>
+  <data name="Users_OneRoleNeeded" xml:space="preserve"><value>A user must keep at least one role.</value></data>
+  <data name="Users_SaveRoles" xml:space="preserve"><value>Save roles</value></data>
+  <data name="Users_Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="Users_RolesSaved" xml:space="preserve"><value>Roles of {0} saved.</value></data>
+  <data name="Users_Suspend" xml:space="preserve"><value>Suspend</value></data>
+  <data name="Users_SuspendAria" xml:space="preserve"><value>Suspend {0}</value></data>
+  <data name="Users_SuspendTitle" xml:space="preserve"><value>Suspend this account?</value></data>
+  <data name="Users_SuspendText" xml:space="preserve"><value>{0} ({1}) will not be able to use Parkiny until the account is reactivated.</value></data>
+  <data name="Users_Suspended" xml:space="preserve"><value>{0}'s account is suspended.</value></data>
+  <data name="Users_Reactivate" xml:space="preserve"><value>Reactivate</value></data>
+  <data name="Users_ReactivateAria" xml:space="preserve"><value>Reactivate {0}</value></data>
+  <data name="Users_Reactivated" xml:space="preserve"><value>{0}'s account is reactivated.</value></data>
+  <data name="Users_Pages" xml:space="preserve"><value>List pages</value></data>
+  <data name="Users_Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Users_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Users_PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
 </root>

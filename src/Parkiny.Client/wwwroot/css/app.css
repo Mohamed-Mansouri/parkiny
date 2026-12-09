@@ -305,6 +305,40 @@ a.card.primary:hover, a.card.primary:focus-visible {
     color: var(--pk-text);
 }
 
+/* Text for screen readers only. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ConfirmDialog (Layout/ConfirmDialog.razor): panel radius, heading font, actions with some room. */
+.mud-dialog.confirm-dialog {
+    border-radius: var(--pk-radius-panel);
+}
+
+    .mud-dialog.confirm-dialog .mud-dialog-title {
+        font-family: var(--pk-font-heading);
+        font-weight: 700;
+        font-size: 1.4rem;
+    }
+
+    .mud-dialog.confirm-dialog .mud-dialog-actions {
+        gap: 0.5rem;
+        padding: 0.5rem 1.5rem 1.25rem;
+    }
+
+.confirm-dialog-message {
+    margin: 0;
+    color: var(--pk-text-secondary);
+}
+
 /* MudBlazor buttons: touch target ≥ 44 px. */
 .mud-button-root.mud-button {
     min-height: var(--pk-touch);

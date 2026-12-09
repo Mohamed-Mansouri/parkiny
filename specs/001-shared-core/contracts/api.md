@@ -156,6 +156,14 @@ reported as `not_found`.
 `UserSummary`: `{ "id", "displayName", "email", "roles": [], "status", "createdAt" }`
 `Page<T>`: `{ "items": [T], "page", "pageSize", "total" }`
 
+- List: `search` matches name or email (contains, any case; empty = everyone), sorted by name; `page`
+  from 1, `pageSize` 25 by default, at most 100.
+- `PUT …/roles` body: the full new role list, role names as strings (an unknown or repeated name is
+  `400 validation` under `"roles"`).
+- Statuses: `self_action_forbidden` → `403`; `last_admin` → `409`; `not_found` → `404`.
+- Suspending a user who is already suspended, or reactivating an active one, returns `200` with the
+  user unchanged and writes no `AccountAction`.
+
 Every successful role change, suspension and reactivation writes an `AccountAction` row (FR-030).
 An Administrator may add or remove their own `Driver` / `ParkingOwner` roles here (FR-028).
 

@@ -224,14 +224,11 @@
     private async Task DeleteAsync(VehicleDto vehicle)
     {
         status = listError = null;
-        var confirmed = await Dialogs.ShowMessageBoxAsync(new MessageBoxOptions
-        {
-            Title = L["Vehicles_DeleteTitle"],
-            Message = string.Format(L["Vehicles_DeleteText"], vehicle.Plate),
-            YesText = L["Vehicles_DeleteConfirm"],
-            CancelText = L["Vehicles_Cancel"],
-        });
-        if (confirmed != true)
+        if (!await ConfirmDialog.ShowAsync(
+                Dialogs,
+                L["Vehicles_DeleteTitle"],
+                string.Format(L["Vehicles_DeleteText"], vehicle.Plate),
+                L["Vehicles_DeleteConfirm"]))
         {
             return;
         }

@@ -243,7 +243,9 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 
 - **FR-020**: Drivers MUST be able to add, edit and remove their vehicles.
 - **FR-021**: Each vehicle MUST have a licence plate (required, 2–15 letters and digits after
-  normalisation) and a type chosen from: Car, Motorcycle, Van.
+  normalisation) and a type chosen from: Car, Motorcycle, Van. Most users are in Tunisia, so the
+  Tunisian format MUST be accepted: "123 TU 4567" (digits, "TU", digits) is stored and shown as
+  `123TU4567`. Plates are not limited to that format (e.g. `AB-123-CD` → `AB123CD` is also accepted).
 - **FR-022**: System MUST normalise licence plates (upper-case, spaces and dashes removed) and
   reject a plate already present in the same Driver's list.
 - **FR-023**: Removing a vehicle MUST ask for confirmation.

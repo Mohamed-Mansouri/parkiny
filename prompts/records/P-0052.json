@@ -1,0 +1,352 @@
+{
+  "id": "P-0052",
+  "timestamp": "2026-12-09T11:20:30",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "1. Voiture / Moto / Utilitaire: OK.\n2. Plates: our users are mostly Tunisian, so accept the Tunisian format: \"123 TU 4567\" → 123TU4567.\n3. Yes, red: make one reusable ConfirmDialog component (title, message, red destructive button, cancel), used for vehicle delete now and for suspending users in US5. Add it to design.md.\nThen go on with US5 (admin users), same rules.",
+  "sent_prompt": "Med's answers on US4 (508560f):\n1. Vehicle types Voiture / Moto / Utilitaire: OK, no change.\n2. Plates: users are mostly Tunisian, so the Tunisian format must be accepted: \"123 TU 4567\" is stored and shown as 123TU4567. Check whether the current rule already accepts and normalizes it that way. Either way, add tests for this example, and state the Tunisian format explicitly in the spec. Change the rule only if needed, and don't restrict plates to the Tunisian format.\n3. Destructive confirmations: build one reusable ConfirmDialog component (title, message, a red destructive button, cancel). Use it for vehicle delete now, and for suspending users in US5. Document it in specs/design/design.md (Confirmations section).\n\nThen implement user story US5 (admin users) from specs/001-shared-core (spec, plan, tasks.md, contracts), all its tickets in this one prompt, in tasks.md order. Same rules as US3/US4:\n- Follow the spec and acceptance criteria; do not invent requirements.\n- Style per specs/design/design.md and its mockups. Suspending a user uses ConfirmDialog.\n- All UI text from FR + EN resource keys; the key tests must keep passing.\n- Add the admin users entry (/admin/users) back to the menu and home shortcuts as noted in T067; the \"every menu entry leads to an existing page\" test must pass.\n- Move each US5 Jira ticket to In Review with a comment.\n\nKeep the full suite green (dotnet test). Follow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: plate result (was it already accepted?), ConfirmDialog, US5 tickets done (key, task), commit hash, test results, spec files changed, any migration Med must apply, and what Med should check in the browser (FR and EN, 1536 x 730 and 360 px) or decide.",
+  "enhanced": true,
+  "parent": "P-0050",
+  "in_reply_to": "US4 decisions: 1) French vehicle type names Voiture / Moto / Utilitaire, 2) plates limited to A-Z and digits (accented letters refused), 3) the dialog's Supprimer button is MudBlazor's default style, not red",
+  "changes": [
+    {
+      "file": "specs/001-shared-core/contracts/api.md",
+      "added": [
+        [
+          159,
+          166
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/contracts/navigation.md",
+      "added": [
+        [
+          31,
+          34
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/001-shared-core/data-model.md",
+      "added": [
+        [
+          47,
+          47
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          59,
+          59
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/research.md",
+      "added": [
+        [
+          87,
+          89
+        ],
+        [
+          114,
+          115
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/spec.md",
+      "added": [
+        [
+          246,
+          248
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          191,
+          191
+        ],
+        [
+          205,
+          206
+        ],
+        [
+          210,
+          214
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          43,
+          53
+        ],
+        [
+          137,
+          137
+        ],
+        [
+          149,
+          160
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/CoreModule.cs",
+      "added": [
+        [
+          34,
+          34
+        ],
+        [
+          67,
+          67
+        ],
+        [
+          72,
+          72
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Users/AdminEndpoints.cs",
+      "added": [
+        [
+          1,
+          53
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Users/AdminRules.cs",
+      "added": [
+        [
+          1,
+          76
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Users/AdminUserService.cs",
+      "added": [
+        [
+          1,
+          205
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/ConfirmDialog.razor",
+      "added": [
+        [
+          1,
+          51
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor",
+      "added": [
+        [
+          1,
+          344
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor.css",
+      "added": [
+        [
+          1,
+          265
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor",
+      "added": [
+        [
+          227,
+          231
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Shortcuts.cs",
+      "added": [
+        [
+          14,
+          14
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          139,
+          139
+        ],
+        [
+          159,
+          196
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          139,
+          139
+        ],
+        [
+          159,
+          196
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          308,
+          341
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Admin.cs",
+      "added": [
+        [
+          1,
+          104
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          26,
+          27
+        ],
+        [
+          35,
+          35
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AdminEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          396
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs",
+      "added": [
+        [
+          81,
+          93
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/AdminRulesTests.cs",
+      "added": [
+        [
+          1,
+          108
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          35,
+          35
+        ],
+        [
+          38,
+          38
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs",
+      "added": [
+        [
+          32,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs",
+      "added": [
+        [
+          109,
+          109
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          58,
+          59
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-09T11:29:23"
+}

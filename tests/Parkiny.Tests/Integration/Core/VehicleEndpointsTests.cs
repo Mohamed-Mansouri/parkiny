@@ -79,6 +79,19 @@ public sealed class VehicleEndpointsTests(SqlServerFixture sql) : IDisposable
     }
 
     [Fact]
+    public async Task Tunisian_plate_is_stored_as_123TU4567_and_typed_again_is_a_duplicate()
+    {
+        var driver = await _api.SeedUserAsync([Role.Driver]);
+        var client = _api.CreateUserClient(driver);
+
+        var created = await CreateAsync(client, "123 TU 4567", "Car");
+        var again = await client.PostAsJsonAsync(Path, new { plate = "123tu4567", type = "Car" });
+
+        Assert.Equal("123TU4567", created.Plate);
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+    }
+
+    [Fact]
     public async Task Two_drivers_may_have_the_same_plate()
     {
         var first = await _api.SeedUserAsync([Role.Driver]);

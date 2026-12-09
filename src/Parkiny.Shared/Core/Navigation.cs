@@ -23,8 +23,8 @@ public static class Navigation
 
     /// <summary>
     /// Every menu entry, in display order within its group. Only pages that exist are listed (no dead
-    /// links, contracts/navigation.md): the task that builds a page adds its entry here (US5
-    /// <c>/admin/users</c>, modules M1–M4 theirs).
+    /// links, contracts/navigation.md): the task that builds a page adds its entry here (modules M1–M4
+    /// theirs).
     /// </summary>
     public static readonly IReadOnlyList<NavItem> Items =
     [
@@ -32,6 +32,7 @@ public static class Navigation
         new("Nav_Profile", "/profile", []),
         new("Nav_Vehicles", "/vehicles", [Role.Driver]),
         new("Nav_Parkings", "/owner", [Role.ParkingOwner]),
+        new("Nav_Users", "/admin/users", [Role.Administrator]),
     ];
 
     /// <summary>Role groups in menu order, with their title keys (contracts/navigation.md "Menu groups").</summary>

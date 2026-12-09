@@ -1,0 +1,344 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = nameof(Role.Administrator))]
+@* T067 (US5, FR-025–FR-029): every user with name, email, roles, status and sign-up date; search on name
+   or email; 25 per page. Role editor (at least one role; one's own Administrator role can't be removed),
+   suspend after ConfirmDialog (design.md "Confirmations"), reactivate. Refusals from the API
+   (self_action_forbidden, last_admin) are shown with their localized message. The table becomes one card
+   per user below 768 px. Dates follow the chosen language. *@
+@inject HttpClient Http
+@inject IDialogService Dialogs
+@inject BffAuthenticationStateProvider Session
+
+<PageTitle>@L["Users_PageTitle"]</PageTitle>
+
+<div class="page users">
+    <h1 class="page-title">@L["Users_Heading"]</h1>
+    <p class="page-intro">@L["Users_Intro"]</p>
+
+    <form class="users-search" role="search" @onsubmit="SearchAsync">
+        <MudTextField T="string" @bind-Value="search" Label="@L["Users_Search"]" Variant="Variant.Outlined"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable="true"
+                      OnClearButtonClick="ClearSearchAsync" autocomplete="off" />
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">@L["Users_SearchButton"]</MudButton>
+    </form>
+
+    @if (status is not null)
+    {
+        <p class="alert-success" role="status">@status</p>
+    }
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert">@error</p>
+    }
+
+    @if (editing is not null)
+    {
+        <section class="panel role-editor" aria-labelledby="role-editor-title">
+            <h2 id="role-editor-title" class="panel-title">@string.Format(L["Users_RolesTitle"], editing.DisplayName)</h2>
+            <fieldset class="role-checks" disabled="@saving">
+                <legend class="visually-hidden">@L["Users_RolesLegend"]</legend>
+                @foreach (var role in Enum.GetValues<Role>())
+                {
+                    var locked = IsSelf(editing) && role == Role.Administrator;
+                    <label class="role-check @(chosen.Contains(role) ? "selected" : null) @(locked ? "locked" : null)">
+                        <input type="checkbox" checked="@chosen.Contains(role)" disabled="@locked"
+                               @onchange="e => Toggle(role, e.Value is true)" />
+                        <span>@L[$"Role_{role}"]</span>
+                    </label>
+                }
+            </fieldset>
+            @if (IsSelf(editing))
+            {
+                <p class="field-help">@L["Users_OwnAdminLocked"]</p>
+            }
+
+            @if (editorError is not null)
+            {
+                <p class="alert-error" role="alert">@editorError</p>
+            }
+
+            <div class="panel-actions">
+                <MudButton Variant="Variant.Outlined" Disabled="saving" OnClick="CloseEditor">@L["Common_Cancel"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="saving" OnClick="SaveRolesAsync">
+                    @(saving ? L["Users_Saving"] : L["Users_SaveRoles"])
+                </MudButton>
+            </div>
+        </section>
+    }
+
+    @if (page is null)
+    {
+        @if (error is null)
+        {
+            <p>@L["Common_Loading"]</p>
+        }
+    }
+    else if (page.Items.Count == 0)
+    {
+        <section class="panel">
+            <p class="users-empty">@L["Users_NoMatch"]</p>
+        </section>
+    }
+    else
+    {
+        <p class="users-count" aria-live="polite">@string.Format(L["Users_Count"], page.Total)</p>
+        <div class="users-table-wrap">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Users_ColName"]</th>
+                        <th scope="col">@L["Users_ColEmail"]</th>
+                        <th scope="col">@L["Users_ColRoles"]</th>
+                        <th scope="col">@L["Users_ColStatus"]</th>
+                        <th scope="col">@L["Users_ColSignUp"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Users_ColActions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in page.Items)
+                    {
+                        <tr class="@(editing?.Id == user.Id ? "editing" : null)">
+                            <td class="user-name" data-label="@L["Users_ColName"]">
+                                @user.DisplayName
+                                @if (IsSelf(user))
+                                {
+                                    <span class="self-pill">@L["Users_You"]</span>
+                                }
+                            </td>
+                            <td class="user-email" data-label="@L["Users_ColEmail"]">@user.Email</td>
+                            <td data-label="@L["Users_ColRoles"]">
+                                <span class="role-pills">
+                                    @foreach (var role in user.Roles)
+                                    {
+                                        <span class="role-pill">@L[$"Role_{role}"]</span>
+                                    }
+                                </span>
+                            </td>
+                            <td data-label="@L["Users_ColStatus"]">
+                                <span class="status-pill @(user.Status == UserStatus.Active ? "active" : "suspended")">
+                                    @L[$"Status_{user.Status}"]
+                                </span>
+                            </td>
+                            <td data-label="@L["Users_ColSignUp"]">@user.CreatedAt.ToLocalTime().ToString("d")</td>
+                            <td class="user-actions">
+                                <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="saving" OnClick="() => OpenEditor(user)"
+                                           aria-label="@string.Format(L["Users_EditRolesAria"], user.DisplayName)">
+                                    @L["Users_EditRoles"]
+                                </MudButton>
+                                @if (user.Status == UserStatus.Active)
+                                {
+                                    @if (!IsSelf(user))
+                                    {
+                                        <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Error" Disabled="saving"
+                                                   OnClick="() => SuspendAsync(user)" aria-label="@string.Format(L["Users_SuspendAria"], user.DisplayName)">
+                                            @L["Users_Suspend"]
+                                        </MudButton>
+                                    }
+                                }
+                                else
+                                {
+                                    <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Disabled="saving"
+                                               OnClick="() => ReactivateAsync(user)" aria-label="@string.Format(L["Users_ReactivateAria"], user.DisplayName)">
+                                        @L["Users_Reactivate"]
+                                    </MudButton>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (page.PageCount > 1)
+        {
+            <nav class="users-pager" aria-label="@L["Users_Pages"]">
+                <MudButton Variant="Variant.Outlined" Disabled="@(page.PageNumber <= 1)" OnClick="() => LoadAsync(page.PageNumber - 1)">
+                    @L["Users_Previous"]
+                </MudButton>
+                <span>@string.Format(L["Users_PageOf"], page.PageNumber, page.PageCount)</span>
+                <MudButton Variant="Variant.Outlined" Disabled="@(page.PageNumber >= page.PageCount)" OnClick="() => LoadAsync(page.PageNumber + 1)">
+                    @L["Users_Next"]
+                </MudButton>
+            </nav>
+        }
+    }
+</div>
+
+@code {
+    public const string UsersUrl = "api/core/admin/users";
+
+    private Page<UserSummary>? page;
+    private string? search;
+    private string? appliedSearch;
+    private string? status;
+    private string? error;
+
+    private UserSummary? editing;
+    private HashSet<Role> chosen = [];
+    private string? editorError;
+    private bool saving;
+
+    protected override Task OnInitializedAsync() => LoadAsync(1);
+
+    private Task SearchAsync()
+    {
+        appliedSearch = search?.Trim();
+        return LoadAsync(1);
+    }
+
+    private Task ClearSearchAsync(MouseEventArgs _)
+    {
+        search = appliedSearch = null;
+        return LoadAsync(1);
+    }
+
+    private async Task LoadAsync(int pageNumber)
+    {
+        error = null;
+        try
+        {
+            var url = $"{UsersUrl}?page={pageNumber}";
+            if (!string.IsNullOrEmpty(appliedSearch))
+            {
+                url += "&search=" + Uri.EscapeDataString(appliedSearch);
+            }
+
+            using var response = await Http.GetAsync(url);
+            if (response.IsSuccessStatusCode)
+            {
+                page = await response.Content.ReadFromJsonAsync<Page<UserSummary>>();
+                return;
+            }
+
+            error = await ApiErrorHandler.GetMessageAsync(response, L);
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private bool IsSelf(UserSummary user) => user.Id == Session.Session.UserId;
+
+    private void OpenEditor(UserSummary user)
+    {
+        editing = user;
+        chosen = [.. user.Roles];
+        editorError = status = error = null;
+    }
+
+    private void CloseEditor() => editing = null;
+
+    private void Toggle(Role role, bool on)
+    {
+        if (on)
+        {
+            chosen.Add(role);
+        }
+        else
+        {
+            chosen.Remove(role);
+        }
+    }
+
+    private async Task SaveRolesAsync()
+    {
+        if (editing is null)
+        {
+            return;
+        }
+
+        var request = new SetRolesRequest([.. chosen.Order().Select(r => r.ToString())]);
+        if (SetRolesValidator.Validate(request).Count > 0)
+        {
+            editorError = L["Users_OneRoleNeeded"]; // the only rule the checkboxes can break
+            return;
+        }
+
+        saving = true;
+        editorError = null;
+        try
+        {
+            using var response = await Http.PutAsJsonAsync($"{UsersUrl}/{editing.Id}/roles", request);
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<UserSummary>() is { } updated)
+            {
+                Replace(updated);
+                status = string.Format(L["Users_RolesSaved"], updated.DisplayName);
+                if (IsSelf(updated))
+                {
+                    await Session.RefreshAsync(); // own Driver / Parking Owner change: menu updates
+                }
+
+                editing = null;
+                return;
+            }
+
+            editorError = await ApiErrorHandler.GetMessageAsync(response, L);
+        }
+        catch (HttpRequestException)
+        {
+            editorError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task SuspendAsync(UserSummary user)
+    {
+        status = error = null;
+        if (!await ConfirmDialog.ShowAsync(
+                Dialogs,
+                L["Users_SuspendTitle"],
+                string.Format(L["Users_SuspendText"], user.DisplayName, user.Email),
+                L["Users_Suspend"]))
+        {
+            return;
+        }
+
+        await ChangeStatusAsync(user, "suspend", "Users_Suspended");
+    }
+
+    private Task ReactivateAsync(UserSummary user)
+    {
+        status = error = null;
+        return ChangeStatusAsync(user, "reactivate", "Users_Reactivated");
+    }
+
+    private async Task ChangeStatusAsync(UserSummary user, string action, string doneKey)
+    {
+        saving = true;
+        try
+        {
+            using var response = await Http.PostAsync($"{UsersUrl}/{user.Id}/{action}", null);
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<UserSummary>() is { } updated)
+            {
+                Replace(updated);
+                status = string.Format(L[doneKey], updated.DisplayName);
+                return;
+            }
+
+            error = await ApiErrorHandler.GetMessageAsync(response, L);
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private void Replace(UserSummary updated)
+    {
+        if (page is null)
+        {
+            return;
+        }
+
+        page = page with { Items = [.. page.Items.Select(u => u.Id == updated.Id ? updated : u)] };
+    }
+}

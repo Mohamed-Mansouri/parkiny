@@ -56,7 +56,7 @@ dotnet test                               # unit + integration tests (database P
 | 6 | US2 | As Driver-only, type `/admin/users` | "Access denied"; `GET /api/core/admin/users` returns `403` |
 | 7 | US3 profile | Change name and phone, reload | New values kept, name shown in layout; invalid phone rejected |
 | 8 | US3 | As Driver-only, "Also become a Parking Owner" | Parking Owner group appears in menu |
-| 9 | US4 vehicles | Add `ab-123 cd` (Car), then `AB123CD` | First saved as `AB123CD`; second refused as duplicate |
+| 9 | US4 vehicles | Add `ab-123 cd` (Car), then `AB123CD`; add `123 TU 4567` | First saved as `AB123CD`; second refused as duplicate; Tunisian plate saved as `123TU4567` |
 | 10 | US5 admin | Sign in with the bootstrap admin email | No role question; Administration › Users visible |
 | 11 | US5 | Suspend the test user while they are signed in elsewhere; in their tab, click another menu entry | Their next click (page change or action) shows "account suspended" |
 | 12 | US5 | Reactivate them; in their tab, change page. Then remove their Driver role and change page again | Access back with the same roles and vehicles; after the role change the menu is rebuilt on the next page change, without reloading |

@@ -32,9 +32,10 @@ public sealed class NavigationTests
     {
         { [Role.Driver], [General, "NavGroup_Driver: Nav_Vehicles /vehicles"] },
         { [Role.ParkingOwner], [General, "NavGroup_Owner: Nav_Parkings /owner"] },
+        { [Role.Administrator], [General, "NavGroup_Admin: Nav_Users /admin/users"] },
         {
             [Role.Administrator, Role.ParkingOwner, Role.Driver],
-            [General, "NavGroup_Driver: Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /owner"]
+            [General, "NavGroup_Driver: Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /owner", "NavGroup_Admin: Nav_Users /admin/users"]
         },
     };
 

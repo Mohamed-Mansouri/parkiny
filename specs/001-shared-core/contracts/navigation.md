@@ -28,10 +28,10 @@ Rules
   an entry closes it. Everything usable at 360 px with no horizontal scroll.
 - The menu and the home shortcuts list only pages that exist (no dead links). The "In menu" column is
   the full menu once every user story is done; each entry is added by the task that builds its page
-  (`/vehicles` added with US4 T060; `/admin/users` comes with US5 T067). A test checks every entry
-  against the client's routes.
-- Destructive actions (suspend a user, delete a vehicle or a parking) ask for confirmation in a dialog
-  (specs/design/design.md "Confirmations").
+  (`/vehicles` added with US4 T060, `/admin/users` with US5 T067; later modules add theirs). A test
+  checks every entry against the client's routes.
+- Destructive actions (suspend a user, delete a vehicle or a parking) ask for confirmation in the
+  `ConfirmDialog` component (specs/design/design.md "Confirmations").
 - Menu groups: common entries first (group General: Home, My profile), then one group per role held, in
   the order Driver, Parking Owner, Administration. An entry appears once even if several roles allow it.
   Titles are resource keys shown in French or English (specs/design/design.md "Language").

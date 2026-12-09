@@ -29,6 +29,32 @@ public sealed class PlateNormalizerTests
         Assert.Equal(PlateNormalizer.Normalize("ab-123 cd"), PlateNormalizer.Normalize("AB123CD"));
     }
 
+    // Tunisian plates (most users, spec FR-021): "123 TU 4567" is stored and shown as 123TU4567.
+    [Theory]
+    [InlineData("123 TU 4567")]
+    [InlineData("123 tu 4567")]
+    [InlineData("123-TU-4567")]
+    [InlineData("  123TU4567 ")]
+    [InlineData("123TU4567")]
+    public void Tunisian_plate_is_accepted_and_stored_as_digits_TU_digits(string input)
+    {
+        var normalized = PlateNormalizer.Normalize(input);
+
+        Assert.Equal("123TU4567", normalized);
+        Assert.True(PlateNormalizer.IsValid(normalized));
+        Assert.Empty(VehicleValidator.Validate(new SaveVehicleRequest(input, "Car")));
+    }
+
+    [Theory]
+    [InlineData("1 TU 1", "1TU1")]
+    [InlineData("250 TU 12", "250TU12")]
+    [InlineData("AB-123-CD", "AB123CD")] // other formats stay accepted: plates are not limited to Tunisia
+    public void Other_tunisian_lengths_and_foreign_plates_are_accepted(string input, string stored)
+    {
+        Assert.Equal(stored, PlateNormalizer.Normalize(input));
+        Assert.True(PlateNormalizer.IsValid(stored));
+    }
+
     [Theory]
     [InlineData("AB")]                 // 2
     [InlineData("AB123CD")]

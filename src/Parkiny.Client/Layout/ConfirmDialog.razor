@@ -1,0 +1,51 @@
+@* Confirmation of a destructive action (specs/design/design.md "Confirmations"): title, one sentence
+   naming what is affected, a red confirm button and "Cancel". Callers pass localized text; open it
+   with ConfirmDialog.ShowAsync, which is true only when the user confirms (cancel, Escape or a click
+   outside → false). *@
+
+<MudDialog Class="confirm-dialog" aria-describedby="confirm-dialog-message">
+    <DialogContent>
+        <p id="confirm-dialog-message" class="confirm-dialog-message">@Message</p>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="Cancel">@(CancelText ?? L["Common_Cancel"])</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="Confirm">@ConfirmText</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>One sentence naming what is affected, e.g. "The vehicle 123TU4567 will be removed from your list."</summary>
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = "";
+
+    /// <summary>Text of the red button, the action itself (e.g. "Supprimer", "Suspendre").</summary>
+    [Parameter, EditorRequired]
+    public string ConfirmText { get; set; } = "";
+
+    /// <summary>Text of the cancel button; "Annuler" / "Cancel" when not set.</summary>
+    [Parameter]
+    public string? CancelText { get; set; }
+
+    private void Confirm() => Dialog.Close(DialogResult.Ok(true));
+
+    private void Cancel() => Dialog.Cancel();
+
+    /// <summary>Shows the dialog; true only when the user chose the red button.</summary>
+    public static async Task<bool> ShowAsync(
+        IDialogService dialogs, string title, string message, string confirmText, string? cancelText = null)
+    {
+        var parameters = new DialogParameters<ConfirmDialog>
+        {
+            { d => d.Message, message },
+            { d => d.ConfirmText, confirmText },
+            { d => d.CancelText, cancelText },
+        };
+        var options = new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true };
+        var dialog = await dialogs.ShowAsync<ConfirmDialog>(title, parameters, options);
+        var result = await dialog.Result;
+        return result is { Canceled: false, Data: true };
+    }
+}
