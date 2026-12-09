@@ -164,7 +164,8 @@ in the error color; field errors under the field.
 
 M1, desktop and tablet only. Fits in 100vh. Top bar: back button, parking name and "Brouillon ·
 enregistré automatiquement", level tabs (Niveau -1, Niveau 0, +), "Aperçu conducteur" (outlined) and
-"Publier le parking" (filled primary). Left panel "DESSINER": tools with keyboard letters (V Sélectionner,
+"Publier le parking" (filled primary). "Aperçu conducteur" opens the parking's read-only view (the same
+one phones get) at desktop size, so the Owner sees what drivers will see; it has no design of its own. Left panel "DESSINER": tools with keyboard letters (V Sélectionner,
 P Place, Z Zone (remplissage auto), A Allée, E Entrée / sortie), then "ASSISTANT" with the AI action
 "Détecter depuis une photo" in the AI colors. Centre: dotted canvas with zones of spaces (codes, PMR and
 EV markers), an aisle with direction and a green "Entrée" marker; an AI suggestion is drawn with the

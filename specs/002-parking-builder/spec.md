@@ -48,14 +48,22 @@ The "hourly rate" in this description was removed by clarification Q1: rates bel
 - Q: When the Owner regenerates a zone's spaces after editing some of them, what happens to those
   edits? → A: Option A. Regenerating replaces all of the zone's spaces (edits are lost), after a
   `ConfirmDialog` that says how many spaces will be replaced.
+- Q: How should an Owner enter a parking's opening hours? → A: Option A: one period per day of the
+  week (open and close time) or "closed", plus an "open 24/7" option. A period may cross midnight
+  (18:00–02:00 on a day means open from 18:00 until 02:00 the next day); a close time equal to the open
+  time is invalid.
+- Q: What does the mockup's "Aperçu conducteur" button do? → A: It opens the same read-only view as the
+  phone view (user story 7), shown at desktop size, so the Owner sees what drivers will see. No separate
+  design.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create a parking (Priority: P1)
 
 A Parking Owner creates a new parking by giving its name, its address, its location (a point chosen on
-a map) and its opening hours. The parking is created as a draft and opens in the builder. The Owner can
-change these details later.
+a map) and its opening hours (for each day of the week, one open–close period or "closed", or "open
+24/7"). The parking is created as a draft and opens in the builder. The Owner can change these details
+later.
 
 **Why this priority**: Nothing else in M1 (and nothing in M2) exists without a parking.
 
@@ -73,6 +81,10 @@ draft, belongs to that Owner and its details can be reopened and changed.
    values are saved and the parking keeps its status (draft or published).
 4. **Given** a signed-in user without the Parking Owner role, **When** they try to create a parking,
    **Then** they are refused.
+5. **Given** the opening hours, **When** the Owner sets a day to 18:00–02:00, **Then** it is accepted
+   and means open from 18:00 until 02:00 the next day.
+6. **Given** the opening hours, **When** the Owner sets a day's close time equal to its open time,
+   **Then** that day is refused as invalid with an explanation.
 
 ---
 
@@ -207,22 +219,26 @@ offered to M2; a draft is not.
 
 ---
 
-### User Story 7 - View a parking on a small screen (Priority: P3)
+### User Story 7 - View a parking read-only (Priority: P3)
 
 On a phone, the Owner can open their parking and see its levels and layout, but not change them. A
-message says that editing needs a tablet or a computer.
+message says that editing needs a tablet or a computer. On desktop, the builder's "Aperçu conducteur"
+button opens the same read-only view at desktop size, so the Owner sees what drivers will see.
 
 **Why this priority**: Owners may check a layout on the go; editing on a phone is not supported
 (constitution III).
 
 **Independent Test**: Open a parking on a 360 px screen: the layout is visible, no editing tool is
-offered and the message is shown.
+offered and the message is shown. On desktop, "Aperçu conducteur" shows the same view.
 
 **Acceptance Scenarios**:
 
 1. **Given** a phone-sized screen, **When** the Owner opens one of their parkings, **Then** they see
    its levels and layout read-only, with a message that editing needs a tablet or a computer.
 2. **Given** a phone-sized screen, **Then** "Mes parkings" and the parking details are still usable.
+3. **Given** the builder on desktop or tablet, **When** the Owner chooses "Aperçu conducteur", **Then**
+   the same read-only view opens at that size, with no editing tool, and the Owner can go back to the
+   builder.
 
 ---
 
@@ -268,6 +284,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 - An unpublished parking is published again: the publishing conditions (FR-015) are checked again.
 - An archived parking has past bookings or payments in M2/M3: they still refer to it and keep working,
   because archiving keeps the parking and its spaces.
+- A day's period crosses midnight (e.g. Friday 18:00–02:00): the parking is open until 02:00 on
+  Saturday, even if Saturday itself is "closed" or has its own period.
 - The map is unavailable: the Owner can still save the other details; the location stays required
   before publishing.
 - The builder is opened at a width between phone and tablet, or the window is resized: the builder
@@ -281,6 +299,10 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 
 - **FR-001**: Parking Owners MUST be able to create a parking with a name, an address, a location
   chosen on a map, and opening hours.
+- **FR-025**: Opening hours MUST be either "open 24/7" or, for each day of the week, one period (open
+  time and close time) or "closed". A period whose close time is earlier than its open time crosses
+  midnight (18:00–02:00 means open from 18:00 until 02:00 the next day). A period whose close time
+  equals its open time MUST be refused as invalid.
 - **FR-002**: A new parking MUST be a draft and MUST start with one level.
 - **FR-003**: Owners MUST be able to change a parking's name, address, location and opening hours at
   any time, draft or published.
@@ -352,6 +374,9 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 
 - **FR-018**: The builder MUST allow editing on desktop and tablet widths only; on smaller screens it
   MUST show the parking read-only with a message that editing needs a tablet or a computer.
+- **FR-026**: The builder's "Aperçu conducteur" button MUST open that same read-only view at the
+  current (desktop or tablet) size, so the Owner sees what drivers will see; it has no design of its
+  own.
 - **FR-019**: The builder MUST fit the screen height without page scrolling; its panels scroll inside
   if needed (design.md "Target screen").
 - **FR-020**: The builder and "Mes parkings" MUST follow design.md and mockup 5, in French and English,
@@ -359,7 +384,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 
 ### Key Entities
 
-- **Parking**: owned by one Parking Owner; name, address, location (map point), opening hours, status
+- **Parking**: owned by one Parking Owner; name, address, location (map point), opening hours ("open
+  24/7", or per day of the week one open–close period or "closed"; a period may cross midnight), status
   (draft, published or archived), and whether it was ever published. Draft ↔ published (publish,
   unpublish); draft → archived (delete, if ever published) or removed (delete, if never published).
   Archived is final in this feature.
@@ -397,7 +423,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 - Users and roles come from the shared core (001): only users with the Parking Owner role use M1; the
   "Mes parkings" entry replaces the current owner placeholder page. Administrators get no access to
   parkings in this feature.
-- Opening hours are set per day of the week (open/close time or closed), with an "open 24/7" option.
+- Opening hours follow clarification Q4 (FR-025); exceptional closures on given dates (e.g. holidays)
+  and several periods per day are not in this feature.
 - Codes of generated spaces follow the mockup: zone letter then a two-digit number (A01, A02…); the
   Owner can change them.
 - Angles offered for auto-fill: 90°, 60°, 45° and 0° (parallel).
@@ -409,5 +436,3 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 - Not in this feature: AI detection of spaces from a photo (feature 003; mockup 5's "ASSISTANT" panel
   and AI suggestion belong to it). Constitution IV's AI feature for M1 is delivered by 003.
 - Not in this feature (confirmed by Med, 2026-12-09): restoring an archived parking.
-- Not in Med's description, so not in this feature unless clarified: the mockup's "Aperçu conducteur"
-  button.

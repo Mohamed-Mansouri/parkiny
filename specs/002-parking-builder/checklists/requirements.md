@@ -34,10 +34,10 @@
 - No [NEEDS CLARIFICATION] markers were written. Med answers the questions himself, one at a time, in
   `/speckit-clarify`. Open points are listed under Assumptions instead, as defaults or as "not in this
   feature unless clarified":
-  - opening hours format;
+  - opening hours format (settled by Q4);
   - auto-fill angles and space codes;
   - tablet width;
-  - "Aperçu conducteur".
+  - "Aperçu conducteur" (settled by Med on 2026-12-09, alongside Q4).
 - The codes A01…, the "enregistré automatiquement" status line and the 100vh fit come from mockup 5 and
   design.md, the UI reference Med named.
 - Clarification Q1 (2026-12-09) set the publishing conditions (FR-015) and removed prices from M1: rates
@@ -47,5 +47,8 @@
   `ConfirmDialog` and that restoring an archived parking is out of scope.
 - Clarification Q3 (2026-12-09): regenerating a zone replaces all its spaces after a `ConfirmDialog`
   (FR-014).
+- Clarification Q4 (2026-12-09): opening hours, one period per weekday or "closed", or "open 24/7";
+  periods may cross midnight; close = open is invalid (FR-025). "Aperçu conducteur" opens the read-only
+  view at desktop size (user story 7, FR-026).
 - Constitution IV requires one AI feature per module; M1's is feature 003 (photo detection), which is
   out of scope here by Med's description.
