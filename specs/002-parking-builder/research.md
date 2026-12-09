@@ -1,8 +1,9 @@
 # Research: Parking Builder (M1)
 
 Decisions behind [plan.md](plan.md). Each item lists the decision, why it was chosen, and the
-alternatives considered. Items marked **(Med to confirm)** are defaults the plan uses until Med
-decides. They are listed again in plan.md "Open decisions".
+alternatives considered. Items marked **(confirmed by Med)** were open decisions D1–D8 of plan.md;
+Med accepted every recommendation on 2026-12-09. He also confirmed the board size, zoom and snap (B5)
+and `/parkings` replacing `/owner` (B12).
 
 ## B1. Module boundaries and storage
 
@@ -48,7 +49,8 @@ decides. They are listed again in plan.md "Open decisions".
 - **Rationale**:
   - FR-011 (saved as the Owner works) and SC-005 (nothing lost after "saved").
   - One endpoint covers every drawing action.
-  - "Last saved change wins" (spec edge case) needs no merge logic.
+  - "Last save wins" when the same level is open in two tabs is accepted behaviour (confirmed by Med,
+    spec edge case), so no merge or locking logic is needed.
   - A level of a few hundred elements is a few tens of KB.
 - **Alternatives**:
   - One endpoint per element and action: about 15 endpoints, and many calls while dragging. Rejected.
@@ -109,7 +111,7 @@ decides. They are listed again in plan.md "Open decisions".
   - **Ratio guard** (Q5): refuse when `w : l` is outside `1:1.5 … 1:3`. The result says whether the
     spaces are too narrow (suggest fewer spaces) or too wide (suggest more), plus the count range that
     would fit. That range is computed by solving the guard for N.
-  - **Size guard** (Q5, kept): refuse when the short side of a space is under **20 units** (20 px at
+  - **Size guard** (Q5, kept; 20 units confirmed by Med as D8): refuse when the short side of a space is under **20 units** (20 px at
     100 % zoom), the smallest the canvas can show with a code and still select. The ratio guard does
     not cover this case, because a tiny zone can give well-shaped but unclickable spaces.
   - **Codes**: see B7.
@@ -118,7 +120,7 @@ decides. They are listed again in plan.md "Open decisions".
 - **Alternatives**: several rows per zone (not in the spec or the mockup), or parallelogram spaces
   (harder to edit and hit-test, and a tilted rectangle reads the same).
 
-## B7. Space codes **(Med to confirm)**
+## B7. Space codes **(confirmed by Med)**
 
 - **Decision**:
   - A code is 1–10 characters: upper-case letters, digits and `-`. It is upper-cased on save and
@@ -127,6 +129,9 @@ decides. They are listed again in plan.md "Open decisions".
   - Zone letters are given **per parking**, not per level: A, B… on level -1, then C, D… on level 0;
     after Z comes AA. Auto-fill codes are `<letter><2 digits>`
     (A01…A99), skipping any code already used in the parking.
+  - The builder gets the codes and letters used on other levels from `ParkingDetails.spaceCodes` and
+    `zoneLetters` (contracts/api.md). The layout save checks both again: a duplicate code is
+    `duplicate_space_code`, and a letter used on another level is a `validation` error.
 - **Rationale**: per-level letters would make "A01" exist on two levels, which FR-009 forbids.
 - **Alternatives**:
   - Prefix the level ("-1A01"): unusual for drivers.
@@ -149,7 +154,7 @@ decides. They are listed again in plan.md "Open decisions".
 - **Alternatives**: M2 writing a flag into M1's tables. Rejected: a module must not write another
   module's tables.
 
-## B9. Removed spaces of a parking that was ever published **(Med to confirm)**
+## B9. Removed spaces of a parking that was ever published **(confirmed by Med)**
 
 - **Decision**:
   - While a parking has **never been published**, removing a space, zone, aisle, entrance or level
@@ -172,13 +177,13 @@ decides. They are listed again in plan.md "Open decisions".
     - `Closes < Opens` means the period crosses midnight;
     - at most one row per day.
   - "Opening hours filled" (publishing condition) means `AlwaysOpen` or at least one period
-    **(Med to confirm)**: a parking closed on every day can't be published.
+    **(confirmed by Med)**: a parking closed on every day can't be published.
   - A shared `OpeningHours.IsOpen(at)` helper, unit-tested, applies "Friday 18:00–02:00 covers
     Saturday 00:00–02:00 whatever Saturday says". M2 will need it.
 - **Rationale**: Q4 and Med's confirmation.
 - **Alternatives**: a JSON column (not queryable by M2), or 7 fixed columns (awkward for "closed").
 
-## B11. Map: Leaflet with OpenStreetMap **(Med to confirm)**
+## B11. Map: Leaflet with OpenStreetMap **(confirmed by Med)**
 
 - **Decision**:
   - **Leaflet** (JS, about 40 KB) with **OpenStreetMap** tiles, served from `wwwroot/lib/leaflet`
@@ -208,7 +213,7 @@ decides. They are listed again in plan.md "Open decisions".
   - Width is read with MudBlazor's breakpoint service (`IBrowserViewportService`, built on JS that is
     already in MudBlazor), and switching keeps the loaded layout (spec edge case).
   - The builder page uses its own **full-screen layout** without the side menu, as in mockup 5 (back
-    button, top bar, three panels, 100vh).
+    button, top bar, three panels, 100vh) **(confirmed by Med)**.
   - "Mes parkings" and the details form use the normal app frame.
 - **Rationale**: mockup 5 and design.md "Target screen"; constitution III.
 - **Alternatives**: the builder inside the normal frame. Too narrow at 1536 px once the side menu
@@ -223,9 +228,9 @@ decides. They are listed again in plan.md "Open decisions".
   - **Level name**: trimmed, 1–30 characters, unique within the parking (case-insensitive).
   - **Space type**: `Standard`, `Pmr`, `Electric`, shown as Standard / PMR / Électrique.
   - **Aisle direction**: `TwoWay` or `OneWay`. A one-way aisle's arrow points along its length,
-    rotated with the aisle **(Med to confirm)**.
+    rotated with the aisle **(confirmed by Med)**.
   - **Entrance/exit kind**: `Entrance`, `Exit` or `EntranceExit`; any kind counts for publishing
-    **(Med to confirm)**.
+    **(confirmed by Med)**.
   - **Shapes**: width and length > 0, and inside the board.
   - The rules live in `Parkiny.Shared/ParkingBuilder` (validators like 001's R9) and are checked again
     on the server.

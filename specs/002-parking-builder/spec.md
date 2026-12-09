@@ -64,6 +64,18 @@ The "hourly rate" in this description was removed by clarification Q1: rates bel
 - Confirmed (Med, 2026-12-09): Friday 18:00–02:00 keeps the parking open until 02:00 Saturday, whatever
   Saturday's hours say; holiday closures and several periods per day are out of this feature.
 
+### Plan decisions confirmed by Med (2026-12-09)
+
+- Plan decisions D1–D8 (plan.md) are all accepted as recommended. Those that change what users see:
+  - publishing needs at least one open day or "open 24/7" (D4);
+  - an entrance/exit marker is an Entrance, an Exit, or both (D5);
+  - an aisle is two-way, or one-way with an arrow (D6);
+  - zone letters are unique in the whole parking, so generated codes never repeat across levels (D2);
+  - the builder is full screen, without the side menu (D7).
+- Map: the Owner places the pin by hand on the map; the address is free text, with no automatic
+  geocoding.
+- Autosave: if the same level is open in two tabs, the last save wins. This is accepted behaviour.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create a parking (Priority: P1)
@@ -287,8 +299,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 
 ### Edge Cases
 
-- Two tabs edit the same parking at once: the last saved change wins and the builder shows the saved
-  state after reload.
+- The same level is open in two tabs: the last save wins (accepted behaviour, confirmed by Med) and
+  the other tab shows the saved state after reload.
 - The Owner loses the Parking Owner role or is suspended: their parkings stay as they are, but they
   can no longer open or change them (per the shared core rules); published parkings stay published.
 - A level is deleted while it holds spaces with future bookings: refused, like deleting those spaces.
@@ -309,8 +321,9 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 
 **Parkings**
 
-- **FR-001**: Parking Owners MUST be able to create a parking with a name, an address, a location
-  chosen on a map, and opening hours.
+- **FR-001**: Parking Owners MUST be able to create a parking with a name, an address (free text), a
+  location placed by hand as a pin on a map (no automatic geocoding of the address), and opening
+  hours.
 - **FR-025**: Opening hours MUST be either "open 24/7" or, for each day of the week, one period (open
   time and close time) or "closed". A period whose close time is earlier than its open time crosses
   midnight (18:00–02:00 means open from 18:00 until 02:00 the next day). A period whose close time
@@ -359,8 +372,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 
 - **FR-015**: A parking MUST stay a draft until its Owner publishes it; only published parkings MUST be
   made available to M2 (drivers). Publishing MUST be refused, listing every missing item, unless the
-  parking has a name, an address, a map location, opening hours, at least one in-service space and at
-  least one entrance/exit on some level.
+  parking has a name, an address, a map location, opening hours with at least one open day or "open
+  24/7", at least one in-service space and at least one entrance/exit (of any kind) on some level.
 - **FR-016**: A published parking MUST remain editable and stay published.
 - **FR-017**: A space with future bookings MUST NOT be deleted, whether directly, with its zone or
   level, or by regenerating its zone. M1 MUST ask M2 which spaces have future bookings; until M2
@@ -407,8 +420,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 - **Zone**: an area drawn on a level; may hold auto-fill settings (number of spaces, angle).
 - **Space**: on a level, optionally in a zone; code (unique in the parking), type (Standard, PMR,
   Électrique), out-of-service flag, position and shape on the canvas. No price (owned by M3).
-- **Aisle**: a lane drawn on a level (the mockup shows a direction, e.g. one-way).
-- **Entrance/exit**: a marker placed on a level.
+- **Aisle**: a lane drawn on a level; two-way, or one-way with an arrow along it.
+- **Entrance/exit**: a marker placed on a level; an Entrance, an Exit, or both.
 
 ## Success Criteria *(mandatory)*
 
@@ -440,7 +453,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 - Opening hours follow clarification Q4 (FR-025); exceptional closures on given dates (e.g. holidays)
   and several periods per day are not in this feature (confirmed by Med).
 - Codes of generated spaces follow the mockup: zone letter then a two-digit number (A01, A02…); the
-  Owner can change them.
+  Owner can change them. Zone letters are unique in the whole parking (A, B on one level, C, D on the
+  next), so generated codes don't repeat across levels (plan D2, confirmed by Med).
 - Angles offered for auto-fill: 90°, 60°, 45° and 0° (parallel).
 - Rates are not part of M1 (clarification Q1): M3 (Paiement & Tarification) owns them and will set base
   rates per parking and space type. Mockup 5's "Tarif horaire" field is dropped (design.md).

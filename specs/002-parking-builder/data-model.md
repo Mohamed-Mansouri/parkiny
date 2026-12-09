@@ -49,7 +49,7 @@ A day without a row is closed. Rows are ignored when `AlwaysOpen` is true (they 
 |---|---|---|
 | Id | guid | Primary key (client-generated) |
 | LevelId | guid | FK → Level |
-| Letter | string(3) | A, B, … AA; unique in the parking (B7) |
+| Letter | string(3) | A, B, … AA; unique in the parking among levels that aren't removed, checked by the layout save (B7) |
 | X, Y, Width, Length, Rotation | double | Rectangle; Width ≥ Length is not required: the long side is used for the row (B6) |
 | SpaceCount | int? | Auto-fill setting, null if never filled |
 | Angle | int? | 90, 60, 45 or 0 (B6) |
@@ -108,8 +108,8 @@ Archived parkings are invisible to their Owner (404) and are never offered to M2
   by type `Pmr` and `Electric`, per parking or per level. Out-of-service spaces are counted (spec
   assumption).
 - **Publishing check** (FR-015, B14): name, address, location, opening hours (`AlwaysOpen` or at least
-  one period), at least one in-service space, and at least one entrance on any level that isn't
-  removed.
+  one period), at least one in-service space, and at least one entrance/exit (any `Entrance.Kind`) on
+  any level that isn't removed.
 
 ## Relationships
 

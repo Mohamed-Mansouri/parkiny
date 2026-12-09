@@ -68,7 +68,7 @@ The canvas and auto-fill maths are covered by unit tests on C# services, without
 
 **Scale/Scope**:
 - About 100 Owners, up to 10 parkings each, up to 10 levels, up to 300 elements per level.
-- 5 pages and 13 endpoints.
+- 4 pages on 5 routes, and 13 endpoints.
 - 2 in-process services shared with M2.
 
 ## Constitution Check
@@ -121,14 +121,17 @@ src/
 │   ├── Modules/ParkingBuilder/
 │   │   ├── Pages/                         # MyParkings, ParkingDetails (new/edit), Builder, ParkingView
 │   │   ├── Layout/BuilderLayout.razor     # full-screen layout (mockup 5)
-│   │   └── Canvas/                        # LevelCanvas.razor (svg), SpaceShape, ZoneShape, AisleShape,
-│   │                                      # EntranceMarker, Tools, EditorState (C#: selection, drag, autosave)
+│   │   ├── Components/                    # MapPicker, OpeningHoursEditor (details form)
+│   │   ├── Canvas/                        # LevelCanvas.razor (svg), SpaceShape, ZoneShape, AisleShape,
+│   │   │                                  # EntranceMarker, ToolPanel, PropertiesPanel, LevelTabs,
+│   │   │                                  # EditorState (C#: selection, drag, autosave)
+│   │   └── BuilderApi.cs                  # typed client for /api/builder
 │   ├── Resources/UiText(.en).resx         # new Builder_* / Parkings_* / Problem_* keys
 │   └── wwwroot/
 │       ├── js/builder-canvas.js           # pointer capture + screen→SVG coordinates (B4)
 │       ├── js/map-picker.js               # Leaflet pin (B11)
 │       └── lib/leaflet/                   # vendored Leaflet 1.9 (js, css, images)
-└── Parkiny.Shared/ParkingBuilder/         # DTOs, validators, AutoFill, OpeningHours, PublishCheck, ZoneLetters
+└── Parkiny.Shared/ParkingBuilder/         # DTOs, validators, Board, AutoFill, OpeningHours, PublishCheck, ZoneLetters
 tests/Parkiny.Tests/
 ├── Unit/ParkingBuilder/
 └── Integration/ParkingBuilder/            # + SqlServerFixture.ResetAsync clears builder tables
@@ -138,17 +141,23 @@ tests/Parkiny.Tests/
 It also adds a `ParkingBuilder` folder in Shared and in tests, and its own DbContext and schema. 001
 code changes only in four small places:
 - `Program.cs` migrates the new context in Development.
-- The `Nav_Parkings` entry and the Owner shortcut point to `/parkings`, and the `/owner` placeholder
-  page is removed.
+- The `Nav_Parkings` entry (`src/Parkiny.Shared/Core/Navigation.cs`) and the Owner shortcut
+  (`Shortcuts.cs`) point to `/parkings`, and the `/owner` placeholder page is removed.
 - `SqlServerFixture.ResetAsync` also clears the `builder` tables.
 - `ProblemMessages` gets the new codes.
 
-## Open decisions for Med
+## Decisions confirmed by Med (2026-12-09)
 
-The plan uses the recommended option in each row until Med answers. None of them blocks
-`/speckit-tasks`.
+Med accepted the recommended option in every row (D1–D8). Also confirmed:
 
-| # | Decision | Options | Recommended (used in the plan) |
+- Board 2400 × 1400 canvas units, zoom 25–200 %, 10-unit snap (B5).
+- `/parkings` replaces `/owner` (B12).
+- Map: the Owner places the pin by hand on the Leaflet map; the address is free text with no
+  automatic geocoding (FR-001, B11).
+- Autosave: if the same level is open in two tabs, the last save wins. This is accepted behaviour,
+  with no merge or locking (spec edge case, B3).
+
+| # | Decision | Options | Chosen (confirmed by Med) |
 |---|---|---|---|
 | D1 | Map library (B11) | A. Leaflet + OpenStreetMap, vendored, no key · B. Google Maps JS (API key + billing, key visible in the browser) · C. No map: type latitude/longitude | **A**: free, no key, reusable by M2 |
 | D2 | Space codes across levels (B7) | A. Zone letters unique per parking (A, B on -1; C, D on 0), so codes like A01 never repeat · B. Prefix the level ("-1A01") · C. Letters per level, so two levels can't both have zone A filled | **A**: short codes, FR-009 holds |

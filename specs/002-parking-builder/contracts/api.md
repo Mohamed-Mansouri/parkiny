@@ -53,8 +53,11 @@ Owner role (research.md B15).
 { "id", "name", "status": "Draft|Published", "spaces": 20, "pmr": 2, "electric": 3 }
 ```
 
-`ParkingDetails`: the `SaveParkingRequest` fields plus `id`, `status`, `everPublished`, and
-`levels: [{ "id", "name", "position", "spaces", "pmr", "electric" }]` in tab order.
+`ParkingDetails`: the `SaveParkingRequest` fields plus `id`, `status`, `everPublished`,
+`levels: [{ "id", "name", "position", "spaces", "pmr", "electric" }]` in tab order, and the codes and
+zone letters already used in the parking, `spaceCodes: ["A01", …]` and `zoneLetters: ["A", …]` (spaces
+and levels that aren't removed). The builder uses them to give new spaces and zones a free code or
+letter across levels (research.md B7, D2).
 
 ## Levels
 
@@ -90,6 +93,8 @@ Deleting the only level of a parking is allowed (the spec sets no minimum).
   parking was ever published (B9). Last save wins (spec edge case).
 - **Refused saves**: the whole save is refused and nothing changes when:
   - a code is duplicated in the parking (across levels);
+  - a zone letter is already used on another level of the parking (`validation`, keyed
+    `zones[2].letter`; B7);
   - a removed space has future bookings (asked of `IFutureBookings`, B8; regenerating a zone is such a
     save);
   - a shape is invalid (`errors` keyed `spaces[3].code`, etc.);
