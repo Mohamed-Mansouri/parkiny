@@ -1,45 +1,42 @@
 # Validation: Shared Core
 
 Results of the [quickstart.md](quickstart.md) scenarios (tasks.md T072) and of the Polish checks
-T068–T071. Date: 2026-12-09, branch `001-shared-core`.
+T068–T071, on branch `001-shared-core`. Automated checks: 2026-12-09 (P-0054). Browser run by Med:
+2026-12-09 (recorded in P-0055).
 
-**Status: partly validated.** Every server rule behind the 13 scenarios is covered by automated
-tests, and they all pass. The scenarios themselves need a browser and a real Google sign-in, which
-were not available in this run. They are listed below as **to do (Med)**, together with the timings
-for SC-001, SC-002, SC-003 and SC-007.
+**Status: validated.** Every server rule behind the 13 scenarios is covered by automated tests, and
+they all pass. Med ran scenarios 1–13 in a browser with real Google accounts, in French and in
+English: all pass.
 
 ## Scenarios 1–13
 
-| # | Story | Automated coverage (passing) | Manual run in a browser |
+| # | Story | Automated coverage (passing) | Browser run (Med, FR and EN) |
 |---|---|---|---|
-| 1 | US1 sign-in | `SignInHandlerTests` (unknown Google account → onboarding, nothing created), `OnboardingTests` (Administrator refused, 1–2 roles), `GoogleSignInEventsTests`, `BffEndpointsTests` (`/bff/login` challenge) | To do (Med): real Google account, `/welcome` shows only Driver / Parking Owner. **Time: to measure (< 1 min, SC-001)** |
-| 2 | US1 | `OnboardingTests` (both roles → `201` + session), `NavigationTests` (Driver + Parking Owner groups) | To do (Med) |
-| 3 | US1 | `SignInHandlerTests` (known account → signed in, no role question), `BffAuthenticationStateProviderTests`, `RouteGuardTests` | To do (Med). **Time: to measure (< 15 s, SC-002)** |
-| 4 | US1 | `RouteGuardTests` (login URL with `returnUrl`), `BffEndpointsTests` (local `returnUrl` kept, non-local refused), `CookieTests` (page → redirect to login) | To do (Med): back on `/vehicles` after Google |
-| 5 | US2 layout | Static CSS review (below, T071) | To do (Med): 360 px, drawer, no horizontal scroll |
-| 6 | US2 | `AuthorizationMatrixTests` (Driver on `GET /api/core/admin/users` → `403`), `RouteGuardTests`, `NavigationTests` | To do (Med): "Access denied" page |
-| 7 | US3 profile | `ProfileEndpointsTests`, `ProfileValidationTests` (name 2–100, phone E.164) | To do (Med): reload keeps values, name in layout |
-| 8 | US3 | `ProfileEndpointsTests` (add the other role), `NavigationTests` | To do (Med) |
-| 9 | US4 vehicles | `VehicleEndpointsTests` (`AB123CD` duplicate, `123TU4567` Latin/Arabic duplicate, `تونس` alone → `400`), `PlateNormalizerTests` | To do (Med). **Time: to measure (< 30 s, SC-003)** |
-| 10 | US5 admin | `SignInHandlerTests` (bootstrap admin email, verified → Administrator), `NavigationTests` (Administration › Users) | To do (Med): needs the bootstrap admin Google account |
-| 11 | US5 | `AdminEndpointsTests` (suspend), `AuthorizationMatrixTests` and `PipelineTests` (suspended → `403 account_suspended` on the next call), `BffAuthenticationStateProviderTests` | To do (Med): two browsers. **Time: to measure (< 30 s, SC-007)** |
-| 12 | US5 | `AdminEndpointsTests` (reactivate keeps roles; role change), `PipelineTests` (roles read from the database on each request, FR-010) | To do (Med): menu rebuilt on the next page change |
-| 13 | US5 | `AdminEndpointsTests` and `AdminRulesTests` (`self_action_forbidden`, `last_admin`) | To do (Med): explanation shown in the page |
+| 1 | US1 sign-in | `SignInHandlerTests` (unknown Google account → onboarding, nothing created), `OnboardingTests` (Administrator refused, 1–2 roles), `GoogleSignInEventsTests`, `BffEndpointsTests` (`/bff/login` challenge) | Pass |
+| 2 | US1 | `OnboardingTests` (both roles → `201` + session), `NavigationTests` (Driver + Parking Owner groups) | Pass |
+| 3 | US1 | `SignInHandlerTests` (known account → signed in, no role question), `BffAuthenticationStateProviderTests`, `RouteGuardTests` | Pass |
+| 4 | US1 | `RouteGuardTests` (login URL with `returnUrl`), `BffEndpointsTests` (local `returnUrl` kept, non-local refused), `CookieTests` (page → redirect to login) | Pass |
+| 5 | US2 layout | Static CSS review (T071, below) | Pass |
+| 6 | US2 | `AuthorizationMatrixTests` (Driver on `GET /api/core/admin/users` → `403`), `RouteGuardTests`, `NavigationTests` | Pass |
+| 7 | US3 profile | `ProfileEndpointsTests`, `ProfileValidationTests` (name 2–100, phone E.164) | Pass |
+| 8 | US3 | `ProfileEndpointsTests` (add the other role), `NavigationTests` | Pass |
+| 9 | US4 vehicles | `VehicleEndpointsTests` (`AB123CD` duplicate, `123TU4567` Latin/Arabic duplicate, `تونس` alone → `400`), `PlateNormalizerTests` | Pass |
+| 10 | US5 admin | `SignInHandlerTests` (bootstrap admin email, verified → Administrator), `NavigationTests` (Administration › Users) | Pass |
+| 11 | US5 | `AdminEndpointsTests` (suspend), `AuthorizationMatrixTests` and `PipelineTests` (suspended → `403 account_suspended` on the next call), `BffAuthenticationStateProviderTests` | Pass |
+| 12 | US5 | `AdminEndpointsTests` (reactivate keeps roles; role change), `PipelineTests` (roles read from the database on each request, FR-010) | Pass |
+| 13 | US5 | `AdminEndpointsTests` and `AdminRulesTests` (`self_action_forbidden`, `last_admin`) | Pass |
 
-### Timings to record (Med)
+### Time-based success criteria (SC-001, SC-002, SC-003, SC-007)
 
-| Scenario | Target | Measured |
-|---|---|---|
-| 1 – new user, landing page → home (SC-001) | < 1 min | – |
-| 3 – returning user, "Sign in" → home (SC-002) | < 15 s | – |
-| 9 – add a vehicle (SC-003) | < 30 s | – |
-| 11 – find a user and suspend them (SC-007) | < 30 s | – |
+Med checked these by hand in the browser, without a stopwatch, while running scenarios 1 (SC-001,
+< 1 min), 3 (SC-002, < 15 s), 9 (SC-003, < 30 s) and 11 (SC-007, < 30 s). No manual timing is
+recorded. The server side is measured automatically: see "API server time" below.
 
 ## API server time (plan.md target < 500 ms)
 
 Measured in-process (`WebApplicationFactory`, Release build, SQL Server Express on the dev machine,
 after one warm-up call): 20 calls each to the endpoints used in scenarios 1, 3, 9 and 11. This is
-server time without the network or Google. Take a browser measurement during the manual run too.
+server time without the network or Google.
 
 | Endpoint | Median | Max |
 |---|---|---|
@@ -85,7 +82,10 @@ No other findings.
 
 ## T071 responsive check
 
-No browser was available, so this is a review of the CSS only, at 360 px and 1536 × 730:
+**Browser check (Med)**: every page passes at 360, 768, 1024, 1440 and 1536 × 730, in French and
+in English.
+
+CSS review done beforehand (P-0054):
 
 - **Layout**: the switch between side menu and drawer at 1024 px is done in CSS only (no
   `matchMedia`, no conditional rendering). Resizing across 1024 px therefore keeps the page and any
@@ -99,7 +99,3 @@ No browser was available, so this is a review of the CSS only, at 360 px and 153
   horizontal scroll.
 - **Other pages**: the vehicles list, profile, welcome and home use wrapping grids or flex with
   `min-width: 0`, and long emails and plates wrap.
-
-**To do (Med)**:
-- Check every page in a browser at 360, 768, 1024, 1440 and 1536 × 730.
-- Resize across 1024 px while a form has unsaved input.

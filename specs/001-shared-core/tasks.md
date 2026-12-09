@@ -222,8 +222,8 @@ integration test for every endpoint, including its authorization rules.
 - [X] T068 [PARK-92] [P] Authorization matrix test in `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs`: every endpoint of contracts/api.md × anonymous, onboarding, each role, suspended (SC-004)
 - [X] T069 [PARK-93] [P] Write `README.md` at repo root: what Parkiny is, project layout, link to `specs/001-shared-core/quickstart.md`
 - [X] T070 [PARK-94] Security pass on `src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs` and `src/Parkiny.Client/`: `SaveTokens = false`, cookie flags, no token or session data in browser storage, `returnUrl` local only, secrets only in user-secrets
-- [ ] T071 [PARK-95] Check every page at 360, 768, 1024 and 1440 px, and resize the window across 1024 px while on a page (menu switches side menu ↔ drawer, current page and unsaved form input kept); fix `src/Parkiny.Client/wwwroot/css/app.css` (SC-006) — *CSS review done and admin table fix made (validation.md); browser check left for Med*
-- [ ] T072 [PARK-96] Run quickstart.md scenarios 1–13 and record results in `specs/001-shared-core/validation.md`, including elapsed time for scenarios 1 (SC-001, < 1 min), 3 (SC-002, < 15 s), 9 (SC-003, < 30 s) and 11 (SC-007, < 30 s), and the server time of the API calls in those scenarios against the < 500 ms target of plan.md — *automated coverage and API server times recorded; browser runs and SC timings left for Med*
+- [X] T071 [PARK-95] Check every page at 360, 768, 1024 and 1440 px, and resize the window across 1024 px while on a page (menu switches side menu ↔ drawer, current page and unsaved form input kept); fix `src/Parkiny.Client/wwwroot/css/app.css` (SC-006)
+- [X] T072 [PARK-96] Run quickstart.md scenarios 1–13 and record results in `specs/001-shared-core/validation.md`; the time-based criteria (SC-001, SC-002, SC-003, SC-007) are checked by hand in scenarios 1, 3, 9 and 11 without a stopwatch, and the server time of the API calls in those scenarios is measured against the < 500 ms target of plan.md
 
 ---
 

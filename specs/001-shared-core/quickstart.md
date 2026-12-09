@@ -62,8 +62,9 @@ dotnet test                               # unit + integration tests (database P
 | 12 | US5 | Reactivate them; in their tab, change page. Then remove their Driver role and change page again | Access back with the same roles and vehicles; after the role change the menu is rebuilt on the next page change, without reloading |
 | 13 | US5 | Try to suspend yourself / remove your own Administrator role | Refused with an explanation |
 
-Time scenarios 1, 3, 9 and 11 and record the results in `validation.md` (task T072, SC-001,
-SC-002, SC-003, SC-007).
+Record the results in `validation.md` (task T072). Scenarios 1, 3, 9 and 11 also check the time-based
+criteria SC-001, SC-002, SC-003 and SC-007 by hand, without a stopwatch (no manual timing); the
+server time of their API calls is measured automatically and recorded in `validation.md`.
 
 ## Automated checks that must pass
 

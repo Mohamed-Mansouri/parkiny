@@ -1,0 +1,74 @@
+{
+  "id": "P-0055",
+  "timestamp": "2026-12-09T13:17:05",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Browser checks done: scenarios 1–13 and all widths (360, 768, 1024, 1440, 1536×730) pass in FR and EN.\nNo manual timings: remove the manual timing table from validation.md and T072. For the time-based success criteria (SC-001, 002, 003, 007), state they were checked by hand without a stopwatch, and point to the automated API timings already in validation.md. Update the spec files that mention timing the scenarios.\nThen tick T071 and T072, and merge 001-shared-core into main with a merge commit (no squash). Report the merge commit.",
+  "sent_prompt": "Med finished the browser checks: quickstart scenarios 1-13 and all widths (360, 768, 1024, 1440, 1536 x 730) pass, in both FR and EN.\n\n1. No manual timings will be done. Remove the manual timing table from specs/001-shared-core/validation.md and from T072 in tasks.md. For the time-based success criteria (SC-001, SC-002, SC-003, SC-007), state that they were checked by hand in the browser without a stopwatch, and point to the automated API timings already in validation.md. Update every spec file that mentions timing the scenarios (e.g. spec.md, quickstart.md) so nothing still asks for a manual timing. Record Med's browser results (scenarios 1-13, all widths, FR and EN) in validation.md.\n2. Tick T071 and T072 in tasks.md, and move PARK-95 and PARK-96 to In Review with a comment if they aren't already (not Done).\n3. Commit this on 001-shared-core (author Mohamed Mansouri, per the repo's CLAUDE.md). Make sure the full suite passes (dotnet test).\n4. Then merge 001-shared-core into main locally with a merge commit (git merge --no-ff, no squash, no rebase), author Mohamed Mansouri. If there are conflicts, stop and report them instead of resolving anything non-trivial. Run the full suite on main after the merge.\n\nDo not push any branch. Do not move tickets to Done.\nReport: what changed in the specs, the commit on 001-shared-core, the merge commit hash on main, test results on main, and anything Med must do (e.g. push, close tickets).\n",
+  "enhanced": true,
+  "parent": "P-0050",
+  "in_reply_to": "P-0054 left for Med: run quickstart scenarios 1-13 in a browser, time scenarios 1, 3, 9 and 11, check all widths, decide on the admin table scroll at medium widths",
+  "changes": [
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          65,
+          67
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/001-shared-core/spec.md",
+      "added": [
+        [
+          313,
+          316
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          225,
+          226
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/001-shared-core/validation.md",
+      "added": [
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          33
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          85,
+          88
+        ]
+      ],
+      "deleted_lines": 34
+    }
+  ],
+  "completed": "2026-12-09T13:19:24"
+}

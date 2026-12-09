@@ -310,6 +310,10 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - **SC-007**: An Administrator can find a user by name or email and suspend them in under 30
   seconds.
 
+The time-based criteria (SC-001, SC-002, SC-003, SC-007) are checked by hand in the browser while
+running quickstart.md scenarios 1, 3, 9 and 11, without a stopwatch; no manual timing is recorded.
+The server time of the API calls behind them is measured automatically (validation.md).
+
 ## Assumptions
 
 - The first Administrator is configured at installation (e.g. by listing their Google email in the
