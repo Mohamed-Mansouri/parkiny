@@ -120,7 +120,7 @@ integration test for every endpoint, including its authorization rules.
 - [X] T037 [PARK-61] [P] [US1] Create landing page `src/Parkiny.Client/Modules/Core/Pages/Landing.razor` (`/`): "Sign in with Google" button, sign-in error message when `?error=signin`, signed-in users sent to `/home`
 - [X] T038 [PARK-62] [P] [US1] Create role choice page `src/Parkiny.Client/Modules/Core/Pages/Welcome.razor` (`/welcome`): Driver / Parking Owner checkboxes, at least one required, no Administrator option, refreshes auth state then goes to `/home`
 - [X] T039 [PARK-63] [P] [US1] Create home page `src/Parkiny.Client/Modules/Core/Pages/Home.razor` (`/home`) with shortcuts for the user's roles
-- [X] T040 [PARK-64] [US1] Add all route guards in `src/Parkiny.Client/Routes.razor` and `src/Parkiny.Client/Auth/RedirectToLogin.razor` (contracts/navigation.md rules): protected route while anonymous → `/bff/login?returnUrl=…`; onboarding session → `/welcome`; suspended session → `/suspended`; route allowed to none of the user's roles → `/denied` (pages added by T045, T046)
+- [X] T040 [PARK-64] [US1] Add all route guards in `src/Parkiny.Client/Routes.razor` and `src/Parkiny.Client/Auth/RedirectToLogin.razor` (contracts/navigation.md rules): protected route while anonymous → `/bff/login?returnUrl=…`; onboarding session → `/welcome`; suspended session → `/suspended`; route allowed to none of the user's roles → `/denied`; active signed-in user on `/welcome` or `/suspended` → `/home` (pages added by T045, T046)
 
 **Checkpoint**: Sign-in, role choice and sign-out work end to end
 

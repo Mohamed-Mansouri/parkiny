@@ -38,7 +38,8 @@ public static class RouteGuard
     /// <summary>
     /// Where to go when a page refused the user. Anonymous → Google sign-in, back to this page
     /// afterwards; onboarding / suspended → their page; signed in → <c>/denied</c>, except a signed-in
-    /// user on <c>/welcome</c> (roles already chosen, e.g. back button) → <c>/home</c>.
+    /// user on <c>/welcome</c> (roles already chosen, e.g. back button) or on <c>/suspended</c> (account
+    /// active, e.g. reactivated, then the page reloaded) → <c>/home</c>.
     /// </summary>
     public static string ForRefusal(ClaimsPrincipal user, string relativePath)
     {
@@ -48,7 +49,7 @@ public static class RouteGuard
         }
 
         return ForSession(user, relativePath)
-            ?? (Is(relativePath, WelcomePath) ? HomePath : DeniedPath);
+            ?? (Is(relativePath, WelcomePath) || Is(relativePath, SuspendedPath) ? HomePath : DeniedPath);
     }
 
     /// <summary><c>/bff/login?returnUrl=/the/page?query</c>.</summary>

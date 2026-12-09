@@ -75,6 +75,17 @@ public sealed class RouteGuardTests
         Assert.Equal(RouteGuard.HomePath, RouteGuard.ForRefusal(Session(SessionState.SignedIn, Role.Driver), "welcome"));
 
     [Theory]
+    [InlineData("suspended")]
+    [InlineData("Suspended/")]
+    [InlineData("suspended?x=1")]
+    public void Active_user_on_suspended_goes_home(string path)
+    {
+        var user = Session(SessionState.SignedIn, Role.Driver);
+        Assert.Null(RouteGuard.ForSession(user, path));
+        Assert.Equal(RouteGuard.HomePath, RouteGuard.ForRefusal(user, path));
+    }
+
+    [Theory]
     [InlineData(SessionState.SignedIn, ClientPolicies.SignedIn)]
     [InlineData(SessionState.Onboarding, ClientPolicies.Onboarding)]
     [InlineData(SessionState.Suspended, ClientPolicies.Suspended)]

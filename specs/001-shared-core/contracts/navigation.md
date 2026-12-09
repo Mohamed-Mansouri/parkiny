@@ -20,6 +20,10 @@ Rules
 - Onboarding session → any route other than `/welcome` redirects to `/welcome`.
 - Suspended → any route shows `/suspended`; any `403 account_suspended` from the API does the same.
 - Route allowed to none of the user's roles → `/denied`.
+- Signed-in (active) user on `/welcome` (roles already chosen) or `/suspended` (account active again,
+  e.g. reactivated then the page reloaded) → `/home`.
+- Only signed-in users get the app frame (side menu / drawer). Landing, welcome and suspended pages
+  have their own simple header (mockups 1 and 2 in `specs/design/`).
 - Width ≥ 1024 px: permanent side menu. Below: top bar with menu button opening a drawer; choosing
   an entry closes it. Everything usable at 360 px with no horizontal scroll.
 - Menu groups: common entries first (Home, Profile), then one group per role held, in the order

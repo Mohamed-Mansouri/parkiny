@@ -1,8 +1,9 @@
 ﻿@inherits LayoutComponentBase
 @* T043 (FR-012, FR-016, research.md R10): the app frame of a signed-in user. From 1024 px a permanent
    side menu; below, a top bar whose menu button opens the same menu as a drawer. The menu shows the
-   user's display name and "Sign out". Other sessions (anonymous, onboarding, suspended) get the page
-   alone: they have no menu (contracts/navigation.md). Switching between side menu and drawer is CSS
+   user's display name and "Sign out". Other sessions (anonymous, onboarding, suspended: landing,
+   welcome, suspended pages) get no app frame or menu, only a simple header with the Parkiny name
+   (mockups 1 and 2 in specs/design; decided in P-0047). Switching between side menu and drawer is CSS
    only, so resizing keeps the page and any unsaved input. *@
 
 <AuthorizeView Policy="@ClientPolicies.SignedIn">
@@ -33,6 +34,9 @@
         </div>
     </Authorized>
     <NotAuthorized>
+        <header class="public-header">
+            <a class="brand" href="@RouteGuard.LandingPath">Parkiny</a>
+        </header>
         <main class="content">
             @Body
         </main>
