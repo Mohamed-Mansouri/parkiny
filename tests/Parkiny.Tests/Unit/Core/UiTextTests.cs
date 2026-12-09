@@ -60,6 +60,22 @@ public sealed class UiTextTests
     }
 
     [Fact]
+    public void Every_literal_key_used_in_a_razor_file_exists()
+    {
+        // L["Key"] with a literal key in any .razor file of the client (keys built at run time, such as
+        // Role_{role}, are covered by the other tests).
+        var client = Path.Combine(RepoRoot(), "src", "Parkiny.Client");
+        var used = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"L\[""([A-Za-z0-9_]+)""\]")
+                .Select(m => (File: Path.GetFileName(f), Key: m.Groups[1].Value)))
+            .ToList();
+
+        Assert.NotEmpty(used);
+        Assert.All(used, u => Assert.True(French.ContainsKey(u.Key), $"{u.File}: missing UI text key '{u.Key}'"));
+    }
+
+    [Fact]
     public void Every_problem_type_has_a_message()
     {
         var codes = typeof(ProblemTypes).GetFields(BindingFlags.Public | BindingFlags.Static)

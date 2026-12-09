@@ -26,6 +26,10 @@ Rules
   have their own simple header (mockups 1 and 2 in `specs/design/`).
 - Width ≥ 1024 px: permanent side menu. Below: top bar with menu button opening a drawer; choosing
   an entry closes it. Everything usable at 360 px with no horizontal scroll.
+- The menu and the home shortcuts list only pages that exist (no dead links). The "In menu" column is
+  the full menu once every user story is done; each entry is added by the task that builds its page
+  (`/vehicles` with US4 T060, `/admin/users` with US5 T067). A test checks every entry against the
+  client's routes.
 - Menu groups: common entries first (group General: Home, My profile), then one group per role held, in
   the order Driver, Parking Owner, Administration. An entry appears once even if several roles allow it.
   Titles are resource keys shown in French or English (specs/design/design.md "Language").

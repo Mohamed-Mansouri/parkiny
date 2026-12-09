@@ -103,4 +103,28 @@
   <data name="Problem_self_action_forbidden" xml:space="preserve"><value>You can't do this to your own account.</value></data>
   <data name="Problem_last_admin" xml:space="preserve"><value>There must always be at least one active administrator.</value></data>
   <data name="Problem_unknown" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="Profile_PageTitle" xml:space="preserve"><value>My profile – Parkiny</value></data>
+  <data name="Profile_Heading" xml:space="preserve"><value>My profile</value></data>
+  <data name="Profile_Intro" xml:space="preserve"><value>Your contact details and roles.</value></data>
+  <data name="Profile_DetailsTitle" xml:space="preserve"><value>Details</value></data>
+  <data name="Profile_DisplayName" xml:space="preserve"><value>Display name</value></data>
+  <data name="Profile_DisplayNameError" xml:space="preserve"><value>The name must be 2 to 100 characters long.</value></data>
+  <data name="Profile_Phone" xml:space="preserve"><value>Phone (optional)</value></data>
+  <data name="Profile_PhoneHelp" xml:space="preserve"><value>International format, e.g. +33 6 12 34 56 78</value></data>
+  <data name="Profile_PhoneError" xml:space="preserve"><value>Enter + then 8 to 15 digits, e.g. +33 6 12 34 56 78.</value></data>
+  <data name="Profile_Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Profile_EmailHelp" xml:space="preserve"><value>Your Google address; it can't be changed here.</value></data>
+  <data name="Profile_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Profile_Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="Profile_Saved" xml:space="preserve"><value>Your changes have been saved.</value></data>
+  <data name="Profile_RolesTitle" xml:space="preserve"><value>My roles</value></data>
+  <data name="Profile_RolesHelp" xml:space="preserve"><value>Roles can't be removed here.</value></data>
+  <data name="Profile_BecomeOwner" xml:space="preserve"><value>Also become a Parking Owner</value></data>
+  <data name="Profile_BecomeOwnerText" xml:space="preserve"><value>You'll be able to offer your car parks. You keep your Driver role.</value></data>
+  <data name="Profile_BecomeDriver" xml:space="preserve"><value>Also become a Driver</value></data>
+  <data name="Profile_BecomeDriverText" xml:space="preserve"><value>You'll be able to book spaces. You keep your Parking Owner role.</value></data>
+  <data name="Profile_Confirm" xml:space="preserve"><value>Add the "{0}" role to your account?</value></data>
+  <data name="Profile_ConfirmYes" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Profile_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Profile_RoleAdded" xml:space="preserve"><value>Role added: {0}. The menu is up to date.</value></data>
 </root>

@@ -53,6 +53,17 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         return localizer[ProblemMessages.KeyFor(problem?.Type, response.StatusCode)];
     }
 
+    /// <summary>
+    /// The field names (camelCase) of a <c>validation</c> problem's <c>errors</c>, so a form can mark its
+    /// fields with its own localized text; empty for any other response.
+    /// </summary>
+    public static async Task<IReadOnlyCollection<string>> GetErrorFieldsAsync(
+        HttpResponseMessage response, CancellationToken cancellationToken = default)
+    {
+        var problem = await ReadProblemAsync(response, cancellationToken);
+        return problem?.Errors?.Keys.ToList() ?? [];
+    }
+
     private static async Task<Problem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         try

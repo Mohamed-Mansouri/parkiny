@@ -42,10 +42,13 @@ From Google Fonts:
 
 - Signed-in users: from 1024 px a permanent side menu on the left; below 1024 px a top bar with a menu
   button that opens the same menu as a drawer (close button, dark backdrop; choosing an entry closes it).
+- Side menu width: **272 px** (fixed, border included), so about 18 % of a 1536 px viewport; mockup 3
+  measures about 248 px at that size. The drawer uses the same width, at most 85 % of the screen.
 - Menu: groups **General** (Home, My profile), then one per role held, in the order **Driver**,
   **Parking Owner**, **Administration** (FR: Général, Conducteur, Propriétaire, Administration). Each
   entry once; the current page has the primary light background. Entries come from
-  `Navigation.BuildMenu` (contracts/navigation.md); only existing pages are listed.
+  `Navigation.BuildMenu` (contracts/navigation.md); only existing pages are listed (no dead links): the
+  task that builds a page adds its menu entry and home shortcut.
 - Bottom of the side menu: language toggle, then the user (avatar with initials, name, roles) and a
   sign-out icon button. Bottom of the drawer: "Sign out" in the error color.
 - Pages without the app frame (landing, welcome, suspended; also "access denied" and "not found" when not
@@ -114,6 +117,16 @@ added by those modules, not before.
 360 px wide. Top bar: menu button, logo, avatar. The drawer covers most of the width over a dark
 backdrop: "Parkiny" and a close button at the top, the same groups and entries as the side menu (no
 bullets, larger rows), and "Se déconnecter" in the error color at the bottom.
+
+### Pages without a mockup (profile, denied, suspended, owner placeholder)
+
+Same frame as mockup 3, narrow content column (`page-narrow`): page heading and subtitle, then white
+panels (20 px radius). The profile has two panels: "Informations" (outlined fields: display name, phone
+with an example of the international format, email read-only with a note; primary "Enregistrer" at the
+bottom right, full width below 480 px) and "Mes rôles" (roles as light primary pills, a note that roles
+can't be removed, then, for a user with only one of Driver / Parking Owner, a grey box offering the other
+role with an outlined button and an inline confirmation). Success messages: light green box with a green
+left border; errors: light red box in the error color; field errors under the field.
 
 ### 5. Parking Builder (`5-Builder.png`)
 

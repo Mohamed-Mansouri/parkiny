@@ -28,6 +28,7 @@ public static class CoreModule
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ICoreUserService, CoreUserService>();
         services.AddScoped<ISignInHandler, SignInHandler>();
+        services.AddScoped<IProfileService, ProfileService>();
         services.AddSingleton<IModuleEndpoints, CoreEndpoints>();
         return services;
     }
@@ -60,9 +61,10 @@ public static class CoreModule
 
     public static IEndpointRouteBuilder MapCoreEndpoints(IEndpointRouteBuilder endpoints)
     {
-        // US1: BFF + onboarding. Later: US3 (profile), US4 (vehicles), US5 (administration).
+        // US1: BFF + onboarding. US3: profile. Later: US4 (vehicles), US5 (administration).
         endpoints.MapBffEndpoints();
         endpoints.MapOnboardingEndpoints();
+        endpoints.MapProfileEndpoints();
         return endpoints;
     }
 }

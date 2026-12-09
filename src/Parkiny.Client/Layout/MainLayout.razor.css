@@ -31,7 +31,7 @@
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 30;
-    width: 18.5rem;
+    width: 272px; /* mockup 3: ~248 px at 1536 px; design.md "Layout" (was 18.5rem = 296 px) */
     max-width: 85vw;
     display: flex;
     flex-direction: column;
@@ -115,7 +115,7 @@
 @media (min-width: 1024px) {
     .shell {
         display: grid;
-        grid-template-columns: 18.5rem minmax(0, 1fr);
+        grid-template-columns: 272px minmax(0, 1fr);
     }
 
     .topbar,

@@ -1,3 +1,8 @@
+extern alias client;
+
+using System.Reflection;
+using Microsoft.AspNetCore.Components;
+using client::Parkiny.Client.Modules.Core;
 using Parkiny.Shared.Core;
 
 namespace Parkiny.Tests.Unit.Core;
@@ -6,11 +11,49 @@ namespace Parkiny.Tests.Unit.Core;
 /// Role-based menu (tasks.md T041, contracts/navigation.md "Menu groups", FR-013): common entries first
 /// (group "General"), then one group per role held in the order Driver, Parking Owner, Administration;
 /// each entry once. Titles are UI resource keys (their FR / EN text is checked by UiTextTests).
-/// Done after T042 so it tests the real <see cref="Navigation.BuildMenu(IEnumerable{Role})"/>.
+/// The grouping rules run on the full menu of contracts/navigation.md; the real menu lists only pages
+/// that exist (no dead links), checked against the client's <c>@page</c> routes.
 /// </summary>
 public sealed class NavigationTests
 {
     private const string General = "NavGroup_General: Nav_Home /home, Nav_Profile /profile";
+
+    /// <summary>Every entry of contracts/navigation.md, once US4 and US5 have added theirs.</summary>
+    private static readonly NavItem[] ContractItems =
+    [
+        new("Nav_Home", "/home", []),
+        new("Nav_Profile", "/profile", []),
+        new("Nav_Vehicles", "/vehicles", [Role.Driver]),
+        new("Nav_Parkings", "/owner", [Role.ParkingOwner]),
+        new("Nav_Users", "/admin/users", [Role.Administrator]),
+    ];
+
+    public static TheoryData<Role[], string[]> RealMenus => new()
+    {
+        { [Role.Driver], [General] },
+        { [Role.ParkingOwner], [General, "NavGroup_Owner: Nav_Parkings /owner"] },
+        { [Role.Administrator, Role.ParkingOwner, Role.Driver], [General, "NavGroup_Owner: Nav_Parkings /owner"] },
+    };
+
+    [Theory]
+    [MemberData(nameof(RealMenus))]
+    public void Real_menu_lists_only_the_pages_built_so_far(Role[] roles, string[] expected)
+    {
+        Assert.Equal(expected, Describe(Navigation.BuildMenu(roles)));
+    }
+
+    [Fact]
+    public void Every_menu_entry_and_home_shortcut_points_to_an_existing_page()
+    {
+        var routes = typeof(Shortcuts).Assembly.GetTypes()
+            .SelectMany(t => t.GetCustomAttributes<RouteAttribute>())
+            .Select(r => r.Template)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var links = Navigation.Items.Select(i => i.Href)
+            .Concat(Shortcuts.For([Role.Driver, Role.ParkingOwner, Role.Administrator]).Select(s => s.Href));
+
+        Assert.All(links, href => Assert.True(routes.Contains(href), $"No page has the route {href}."));
+    }
 
     public static TheoryData<Role[], string[]> RoleSets => new()
     {
@@ -40,7 +83,7 @@ public sealed class NavigationTests
     [MemberData(nameof(RoleSets))]
     public void Menu_has_the_expected_groups_and_entries_in_order(Role[] roles, string[] expected)
     {
-        var menu = Navigation.BuildMenu(roles);
+        var menu = Navigation.BuildMenu(roles, ContractItems);
 
         Assert.Equal(expected, Describe(menu));
     }
@@ -49,7 +92,7 @@ public sealed class NavigationTests
     [MemberData(nameof(RoleSets))]
     public void Each_entry_appears_once(Role[] roles, string[] _)
     {
-        var hrefs = Navigation.BuildMenu(roles).SelectMany(g => g.Items).Select(i => i.Href).ToList();
+        var hrefs = Navigation.BuildMenu(roles, ContractItems).SelectMany(g => g.Items).Select(i => i.Href).ToList();
 
         Assert.Equal(hrefs.Distinct().Count(), hrefs.Count);
     }
@@ -57,12 +100,15 @@ public sealed class NavigationTests
     [Fact]
     public void Repeated_roles_give_the_same_menu()
     {
-        Assert.Equal(Describe(Navigation.BuildMenu([Role.Driver])), Describe(Navigation.BuildMenu([Role.Driver, Role.Driver])));
+        Assert.Equal(
+            Describe(Navigation.BuildMenu([Role.Driver], ContractItems)),
+            Describe(Navigation.BuildMenu([Role.Driver, Role.Driver], ContractItems)));
     }
 
     [Fact]
     public void No_role_gives_only_the_common_entries()
     {
+        Assert.Equal([General], Describe(Navigation.BuildMenu([], ContractItems)));
         Assert.Equal([General], Describe(Navigation.BuildMenu([])));
     }
 

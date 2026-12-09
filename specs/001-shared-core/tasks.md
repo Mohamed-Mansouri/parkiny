@@ -158,14 +158,14 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 3
 
-- [ ] T049 [PARK-73] [P] [US3] Unit tests in `tests/Parkiny.Tests/Unit/Core/ProfileValidationTests.cs` for the rules of data-model.md `User.DisplayName` and `User.Phone`, including space removal in phone input
-- [ ] T050 [PARK-74] [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Core/ProfileEndpointsTests.cs`: `GET`/`PUT /api/core/me` (valid, invalid → 400), `POST /api/core/me/roles` (add Driver/ParkingOwner → 200 + `AccountAction`; Administrator or already held → 400)
+- [X] T049 [PARK-73] [P] [US3] Unit tests in `tests/Parkiny.Tests/Unit/Core/ProfileValidationTests.cs` for the rules of data-model.md `User.DisplayName` and `User.Phone`, including space removal in phone input
+- [X] T050 [PARK-74] [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Core/ProfileEndpointsTests.cs`: `GET`/`PUT /api/core/me` (valid, invalid → 400), `POST /api/core/me/roles` (add Driver/ParkingOwner → 200 + `AccountAction`; Administrator or already held → 400)
 
 ### Implementation for User Story 3
 
-- [ ] T051 [PARK-75] [P] [US3] Create `Profile`, `UpdateProfileRequest`, `AddRoleRequest` and validators in `src/Parkiny.Shared/Core/Profile.cs` (data-model.md `User.DisplayName`, `User.Phone`; `AddRoleRequest` narrowed to `Driver`/`ParkingOwner`)
-- [ ] T052 [PARK-76] [US3] Create profile service and endpoints `GET/PUT /api/core/me`, `POST /api/core/me/roles` in `src/Parkiny.Api/Modules/Core/Users/ProfileEndpoints.cs`: update `User.UpdatedAt`, log `RoleAdded` with the user as actor
-- [ ] T053 [PARK-77] [US3] Create `src/Parkiny.Client/Modules/Core/Pages/Profile.razor` (`/profile`): edit form with field errors, read-only email and roles, "Also become a Parking Owner/Driver" with confirmation, then refresh auth state so the menu updates
+- [X] T051 [PARK-75] [P] [US3] Create `Profile`, `UpdateProfileRequest`, `AddRoleRequest` and validators in `src/Parkiny.Shared/Core/Profile.cs` (data-model.md `User.DisplayName`, `User.Phone`; `AddRoleRequest` narrowed to `Driver`/`ParkingOwner`)
+- [X] T052 [PARK-76] [US3] Create profile service and endpoints `GET/PUT /api/core/me`, `POST /api/core/me/roles` in `src/Parkiny.Api/Modules/Core/Users/ProfileEndpoints.cs`: update `User.UpdatedAt`, log `RoleAdded` with the user as actor
+- [X] T053 [PARK-77] [US3] Create `src/Parkiny.Client/Modules/Core/Pages/Profile.razor` (`/profile`): edit form with field errors, read-only email and roles, "Also become a Parking Owner/Driver" with confirmation, then refresh auth state so the menu updates
 
 **Checkpoint**: Profile works for every role
 
@@ -188,7 +188,7 @@ integration test for every endpoint, including its authorization rules.
 - [ ] T057 [PARK-81] [P] [US4] Create `Vehicle` entity in `src/Parkiny.Api/Modules/Core/Data/Vehicle.cs` with data-model.md `Vehicle.Id`, `Vehicle.UserId`, `Vehicle.Plate`, `Vehicle.Type`, `Vehicle.CreatedAt`
 - [ ] T058 [PARK-82] [US4] Map `Vehicle` in `src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs` (length of `Vehicle.Plate`, enum as string, unique index (`Vehicle.UserId`, `Vehicle.Plate`)) and add migration `AddVehicles` in `src/Parkiny.Api/Modules/Core/Data/Migrations/`
 - [ ] T059 [PARK-83] [US4] Create `IVehicleService` + implementation and endpoints `GET/POST/PUT/DELETE /api/core/me/vehicles` in `src/Parkiny.Api/Modules/Core/Vehicles/VehicleService.cs` and `src/Parkiny.Api/Modules/Core/Vehicles/VehicleEndpoints.cs` (policy `Driver`; unique-index violation → `duplicate_plate`; `GetForDriverAsync` for other modules)
-- [ ] T060 [PARK-84] [US4] Create `src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor` (`/vehicles`, Driver): list with empty state, add/edit form, remove with confirmation
+- [ ] T060 [PARK-84] [US4] Create `src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor` (`/vehicles`, Driver): list with empty state, add/edit form, remove with confirmation; add the menu entry (`Navigation.Items`, Driver › My vehicles) and the Driver home shortcut (`Shortcuts`), which are left out until the page exists (contracts/navigation.md)
 
 **Checkpoint**: Drivers can manage vehicles; M2 can use `IVehicleService`
 
@@ -211,7 +211,7 @@ integration test for every endpoint, including its authorization rules.
 - [ ] T064 [PARK-88] [P] [US5] Create pure rule checks in `src/Parkiny.Api/Modules/Core/Users/AdminRules.cs` (R6)
 - [ ] T065 [PARK-89] [US5] Create `AdminUserService` in `src/Parkiny.Api/Modules/Core/Users/AdminUserService.cs`: search on `User.DisplayName`/`User.Email`, 25 per page; role and `User.Status` changes in a serializable transaction counting active Administrators (R6, data-model.md state transitions); writes `AccountAction.Action` and `AccountAction.Detail`
 - [ ] T066 [PARK-90] [US5] Create endpoints `GET /api/core/admin/users`, `PUT …/{id}/roles`, `POST …/{id}/suspend`, `POST …/{id}/reactivate` in `src/Parkiny.Api/Modules/Core/Users/AdminEndpoints.cs` (policy `Administrator`)
-- [ ] T067 [PARK-91] [US5] Create `src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor` (`/admin/users`): search, paging, role editor, suspend with confirmation, reactivate, error messages for refused actions
+- [ ] T067 [PARK-91] [US5] Create `src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor` (`/admin/users`): search, paging, role editor, suspend with confirmation, reactivate, error messages for refused actions; add the menu entry (`Navigation.Items`, Administration › Users) and the Administration home shortcut (`Shortcuts`), which are left out until the page exists (contracts/navigation.md)
 
 **Checkpoint**: All five stories work independently
 

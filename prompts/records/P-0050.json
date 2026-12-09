@@ -1,0 +1,286 @@
+{
+  "id": "P-0050",
+  "timestamp": "2026-12-09T09:47:00",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Bug: the menu links to /profile, which doesn't exist yet (Page introuvable), against the rule \"menu shows only existing pages\". It will exist with US3, so: do US3 (profile) now, all its tickets in one prompt, styled per design.md, FR/EN keys for all text. Also check the side menu width against mockup 3 (~260–280 px at 1536 wide); it looks wider here.",
+  "sent_prompt": "Bug: the menu links to /profile, which doesn't exist yet (shows \"Page introuvable\"). That breaks the rule \"menu shows only existing pages\". /profile belongs to US3, so fix it by building US3 now.\n\n1. Implement user story US3 (profile) from specs/001-shared-core (spec, plan, tasks.md, contracts): all its tickets in this one prompt, in tasks.md order. Follow the spec and acceptance criteria; do not invent requirements. Style every page per specs/design/design.md and its mockups. All UI text comes from FR + EN resource keys (no hard-coded strings); the key-parity test must keep passing. Move each US3 Jira ticket to In Review with a comment, as with US2.\n2. Check the side menu width against mockup 3: at 1536 px wide it should be about 260-280 px. Med sees it wider. Measure what it is now, fix it to match the mockup, and record the width in design.md.\n3. Check that every menu entry now points to an existing page.\n\nKeep the full suite green (dotnet test). Follow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: US3 tickets done (key, task), commit hash, test results, the side menu width before/after, and what Med should check in the browser (FR and EN, 1536 x 730 and 360 px) or decide.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/contracts/navigation.md",
+      "added": [
+        [
+          29,
+          32
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          52,
+          52
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          161,
+          162
+        ],
+        [
+          166,
+          168
+        ],
+        [
+          191,
+          191
+        ],
+        [
+          214,
+          214
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          45,
+          46
+        ],
+        [
+          50,
+          51
+        ],
+        [
+          121,
+          130
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/CoreModule.cs",
+      "added": [
+        [
+          31,
+          31
+        ],
+        [
+          64,
+          64
+        ],
+        [
+          67,
+          67
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Users/ProfileEndpoints.cs",
+      "added": [
+        [
+          1,
+          146
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/ApiErrorHandler.cs",
+      "added": [
+        [
+          56,
+          66
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/MainLayout.razor.css",
+      "added": [
+        [
+          34,
+          34
+        ],
+        [
+          118,
+          118
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Profile.razor",
+      "added": [
+        [
+          1,
+          255
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Profile.razor.css",
+      "added": [
+        [
+          1,
+          69
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Shortcuts.cs",
+      "added": [
+        [
+          13,
+          16
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          106,
+          129
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          106,
+          129
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          300,
+          307
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          24,
+          28
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Profile.cs",
+      "added": [
+        [
+          1,
+          126
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/ProfileEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          200
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          1,
+          5
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          21,
+          57
+        ],
+        [
+          86,
+          86
+        ],
+        [
+          95,
+          95
+        ],
+        [
+          103,
+          105
+        ],
+        [
+          111,
+          111
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/ProfileValidationTests.cs",
+      "added": [
+        [
+          1,
+          140
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs",
+      "added": [
+        [
+          108,
+          108
+        ],
+        [
+          110,
+          110
+        ],
+        [
+          112,
+          112
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          62,
+          77
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T09:53:26"
+}

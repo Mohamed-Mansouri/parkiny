@@ -10,15 +10,16 @@ public sealed record ShortcutGroup(string TitleKey, IReadOnlyList<Shortcut> Shor
 
 /// <summary>
 /// Home page shortcuts (T039): one per role held, in menu order (Driver, Parking Owner,
-/// Administration; contracts/navigation.md), then the profile, which every user has.
+/// Administration; contracts/navigation.md), then the profile, which every user has. Like the menu, only
+/// pages that exist: US4 adds the Driver shortcut (<c>/vehicles</c>, keys <c>HomeGroup_Driver</c>,
+/// <c>Shortcut_Vehicles_*</c>) and US5 the Administration one (<c>/admin/users</c>, <c>HomeGroup_Admin</c>,
+/// <c>Shortcut_Users_*</c>); their texts are already in the resource files.
 /// </summary>
 public static class Shortcuts
 {
     private static readonly (Role Role, string GroupKey, Shortcut Shortcut)[] ByRole =
     [
-        (Role.Driver, "HomeGroup_Driver", new("Shortcut_Vehicles_Title", "Shortcut_Vehicles_Text", "/vehicles")),
         (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_Parkings_Title", "Shortcut_Parkings_Text", "/owner")),
-        (Role.Administrator, "HomeGroup_Admin", new("Shortcut_Users_Title", "Shortcut_Users_Text", "/admin/users")),
     ];
 
     private const string GeneralGroupKey = "HomeGroup_General";

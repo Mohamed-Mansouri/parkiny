@@ -297,6 +297,14 @@ a.card.primary:hover, a.card.primary:focus-visible {
     color: var(--pk-error);
 }
 
+.alert-success {
+    padding: 0.75rem 1rem;
+    border-radius: var(--pk-radius-control);
+    border-left: 4px solid var(--pk-success); /* the success green is too light for text */
+    background: var(--pk-success-light);
+    color: var(--pk-text);
+}
+
 /* MudBlazor buttons: touch target ≥ 44 px. */
 .mud-button-root.mud-button {
     min-height: var(--pk-touch);
