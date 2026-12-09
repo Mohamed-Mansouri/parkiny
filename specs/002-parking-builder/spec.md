@@ -25,6 +25,18 @@ specs/design/design.md.
 - Out of scope: AI detection of spaces from a photo is a separate later feature (003), not in this
   spec."
 
+The "hourly rate" in this description was removed by clarification Q1: rates belong to M3.
+
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: What must a parking have before its Owner can publish it? → A: Name, address, map location,
+  opening hours, at least one in-service space, and at least one entrance/exit on some level. Prices
+  are not part of M1: rates are owned by M3 (Paiement & Tarification), per the constitution's data
+  ownership, so spaces have no hourly rate and the builder has no rate field. M3 will set base rates
+  per parking and space type; a published parking can't be booked until M3 has its rates.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create a parking (Priority: P1)
@@ -79,20 +91,19 @@ parkings with the right status and counts.
 
 On desktop and tablet, the Owner draws each level of the parking on a canvas: zones, spaces, aisles
 and entrances/exits. They select an element to see and change its details. A space has a code, a type
-(Standard, PMR, Électrique), an hourly rate and an out-of-service flag. Changes are saved as the Owner
+(Standard, PMR, Électrique) and an out-of-service flag. Changes are saved as the Owner
 works.
 
 **Why this priority**: The drawn spaces are what drivers will book in M2.
 
 **Independent Test**: On a draft parking, draw a zone, a few spaces, an aisle and an entrance; set a
-space's code, type, rate and out-of-service flag; reopen the parking: everything is as left.
+space's code, type and out-of-service flag; reopen the parking: everything is as left.
 
 **Acceptance Scenarios**:
 
 1. **Given** a level open in the builder, **When** the Owner places a space, **Then** it appears on
    the canvas with a code and the type Standard, and its details can be edited in the side panel.
-2. **Given** a selected space, **When** the Owner changes its code, type, hourly rate or
-   out-of-service flag, **Then** the change is saved and shown on the canvas (PMR and EV markers).
+2. **Given** a selected space, **When** the Owner changes its code, type or out-of-service flag, **Then** the change is saved and shown on the canvas (PMR and EV markers).
 3. **Given** a level, **When** the Owner draws an aisle or places an entrance/exit, **Then** it is
    saved on that level.
 4. **Given** a selected element, **When** the Owner moves or deletes it, **Then** the change is saved.
@@ -152,8 +163,10 @@ each change is saved; cancelling the confirmation keeps the level.
 
 ### User Story 6 - Publish a parking (Priority: P2)
 
-The Owner publishes a draft parking. Only published parkings will be visible to drivers (M2). A
-published parking can still be edited, but a space with future bookings can't be deleted.
+The Owner publishes a draft parking once it is complete: name, address, map location, opening hours,
+at least one in-service space and at least one entrance/exit on some level. Only published parkings
+will be visible to drivers (M2). A published parking can still be edited, but a space with future
+bookings can't be deleted.
 
 **Why this priority**: Publishing is what makes the Owner's work usable by drivers.
 
@@ -162,12 +175,15 @@ offered to M2; a draft is not.
 
 **Acceptance Scenarios**:
 
-1. **Given** a draft parking, **When** the Owner publishes it, **Then** its status becomes published
-   and it becomes available to M2.
-2. **Given** a draft parking, **Then** it is never offered to M2.
-3. **Given** a published parking, **When** the Owner edits it, **Then** the changes are saved and the
+1. **Given** a complete draft parking, **When** the Owner publishes it, **Then** its status becomes
+   published and it becomes available to M2.
+2. **Given** a draft parking missing any publishing condition (e.g. no in-service space, or no
+   entrance/exit on any level), **When** the Owner publishes it, **Then** publishing is refused, the
+   parking stays a draft and the Owner is told every missing item.
+3. **Given** a draft parking, **Then** it is never offered to M2.
+4. **Given** a published parking, **When** the Owner edits it, **Then** the changes are saved and the
    parking stays published.
-4. **Given** a space that M2 reports as having future bookings, **When** the Owner tries to delete it
+5. **Given** a space that M2 reports as having future bookings, **When** the Owner tries to delete it
    (alone, with its zone, by regenerating its zone or with its level), **Then** the deletion is
    refused and the Owner is told which spaces are booked.
 
@@ -232,7 +248,8 @@ offered and the message is shown.
 - **FR-008**: On each level, Owners MUST be able to draw zones, spaces, aisles and entrances/exits on
   a canvas, select an element, move it and delete it.
 - **FR-009**: Each space MUST have a code (unique within the parking), a type (Standard, PMR or
-  Électrique), an hourly rate in TND, and an out-of-service flag.
+  Électrique) and an out-of-service flag. Spaces have no price: rates are owned by M3 (see FR-021),
+  and the builder's side panel has no rate field.
 - **FR-010**: The builder MUST show the selected space's details in a side panel and the level's
   counts (spaces, PMR, electric) in its footer, as in mockup 5.
 - **FR-011**: Changes in the builder MUST be saved as the Owner works, and the status line MUST show
@@ -250,11 +267,18 @@ offered and the message is shown.
 **Publishing**
 
 - **FR-015**: A parking MUST stay a draft until its Owner publishes it; only published parkings MUST be
-  made available to M2 (drivers).
+  made available to M2 (drivers). Publishing MUST be refused, listing every missing item, unless the
+  parking has a name, an address, a map location, opening hours, at least one in-service space and at
+  least one entrance/exit on some level.
 - **FR-016**: A published parking MUST remain editable and stay published.
 - **FR-017**: A space with future bookings MUST NOT be deleted, whether directly, with its zone or
   level, or by regenerating its zone. M1 MUST ask M2 which spaces have future bookings; until M2
   exists, no space has any.
+
+**Prices**
+
+- **FR-021**: M1 MUST NOT store or edit prices. M3 will set base rates per parking and space type; a
+  published parking can't be booked until M3 has its rates.
 
 **Screens**
 
@@ -272,7 +296,7 @@ offered and the message is shown.
 - **Level**: belongs to a parking; name and position in the parking's order.
 - **Zone**: an area drawn on a level; may hold auto-fill settings (number of spaces, angle).
 - **Space**: on a level, optionally in a zone; code (unique in the parking), type (Standard, PMR,
-  Électrique), hourly rate (TND), out-of-service flag, position and shape on the canvas.
+  Électrique), out-of-service flag, position and shape on the canvas. No price (owned by M3).
 - **Aisle**: a lane drawn on a level (the mockup shows a direction, e.g. one-way).
 - **Entrance/exit**: a marker placed on a level.
 
@@ -292,6 +316,8 @@ offered and the message is shown.
   indicator shows it saved.
 - **SC-006**: At 1536 × 730 the builder fits the screen with no page scroll; at 360 px the parking is
   viewable with no horizontal scroll.
+- **SC-007**: 100% of attempts to publish a draft that misses a publishing condition are refused, and
+  the refusal names every missing item.
 
 ## Assumptions
 
@@ -302,11 +328,12 @@ offered and the message is shown.
 - Codes of generated spaces follow the mockup: zone letter then a two-digit number (A01, A02…); the
   Owner can change them.
 - Angles offered for auto-fill: 90°, 60°, 45° and 0° (parallel).
-- Rates are in TND (Tunisian dinar), as in the mockup; a space's rate is set per space.
+- Rates are not part of M1 (clarification Q1): M3 (Paiement & Tarification) owns them and will set base
+  rates per parking and space type. Mockup 5's "Tarif horaire" field is dropped (design.md).
 - Out-of-service spaces stay on the layout and in the counts; M2 will not offer them for booking.
 - "Tablet" means a width of at least 768 px; below that the builder is view-only.
 - Until M2 exists, no space has future bookings, so every space can be deleted.
 - Not in this feature: AI detection of spaces from a photo (feature 003; mockup 5's "ASSISTANT" panel
   and AI suggestion belong to it). Constitution IV's AI feature for M1 is delivered by 003.
 - Not in Med's description, so not in this feature unless clarified: the mockup's "Aperçu conducteur"
-  button, deleting or unpublishing a parking, and conditions required before publishing.
+  button, and deleting or unpublishing a parking.

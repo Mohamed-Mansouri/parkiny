@@ -168,5 +168,9 @@ P Place, Z Zone (remplissage auto), A Allée, E Entrée / sortie), then "ASSISTA
 "Détecter depuis une photo" in the AI colors. Centre: dotted canvas with zones of spaces (codes, PMR and
 EV markers), an aisle with direction and a green "Entrée" marker; an AI suggestion is drawn with the
 dashed AI outline and "Accepter" (filled AI color) / "Ignorer" buttons. Right panel "PLACE SÉLECTIONNÉE":
-code, type (Standard / PMR / Électrique), hourly price (TND), "Hors service", then the auto-fill settings
-of the zone (places, angle, "Régénérer les places"). Footer: counts (places, PMR, electric) and zoom.
+code, type (Standard / PMR / Électrique), "Hors service", then the auto-fill settings of the zone
+(places, angle, "Régénérer les places"). Footer: counts (places, PMR, electric) and zoom.
+
+**Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
+(Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
+no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).
