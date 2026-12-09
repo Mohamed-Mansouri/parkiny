@@ -44,7 +44,7 @@ Rules:
 |---|---|---|
 | Id | guid | Primary key |
 | UserId | guid | FK → User (the Driver) |
-| Plate | string(15) | Normalised: upper-case, no spaces/dashes, `^[A-Z0-9]{2,15}$` (FR-021, FR-022). Tunisian `123 TU 4567` → `123TU4567`; other formats accepted too |
+| Plate | string(15) | Normalised: upper-case, no spaces/dashes, `^[A-Z0-9]{2,15}$` (FR-021, FR-022). Tunisian `123 TU 4567` and `123 تونس 4567` → `123TU4567` (the Arabic word تونس is replaced by `TU` first; no other Arabic text accepted); other formats accepted too |
 | Type | enum `Car`, `Motorcycle`, `Van` | Required |
 | CreatedAt | datetimeoffset | |
 

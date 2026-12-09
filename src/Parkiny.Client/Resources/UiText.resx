@@ -136,7 +136,7 @@
   <data name="Vehicles_FormAddTitle" xml:space="preserve"><value>Ajouter un véhicule</value></data>
   <data name="Vehicles_FormEditTitle" xml:space="preserve"><value>Modifier le véhicule</value></data>
   <data name="Vehicles_Plate" xml:space="preserve"><value>Plaque d'immatriculation</value></data>
-  <data name="Vehicles_PlateHelp" xml:space="preserve"><value>Les espaces et les tirets sont ignorés, par ex. 123 TU 4567</value></data>
+  <data name="Vehicles_PlateHelp" xml:space="preserve"><value>Les espaces et les tirets sont ignorés, par ex. 123 TU 4567 ou 123 تونس 4567</value></data>
   <data name="Vehicles_PlateError" xml:space="preserve"><value>La plaque doit contenir de 2 à 15 lettres ou chiffres.</value></data>
   <data name="Vehicles_Type" xml:space="preserve"><value>Type de véhicule</value></data>
   <data name="Vehicles_TypeError" xml:space="preserve"><value>Choisissez un type de véhicule.</value></data>

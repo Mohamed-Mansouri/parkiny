@@ -45,6 +45,42 @@ public sealed class PlateNormalizerTests
         Assert.Empty(VehicleValidator.Validate(new SaveVehicleRequest(input, "Car")));
     }
 
+    // The Arabic word تونس (Tunisia) between the numbers becomes TU.
+    [Theory]
+    [InlineData("123 تونس 4567")]
+    [InlineData("123تونس4567")]
+    [InlineData("123-تونس-4567")]
+    [InlineData("  123  تونس  4567  ")]
+    [InlineData("‏123 تونس 4567‎")] // direction marks from mixed Arabic / Latin typing
+    public void Arabic_tunisia_word_becomes_TU(string input)
+    {
+        var normalized = PlateNormalizer.Normalize(input);
+
+        Assert.Equal("123TU4567", normalized);
+        Assert.True(PlateNormalizer.IsValid(normalized));
+        Assert.Empty(VehicleValidator.Validate(new SaveVehicleRequest(input, "Car")));
+        Assert.Equal(PlateNormalizer.Normalize("123 TU 4567"), normalized);
+    }
+
+    [Theory]
+    [InlineData("123 تونسي 4567")]  // another word (تونسي, "Tunisian"): the ي is left over
+    [InlineData("123 تون 4567")]    // part of the word
+    [InlineData("123 ن ت 4567")]    // other Arabic letters
+    [InlineData("١٢٣ تونس ٤٥٦٧")] // Arabic-Indic digits are not converted
+    public void Other_arabic_text_is_still_invalid(string input)
+    {
+        Assert.False(PlateNormalizer.IsValid(PlateNormalizer.Normalize(input)));
+        Assert.Equal([VehicleValidator.PlateField], VehicleValidator.Validate(new SaveVehicleRequest(input, "Car")).Keys);
+    }
+
+    [Fact]
+    public void The_word_alone_gives_TU_like_any_two_letter_plate()
+    {
+        // Only the replacement is new: "TU" then follows the usual 2–15 rule, as "TU" typed in Latin does.
+        Assert.Equal("TU", PlateNormalizer.Normalize("تونس"));
+        Assert.Equal(PlateNormalizer.IsValid("TU"), PlateNormalizer.IsValid(PlateNormalizer.Normalize("تونس")));
+    }
+
     [Theory]
     [InlineData("1 TU 1", "1TU1")]
     [InlineData("250 TU 12", "250TU12")]

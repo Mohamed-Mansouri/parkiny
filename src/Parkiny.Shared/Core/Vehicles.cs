@@ -13,17 +13,33 @@ public sealed record SaveVehicleRequest(string? Plate, string? Type);
 
 /// <summary>
 /// Licence plate normalisation (data-model.md <c>Vehicle.Plate</c>, FR-021, FR-022, research.md R9):
-/// upper-case, spaces and dashes removed, then 2–15 letters (A–Z) and digits, so the same plate typed
-/// differently counts as a duplicate.
+/// the Arabic word تونس (Tunisia) becomes <c>TU</c>, then upper-case, spaces and dashes removed, then
+/// 2–15 letters (A–Z) and digits, so the same plate typed differently counts as a duplicate
+/// ("123 تونس 4567" = "123 TU 4567" = <c>123TU4567</c>). No other Arabic text is accepted.
 /// </summary>
 public static partial class PlateNormalizer
 {
     public const int MinLength = 2;
     public const int MaxLength = 15;
 
-    /// <summary>The plate as stored: upper-case, without spaces or dashes; "" when nothing is left.</summary>
+    /// <summary>"Tunisia" in Arabic, as written on Tunisian plates.</summary>
+    public const string TunisiaArabic = "تونس";
+
+    /// <summary>What <see cref="TunisiaArabic"/> becomes.</summary>
+    public const string TunisiaLatin = "TU";
+
+    /// <summary>
+    /// The plate as stored: تونس replaced by TU, upper-case, without spaces, dashes or the invisible
+    /// left-to-right / right-to-left marks that mixed Arabic and Latin input often carries; "" when
+    /// nothing is left.
+    /// </summary>
     public static string Normalize(string? plate) =>
-        string.Concat((plate ?? "").Where(c => !char.IsWhiteSpace(c) && c != '-')).ToUpperInvariant();
+        string.Concat((plate ?? "").Replace(TunisiaArabic, TunisiaLatin, StringComparison.Ordinal)
+                .Where(c => !char.IsWhiteSpace(c) && c != '-' && !IsDirectionMark(c)))
+            .ToUpperInvariant();
+
+    // LEFT-TO-RIGHT MARK, RIGHT-TO-LEFT MARK, ARABIC LETTER MARK: formatting only, never part of a plate.
+    private static bool IsDirectionMark(char c) => c is '‎' or '‏' or '؜';
 
     /// <summary>True when a normalised plate has 2–15 characters, each A–Z or 0–9.</summary>
     public static bool IsValid(string normalized) => Allowed().IsMatch(normalized);

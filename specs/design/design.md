@@ -147,7 +147,7 @@ white card per vehicle (plate in the heading font, type below, "Modifier" outlin
 error color on the right; buttons share the width below 480 px). Adding or editing opens a panel above
 the list (plate with a note that spaces and dashes are ignored, type as a select; "Annuler" and
 "Enregistrer"); the card being edited gets a primary border; the plate example is Tunisian
-("123 TU 4567"). "Supprimer" opens `ConfirmDialog` ("Confirmations"). The users page (wide content
+("123 TU 4567 ou 123 تونس 4567"). "Supprimer" opens `ConfirmDialog` ("Confirmations"). The users page (wide content
 column): search field with "Rechercher", the number of users, then a white table with 16 px radius
 (upper-case muted column titles on a grey row: name, email, roles as light primary pills, status as a
 pill — green dot "Actif" or light red "Suspendu" —, sign-up date in the chosen language, then "Rôles"

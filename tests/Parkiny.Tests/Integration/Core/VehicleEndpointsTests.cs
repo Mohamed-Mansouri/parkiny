@@ -92,6 +92,34 @@ public sealed class VehicleEndpointsTests(SqlServerFixture sql) : IDisposable
     }
 
     [Fact]
+    public async Task Arabic_tunisia_plate_is_stored_as_123TU4567_and_is_a_duplicate_of_the_latin_one()
+    {
+        var driver = await _api.SeedUserAsync([Role.Driver]);
+        var client = _api.CreateUserClient(driver);
+
+        var created = await CreateAsync(client, "123 تونس 4567", "Car");
+        var latin = await client.PostAsJsonAsync(Path, new { plate = "123 TU 4567", type = "Van" });
+
+        Assert.Equal("123TU4567", created.Plate);
+        Assert.Equal(HttpStatusCode.Conflict, latin.StatusCode);
+        Assert.Equal(ProblemTypes.DuplicatePlate, await ProblemTypeAsync(latin));
+        await using var db = sql.CreateDbContext();
+        Assert.Equal(["123TU4567"], await db.Vehicles.Where(v => v.UserId == driver).Select(v => v.Plate).ToListAsync());
+    }
+
+    [Fact]
+    public async Task Latin_tunisia_plate_then_arabic_one_is_also_a_duplicate()
+    {
+        var driver = await _api.SeedUserAsync([Role.Driver]);
+        var client = _api.CreateUserClient(driver);
+        await CreateAsync(client, "123 TU 4567", "Car");
+
+        var arabic = await client.PostAsJsonAsync(Path, new { plate = "123 تونس 4567", type = "Car" });
+
+        Assert.Equal(HttpStatusCode.Conflict, arabic.StatusCode);
+    }
+
+    [Fact]
     public async Task Two_drivers_may_have_the_same_plate()
     {
         var first = await _api.SeedUserAsync([Role.Driver]);

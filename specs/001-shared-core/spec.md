@@ -185,7 +185,8 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - Two Administrators edit the same user at the same time: the last saved change wins and the list
   shows the current state after saving.
 - Licence plate entered with spaces, dashes or lower-case letters: it is stored in a normalised form
-  (upper-case, no spaces or dashes) so the same plate typed differently counts as a duplicate.
+  (upper-case, no spaces or dashes) so the same plate typed differently counts as a duplicate. The
+  Arabic word تونس in a Tunisian plate is stored as TU ("123 تونس 4567" = "123 TU 4567").
 - The screen is resized between desktop and small widths: the menu switches between side menu and
   drawer without losing the current page.
 
@@ -245,7 +246,9 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - **FR-021**: Each vehicle MUST have a licence plate (required, 2–15 letters and digits after
   normalisation) and a type chosen from: Car, Motorcycle, Van. Most users are in Tunisia, so the
   Tunisian format MUST be accepted: "123 TU 4567" (digits, "TU", digits) is stored and shown as
-  `123TU4567`. Plates are not limited to that format (e.g. `AB-123-CD` → `AB123CD` is also accepted).
+  `123TU4567`, and so is the same plate written with the Arabic word for Tunisia, "123 تونس 4567"
+  (تونس becomes TU), so both count as the same plate. Plates are not limited to that format (e.g.
+  `AB-123-CD` → `AB123CD` is also accepted); no other Arabic text is accepted.
 - **FR-022**: System MUST normalise licence plates (upper-case, spaces and dashes removed) and
   reject a plate already present in the same Driver's list.
 - **FR-023**: Removing a vehicle MUST ask for confirmation.

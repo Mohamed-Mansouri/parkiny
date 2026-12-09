@@ -136,7 +136,7 @@
   <data name="Vehicles_FormAddTitle" xml:space="preserve"><value>Add a vehicle</value></data>
   <data name="Vehicles_FormEditTitle" xml:space="preserve"><value>Edit vehicle</value></data>
   <data name="Vehicles_Plate" xml:space="preserve"><value>Licence plate</value></data>
-  <data name="Vehicles_PlateHelp" xml:space="preserve"><value>Spaces and dashes are ignored, e.g. 123 TU 4567</value></data>
+  <data name="Vehicles_PlateHelp" xml:space="preserve"><value>Spaces and dashes are ignored, e.g. 123 TU 4567 or 123 تونس 4567</value></data>
   <data name="Vehicles_PlateError" xml:space="preserve"><value>The plate must have 2 to 15 letters or digits.</value></data>
   <data name="Vehicles_Type" xml:space="preserve"><value>Vehicle type</value></data>
   <data name="Vehicles_TypeError" xml:space="preserve"><value>Choose a vehicle type.</value></data>
