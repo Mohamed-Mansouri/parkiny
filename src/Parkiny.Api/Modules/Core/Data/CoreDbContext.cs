@@ -16,6 +16,8 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
 
     public DbSet<AccountAction> AccountActions => Set<AccountAction>();
 
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -50,6 +52,17 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
             e.Property(a => a.Action).HasConversion<string>().HasMaxLength(20);
             e.Property(a => a.Detail).HasMaxLength(50).IsRequired();
             e.HasIndex(a => a.TargetUserId);
+        });
+
+        modelBuilder.Entity<Vehicle>(e =>
+        {
+            e.ToTable("Vehicles");
+            e.HasKey(v => v.Id);
+            e.Property(v => v.Plate).HasMaxLength(15).IsRequired();
+            e.Property(v => v.Type).HasConversion<string>().HasMaxLength(20);
+            // Same plate allowed for two different Drivers, never twice for one (FR-022).
+            e.HasIndex(v => new { v.UserId, v.Plate }).IsUnique();
+            e.HasOne<User>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

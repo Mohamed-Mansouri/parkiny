@@ -1,0 +1,320 @@
+{
+  "id": "P-0051",
+  "timestamp": "2026-12-09T10:07:30",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "1. Yes, Driver-only users see only \"Général\" until US4; that's temporary.\n2. Yes, inline confirmation is fine for adding a role (it's not destructive). Rule for later: destructive actions (suspend a user, delete a vehicle or a parking) use a confirmation dialog. Add that to design.md.\n3. No mockup for now; I'll review it in the browser.\nThen go on with US4 (vehicles), same rules.",
+  "sent_prompt": "Med's answers on US3 (f9121f7):\n1. Yes: Driver-only users see only \"Général\" until US4; that's temporary.\n2. Yes: inline confirmation is fine for adding a role (it's not destructive). New rule for later: destructive actions (suspend a user, delete a vehicle or a parking) use a confirmation dialog. Add this rule to specs/design/design.md.\n3. No mockup for the profile page for now; Med will review it in the browser.\n\nThen implement user story US4 (vehicles) from specs/001-shared-core (spec, plan, tasks.md, contracts), all its tickets in this one prompt, in tasks.md order. Same rules as US3:\n- Follow the spec and acceptance criteria; do not invent requirements.\n- Style every page per specs/design/design.md and its mockups, including the new rule above (deleting a vehicle uses a confirmation dialog).\n- All UI text from FR + EN resource keys; the key tests must keep passing.\n- Add \"Mes véhicules\" (/vehicles) back to the menu and home shortcuts as noted in T060; the \"every menu entry leads to an existing page\" test must pass.\n- Move each US4 Jira ticket to In Review with a comment.\n\nKeep the full suite green (dotnet test). Follow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: US4 tickets done (key, task), commit hash, test results, spec files changed, and what Med should check in the browser (FR and EN, 1536 x 730 and 360 px) or decide.",
+  "enhanced": true,
+  "parent": "P-0050",
+  "in_reply_to": "US3 decisions: 1) Driver-only users see only 'Général' until US4, 2) inline confirmation for adding a role, 3) no mockup for the profile page (Med reviews it in the browser)",
+  "changes": [
+    {
+      "file": "specs/001-shared-core/contracts/navigation.md",
+      "added": [
+        [
+          31,
+          34
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          52,
+          52
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          182,
+          183
+        ],
+        [
+          187,
+          191
+        ],
+        [
+          214,
+          214
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          41,
+          49
+        ],
+        [
+          130,
+          130
+        ],
+        [
+          137,
+          144
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/CoreModule.cs",
+      "added": [
+        [
+          7,
+          7
+        ],
+        [
+          33,
+          33
+        ],
+        [
+          66,
+          66
+        ],
+        [
+          70,
+          70
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs",
+      "added": [
+        [
+          19,
+          20
+        ],
+        [
+          56,
+          66
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/Migrations/20261209090833_AddVehicles.Designer.cs",
+      "added": [
+        [
+          1,
+          183
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/Migrations/20261209090833_AddVehicles.cs",
+      "added": [
+        [
+          1,
+          53
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/Migrations/CoreDbContextModelSnapshot.cs",
+      "added": [
+        [
+          125,
+          154
+        ],
+        [
+          164,
+          172
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Data/Vehicle.cs",
+      "added": [
+        [
+          1,
+          19
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Vehicles/VehicleEndpoints.cs",
+      "added": [
+        [
+          1,
+          60
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Vehicles/VehicleService.cs",
+      "added": [
+        [
+          1,
+          114
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor",
+      "added": [
+        [
+          1,
+          271
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor.css",
+      "added": [
+        [
+          1,
+          108
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Shortcuts.cs",
+      "added": [
+        [
+          14,
+          15
+        ],
+        [
+          21,
+          21
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          130,
+          158
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          130,
+          158
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          26,
+          27
+        ],
+        [
+          33,
+          33
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Vehicles.cs",
+      "added": [
+        [
+          1,
+          85
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          250
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          50,
+          50
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          33,
+          33
+        ],
+        [
+          35,
+          38
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs",
+      "added": [
+        [
+          1,
+          78
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs",
+      "added": [
+        [
+          108,
+          108
+        ],
+        [
+          110,
+          110
+        ],
+        [
+          112,
+          112
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          57,
+          58
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-09T10:12:31"
+}

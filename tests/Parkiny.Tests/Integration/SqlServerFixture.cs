@@ -47,7 +47,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
     {
         await using var db = CreateDbContext();
         await db.Database.ExecuteSqlRawAsync(
-            "DELETE FROM core.AccountActions; DELETE FROM core.UserRoles; DELETE FROM core.Users;");
+            "DELETE FROM core.AccountActions; DELETE FROM core.Vehicles; DELETE FROM core.UserRoles; DELETE FROM core.Users;");
     }
 }
 

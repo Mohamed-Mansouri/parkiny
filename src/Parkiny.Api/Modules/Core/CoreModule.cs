@@ -4,6 +4,7 @@ using Parkiny.Api.Bff;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.Core.Users;
+using Parkiny.Api.Modules.Core.Vehicles;
 
 namespace Parkiny.Api.Modules.Core;
 
@@ -29,6 +30,7 @@ public static class CoreModule
         services.AddScoped<ICoreUserService, CoreUserService>();
         services.AddScoped<ISignInHandler, SignInHandler>();
         services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IVehicleService, VehicleService>();
         services.AddSingleton<IModuleEndpoints, CoreEndpoints>();
         return services;
     }
@@ -61,10 +63,11 @@ public static class CoreModule
 
     public static IEndpointRouteBuilder MapCoreEndpoints(IEndpointRouteBuilder endpoints)
     {
-        // US1: BFF + onboarding. US3: profile. Later: US4 (vehicles), US5 (administration).
+        // US1: BFF + onboarding. US3: profile. US4: vehicles. Later: US5 (administration).
         endpoints.MapBffEndpoints();
         endpoints.MapOnboardingEndpoints();
         endpoints.MapProfileEndpoints();
+        endpoints.MapVehicleEndpoints();
         return endpoints;
     }
 }

@@ -49,7 +49,7 @@ dotnet test                               # unit + integration tests (database P
 | # | Story | Steps | Expected |
 |---|---|---|---|
 | 1 | US1 sign-in | Open the site, "Sign in with Google" with a new account | `/welcome` asks Driver / Parking Owner / both; Administrator not offered |
-| 2 | US1 | Choose both, continue | `/home`; menu has Driver and Parking Owner groups (the Driver group appears once US4 adds `/vehicles`; until then only Parking Owner) |
+| 2 | US1 | Choose both, continue | `/home`; menu has Driver and Parking Owner groups |
 | 3 | US1 | Sign out, sign in again | Straight to `/home`, no role question |
 | 4 | US1 | While signed out, open `/vehicles` | Sent to Google sign-in, then back to `/vehicles` |
 | 5 | US2 layout | Resize to 360 px | Menu becomes a drawer; no horizontal scroll; choosing an entry closes it |

@@ -127,4 +127,33 @@
   <data name="Profile_ConfirmYes" xml:space="preserve"><value>Confirmer</value></data>
   <data name="Profile_Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="Profile_RoleAdded" xml:space="preserve"><value>Rôle ajouté : {0}. Le menu est à jour.</value></data>
+  <data name="Vehicles_PageTitle" xml:space="preserve"><value>Mes véhicules – Parkiny</value></data>
+  <data name="Vehicles_Heading" xml:space="preserve"><value>Mes véhicules</value></data>
+  <data name="Vehicles_Intro" xml:space="preserve"><value>Vos plaques d'immatriculation et types de véhicule.</value></data>
+  <data name="Vehicles_Add" xml:space="preserve"><value>Ajouter un véhicule</value></data>
+  <data name="Vehicles_Empty" xml:space="preserve"><value>Vous n'avez encore aucun véhicule.</value></data>
+  <data name="Vehicles_ListLabel" xml:space="preserve"><value>Vos véhicules</value></data>
+  <data name="Vehicles_FormAddTitle" xml:space="preserve"><value>Ajouter un véhicule</value></data>
+  <data name="Vehicles_FormEditTitle" xml:space="preserve"><value>Modifier le véhicule</value></data>
+  <data name="Vehicles_Plate" xml:space="preserve"><value>Plaque d'immatriculation</value></data>
+  <data name="Vehicles_PlateHelp" xml:space="preserve"><value>Les espaces et les tirets sont ignorés, par ex. AB-123-CD</value></data>
+  <data name="Vehicles_PlateError" xml:space="preserve"><value>La plaque doit contenir de 2 à 15 lettres ou chiffres.</value></data>
+  <data name="Vehicles_Type" xml:space="preserve"><value>Type de véhicule</value></data>
+  <data name="Vehicles_TypeError" xml:space="preserve"><value>Choisissez un type de véhicule.</value></data>
+  <data name="Vehicles_Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Vehicles_Saving" xml:space="preserve"><value>Enregistrement…</value></data>
+  <data name="Vehicles_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Vehicles_Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Vehicles_EditAria" xml:space="preserve"><value>Modifier le véhicule {0}</value></data>
+  <data name="Vehicles_Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Vehicles_DeleteAria" xml:space="preserve"><value>Supprimer le véhicule {0}</value></data>
+  <data name="Vehicles_DeleteTitle" xml:space="preserve"><value>Supprimer ce véhicule ?</value></data>
+  <data name="Vehicles_DeleteText" xml:space="preserve"><value>Le véhicule {0} sera retiré de votre liste.</value></data>
+  <data name="Vehicles_DeleteConfirm" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Vehicles_Added" xml:space="preserve"><value>Véhicule {0} ajouté.</value></data>
+  <data name="Vehicles_Updated" xml:space="preserve"><value>Véhicule {0} modifié.</value></data>
+  <data name="Vehicles_Deleted" xml:space="preserve"><value>Véhicule {0} supprimé.</value></data>
+  <data name="VehicleType_Car" xml:space="preserve"><value>Voiture</value></data>
+  <data name="VehicleType_Motorcycle" xml:space="preserve"><value>Moto</value></data>
+  <data name="VehicleType_Van" xml:space="preserve"><value>Utilitaire</value></data>
 </root>

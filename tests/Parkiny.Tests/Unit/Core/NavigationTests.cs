@@ -30,9 +30,12 @@ public sealed class NavigationTests
 
     public static TheoryData<Role[], string[]> RealMenus => new()
     {
-        { [Role.Driver], [General] },
+        { [Role.Driver], [General, "NavGroup_Driver: Nav_Vehicles /vehicles"] },
         { [Role.ParkingOwner], [General, "NavGroup_Owner: Nav_Parkings /owner"] },
-        { [Role.Administrator, Role.ParkingOwner, Role.Driver], [General, "NavGroup_Owner: Nav_Parkings /owner"] },
+        {
+            [Role.Administrator, Role.ParkingOwner, Role.Driver],
+            [General, "NavGroup_Driver: Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /owner"]
+        },
     };
 
     [Theory]

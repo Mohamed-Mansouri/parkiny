@@ -179,16 +179,16 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 4
 
-- [ ] T054 [PARK-78] [P] [US4] Unit tests in `tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs`: upper-casing, space/dash removal, length and character rules of data-model.md `Vehicle.Plate`
-- [ ] T055 [PARK-79] [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs`: create/list/update/delete, duplicate plate → 409 `duplicate_plate`, same plate for two Drivers allowed, another user's vehicle → 404, user without Driver role → 403; vehicles kept when the Driver role is removed and listed again, unchanged, after it is given back
+- [X] T054 [PARK-78] [P] [US4] Unit tests in `tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs`: upper-casing, space/dash removal, length and character rules of data-model.md `Vehicle.Plate`
+- [X] T055 [PARK-79] [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs`: create/list/update/delete, duplicate plate → 409 `duplicate_plate`, same plate for two Drivers allowed, another user's vehicle → 404, user without Driver role → 403; vehicles kept when the Driver role is removed and listed again, unchanged, after it is given back
 
 ### Implementation for User Story 4
 
-- [ ] T056 [PARK-80] [P] [US4] Create `VehicleDto`, `SaveVehicleRequest`, `PlateNormalizer` and validator in `src/Parkiny.Shared/Core/Vehicles.cs` (data-model.md `Vehicle.Plate`, `Vehicle.Type`)
-- [ ] T057 [PARK-81] [P] [US4] Create `Vehicle` entity in `src/Parkiny.Api/Modules/Core/Data/Vehicle.cs` with data-model.md `Vehicle.Id`, `Vehicle.UserId`, `Vehicle.Plate`, `Vehicle.Type`, `Vehicle.CreatedAt`
-- [ ] T058 [PARK-82] [US4] Map `Vehicle` in `src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs` (length of `Vehicle.Plate`, enum as string, unique index (`Vehicle.UserId`, `Vehicle.Plate`)) and add migration `AddVehicles` in `src/Parkiny.Api/Modules/Core/Data/Migrations/`
-- [ ] T059 [PARK-83] [US4] Create `IVehicleService` + implementation and endpoints `GET/POST/PUT/DELETE /api/core/me/vehicles` in `src/Parkiny.Api/Modules/Core/Vehicles/VehicleService.cs` and `src/Parkiny.Api/Modules/Core/Vehicles/VehicleEndpoints.cs` (policy `Driver`; unique-index violation → `duplicate_plate`; `GetForDriverAsync` for other modules)
-- [ ] T060 [PARK-84] [US4] Create `src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor` (`/vehicles`, Driver): list with empty state, add/edit form, remove with confirmation; add the menu entry (`Navigation.Items`, Driver › My vehicles) and the Driver home shortcut (`Shortcuts`), which are left out until the page exists (contracts/navigation.md)
+- [X] T056 [PARK-80] [P] [US4] Create `VehicleDto`, `SaveVehicleRequest`, `PlateNormalizer` and validator in `src/Parkiny.Shared/Core/Vehicles.cs` (data-model.md `Vehicle.Plate`, `Vehicle.Type`)
+- [X] T057 [PARK-81] [P] [US4] Create `Vehicle` entity in `src/Parkiny.Api/Modules/Core/Data/Vehicle.cs` with data-model.md `Vehicle.Id`, `Vehicle.UserId`, `Vehicle.Plate`, `Vehicle.Type`, `Vehicle.CreatedAt`
+- [X] T058 [PARK-82] [US4] Map `Vehicle` in `src/Parkiny.Api/Modules/Core/Data/CoreDbContext.cs` (length of `Vehicle.Plate`, enum as string, unique index (`Vehicle.UserId`, `Vehicle.Plate`)) and add migration `AddVehicles` in `src/Parkiny.Api/Modules/Core/Data/Migrations/`
+- [X] T059 [PARK-83] [US4] Create `IVehicleService` + implementation and endpoints `GET/POST/PUT/DELETE /api/core/me/vehicles` in `src/Parkiny.Api/Modules/Core/Vehicles/VehicleService.cs` and `src/Parkiny.Api/Modules/Core/Vehicles/VehicleEndpoints.cs` (policy `Driver`; unique-index violation → `duplicate_plate`; `GetForDriverAsync` for other modules)
+- [X] T060 [PARK-84] [US4] Create `src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor` (`/vehicles`, Driver): list with empty state, add/edit form, remove with a confirmation dialog (specs/design/design.md "Confirmations"); add the menu entry (`Navigation.Items`, Driver › My vehicles) and the Driver home shortcut (`Shortcuts`), which are left out until the page exists (contracts/navigation.md)
 
 **Checkpoint**: Drivers can manage vehicles; M2 can use `IVehicleService`
 
@@ -211,7 +211,7 @@ integration test for every endpoint, including its authorization rules.
 - [ ] T064 [PARK-88] [P] [US5] Create pure rule checks in `src/Parkiny.Api/Modules/Core/Users/AdminRules.cs` (R6)
 - [ ] T065 [PARK-89] [US5] Create `AdminUserService` in `src/Parkiny.Api/Modules/Core/Users/AdminUserService.cs`: search on `User.DisplayName`/`User.Email`, 25 per page; role and `User.Status` changes in a serializable transaction counting active Administrators (R6, data-model.md state transitions); writes `AccountAction.Action` and `AccountAction.Detail`
 - [ ] T066 [PARK-90] [US5] Create endpoints `GET /api/core/admin/users`, `PUT …/{id}/roles`, `POST …/{id}/suspend`, `POST …/{id}/reactivate` in `src/Parkiny.Api/Modules/Core/Users/AdminEndpoints.cs` (policy `Administrator`)
-- [ ] T067 [PARK-91] [US5] Create `src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor` (`/admin/users`): search, paging, role editor, suspend with confirmation, reactivate, error messages for refused actions; add the menu entry (`Navigation.Items`, Administration › Users) and the Administration home shortcut (`Shortcuts`), which are left out until the page exists (contracts/navigation.md)
+- [ ] T067 [PARK-91] [US5] Create `src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor` (`/admin/users`): search, paging, role editor, suspend with a confirmation dialog (specs/design/design.md "Confirmations"), reactivate, error messages for refused actions; add the menu entry (`Navigation.Items`, Administration › Users) and the Administration home shortcut (`Shortcuts`), which are left out until the page exists (contracts/navigation.md)
 
 **Checkpoint**: All five stories work independently
 

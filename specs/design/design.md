@@ -38,6 +38,15 @@ From Google Fonts:
 - Touch targets (buttons, menu entries, toggles) at least 44 px high.
 - Group titles (menu, home page): small upper-case text in the muted color, letter-spaced.
 
+## Confirmations
+
+- **Destructive actions use a confirmation dialog** (MudBlazor message box: title, one sentence naming
+  what is affected, a confirm button and "Cancel"): suspending a user, deleting a vehicle, deleting a
+  parking, and any later action that removes data or blocks someone. Nothing happens if the dialog is
+  cancelled or closed.
+- Non-destructive actions that still need a confirmation (e.g. adding a role to oneself on the profile)
+  confirm inline, in the page, without a dialog.
+
 ## Layout
 
 - Signed-in users: from 1024 px a permanent side menu on the left; below 1024 px a top bar with a menu
@@ -118,15 +127,21 @@ added by those modules, not before.
 backdrop: "Parkiny" and a close button at the top, the same groups and entries as the side menu (no
 bullets, larger rows), and "Se déconnecter" in the error color at the bottom.
 
-### Pages without a mockup (profile, denied, suspended, owner placeholder)
+### Pages without a mockup (profile, vehicles, denied, suspended, owner placeholder)
 
 Same frame as mockup 3, narrow content column (`page-narrow`): page heading and subtitle, then white
 panels (20 px radius). The profile has two panels: "Informations" (outlined fields: display name, phone
 with an example of the international format, email read-only with a note; primary "Enregistrer" at the
 bottom right, full width below 480 px) and "Mes rôles" (roles as light primary pills, a note that roles
 can't be removed, then, for a user with only one of Driver / Parking Owner, a grey box offering the other
-role with an outlined button and an inline confirmation). Success messages: light green box with a green
-left border; errors: light red box in the error color; field errors under the field.
+role with an outlined button and an inline confirmation). The vehicles page: heading with "Ajouter un
+véhicule" (primary) on the right; with no vehicle, a panel saying so with the same button; otherwise one
+white card per vehicle (plate in the heading font, type below, "Modifier" outlined and "Supprimer" in the
+error color on the right; buttons share the width below 480 px). Adding or editing opens a panel above
+the list (plate with a note that spaces and dashes are ignored, type as a select; "Annuler" and
+"Enregistrer"); the card being edited gets a primary border. "Supprimer" opens the confirmation dialog
+("Confirmations"). Success messages: light green box with a green left border; errors: light red box in
+the error color; field errors under the field.
 
 ### 5. Parking Builder (`5-Builder.png`)
 

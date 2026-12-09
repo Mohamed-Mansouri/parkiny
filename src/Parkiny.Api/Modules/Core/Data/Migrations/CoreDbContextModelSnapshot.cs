@@ -122,10 +122,49 @@ namespace Parkiny.Api.Modules.Core.Data.Migrations
                     b.ToTable("UserRoles", "core");
                 });
 
+            modelBuilder.Entity("Parkiny.Api.Modules.Core.Data.Vehicle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Plate")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Plate")
+                        .IsUnique();
+
+                    b.ToTable("Vehicles", "core");
+                });
+
             modelBuilder.Entity("Parkiny.Api.Modules.Core.Data.UserRole", b =>
                 {
                     b.HasOne("Parkiny.Api.Modules.Core.Data.User", null)
                         .WithMany("Roles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Parkiny.Api.Modules.Core.Data.Vehicle", b =>
+                {
+                    b.HasOne("Parkiny.Api.Modules.Core.Data.User", null)
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

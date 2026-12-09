@@ -54,7 +54,8 @@ public sealed class UiTextTests
             .Concat(Navigation.RoleGroups.Select(g => g.TitleKey))
             .Append(Navigation.GeneralGroupKey)
             .Concat(Shortcuts.ResourceKeys)
-            .Concat(Enum.GetNames<Role>().Select(r => "Role_" + r)); // user box (MainLayout)
+            .Concat(Enum.GetNames<Role>().Select(r => "Role_" + r)) // user box (MainLayout), profile
+            .Concat(Enum.GetNames<VehicleType>().Select(t => "VehicleType_" + t)); // vehicles page
 
         Assert.All(keys, k => Assert.True(French.ContainsKey(k), $"Missing UI text key '{k}'"));
     }
