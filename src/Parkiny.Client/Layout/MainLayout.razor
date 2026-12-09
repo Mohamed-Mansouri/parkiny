@@ -1,0 +1,89 @@
+﻿@inherits LayoutComponentBase
+@* T043 (FR-012, FR-016, research.md R10), styled per mockups 3 and 4 (specs/design/design.md):
+   the app frame of a signed-in user. From 1024 px a permanent side menu; below, a top bar whose menu
+   button opens the same menu as a drawer (close button, backdrop). The side menu ends with the user
+   (avatar, name, roles) and "Sign out"; the drawer ends with "Sign out". Other sessions (anonymous,
+   onboarding, suspended: landing, welcome, suspended pages) get no app frame or menu, only the simple
+   PublicHeader (mockups 1 and 2; decided in P-0047). Switching between side menu and drawer is CSS
+   only, so resizing keeps the page and any unsaved input. *@
+
+<MudThemeProvider Theme="theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<AuthorizeView Policy="@ClientPolicies.SignedIn">
+    <Authorized>
+        <div class="shell @(drawerOpen ? "drawer-open" : null)">
+            <header class="topbar">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" aria-label="@L["Menu_Open"]" aria-controls="app-menu"
+                               aria-expanded="@(drawerOpen ? "true" : "false")" OnClick="ToggleDrawer" />
+                <BrandLogo Href="@RouteGuard.HomePath" />
+                <div class="topbar-end">
+                    <LanguageToggle />
+                    <span class="avatar" aria-hidden="true">@Initials(context.User.Identity?.Name)</span>
+                </div>
+            </header>
+
+            <div class="backdrop" @onclick="CloseDrawer"></div>
+
+            <aside id="app-menu" class="sidebar">
+                <div class="sidebar-head">
+                    <BrandLogo Href="@RouteGuard.HomePath" OnClick="CloseDrawer" />
+                    <MudIconButton Class="drawer-close" Icon="@Icons.Material.Filled.Close" aria-label="@L["Menu_Close"]"
+                                   OnClick="CloseDrawer" />
+                </div>
+
+                <NavMenu Roles="RolesOf(context.User)" OnNavigate="CloseDrawer" />
+
+                <div class="sidebar-foot">
+                    <div class="sidebar-lang">
+                        <LanguageToggle />
+                    </div>
+                    <div class="user-box">
+                        <span class="avatar" aria-hidden="true">@Initials(context.User.Identity?.Name)</span>
+                        <div class="user-text">
+                            <span class="user-name">@context.User.Identity?.Name</span>
+                            <span class="user-roles">@string.Join(" · ", RolesOf(context.User).Select(r => L["Role_" + r].Value))</span>
+                        </div>
+                        <SignOutButton Appearance="SignOutButton.SignOutAppearance.Icon" />
+                    </div>
+                    <div class="drawer-signout">
+                        <SignOutButton Appearance="SignOutButton.SignOutAppearance.Danger" />
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content">
+                @Body
+            </main>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <PublicHeader ShowSignIn="@(RouteGuard.StateOf(context.User) == SessionState.Anonymous)" />
+        <main class="content public">
+            @Body
+        </main>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private readonly MudTheme theme = Theme.ParkinyTheme.Create();
+    private bool drawerOpen;
+
+    private void ToggleDrawer() => drawerOpen = !drawerOpen;
+
+    private void CloseDrawer() => drawerOpen = false;
+
+    // Role claims exist only for a signed-in session (BffAuthenticationStateProvider); they drive the menu only.
+    private static IReadOnlyList<Role> RolesOf(System.Security.Claims.ClaimsPrincipal user) =>
+        [.. user.FindAll(System.Security.Claims.ClaimTypes.Role)
+            .Select(c => Enum.TryParse<Role>(c.Value, out var role) ? role : (Role?)null)
+            .OfType<Role>()
+            .Distinct()
+            .Order()];
+
+    /// <summary>Up to two initials of the display name, for the avatar.</summary>
+    private static string Initials(string? name) =>
+        string.Concat((name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+}

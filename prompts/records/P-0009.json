@@ -1,0 +1,186 @@
+{
+  "id": "P-0009",
+  "timestamp": "2026-12-07T15:39:21",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Apply fixes for all analysis findings, editing spec.md, tasks.md, data-model.md, quickstart.md and checklists/requirements.md only (no code yet):\n\nI1: T025 refetches /bff/user on every navigation and whenever an API call returns 401/403; if Status is Suspended, redirect to /suspended; if roles changed, rebuild the menu. Add this step to quickstart scenarios 11 and 12 and to T062.\nU1: Add an \"Onboarding\" policy to T018. POST /api/core/onboarding: 409 = onboarding session whose Google account already has a Parkiny account (double submit / two tabs); 403 = signed-in or anonymous session. Update T031 and contracts/api.md.\nF1: Move all route-guard logic into T040; T045 and T046 only add pages; remove [P] from T045, T046. T025 and T026 register themselves in client Program.cs; remove their [P].\nC1: T072 records elapsed time for quickstart scenarios 1, 3, 9, 11 in validation.md against SC-001/002/003/007 and the 500 ms target.\nA1 (decision): an Administrator may change any of their own roles except removing their own Administrator role. Update FR-019, FR-028, T061.\nU2 (decision): an email in Parkiny:BootstrapAdmins is promoted to Administrator at its next sign-in even if the account already exists; log RoleAdded with actor = System. Update research R3, T034.\nF2: reword the AccountAction entity in spec.md to \"one row per role added/removed, suspension, reactivation\".\nF3: update the checklist note to reflect multi-role accounts.\nC2: add the cancelled Google sign-in and vehicles-reappear cases to T030/T055; add the window-resize check to T071.\nThen re-run /speckit.analyze and report only remaining issues.",
+  "sent_prompt": "Apply fixes for all analysis findings, editing spec.md, tasks.md, data-model.md, quickstart.md and checklists/requirements.md only (no code yet):\n\nI1: T025 refetches /bff/user on every navigation and whenever an API call returns 401/403; if Status is Suspended, redirect to /suspended; if roles changed, rebuild the menu. Add this step to quickstart scenarios 11 and 12 and to T062.\nU1: Add an \"Onboarding\" policy to T018. POST /api/core/onboarding: 409 = onboarding session whose Google account already has a Parkiny account (double submit / two tabs); 403 = signed-in or anonymous session. Update T031 and contracts/api.md.\nF1: Move all route-guard logic into T040; T045 and T046 only add pages; remove [P] from T045, T046. T025 and T026 register themselves in client Program.cs; remove their [P].\nC1: T072 records elapsed time for quickstart scenarios 1, 3, 9, 11 in validation.md against SC-001/002/003/007 and the 500 ms target.\nA1 (decision): an Administrator may change any of their own roles except removing their own Administrator role. Update FR-019, FR-028, T061.\nU2 (decision): an email in Parkiny:BootstrapAdmins is promoted to Administrator at its next sign-in even if the account already exists; log RoleAdded with actor = System. Update research R3, T034.\nF2: reword the AccountAction entity in spec.md to \"one row per role added/removed, suspension, reactivation\".\nF3: update the checklist note to reflect multi-role accounts.\nC2: add the cancelled Google sign-in and vehicles-reappear cases to T030/T055; add the window-resize check to T071.\nThen re-run /speckit.analyze and report only remaining issues.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/checklists/requirements.md",
+      "added": [
+        [
+          37,
+          39
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/contracts/api.md",
+      "added": [
+        [
+          37,
+          41
+        ],
+        [
+          73,
+          73
+        ],
+        [
+          81,
+          81
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/001-shared-core/data-model.md",
+      "added": [
+        [
+          35,
+          38
+        ],
+        [
+          61,
+          61
+        ],
+        [
+          73,
+          73
+        ],
+        [
+          79,
+          79
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          49,
+          50
+        ],
+        [
+          53,
+          55
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/001-shared-core/research.md",
+      "added": [
+        [
+          37,
+          39
+        ],
+        [
+          44,
+          48
+        ],
+        [
+          69,
+          70
+        ],
+        [
+          73,
+          74
+        ],
+        [
+          83,
+          83
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/001-shared-core/spec.md",
+      "added": [
+        [
+          181,
+          184
+        ],
+        [
+          238,
+          240
+        ],
+        [
+          262,
+          263
+        ],
+        [
+          266,
+          268
+        ],
+        [
+          270,
+          271
+        ],
+        [
+          281,
+          283
+        ]
+      ],
+      "deleted_lines": 11
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          66,
+          66
+        ],
+        [
+          76,
+          77
+        ],
+        [
+          97,
+          98
+        ],
+        [
+          104,
+          104
+        ],
+        [
+          106,
+          106
+        ],
+        [
+          110,
+          110
+        ],
+        [
+          131,
+          132
+        ],
+        [
+          170,
+          170
+        ],
+        [
+          192,
+          193
+        ],
+        [
+          212,
+          213
+        ],
+        [
+          229,
+          229
+        ],
+        [
+          243,
+          243
+        ]
+      ],
+      "deleted_lines": 17
+    }
+  ],
+  "completed": "2026-12-07T15:41:09"
+}

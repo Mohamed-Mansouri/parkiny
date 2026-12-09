@@ -1,0 +1,150 @@
+/* Mockup 1: text and sign-in on the left, parking illustration on the right (stacked below 1024 px),
+   three feature cards below. */
+
+.hero {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    margin-bottom: 2.5rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: var(--pk-primary-light);
+    color: var(--pk-primary);
+    font-weight: 500;
+}
+
+.hero-title {
+    margin: 1rem 0;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+.hero-lead {
+    margin: 0 0 1.5rem;
+    max-width: 36rem;
+    color: var(--pk-text-secondary);
+    font-size: 1.2rem;
+    line-height: 1.5;
+}
+
+.hero-text ::deep .google-button {
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-surface);
+    font-size: 1.15rem;
+}
+
+.google-logo {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
+.hero-note {
+    margin: 0.75rem 0 0;
+    color: var(--pk-text-muted);
+    font-size: 0.95rem;
+}
+
+.demo-map {
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-panel);
+    background: var(--pk-surface);
+    box-shadow: var(--pk-shadow-panel);
+}
+
+.demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+    .demo-head strong {
+        display: block;
+        font-weight: 500;
+        font-size: 1.15rem;
+    }
+
+.demo-place {
+    color: var(--pk-text-muted);
+}
+
+.demo-free {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--pk-success-light);
+    color: #067647;
+    font-weight: 500;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.space {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 0.8;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: clamp(0.6rem, 1.6vw, 0.85rem);
+    font-weight: 500;
+}
+
+.space.free, .space-dot.free {
+    border-color: #75E0A7;
+    background: var(--pk-success-light);
+    color: #067647;
+}
+
+.space.occupied, .space-dot.occupied {
+    border-color: #D0D5DD;
+    background: #F2F4F7;
+    color: var(--pk-text-secondary);
+}
+
+.space.reserved, .space-dot.reserved {
+    border-color: var(--pk-primary);
+    background: var(--pk-primary-light);
+    color: var(--pk-primary);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 1rem;
+    color: var(--pk-text-secondary);
+}
+
+    .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+.space-dot {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid;
+    border-radius: 4px;
+}
+
+@media (min-width: 1024px) {
+    .hero {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+}

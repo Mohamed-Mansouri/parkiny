@@ -57,3 +57,27 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
 - Don't push unless the user asks.
 - Never commit secrets (`.env`, credentials, `.claude/settings.local.json`).
 - If the user interrupts a prompt, finish its record and commit at the start of the next prompt, before step 1.1.
+
+## Jira workflow
+
+Jira site `parkiny.atlassian.net`, project `PARK` (statuses To Do / In Progress / In Review / Done),
+reached through the Atlassian MCP server in `.mcp.json`.
+
+- The spec files (`spec.md`, `plan.md`, `tasks.md`) are the source of truth; Jira tracks execution.
+  Scope changes go into the spec files first, then `/jira-push`.
+- During implementation use `/jira-next` (one ticket = one prompt = one commit) instead of `/speckit-implement`.
+- Never move a ticket to Done: a human does that after review.
+- When a ticket's tests need code from a later ticket: if that code is small and self-contained, swap the
+  ticket order and test the real code; if it is large or cross-cutting, write the contract first and skip
+  the tests with `Waits for Txxx (PARK-yy)`. Decide yourself and say which in the summary; only ask the user
+  if the contract itself is unclear.
+
+## Spec rules
+
+- When a rule changes, update every spec file that mentions it (`spec.md`, `data-model.md`, `research.md`,
+  `contracts/`, `tasks.md`) in the same prompt, without asking file by file: search the feature's `specs/`
+  folder for the rule and fix each mention, then list the files touched in the summary.
+
+## Code rules
+
+- Access checks use authorization policies, never `ICurrentUser.IsInRole` (it ignores suspension).

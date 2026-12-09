@@ -178,12 +178,17 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   Google name is used only to pre-fill it at first sign-in.
 - A user loses the Driver role: their vehicles are kept but hidden; they reappear if the Driver role
   is given back.
-- A user is suspended while they have the app open: their next action is blocked, without waiting
-  for them to sign out.
+- A user is suspended while they have the app open: their next action or page change is blocked,
+  without waiting for them to sign out.
+- A user's roles change while they have the app open: their menu is updated on their next action
+  or page change.
 - Two Administrators edit the same user at the same time: the last saved change wins and the list
   shows the current state after saving.
 - Licence plate entered with spaces, dashes or lower-case letters: it is stored in a normalised form
-  (upper-case, no spaces or dashes) so the same plate typed differently counts as a duplicate.
+  (upper-case, no spaces or dashes) so the same plate typed differently counts as a duplicate. The
+  Arabic word تونس in a Tunisian plate is stored as TU ("123 تونس 4567" = "123 TU 4567"). With the
+  Arabic word the plate must be 1–3 digits, تونس, 1–4 digits; "تونس" alone, digits on one side only
+  or too many digits are refused with the usual plate error.
 - The screen is resized between desktop and small widths: the menu switches between side menu and
   drawer without losing the current page.
 
@@ -233,14 +238,22 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - **FR-018**: Users MUST be able to edit their display name (required, 2–100 characters) and phone
   number (optional, international format).
 - **FR-019**: Email MUST be read-only on the profile page. A user holding only one of Driver or
-  Parking Owner MUST be able to add the other one from their profile, after a confirmation. Users
-  MUST NOT be able to remove their own roles or give themselves Administrator.
+  Parking Owner MUST be able to add the other one from their profile, after a confirmation. On the
+  profile page, users MUST NOT be able to remove their own roles or give themselves Administrator;
+  an Administrator's own roles are covered by FR-028.
 
 **Vehicles (Driver only)**
 
 - **FR-020**: Drivers MUST be able to add, edit and remove their vehicles.
 - **FR-021**: Each vehicle MUST have a licence plate (required, 2–15 letters and digits after
-  normalisation) and a type chosen from: Car, Motorcycle, Van.
+  normalisation) and a type chosen from: Car, Motorcycle, Van. Most users are in Tunisia, so the
+  Tunisian format MUST be accepted: "123 TU 4567" (digits, "TU", digits) is stored and shown as
+  `123TU4567`, and so is the same plate written with the Arabic word for Tunisia, "123 تونس 4567"
+  (تونس becomes TU), so both count as the same plate. A plate written with تونس MUST match 1–3
+  digits, تونس, 1–4 digits (spaces, dashes and invisible direction marks around them are ignored);
+  any other use of تونس, including the word alone, is refused with the usual plate error. Latin
+  plates are not limited to that format (e.g. `AB-123-CD` → `AB123CD` is also accepted); no other
+  Arabic text is accepted.
 - **FR-022**: System MUST normalise licence plates (upper-case, spaces and dashes removed) and
   reject a plate already present in the same Driver's list.
 - **FR-023**: Removing a vehicle MUST ask for confirmation.
@@ -256,13 +269,18 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - **FR-027**: Administrators MUST be able to suspend and reactivate accounts, with a confirmation
   step for suspension.
 - **FR-028**: Administrators MUST NOT be able to suspend themselves or remove their own
-  Administrator role.
+  Administrator role. From the Users page they MAY change any of their own other roles (add or
+  remove Driver and Parking Owner), as long as FR-004 holds.
 - **FR-029**: System MUST always keep at least one active Administrator; an action that would leave
   none MUST be refused with an explanation.
-- **FR-030**: System MUST record every role change (including a user adding a role to themselves),
-  suspension and reactivation with who did it, to whom, and when.
+- **FR-030**: System MUST record every role change (including a user adding a role to themselves
+  and the installation-time promotion of FR-031), suspension and reactivation with who did it (a
+  user, or "System"), to whom, and when.
 - **FR-031**: The first Administrator MUST be set up at installation time, without using the app's
-  user interface.
+  user interface. An email listed in the installation settings MUST be given the Administrator role
+  at its next sign-in, even if the account already exists, but only if the sign-in provider confirms
+  the address belongs to the user (verified email). An unverified listed email gets no Administrator
+  role and is handled like any other sign-in.
 
 ### Key Entities
 
@@ -272,9 +290,9 @@ that user can no longer use Parkiny; reactivate them and check access returns.
   which menu entries and actions are allowed.
 - **Vehicle**: belongs to one Driver. Has a normalised licence plate and a type (Car, Motorcycle,
   Van).
-- **Account action log entry**: records a role change, suspension or reactivation: the
-  person who did it (an Administrator, or the user adding a role to themselves), the affected user,
-  the old and new value, and the date and time.
+- **Account action log entry**: one row per role added/removed, suspension, reactivation: who did
+  it (an Administrator, the user adding a role to themselves, or System for the installation-time
+  promotion), the affected user, the role concerned (for role rows), and the date and time.
 
 ## Success Criteria *(mandatory)*
 
@@ -292,14 +310,19 @@ that user can no longer use Parkiny; reactivate them and check access returns.
 - **SC-007**: An Administrator can find a user by name or email and suspend them in under 30
   seconds.
 
+The time-based criteria (SC-001, SC-002, SC-003, SC-007) are checked by hand in the browser while
+running quickstart.md scenarios 1, 3, 9 and 11, without a stopwatch; no manual timing is recorded.
+The server time of the API calls behind them is measured automatically (validation.md).
+
 ## Assumptions
 
 - The first Administrator is configured at installation (e.g. by listing their Google email in the
-  server settings); later Administrators are promoted from the Users page.
+  server settings; Google must report it as verified); later Administrators are promoted from the Users page.
 - Vehicle types are limited to Car, Motorcycle and Van for now; the list can grow later.
 - The same licence plate may appear for two different Drivers (e.g. a shared family car).
 - Deleting one's own account, and data export, are out of scope for this feature.
 - Effects of suspension or vehicle removal on reservations, payments and reviews are defined by
   modules M2–M4, which will rely on this feature's user status and vehicle list.
 - The Parking Owner home page is a placeholder until M1 Parking Builder adds its sections.
-- UI text is in English (constitution).
+- UI text is in French (default) and English with a language toggle, and pages follow
+  `specs/design/design.md` and its mockups (constitution 1.1.0, principle III).

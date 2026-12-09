@@ -1,0 +1,20 @@
+{
+  "id": "P-0047",
+  "timestamp": "2026-12-09T09:20:43",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Decisions on US2:\n1. Yes: menu and layout only for signed-in users; landing, welcome and suspended keep their own simple header (as in mockups 1 and 2).\n2. Fix now: a user whose account is Active and who opens /suspended is sent to /home. Small change in T040's route guard; add a test.\n\nThen the design change, as one change:\n1. Create specs/design/design.md:\n   - Colors: primary #2448C9 (hover #1A3599, light #E8EDFC), background #F6F7F9, surface #FFFFFF, border #E4E7EC, text #14161C / #475467 / #667085, success #12B76A, error #B42318, AI suggestions #7A5AF8 (dashed outline, light #F6F2FE).\n   - Fonts (Google Fonts): Barlow Semi Condensed 600/700 for headings, Barlow 400/500/600 for text.\n   - Radius: 8–10 px inputs and buttons, 14–16 px cards, 20 px panels. Touch targets ≥ 44 px.\n   - Layout: side menu ≥ 1024 px, drawer below; menu grouped Général / Conducteur / Propriétaire, user + sign-out at the bottom.\n   - Target screen: 15.6\" 1080p laptop at 125% scaling → browser viewport ≈ 1536 × 730. Desktop pages must look right at that size; the Parking Builder must fit 100vh with no page scroll (panels scroll inside if needed).\n   - One section per mockup describing the screen.\n2. Use MudBlazor with a MudTheme built from these values (fonts, palette, radius).\n3. Amend the constitution: \"UI follows specs/design/design.md and its mockups\" (bump the version), and update every spec file that mentions UI styling.\n4. Restyle what exists to match the mockups: landing, welcome, home, and the US2 layout, menu and drawer (mockups 3 and 4), plus /denied, /suspended, /owner in the same style.",
+  "sent_prompt": "Med's decisions on your two US2 questions:\n1. Confirmed: the menu and app layout are only for signed-in users. Landing, welcome and suspended keep their own simple header (as in mockups 1 and 2). Restyling those headers is part of the next prompt (design change), so here only make sure those pages keep or have their own simple header and do not get the app frame.\n2. Fix now: a user whose account is Active and who opens /suspended must be sent to /home. Make the small change in T040's route guard and add a test for it. Keep the full suite green (dotnet test).\nFollow the repo's CLAUDE.md for commit and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: what changed, files, test results, commit hash, anything Med must test or decide.\n",
+  "enhanced": true,
+  "parent": "P-0046",
+  "in_reply_to": "US2 open points: should landing/welcome/suspended get the app frame (menu only for signed-in users)? And a reactivated user reloading /suspended lands on /denied instead of /home: fix in T040's route guard?",
+  "changes": [
+    {"file": "specs/001-shared-core/contracts/navigation.md", "added": [[23, 26]], "deleted_lines": 0},
+    {"file": "specs/001-shared-core/tasks.md", "added": [[123, 123]], "deleted_lines": 1},
+    {"file": "src/Parkiny.Client/Auth/RouteGuard.cs", "added": [[41, 42], [52, 52]], "deleted_lines": 2},
+    {"file": "src/Parkiny.Client/Layout/MainLayout.razor", "added": [[4, 6], [37, 39]], "deleted_lines": 2},
+    {"file": "src/Parkiny.Client/Layout/MainLayout.razor.css", "added": [[14, 22]], "deleted_lines": 0},
+    {"file": "tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs", "added": [[77, 87]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-09T09:22:19"
+}

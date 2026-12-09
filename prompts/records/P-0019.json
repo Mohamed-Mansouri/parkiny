@@ -1,0 +1,15 @@
+{
+  "id": "P-0019",
+  "timestamp": "2026-12-08T14:26:06",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Yes. Add them to tasks.md as T073 [PARK-97], T074 [PARK-98], T075 [PARK-99], T076 [PARK-100], in a new section \"Review fixes (after Foundational review)\" placed before Phase 3. Dependencies: T035 is blocked by T075; T076 relates to T030. Then rank PARK-97 to PARK-100 first in Jira so /jira-next takes them before T030.",
+  "sent_prompt": "Yes. Add them to tasks.md as T073 [PARK-97], T074 [PARK-98], T075 [PARK-99], T076 [PARK-100], in a new section \"Review fixes (after Foundational review)\" placed before Phase 3. Dependencies: T035 is blocked by T075; T076 relates to T030. Then rank PARK-97 to PARK-100 first in Jira so /jira-next takes them before T030.",
+  "enhanced": false,
+  "parent": "P-0018",
+  "in_reply_to": "Should I add PARK-97 to PARK-100 to tasks.md as T073–T076 with their keys?",
+  "changes": [
+    {"file": "specs/001-shared-core/tasks.md", "added": [[89, 101], [236, 238]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-08T14:26:55"
+}

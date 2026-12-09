@@ -1,0 +1,22 @@
+{
+    "id":  "P-0018",
+    "timestamp":  "2026-12-08T14:20:41",
+    "branch":  "001-shared-core",
+    "author":  "Mohamed",
+    "raw_prompt":  "Create follow-up tickets in PARK under Epic PARK-9 for the review findings (label review-fix, status To Do). Do not change code.\n1. App must refuse to start without Google ClientId/Secret outside Development (item 1). Remove unused IsGoogleConfigured.\n2. Connection strings: generic default (localdb) in appsettings, each dev overrides with user-secrets; tests use Testcontainers when no local SQL (item 7).\n3. Unknown /bff/* routes return 404, and BffAuthenticationStateProvider handles non-JSON replies (items 4+5). Link it as \"blocks\" T035 (PARK-59).\n4. Add real-cookie tests: API 401 instead of redirect, __Host-/Secure/SameSite (item 6). Link it to T030 (PARK-54).\nAlso add to CLAUDE.md: \"Access checks use authorization policies, never ICurrentUser.IsInRole (it ignores suspension)\" (item 8).",
+    "sent_prompt":  "Create follow-up tickets in PARK under Epic PARK-9 for the review findings (label review-fix, status To Do). Do not change code.\n1. App must refuse to start without Google ClientId/Secret outside Development (item 1). Remove unused IsGoogleConfigured.\n2. Connection strings: generic default (localdb) in appsettings, each dev overrides with user-secrets; tests use Testcontainers when no local SQL (item 7).\n3. Unknown /bff/* routes return 404, and BffAuthenticationStateProvider handles non-JSON replies (items 4+5). Link it as \"blocks\" T035 (PARK-59).\n4. Add real-cookie tests: API 401 instead of redirect, __Host-/Secure/SameSite (item 6). Link it to T030 (PARK-54).\nAlso add to CLAUDE.md: \"Access checks use authorization policies, never ICurrentUser.IsInRole (it ignores suspension)\" (item 8).",
+    "enhanced":  false,
+    "changes":  [
+                    {
+                        "added":  [
+                                      [
+                                          70,
+                                          73
+                                      ]
+                                  ],
+                        "file":  "CLAUDE.md",
+                        "deleted_lines":  0
+                    }
+                ],
+    "completed":  "2026-12-08T14:21:32"
+}

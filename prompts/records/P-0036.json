@@ -1,0 +1,15 @@
+{
+  "id": "P-0036",
+  "timestamp": "2026-12-08T16:58:35",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "/jira-next",
+  "sent_prompt": "/jira-next",
+  "enhanced": false,
+  "note": "Correction for P-0035: its \"timestamp\" (2026-12-08T16:58:10) was written without reading the clock and is later than its \"completed\" (2026-12-08T16:55:29). The real start was about 2026-12-08T16:53, after P-0034 was committed. History is not rewritten.",
+  "changes": [
+    {"file": "specs/001-shared-core/tasks.md", "added": [[112, 112]], "deleted_lines": 1},
+    {"file": "tests/Parkiny.Tests/Unit/Core/OnboardingRequestTests.cs", "added": [[1, 113]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-08T16:59:22"
+}

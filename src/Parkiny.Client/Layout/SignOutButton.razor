@@ -1,0 +1,72 @@
+@* Sign out (FR-006): POST /bff/logout through the API client (adds the X-CSRF header, R2), then a full
+   page load of the landing page so nothing of the old session stays in memory. Used by MainLayout (T043),
+   the Welcome and Suspended pages. *@
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+@switch (Appearance)
+{
+    case SignOutAppearance.Icon:
+        <MudIconButton Icon="@Icons.Material.Outlined.Logout" Variant="Variant.Outlined" Disabled="busy"
+                       Class="@Class" aria-label="@L["SignOut"]" title="@L["SignOut"]" OnClick="SignOutAsync" />
+        break;
+    case SignOutAppearance.Danger:
+        <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="busy" Class="@Class" OnClick="SignOutAsync">
+            @(busy ? L["SignOut_Busy"] : L["SignOut"])
+        </MudButton>
+        break;
+    default:
+        <MudButton Variant="Variant.Text" Color="Color.Default" Disabled="busy" Class="@Class" OnClick="SignOutAsync">
+            @(busy ? L["SignOut_Busy"] : L["SignOut"])
+        </MudButton>
+        break;
+}
+@if (error is not null)
+{
+    <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@error</MudText>
+}
+
+@code {
+    public const string LogoutUrl = "bff/logout";
+
+    public enum SignOutAppearance
+    {
+        Text,
+        Icon,
+        Danger,
+    }
+
+    [Parameter]
+    public SignOutAppearance Appearance { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    private bool busy;
+    private string? error;
+
+    private async Task SignOutAsync()
+    {
+        busy = true;
+        error = null;
+        try
+        {
+            using var response = await Http.PostAsync(LogoutUrl, null);
+            if (response.IsSuccessStatusCode)
+            {
+                Nav.NavigateTo(RouteGuard.LandingPath, forceLoad: true);
+                return;
+            }
+
+            error = L["SignOut_Failed"];
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

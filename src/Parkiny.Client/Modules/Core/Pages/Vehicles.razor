@@ -1,0 +1,268 @@
+@page "/vehicles"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@* T060 (US4, FR-020–FR-024): a Driver's vehicles. List (empty state with "Add vehicle"), one form to add
+   or edit (plate + type), remove after a confirmation dialog (FR-023; design.md: destructive actions use
+   a dialog). Same rules as the API (VehicleValidator); the plate is shown as stored (normalised).
+   Messages come from the UI resources, never from the validator or the server. *@
+@inject HttpClient Http
+@inject IDialogService Dialogs
+
+<PageTitle>@L["Vehicles_PageTitle"]</PageTitle>
+
+<div class="page page-narrow vehicles">
+    <div class="vehicles-head">
+        <div>
+            <h1 class="page-title">@L["Vehicles_Heading"]</h1>
+            <p class="page-intro">@L["Vehicles_Intro"]</p>
+        </div>
+        @if (vehicles is { Count: > 0 } && !formOpen)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAdd">
+                @L["Vehicles_Add"]
+            </MudButton>
+        }
+    </div>
+
+    @if (status is not null)
+    {
+        <p class="alert-success" role="status">@status</p>
+    }
+
+    @if (listError is not null)
+    {
+        <p class="alert-error" role="alert">@listError</p>
+    }
+
+    @if (formOpen)
+    {
+        <section class="panel vehicle-form" aria-labelledby="vehicle-form-title">
+            <h2 id="vehicle-form-title" class="panel-title">@L[editing is null ? "Vehicles_FormAddTitle" : "Vehicles_FormEditTitle"]</h2>
+
+            <form @onsubmit="SaveAsync" novalidate>
+                <div class="vehicle-fields">
+                    <MudTextField T="string" @bind-Value="plate" Label="@L["Vehicles_Plate"]" Variant="Variant.Outlined"
+                                  HelperText="@L["Vehicles_PlateHelp"]" Disabled="saving" Required="true" autocomplete="off"
+                                  Error="plateError is not null" ErrorText="@plateError" />
+
+                    <MudSelect T="string" @bind-Value="type" Label="@L["Vehicles_Type"]" Variant="Variant.Outlined"
+                               Disabled="saving" Required="true" AnchorOrigin="Origin.BottomLeft"
+                               Error="typeError" ErrorText="@L["Vehicles_TypeError"]">
+                        @foreach (var option in Enum.GetValues<VehicleType>())
+                        {
+                            <MudSelectItem T="string" Value="@option.ToString()">@L[$"VehicleType_{option}"]</MudSelectItem>
+                        }
+                    </MudSelect>
+                </div>
+
+                @if (formError is not null)
+                {
+                    <p class="alert-error" role="alert">@formError</p>
+                }
+
+                <div class="panel-actions">
+                    <MudButton Variant="Variant.Outlined" Disabled="saving" OnClick="CloseForm">@L["Vehicles_Cancel"]</MudButton>
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="saving">
+                        @(saving ? L["Vehicles_Saving"] : L["Vehicles_Save"])
+                    </MudButton>
+                </div>
+            </form>
+        </section>
+    }
+
+    @if (vehicles is null)
+    {
+        @if (listError is null)
+        {
+            <p>@L["Common_Loading"]</p>
+        }
+    }
+    else if (vehicles.Count == 0)
+    {
+        @if (!formOpen)
+        {
+            <section class="panel vehicles-empty">
+                <p>@L["Vehicles_Empty"]</p>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAdd">
+                    @L["Vehicles_Add"]
+                </MudButton>
+            </section>
+        }
+    }
+    else
+    {
+        <ul class="vehicle-list" aria-label="@L["Vehicles_ListLabel"]">
+            @foreach (var vehicle in vehicles)
+            {
+                <li class="vehicle-card @(editing?.Id == vehicle.Id ? "editing" : null)">
+                    <div class="vehicle-text">
+                        <span class="vehicle-plate">@vehicle.Plate</span>
+                        <span class="vehicle-type">@L[$"VehicleType_{vehicle.Type}"]</span>
+                    </div>
+                    <div class="vehicle-actions">
+                        <MudButton Variant="Variant.Outlined" Disabled="saving" OnClick="() => OpenEdit(vehicle)"
+                                   aria-label="@string.Format(L["Vehicles_EditAria"], vehicle.Plate)">
+                            @L["Vehicles_Edit"]
+                        </MudButton>
+                        <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="saving" OnClick="() => DeleteAsync(vehicle)"
+                                   aria-label="@string.Format(L["Vehicles_DeleteAria"], vehicle.Plate)">
+                            @L["Vehicles_Delete"]
+                        </MudButton>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    public const string VehiclesUrl = "api/core/me/vehicles";
+
+    private List<VehicleDto>? vehicles;
+    private string? listError;
+    private string? status;
+
+    private bool formOpen;
+    private VehicleDto? editing;
+    private string? plate;
+    private string? type;
+    private string? plateError;
+    private bool typeError;
+    private string? formError;
+    private bool saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            using var response = await Http.GetAsync(VehiclesUrl);
+            if (response.IsSuccessStatusCode)
+            {
+                vehicles = await response.Content.ReadFromJsonAsync<List<VehicleDto>>() ?? [];
+                return;
+            }
+
+            listError = await ApiErrorHandler.GetMessageAsync(response, L);
+        }
+        catch (HttpRequestException)
+        {
+            listError = L["Common_Unreachable"];
+        }
+    }
+
+    private void OpenAdd() => OpenForm(null);
+
+    private void OpenEdit(VehicleDto vehicle) => OpenForm(vehicle);
+
+    private void OpenForm(VehicleDto? vehicle)
+    {
+        editing = vehicle;
+        plate = vehicle?.Plate;
+        type = vehicle?.Type.ToString();
+        plateError = formError = status = null;
+        typeError = false;
+        formOpen = true;
+    }
+
+    private void CloseForm()
+    {
+        formOpen = false;
+        editing = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        status = formError = null;
+        var request = new SaveVehicleRequest(plate, type);
+        if (!MarkFields(VehicleValidator.Validate(request).Keys))
+        {
+            return; // the form shows which field is wrong; nothing is sent
+        }
+
+        saving = true;
+        try
+        {
+            using var response = editing is null
+                ? await Http.PostAsJsonAsync(VehiclesUrl, request)
+                : await Http.PutAsJsonAsync($"{VehiclesUrl}/{editing.Id}", request);
+
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<VehicleDto>() is { } saved)
+            {
+                var index = vehicles?.FindIndex(v => v.Id == saved.Id) ?? -1;
+                if (index >= 0)
+                {
+                    vehicles![index] = saved;
+                }
+                else
+                {
+                    (vehicles ??= []).Add(saved);
+                }
+
+                status = string.Format(L[editing is null ? "Vehicles_Added" : "Vehicles_Updated"], saved.Plate);
+                CloseForm();
+                return;
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                plateError = await ApiErrorHandler.GetMessageAsync(response, L); // duplicate_plate: shown on the plate
+            }
+            else if (MarkFields(await ApiErrorHandler.GetErrorFieldsAsync(response)))
+            {
+                formError = await ApiErrorHandler.GetMessageAsync(response, L);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            formError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(VehicleDto vehicle)
+    {
+        status = listError = null;
+        if (!await ConfirmDialog.ShowAsync(
+                Dialogs,
+                L["Vehicles_DeleteTitle"],
+                string.Format(L["Vehicles_DeleteText"], vehicle.Plate),
+                L["Vehicles_DeleteConfirm"]))
+        {
+            return;
+        }
+
+        try
+        {
+            using var response = await Http.DeleteAsync($"{VehiclesUrl}/{vehicle.Id}");
+            // 404: already removed (e.g. in another tab); the list is right either way.
+            if (response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                vehicles?.RemoveAll(v => v.Id == vehicle.Id);
+                if (editing?.Id == vehicle.Id)
+                {
+                    CloseForm();
+                }
+
+                status = string.Format(L["Vehicles_Deleted"], vehicle.Plate);
+                return;
+            }
+
+            listError = await ApiErrorHandler.GetMessageAsync(response, L);
+        }
+        catch (HttpRequestException)
+        {
+            listError = L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>Marks the named fields; true when none of them is a field of this form.</summary>
+    private bool MarkFields(IEnumerable<string> fields)
+    {
+        var set = fields.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        plateError = set.Contains(VehicleValidator.PlateField) ? L["Vehicles_PlateError"].Value : null;
+        typeError = set.Contains(VehicleValidator.TypeField);
+        return plateError is null && !typeError;
+    }
+}

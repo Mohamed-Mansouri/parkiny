@@ -1,0 +1,172 @@
+# Parkiny Design
+
+The look of every Parkiny page. The constitution (principle III) makes this file and the mockups next to
+it binding: new pages follow them, and a change of style is made here first.
+
+Implementation: MudBlazor with a `MudTheme` built from the values below
+(`src/Parkiny.Client/Theme/ParkinyTheme.cs`); the same values are CSS variables `--pk-*` in
+`src/Parkiny.Client/wwwroot/css/app.css` for custom styles.
+
+## Colors
+
+| Use | Value |
+|---|---|
+| Primary (buttons, links, current menu entry, highlighted card) | `#2448C9` |
+| Primary hover | `#1A3599` |
+| Primary light (current menu entry background, badges, avatar) | `#E8EDFC` |
+| Page background | `#F6F7F9` |
+| Surface (cards, panels, menu, header) | `#FFFFFF` |
+| Border | `#E4E7EC` |
+| Text: main / secondary / muted | `#14161C` / `#475467` / `#667085` |
+| Success (free space, success messages) | `#12B76A` |
+| Error (error messages, "Sign out" in the drawer) | `#B42318` |
+| AI suggestions only: outline (dashed) / background | `#7A5AF8` / `#F6F2FE` |
+
+AI suggestions (constitution IV) are always shown with the AI color and a dashed outline until a person
+accepts them, so they are never mistaken for saved data.
+
+## Fonts
+
+From Google Fonts:
+
+- Headings and card titles: **Barlow Semi Condensed** 600 / 700.
+- Text, buttons, menu: **Barlow** 400 / 500 / 600. Buttons are not upper-cased.
+
+## Shapes and sizes
+
+- Radius: inputs and buttons 8–10 px (10 px used), cards 14–16 px (16 px used), panels 20 px.
+- Touch targets (buttons, menu entries, toggles) at least 44 px high.
+- Group titles (menu, home page): small upper-case text in the muted color, letter-spaced.
+
+## Confirmations
+
+- **Destructive actions use the `ConfirmDialog` component** (`src/Parkiny.Client/Layout/ConfirmDialog.razor`):
+  suspending a user, deleting a vehicle, deleting a parking, and any later action that removes data or
+  blocks someone. Always this component, never an ad-hoc message box.
+  - Content: a title (a question, e.g. "Supprimer ce véhicule ?"), one sentence naming what is affected
+    (e.g. the plate, or the user's name and email), a **red filled** button named after the action
+    ("Supprimer", "Suspendre") on the right, and an outlined "Annuler" / "Cancel" on its left.
+  - Look: white dialog, 20 px radius, title in the heading font, narrow (extra-small width, full width
+    on phones).
+  - Use: `await ConfirmDialog.ShowAsync(dialogs, title, message, confirmText)` → true only when the red
+    button is chosen; cancel, Escape or a click outside → false and nothing happens. All texts come
+    from the resource files.
+- Non-destructive actions that still need a confirmation (e.g. adding a role to oneself on the profile)
+  confirm inline, in the page, without a dialog.
+
+## Layout
+
+- Signed-in users: from 1024 px a permanent side menu on the left; below 1024 px a top bar with a menu
+  button that opens the same menu as a drawer (close button, dark backdrop; choosing an entry closes it).
+- Side menu width: **272 px** (fixed, border included), so about 18 % of a 1536 px viewport; mockup 3
+  measures about 248 px at that size. The drawer uses the same width, at most 85 % of the screen.
+- Menu: groups **General** (Home, My profile), then one per role held, in the order **Driver**,
+  **Parking Owner**, **Administration** (FR: Général, Conducteur, Propriétaire, Administration). Each
+  entry once; the current page has the primary light background. Entries come from
+  `Navigation.BuildMenu` (contracts/navigation.md); only existing pages are listed (no dead links): the
+  task that builds a page adds its menu entry and home shortcut.
+- Bottom of the side menu: language toggle, then the user (avatar with initials, name, roles) and a
+  sign-out icon button. Bottom of the drawer: "Sign out" in the error color.
+- Pages without the app frame (landing, welcome, suspended; also "access denied" and "not found" when not
+  signed in): a simple white header with the logo and the language toggle, plus "Sign in" for visitors.
+- Logo: a primary square with the first letter, then "Parkiny" in the heading font.
+
+## Target screen
+
+- Main target: a 15.6" 1080p laptop at 125 % scaling, i.e. a browser viewport of about **1536 × 730**.
+  Desktop pages must look right at that size.
+- The Parking Builder (M1) must fit in 100vh with no page scroll; its panels scroll inside if needed.
+- Every page stays usable down to 360 px wide with no horizontal scroll (constitution III).
+
+## Language
+
+- The UI is in **French and English**. French is the default; a **FR | EN** toggle is in the top bar on
+  small screens, at the bottom of the side menu on desktop, and in the simple header. The choice is saved
+  in the browser (`localStorage`, only the value `fr` or `en`) and applied at startup; changing it
+  reloads the page. Dates and numbers follow the chosen language.
+- **All UI text comes from the resource files; no hard-coded strings in pages.** Resource files:
+  `src/Parkiny.Client/Resources/UiText.resx` (French, default) and `UiText.en.resx` (English); a unit test
+  checks that both have the same keys.
+  - **Only allowed exception:** the error bar in `src/Parkiny.Client/wwwroot/index.html`
+    (`#blazor-error-ui`). It can appear before the app and its resource files have loaded, so its text is
+    hard-coded in both languages ("Une erreur est survenue. / An unhandled error has occurred."). No other
+    hard-coded UI text is allowed.
+- The API never sends UI text: it returns problem type codes (contracts/api.md) and the client shows the
+  localized message for each code (`Problem_<code>` keys).
+- Code, comments, specs and prompts stay in English.
+
+## Mockups
+
+### 1. Landing (`1-Landing.png`)
+
+Simple header: logo on the left; "Se connecter" (outlined) and the language toggle on the right. Hero on
+two columns (stacked below 1024 px): on the left a light primary badge "Stationnement intelligent", a
+large heading ("Trouvez, réservez et payez votre place en quelques secondes."), a secondary-color lead,
+the "Continuer avec Google" button (white, bordered, Google logo) and a small muted note ("Aucun mot de
+passe à créer…"); on the right a white panel illustrating a parking level: title and address, a green
+"12 places libres" badge, a grid of spaces A01–A24 in three states (free: green, occupied: grey,
+reserved: primary) and their legend. Below, three white feature cards: Rechercher, Réserver, Payer. The
+sign-in error message appears above the Google button.
+
+### 2. Role choice (`2-welcome.png`)
+
+Simple header with the logo only. One centred white panel: muted "Bienvenue, <name>", heading "Comment
+allez-vous utiliser Parkiny ?", secondary text, then two selectable cards side by side (stacked on small
+screens) with a checkbox, a title and a description: "Conducteur" and "Propriétaire de parking". A
+chosen card has a primary border and a light primary background. Actions at the bottom right: "Se
+déconnecter" (text) and "Continuer" (filled primary).
+
+### 3. Home, desktop (`3-home-desktop.png`)
+
+Side menu (white, right border): logo, groups GÉNÉRAL (Accueil, Mon profil), CONDUCTEUR, PROPRIÉTAIRE;
+entries with a small square bullet; the current page on a light primary background with primary text.
+At the bottom, separated by a line: avatar with initials, full name, roles ("Conducteur ·
+Propriétaire") and a sign-out icon button. Content on the grey background: heading "Bonjour <first
+name>", subtitle "Que voulez-vous faire aujourd'hui ?", then one upper-case section per role with
+shortcut cards (title in the heading font, short description); the first card is filled primary.
+Cards for features not built yet (e.g. statistics) are shown dashed and muted. The mockup also shows
+entries of later modules (Trouver une place, Mes réservations, Parking Builder, Statistiques): they are
+added by those modules, not before.
+
+### 4. Home, mobile drawer (`4-home-mobile.png`)
+
+360 px wide. Top bar: menu button, logo, avatar. The drawer covers most of the width over a dark
+backdrop: "Parkiny" and a close button at the top, the same groups and entries as the side menu (no
+bullets, larger rows), and "Se déconnecter" in the error color at the bottom.
+
+### Pages without a mockup (profile, vehicles, users, denied, suspended, owner placeholder)
+
+Same frame as mockup 3, narrow content column (`page-narrow`): page heading and subtitle, then white
+panels (20 px radius). The profile has two panels: "Informations" (outlined fields: display name, phone
+with an example of the international format, email read-only with a note; primary "Enregistrer" at the
+bottom right, full width below 480 px) and "Mes rôles" (roles as light primary pills, a note that roles
+can't be removed, then, for a user with only one of Driver / Parking Owner, a grey box offering the other
+role with an outlined button and an inline confirmation). The vehicles page: heading with "Ajouter un
+véhicule" (primary) on the right; with no vehicle, a panel saying so with the same button; otherwise one
+white card per vehicle (plate in the heading font, type below, "Modifier" outlined and "Supprimer" in the
+error color on the right; buttons share the width below 480 px). Adding or editing opens a panel above
+the list (plate with a note that spaces and dashes are ignored, type as a select; "Annuler" and
+"Enregistrer"); the card being edited gets a primary border; the plate example is Tunisian
+("123 TU 4567 ou 123 تونس 4567"). "Supprimer" opens `ConfirmDialog` ("Confirmations"). The users page (wide content
+column): search field with "Rechercher", the number of users, then a white table with 16 px radius
+(upper-case muted column titles on a grey row: name, email, roles as light primary pills, status as a
+pill — green dot "Actif" or light red "Suspendu" —, sign-up date in the chosen language, then "Rôles"
+outlined and "Suspendre" in the error color or "Réactiver" in primary). The current admin's row has a
+"vous" pill and no "Suspendre". "Rôles" opens a panel above the table with one checkbox card per role
+(the admin's own Administrator box locked, with a note). "Suspendre" opens `ConfirmDialog`. Paging:
+"Précédent", "Page x sur y", "Suivant" under the table. Below 768 px each row becomes a card with the
+column name above each value and the buttons sharing the width. Success messages: light green box with
+a green left border; errors (including refused actions such as the last administrator): light red box
+in the error color; field errors under the field.
+
+### 5. Parking Builder (`5-Builder.png`)
+
+M1, desktop and tablet only. Fits in 100vh. Top bar: back button, parking name and "Brouillon ·
+enregistré automatiquement", level tabs (Niveau -1, Niveau 0, +), "Aperçu conducteur" (outlined) and
+"Publier le parking" (filled primary). Left panel "DESSINER": tools with keyboard letters (V Sélectionner,
+P Place, Z Zone (remplissage auto), A Allée, E Entrée / sortie), then "ASSISTANT" with the AI action
+"Détecter depuis une photo" in the AI colors. Centre: dotted canvas with zones of spaces (codes, PMR and
+EV markers), an aisle with direction and a green "Entrée" marker; an AI suggestion is drawn with the
+dashed AI outline and "Accepter" (filled AI color) / "Ignorer" buttons. Right panel "PLACE SÉLECTIONNÉE":
+code, type (Standard / PMR / Électrique), hourly price (TND), "Hors service", then the auto-fill settings
+of the zone (places, angle, "Régénérer les places"). Footer: counts (places, PMR, electric) and zoom.

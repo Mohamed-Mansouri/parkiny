@@ -1,0 +1,70 @@
+{
+  "id": "P-0021",
+  "timestamp": "2026-12-08T14:32:42",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "/jira-next",
+  "sent_prompt": "/jira-next",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          93,
+          93
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Auth/AuthSetup.cs",
+      "added": [
+        [
+          13,
+          16
+        ],
+        [
+          57,
+          64
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/CoreModule.cs",
+      "added": [
+        [
+          13,
+          13
+        ],
+        [
+          23,
+          23
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Program.cs",
+      "added": [
+        [
+          7,
+          7
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/AuthSetupTests.cs",
+      "added": [
+        [
+          1,
+          71
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-08T14:34:08"
+}

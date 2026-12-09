@@ -1,0 +1,100 @@
+@page "/welcome"
+@attribute [Authorize(Policy = ClientPolicies.Onboarding)]
+@* T038, styled per mockup 2 (specs/design/design.md): role choice for a new account (FR-003). Same
+   rules as the API (OnboardingValidator); Administrator is never offered. On success the session is
+   read again, then /home. Messages come from the UI resources, never from the validator or the server. *@
+@inject HttpClient Http
+@inject BffAuthenticationStateProvider Session
+@inject NavigationManager Navigation
+
+<PageTitle>@L["Welcome_PageTitle"]</PageTitle>
+
+<div class="page page-narrow welcome">
+    <section class="panel">
+        <p class="eyebrow">
+            @(string.IsNullOrEmpty(Session.Session.DisplayName) ? L["Welcome_HelloNoName"] : string.Format(L["Welcome_Hello"], Session.Session.DisplayName))
+        </p>
+        <h1>@L["Welcome_Heading"]</h1>
+        <p>@L["Welcome_Intro"]</p>
+
+        <form @onsubmit="SubmitAsync" novalidate>
+            <fieldset class="role-options" disabled="@busy">
+                <legend class="visually-hidden">@L["Welcome_RolesLegend"]</legend>
+                <label class="role-option @(driver ? "selected" : null)">
+                    <input type="checkbox" @bind="driver" />
+                    <span>
+                        <strong>@L["Welcome_Driver"]</strong>
+                        <span>@L["Welcome_DriverText"]</span>
+                    </span>
+                </label>
+                <label class="role-option @(parkingOwner ? "selected" : null)">
+                    <input type="checkbox" @bind="parkingOwner" />
+                    <span>
+                        <strong>@L["Welcome_Owner"]</strong>
+                        <span>@L["Welcome_OwnerText"]</span>
+                    </span>
+                </label>
+            </fieldset>
+
+            @if (error is not null)
+            {
+                <p class="alert-error" role="alert">@error</p>
+            }
+
+            <div class="panel-actions">
+                <SignOutButton />
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="busy">
+                    @(busy ? L["Welcome_Saving"] : L["Welcome_Continue"])
+                </MudButton>
+            </div>
+        </form>
+    </section>
+</div>
+
+@code {
+    public const string OnboardingUrl = "api/core/onboarding";
+
+    private bool driver;
+    private bool parkingOwner;
+    private bool busy;
+    private string? error;
+
+    private async Task SubmitAsync()
+    {
+        var roles = new List<string>();
+        if (driver) roles.Add(nameof(Role.Driver));
+        if (parkingOwner) roles.Add(nameof(Role.ParkingOwner));
+
+        var request = new OnboardingRequest(roles);
+        if (OnboardingValidator.Validate(request).Count > 0)
+        {
+            error = L["Welcome_ChooseOne"]; // the only rule the form can break (two checkboxes)
+            return;
+        }
+
+        busy = true;
+        error = null;
+        try
+        {
+            using var response = await Http.PostAsJsonAsync(OnboardingUrl, request);
+            // 409 already_onboarded: another tab finished first; the account exists, carry on.
+            if (response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                await Session.RefreshAsync();
+                Navigation.NavigateTo(RouteGuard.HomePath, replace: true);
+                return;
+            }
+
+            // 401/403 are handled by ApiErrorHandler (sign-in, /suspended); show the rest.
+            error = await ApiErrorHandler.GetMessageAsync(response, L);
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

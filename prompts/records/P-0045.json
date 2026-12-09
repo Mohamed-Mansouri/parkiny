@@ -1,0 +1,13 @@
+{
+  "id": "P-0045",
+  "timestamp": "2026-12-09T08:51:02",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Yes: one normal commit setting \"author\" to \"Mohamed Mansouri\" in P-0001, P-0002 and P-0041 to P-0043. Don't touch history; the 3 old commits stay as they are.",
+  "sent_prompt": "Make one normal local commit that sets the \"author\" field to \"Mohamed Mansouri\" in prompts/records/P-0001.json, P-0002.json, P-0041.json, P-0042.json and P-0043.json. Change only that field; leave every other field and file as is. The JSON must still parse.\nDo not rewrite history: no amend, rebase or force; the old commits 180aea0, ed28071 and 8ce8249 stay as they are. Commit as Mohamed Mansouri, with this prompt's record included as usual. Do not push; do not move tickets.\nReport: commit hash, files changed, and confirm no other \"Oumayma\" remains in an author field under prompts/records/.",
+  "enhanced": true,
+  "parent": "P-0043",
+  "in_reply_to": "Fix the \"Oumayma\" author field in already-pushed records P-0001, P-0002, P-0041 to P-0043 with a new commit (no history rewrite)? Med's call.",
+  "changes": [],
+  "completed": "2026-12-09T08:51:23"
+}

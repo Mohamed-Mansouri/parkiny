@@ -1,0 +1,146 @@
+/* T043, mockups 3 (desktop) and 4 (drawer): side menu from 1024 px, drawer below.
+   Colors, radius and fonts: --pk-* variables in wwwroot/css/app.css (specs/design/design.md). */
+
+.shell {
+    min-height: 100vh;
+    background: var(--pk-background);
+}
+
+/* Small screens (default): top bar + drawer. */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--pk-surface);
+    border-bottom: 1px solid var(--pk-border);
+}
+
+.topbar-end {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: 272px; /* mockup 3: ~248 px at 1536 px; design.md "Layout" (was 18.5rem = 296 px) */
+    max-width: 85vw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1rem 1rem;
+    overflow-y: auto;
+    background: var(--pk-surface);
+    border-right: 1px solid var(--pk-border);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+}
+
+.sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.25rem 0.5rem;
+}
+
+.backdrop {
+    display: none;
+}
+
+.drawer-open .sidebar {
+    transform: none;
+    visibility: visible;
+}
+
+.drawer-open .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(20, 22, 28, 0.45);
+}
+
+.sidebar-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--pk-border);
+}
+
+/* In the drawer: only "Sign out" in red (mockup 4); the language toggle is in the top bar. */
+.sidebar-lang,
+.user-box {
+    display: none;
+}
+
+.user-box {
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.user-name {
+    font-weight: 600;
+    color: var(--pk-text);
+    overflow-wrap: anywhere;
+}
+
+.user-roles {
+    font-size: 0.85rem;
+    color: var(--pk-text-muted);
+}
+
+.content {
+    min-width: 0;
+}
+
+/* Desktop: permanent side menu (mockup 3), no top bar, close button or backdrop. */
+@media (min-width: 1024px) {
+    .shell {
+        display: grid;
+        grid-template-columns: 272px minmax(0, 1fr);
+    }
+
+    .topbar,
+    .drawer-open .backdrop,
+    .sidebar-head ::deep .drawer-close,
+    .drawer-signout {
+        display: none;
+    }
+
+    .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        max-width: none;
+        transform: none;
+        visibility: visible;
+        transition: none;
+    }
+
+    .sidebar-lang {
+        display: block;
+        padding: 0 0.25rem;
+    }
+
+    .user-box {
+        display: flex;
+    }
+}

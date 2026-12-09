@@ -1,0 +1,126 @@
+{
+  "id": "P-0053",
+  "timestamp": "2026-12-09T11:50:40",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "1. Yes, idempotent suspend/reactivate is fine.\n2. Yes: no Suspendre on my own row, and my Administrator box locked.\n3. Yes, Réactiver without confirmation.\nOne check: did \"123 تونس 4567\" (Arabic word) get normalized to 123TU4567? If not, add it with a test.",
+  "sent_prompt": "Med's answers on US5 (0ad3ef9), all confirmed with no change:\n1. Suspend and reactivate can be repeated safely (idempotent); keep what api.md says.\n2. No \"Suspendre\" on your own row, and your own Administrator box locked.\n3. \"Réactiver\" without confirmation.\n\nOne check: Tunisian plates are often written with the Arabic word تونس (Tunisia) between the numbers, e.g. \"123 تونس 4567\". Does that get normalized to 123TU4567? If not, make it so (تونس becomes TU, then the usual normalization), with tests: unit tests for normalization and validation, and an API test that \"123 تونس 4567\" is stored as 123TU4567 and counts as a duplicate of \"123 TU 4567\". Update the spec where the Tunisian format is described (FR-021 and the related files). Don't widen the rule to accept other Arabic text.\n\nKeep the full suite green (dotnet test). Follow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: whether it was already handled, what changed, test results, commit hash.",
+  "enhanced": true,
+  "parent": "P-0050",
+  "in_reply_to": "US5 decisions: 1) suspend/reactivate repeated returns 200 unchanged, 2) no Suspendre on own row and own Administrator box locked, 3) Réactiver without confirmation",
+  "changes": [
+    {
+      "file": "specs/001-shared-core/data-model.md",
+      "added": [
+        [
+          47,
+          47
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          59,
+          59
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/001-shared-core/research.md",
+      "added": [
+        [
+          113,
+          118
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/001-shared-core/spec.md",
+      "added": [
+        [
+          188,
+          189
+        ],
+        [
+          249,
+          251
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          150,
+          150
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          139,
+          139
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          139,
+          139
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Vehicles.cs",
+      "added": [
+        [
+          16,
+          18
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          37,
+          42
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/VehicleEndpointsTests.cs",
+      "added": [
+        [
+          94,
+          121
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/PlateNormalizerTests.cs",
+      "added": [
+        [
+          48,
+          83
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T11:53:31"
+}

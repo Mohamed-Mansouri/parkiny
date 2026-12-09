@@ -1,0 +1,61 @@
+{
+  "id": "P-0024",
+  "timestamp": "2026-12-08T14:56:08",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "/jira-next",
+  "sent_prompt": "/jira-next",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          95,
+          95
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Program.cs",
+      "added": [
+        [
+          33,
+          36
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          102,
+          104
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/PipelineTests.cs",
+      "added": [
+        [
+          132,
+          152
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "note": "Also corrects P-0023's record: SqlServerFixture.cs deleted_lines 56 -> 50.",
+  "completed": "2026-12-08T14:57:12"
+}

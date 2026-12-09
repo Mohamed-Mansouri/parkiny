@@ -1,0 +1,17 @@
+{
+  "id": "P-0029",
+  "timestamp": "2026-12-08T16:33:16",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Accept the 400 rule. One contract change before I close PARK-54:\nGoogleIdentity gets EmailVerified (from the email_verified claim). Bootstrap admin creation/promotion happens only when EmailVerified is true; otherwise treat the user normally (onboarding or signed in without promotion). Update contracts/api.md, SignInHandler.cs types, and add a skipped test \"unverified bootstrap email is not promoted\" (Skip = \"Waits for T034 (PARK-58)\"). Comment the change on PARK-54 and PARK-58.",
+  "sent_prompt": "Accept the 400 rule. One contract change before I close PARK-54:\nGoogleIdentity gets EmailVerified (from the email_verified claim). Bootstrap admin creation/promotion happens only when EmailVerified is true; otherwise treat the user normally (onboarding or signed in without promotion). Update contracts/api.md, SignInHandler.cs types, and add a skipped test \"unverified bootstrap email is not promoted\" (Skip = \"Waits for T034 (PARK-58)\"). Comment the change on PARK-54 and PARK-58.",
+  "enhanced": false,
+  "parent": "P-0027",
+  "in_reply_to": "Is a 400 validation for a non-local returnUrl on /bff/login what you want?",
+  "changes": [
+    {"file": "specs/001-shared-core/contracts/api.md", "added": [[40, 43], [73, 74]], "deleted_lines": 3},
+    {"file": "src/Parkiny.Api/Modules/Core/Auth/SignInHandler.cs", "added": [[8, 11], [42, 43]], "deleted_lines": 3},
+    {"file": "tests/Parkiny.Tests/Integration/Core/SignInHandlerTests.cs", "added": [[46, 46], [57, 57], [94, 94], [112, 112], [122, 149]], "deleted_lines": 4}
+  ],
+  "completed": "2026-12-08T16:34:24"
+}

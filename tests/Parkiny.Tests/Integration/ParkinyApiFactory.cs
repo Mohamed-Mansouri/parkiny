@@ -1,0 +1,125 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Parkiny.Api.Bff;
+using Parkiny.Api.Modules;
+using Parkiny.Api.Modules.Core.Auth;
+using Parkiny.Api.Modules.Core.Data;
+using Parkiny.Shared.Core;
+
+namespace Parkiny.Tests.Integration;
+
+/// <summary>
+/// The real API (same pipeline, policies and database) with <see cref="TestAuthHandler"/> instead of
+/// the Google cookie, plus helpers to seed users and create clients for each kind of session.
+/// </summary>
+public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFactory<Program>
+{
+    public SqlServerFixture Sql => sql;
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:Parkiny", sql.ConnectionString);
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddAuthentication()
+                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { })
+                .AddScheme<AuthenticationSchemeOptions, FakeGoogleHandler>(AuthSetup.GoogleScheme, _ => { });
+            services.PostConfigure<AuthenticationOptions>(o =>
+            {
+                o.DefaultScheme = TestAuthHandler.SchemeName;
+                o.DefaultAuthenticateScheme = TestAuthHandler.SchemeName;
+                o.DefaultChallengeScheme = TestAuthHandler.SchemeName;
+                o.DefaultForbidScheme = TestAuthHandler.SchemeName;
+            });
+            services.AddSingleton<IModuleEndpoints, ProbeEndpoints>();
+        });
+    }
+
+    /// <summary>Anonymous client (no session).</summary>
+    public HttpClient CreateAnonymousClient(bool csrf = true) => CreateApiClient(csrf);
+
+    /// <summary>Client signed in as an existing Parkiny user.</summary>
+    public HttpClient CreateUserClient(Guid userId, bool csrf = true)
+    {
+        var client = CreateApiClient(csrf);
+        client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeader, userId.ToString());
+        return client;
+    }
+
+    /// <summary>Client in an onboarding session (Google identity, no Parkiny account).</summary>
+    public HttpClient CreateOnboardingClient(string googleSubject, string email = "new@example.com", string name = "New User", bool csrf = true)
+    {
+        var client = CreateApiClient(csrf);
+        client.DefaultRequestHeaders.Add(TestAuthHandler.OnboardingHeader, $"{googleSubject}|{email}|{name}");
+        return client;
+    }
+
+    /// <summary>Adds a user with the given roles and status; returns its id.</summary>
+    public async Task<Guid> SeedUserAsync(IEnumerable<Role> roles, UserStatus status = UserStatus.Active, string? email = null)
+    {
+        var id = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        await using var db = sql.CreateDbContext();
+        db.Users.Add(new User
+        {
+            Id = id,
+            GoogleSubject = "google-" + id.ToString("N"),
+            Email = email ?? $"user-{id:N}@example.com",
+            DisplayName = "Test User",
+            Status = status,
+            CreatedAt = now,
+            UpdatedAt = now,
+            Roles = roles.Distinct().Select(r => new UserRole { UserId = id, Role = r, GrantedAt = now }).ToList(),
+        });
+        await db.SaveChangesAsync();
+        return id;
+    }
+
+    /// <summary>Replaces a user's roles directly in the database.</summary>
+    public async Task SetRolesAsync(Guid userId, IEnumerable<Role> roles)
+    {
+        await using var db = sql.CreateDbContext();
+        await db.UserRoles.Where(r => r.UserId == userId).ExecuteDeleteAsync();
+        db.UserRoles.AddRange(roles.Distinct().Select(r => new UserRole { UserId = userId, Role = r, GrantedAt = DateTimeOffset.UtcNow }));
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Sets a user's status directly in the database.</summary>
+    public async Task SetStatusAsync(Guid userId, UserStatus status)
+    {
+        await using var db = sql.CreateDbContext();
+        await db.Users.Where(u => u.Id == userId).ExecuteUpdateAsync(s => s.SetProperty(u => u.Status, status));
+    }
+
+    private HttpClient CreateApiClient(bool csrf)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        if (csrf)
+        {
+            client.DefaultRequestHeaders.Add(CsrfHeaderMiddleware.HeaderName, CsrfHeaderMiddleware.HeaderValue);
+        }
+
+        return client;
+    }
+
+    /// <summary>Test-only endpoints to observe the pipeline before the user stories add real ones.</summary>
+    private sealed class ProbeEndpoints : IModuleEndpoints
+    {
+        public void Map(IEndpointRouteBuilder endpoints)
+        {
+            // Fallback policy: signed-in, onboarded, active.
+            endpoints.MapGet("/api/test/whoami", (ICurrentUser user) => new { user.UserId, user.Roles });
+            endpoints.MapGet("/api/test/driver", () => Results.Ok()).RequireAuthorization(Policies.Driver);
+            endpoints.MapGet("/api/test/admin", () => Results.Ok()).RequireAuthorization(Policies.Administrator);
+            endpoints.MapPost("/api/test/onboarding", () => Results.Ok()).RequireAuthorization(Policies.Onboarding);
+        }
+    }
+}

@@ -1,0 +1,138 @@
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Parkiny.Api.Bff;
+using Parkiny.Api.Modules.Core.Auth;
+
+namespace Parkiny.Tests.Unit.Core;
+
+/// <summary>
+/// Security pass (tasks.md T070, FR-008, constitution principle II), kept as regression tests:
+/// Google tokens not saved, session cookie flags, local return URLs only, nothing sensitive in browser
+/// storage, no secrets in committed settings.
+/// </summary>
+public sealed class SecurityPassTests
+{
+    [Fact]
+    public void Google_sign_in_uses_code_flow_with_pkce_and_does_not_save_tokens()
+    {
+        var options = Services().GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>().Get(AuthSetup.GoogleScheme);
+
+        Assert.False(options.SaveTokens);
+        Assert.True(options.UsePkce);
+        Assert.Equal("code", options.ResponseType);
+        Assert.Equal(AuthSetup.CookieScheme, options.SignInScheme);
+        Assert.Equal(["email", "openid", "profile"], options.Scope.Order());
+    }
+
+    [Fact]
+    public void Session_cookie_is_host_prefixed_http_only_secure_and_same_site_lax()
+    {
+        var cookie = Services().GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(AuthSetup.CookieScheme).Cookie;
+
+        Assert.Equal("__Host-parkiny", cookie.Name);
+        Assert.True(cookie.HttpOnly);
+        Assert.Equal(CookieSecurePolicy.Always, cookie.SecurePolicy);
+        Assert.Equal(SameSiteMode.Lax, cookie.SameSite);
+        Assert.Equal("/", cookie.Path);
+        Assert.Null(cookie.Domain);
+    }
+
+    [Theory]
+    [InlineData("/", true)]
+    [InlineData("/vehicles?x=1", true)]
+    [InlineData("//evil.example", false)]
+    [InlineData("/\\evil.example", false)]
+    [InlineData("https://evil.example/", false)]
+    [InlineData("evil.example", false)]
+    [InlineData("/\r\nLocation: https://evil.example", false)]
+    [InlineData("", false)]
+    public void Return_url_must_be_a_local_path(string url, bool local)
+    {
+        Assert.Equal(local, BffEndpoints.IsLocalUrl(url));
+    }
+
+    [Fact]
+    public void Client_uses_browser_storage_only_for_the_language_choice()
+    {
+        var client = Path.Combine(RepoRoot(), "src", "Parkiny.Client");
+        var storage = new Regex(@"localStorage|sessionStorage|indexedDB|document\.cookie", RegexOptions.IgnoreCase);
+        var users = SourceFiles(client, "*.js", "*.razor", "*.cs", "*.html")
+            .Where(f => File.ReadLines(f).Any(line => storage.IsMatch(line) && !IsComment(line)))
+            .Select(f => Path.GetRelativePath(client, f).Replace('\\', '/'))
+            .ToList();
+
+        Assert.Equal(["wwwroot/js/culture.js"], users);
+        var keys = Regex.Matches(File.ReadAllText(Path.Combine(client, "wwwroot", "js", "culture.js")), @"Storage\.\w+Item\(""([^""]+)""")
+            .Select(m => m.Groups[1].Value)
+            .Distinct();
+        Assert.Equal(["parkiny.culture"], keys);
+    }
+
+    [Fact]
+    public void Committed_settings_hold_no_google_secrets()
+    {
+        var files = SourceFiles(RepoRoot(), "appsettings*.json").ToList();
+
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotContain("ClientSecret", text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("ClientId", text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Password", text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    private static ServiceProvider Services()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Authentication:Google:ClientId"] = "id",
+                ["Authentication:Google:ClientSecret"] = "secret",
+            })
+            .Build();
+        return new ServiceCollection().AddLogging().AddParkinyAuthentication(config, new ProductionEnvironment()).BuildServiceProvider();
+    }
+
+    private static bool IsComment(string line)
+    {
+        var trimmed = line.TrimStart();
+        return trimmed.StartsWith("//") || trimmed.StartsWith("///") || trimmed.StartsWith("@*") || trimmed.StartsWith('*');
+    }
+
+    private static IEnumerable<string> SourceFiles(string root, params string[] patterns) =>
+        patterns.SelectMany(p => Directory.EnumerateFiles(root, p, SearchOption.AllDirectories))
+            .Where(f => !f.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(part => part is "bin" or "obj" or "node_modules"));
+
+    private static string RepoRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Parkiny.sln")))
+            {
+                return dir.FullName;
+            }
+        }
+
+        throw new InvalidOperationException("Parkiny.sln not found above " + AppContext.BaseDirectory);
+    }
+
+    private sealed class ProductionEnvironment : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = Environments.Production;
+
+        public string ApplicationName { get; set; } = "Parkiny.Api";
+
+        public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
+
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+}

@@ -1,0 +1,255 @@
+@page "/profile"
+@attribute [Authorize(Policy = ClientPolicies.SignedIn)]
+@* T053 (US3, FR-018, FR-019): display name and phone can be edited; email and roles are read-only. A user
+   who holds only one of Driver / Parking Owner can add the other after a confirmation; the session is then
+   read again so the menu and the name in the layout update. Same rules as the API (ProfileValidator);
+   messages come from the UI resources, never from the validator or the server. Styled per
+   specs/design/design.md (panels, 44 px targets). *@
+@inject HttpClient Http
+@inject BffAuthenticationStateProvider Session
+
+<PageTitle>@L["Profile_PageTitle"]</PageTitle>
+
+<div class="page page-narrow profile">
+    <h1 class="page-title">@L["Profile_Heading"]</h1>
+    <p class="page-intro">@L["Profile_Intro"]</p>
+
+    @if (profile is null)
+    {
+        @if (loadError is null)
+        {
+            <p>@L["Common_Loading"]</p>
+        }
+        else
+        {
+            <p class="alert-error" role="alert">@loadError</p>
+        }
+    }
+    else
+    {
+        <section class="panel" aria-labelledby="profile-details">
+            <h2 id="profile-details" class="panel-title">@L["Profile_DetailsTitle"]</h2>
+
+            <form @onsubmit="SaveAsync" novalidate>
+                <div class="profile-fields">
+                    <MudTextField T="string" @bind-Value="displayName" Label="@L["Profile_DisplayName"]" Variant="Variant.Outlined"
+                                  MaxLength="ProfileValidator.DisplayNameMax" Disabled="saving" Required="true"
+                                  Error="nameError" ErrorText="@L["Profile_DisplayNameError"]" autocomplete="name" />
+
+                    <MudTextField T="string" @bind-Value="phone" Label="@L["Profile_Phone"]" Variant="Variant.Outlined"
+                                  InputType="InputType.Telephone" Disabled="saving" HelperText="@L["Profile_PhoneHelp"]"
+                                  Error="phoneError" ErrorText="@L["Profile_PhoneError"]" autocomplete="tel" />
+
+                    <MudTextField T="string" Value="profile.Email" Label="@L["Profile_Email"]" Variant="Variant.Outlined"
+                                  ReadOnly="true" HelperText="@L["Profile_EmailHelp"]" />
+                </div>
+
+                @if (saveError is not null)
+                {
+                    <p class="alert-error" role="alert">@saveError</p>
+                }
+                else if (saved)
+                {
+                    <p class="alert-success" role="status">@L["Profile_Saved"]</p>
+                }
+
+                <div class="panel-actions">
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="saving">
+                        @(saving ? L["Profile_Saving"] : L["Profile_Save"])
+                    </MudButton>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="profile-roles">
+            <h2 id="profile-roles" class="panel-title">@L["Profile_RolesTitle"]</h2>
+            <ul class="role-chips">
+                @foreach (var role in profile.Roles)
+                {
+                    <li class="role-chip">@L[$"Role_{role}"]</li>
+                }
+            </ul>
+            <p class="field-help">@L["Profile_RolesHelp"]</p>
+
+            @if (roleAdded is { } added)
+            {
+                <p class="alert-success" role="status">@string.Format(L["Profile_RoleAdded"], L[$"Role_{added}"])</p>
+            }
+
+            @if (ProfileValidator.OtherRoleToOffer(profile.Roles) is { } offer)
+            {
+                <div class="role-offer">
+                    <div>
+                        <strong>@L[offer == Role.ParkingOwner ? "Profile_BecomeOwner" : "Profile_BecomeDriver"]</strong>
+                        <p>@L[offer == Role.ParkingOwner ? "Profile_BecomeOwnerText" : "Profile_BecomeDriverText"]</p>
+                    </div>
+
+                    @if (roleError is not null)
+                    {
+                        <p class="alert-error" role="alert">@roleError</p>
+                    }
+
+                    @if (confirming)
+                    {
+                        <p class="role-confirm" role="status">@string.Format(L["Profile_Confirm"], L[$"Role_{offer}"])</p>
+                        <div class="panel-actions">
+                            <MudButton Variant="Variant.Outlined" Disabled="addingRole" OnClick="() => confirming = false">@L["Profile_Cancel"]</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="addingRole" OnClick="() => AddRoleAsync(offer)">
+                                @(addingRole ? L["Profile_Saving"] : L["Profile_ConfirmYes"])
+                            </MudButton>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="panel-actions">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="AskConfirmation">
+                                @L[offer == Role.ParkingOwner ? "Profile_BecomeOwner" : "Profile_BecomeDriver"]
+                            </MudButton>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    public const string MeUrl = "api/core/me";
+    public const string RolesUrl = "api/core/me/roles";
+
+    private Parkiny.Shared.Core.Profile? profile;
+    private string? loadError;
+
+    private string? displayName;
+    private string? phone;
+    private bool nameError;
+    private bool phoneError;
+    private bool saving;
+    private bool saved;
+    private string? saveError;
+
+    private bool confirming;
+    private bool addingRole;
+    private Role? roleAdded;
+    private string? roleError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            using var response = await Http.GetAsync(MeUrl);
+            if (response.IsSuccessStatusCode)
+            {
+                Show(await response.Content.ReadFromJsonAsync<Parkiny.Shared.Core.Profile>());
+                return;
+            }
+
+            loadError = await ApiErrorHandler.GetMessageAsync(response, L);
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        saved = false;
+        saveError = null;
+        var request = new UpdateProfileRequest(displayName, phone);
+        if (!MarkFields(ProfileValidator.Validate(request).Keys))
+        {
+            return; // the form shows which field is wrong; nothing is sent
+        }
+
+        saving = true;
+        try
+        {
+            using var response = await Http.PutAsJsonAsync(MeUrl, request);
+            if (response.IsSuccessStatusCode)
+            {
+                Show(await response.Content.ReadFromJsonAsync<Parkiny.Shared.Core.Profile>());
+                saved = true;
+                await Session.RefreshAsync(); // new name in the layout
+                return;
+            }
+
+            // A 400 the form did not catch: mark the fields the server named, else show its message.
+            if (MarkFields(await ApiErrorHandler.GetErrorFieldsAsync(response)))
+            {
+                saveError = await ApiErrorHandler.GetMessageAsync(response, L);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            saveError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private void AskConfirmation()
+    {
+        roleAdded = null;
+        roleError = null;
+        confirming = true;
+    }
+
+    private async Task AddRoleAsync(Role role)
+    {
+        addingRole = true;
+        roleError = null;
+        try
+        {
+            using var response = await Http.PostAsJsonAsync(RolesUrl, new AddRoleRequest(role.ToString()));
+            if (response.IsSuccessStatusCode)
+            {
+                var updated = await response.Content.ReadFromJsonAsync<Parkiny.Shared.Core.Profile>();
+                if (updated is not null && profile is not null)
+                {
+                    profile = profile with { Roles = updated.Roles };
+                }
+
+                roleAdded = role;
+                confirming = false;
+                await Session.RefreshAsync(); // the new role's menu entries appear
+                return;
+            }
+
+            roleError = await ApiErrorHandler.GetMessageAsync(response, L);
+        }
+        catch (HttpRequestException)
+        {
+            roleError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            addingRole = false;
+        }
+    }
+
+    private void Show(Parkiny.Shared.Core.Profile? value)
+    {
+        if (value is null)
+        {
+            loadError ??= L["Problem_unknown"];
+            return;
+        }
+
+        profile = value;
+        displayName = value.DisplayName;
+        phone = value.Phone;
+        nameError = phoneError = false;
+    }
+
+    /// <summary>Marks the named fields; true when none of them is a field of this form.</summary>
+    private bool MarkFields(IEnumerable<string> fields)
+    {
+        var set = fields.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        nameError = set.Contains(ProfileValidator.DisplayNameField);
+        phoneError = set.Contains(ProfileValidator.PhoneField);
+        return !nameError && !phoneError;
+    }
+}

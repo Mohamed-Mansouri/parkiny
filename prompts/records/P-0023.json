@@ -1,0 +1,109 @@
+{
+  "id": "P-0023",
+  "timestamp": "2026-12-08T14:49:19",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Rework PARK-98 (T074), simpler: no user-secrets, no Testcontainers.\n- src/Parkiny.Api/appsettings.json: Server=.\\SQLEXPRESS;Database=Parkiny;Trusted_Connection=True;TrustServerCertificate=True\n- tests/Parkiny.Tests/appsettings.json: same server, Database=ParkinyTests.\n- SqlServerFixture: just use that connection string; remove the Testcontainers fallback, the Testcontainers.MsSql package, and the tests UserSecretsId.\n- quickstart.md: \"Install SQL Server Express (default instance name SQLEXPRESS)\" instead of the user-secrets section.\n- Remove the user-secrets I set on this machine for Parkiny.Api and Parkiny.Tests.\nUpdate the ticket description to match, comment what changed, keep it In Review.",
+  "sent_prompt": "Rework PARK-98 (T074), simpler: no user-secrets, no Testcontainers.\n- src/Parkiny.Api/appsettings.json: Server=.\\SQLEXPRESS;Database=Parkiny;Trusted_Connection=True;TrustServerCertificate=True\n- tests/Parkiny.Tests/appsettings.json: same server, Database=ParkinyTests.\n- SqlServerFixture: just use that connection string; remove the Testcontainers fallback, the Testcontainers.MsSql package, and the tests UserSecretsId.\n- quickstart.md: \"Install SQL Server Express (default instance name SQLEXPRESS)\" instead of the user-secrets section.\n- Remove the user-secrets I set on this machine for Parkiny.Api and Parkiny.Tests.\nUpdate the ticket description to match, comment what changed, keep it In Review.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "specs/001-shared-core/quickstart.md",
+      "added": [
+        [
+          9,
+          9
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          40,
+          40
+        ]
+      ],
+      "deleted_lines": 17
+    },
+    {
+      "file": "specs/001-shared-core/tasks.md",
+      "added": [
+        [
+          94,
+          94
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/CoreModule.cs",
+      "added": [
+        [
+          17,
+          18
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.json",
+      "added": [
+        [
+          3,
+          3
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          8,
+          10
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          38,
+          38
+        ]
+      ],
+      "deleted_lines": 50
+    },
+    {
+      "file": "tests/Parkiny.Tests/Parkiny.Tests.csproj",
+      "added": [],
+      "deleted_lines": 3
+    },
+    {
+      "file": "tests/Parkiny.Tests/appsettings.json",
+      "added": [
+        [
+          3,
+          3
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-08T14:50:29"
+}

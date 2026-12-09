@@ -1,0 +1,16 @@
+@* The Parkiny logo (mockups 1–4): square mark with the first letter of the name, then the name. *@
+
+<a class="brand" href="@Href" @onclick="OnClick">
+    <span class="brand-mark" aria-hidden="true">@Name[..1]</span>
+    <span class="brand-name">@Name</span>
+</a>
+
+@code {
+    [Parameter]
+    public string Href { get; set; } = RouteGuard.LandingPath;
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    private string Name => L["App_Name"];
+}

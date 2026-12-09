@@ -42,7 +42,11 @@ Rationale: tokens in the browser are exposed to XSS; a same-origin cookie avoids
 - The Parking Builder (M1) is supported on desktop and tablet only; on smaller screens it MUST show
   a clear message instead of a broken editor.
 - There is no native mobile app.
-- All UI text is in English.
+- The UI follows `specs/design/design.md` and its mockups (colors, fonts, layout, components). A change
+  of style is made there first.
+- The UI is in French (default) and English, with a language toggle. All UI text comes from the
+  resource files; no hard-coded strings in pages. The API returns codes, never UI text. Code, comments,
+  specs and prompts stay in English.
 
 ### IV. Human-Validated AI with Fallback
 
@@ -62,7 +66,7 @@ Rationale: AI output can be wrong; the person responsible must stay in control.
 
 ## Technology Stack & Constraints
 
-- **Client**: Blazor WebAssembly.
+- **Client**: Blazor WebAssembly with MudBlazor (components and theme, per `specs/design/design.md`).
 - **Server**: ASP.NET Core on .NET 10. The API hosts the Blazor client, so client and API share
   the same origin.
 - **Data**: Entity Framework Core with SQL Server.
@@ -87,4 +91,9 @@ Rationale: AI output can be wrong; the person responsible must stay in control.
   adding a principle or section or materially expanding guidance, PATCH for clarifications.
 - Every review checks compliance with these principles.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
+**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-09
+
+Amendments:
+- 1.1.0 (2026-12-09): principle III — the UI follows `specs/design/design.md` and its mockups; the UI is
+  in French (default) and English with all text from resource files (replaces "All UI text is in
+  English"). Stack: MudBlazor added to the client.

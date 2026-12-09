@@ -1,0 +1,14 @@
+{
+  "id": "P-0033",
+  "timestamp": "2026-12-08T16:43:35",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "/jira-next",
+  "sent_prompt": "/jira-next",
+  "enhanced": false,
+  "changes": [
+    {"file": "specs/001-shared-core/tasks.md", "added": [[111, 111], [119, 119]], "deleted_lines": 2},
+    {"file": "tests/Parkiny.Tests/Integration/Core/OnboardingTests.cs", "added": [[1, 147]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-08T16:46:02"
+}

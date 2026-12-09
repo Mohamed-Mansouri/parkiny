@@ -1,0 +1,268 @@
+/* T067, Users page (specs/design/design.md: panels 20 px, cards 16 px, pills, touch targets ≥ 44 px).
+   Table from 768 px; below, one card per user with the column name before each value. */
+
+.users-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+    .users-search ::deep .mud-input-control {
+        flex: 1 1 18rem;
+        margin: 0;
+    }
+
+.users .alert-success,
+.users .alert-error {
+    margin: 0 0 1rem;
+}
+
+.panel-title {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+}
+
+.role-editor {
+    margin-bottom: 1.5rem;
+}
+
+.role-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.role-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: var(--pk-touch);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-surface);
+    cursor: pointer;
+}
+
+    .role-check input {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--pk-primary);
+    }
+
+    .role-check.selected {
+        border-color: var(--pk-primary);
+        background: var(--pk-primary-light);
+    }
+
+    .role-check.locked {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
+.field-help {
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    color: var(--pk-text-muted);
+}
+
+.users-count {
+    margin: 0 0 0.75rem;
+    color: var(--pk-text-muted);
+}
+
+.users-empty {
+    margin: 0;
+}
+
+.users-table-wrap {
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+    /* T071: from 768 px to ~1300 px (side menu shown from 1024) the six columns and the no-wrap
+       action buttons are wider than the content; scroll inside the box (app.css .table-wrap)
+       instead of clipping the actions. */
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .users-table th {
+        padding: 0.75rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--pk-text-secondary);
+        background: var(--pk-background);
+        border-bottom: 1px solid var(--pk-border);
+        text-align: left;
+    }
+
+    .users-table td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--pk-border);
+        vertical-align: middle;
+    }
+
+    .users-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .users-table tr.editing td {
+        background: var(--pk-primary-light);
+    }
+
+.user-name {
+    font-weight: 600;
+}
+
+.user-email {
+    color: var(--pk-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.role-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.role-pill,
+.self-pill,
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.role-pill {
+    background: var(--pk-primary-light);
+    color: var(--pk-primary);
+}
+
+.self-pill {
+    margin-left: 0.4rem;
+    background: var(--pk-background);
+    color: var(--pk-text-muted);
+}
+
+.status-pill.active {
+    background: var(--pk-success-light);
+    color: var(--pk-text);
+}
+
+    .status-pill.active::before {
+        content: "";
+        width: 0.5rem;
+        height: 0.5rem;
+        margin-right: 0.4rem;
+        border-radius: 50%;
+        background: var(--pk-success);
+    }
+
+.status-pill.suspended {
+    background: var(--pk-error-light);
+    color: var(--pk-error);
+}
+
+.user-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+    .user-actions ::deep .mud-button-root {
+        min-height: var(--pk-touch);
+    }
+
+.users-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    color: var(--pk-text-secondary);
+}
+
+/* Below 768 px: one card per user. */
+@media (max-width: 767.98px) {
+    .users-table-wrap {
+        border: none;
+        background: none;
+        overflow: visible;
+    }
+
+    .users-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .users-table,
+    .users-table tbody,
+    .users-table tr,
+    .users-table td {
+        display: block;
+        width: 100%;
+    }
+
+        .users-table tr {
+            margin-bottom: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--pk-border);
+            border-radius: var(--pk-radius-card);
+            background: var(--pk-surface);
+        }
+
+            .users-table tr.editing {
+                border-color: var(--pk-primary);
+            }
+
+                .users-table tr.editing td {
+                    background: none;
+                }
+
+        .users-table td {
+            padding: 0.3rem 0;
+            border: none;
+        }
+
+            .users-table td[data-label]::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--pk-text-muted);
+            }
+
+    .user-actions {
+        display: flex !important;
+        gap: 0.5rem;
+        padding-top: 0.75rem !important;
+        text-align: left;
+    }
+
+        .user-actions ::deep .mud-button-root {
+            flex: 1;
+        }
+
+    .users-pager {
+        justify-content: space-between;
+    }
+}

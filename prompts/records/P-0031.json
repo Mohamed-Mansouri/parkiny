@@ -1,0 +1,16 @@
+{
+  "id": "P-0031",
+  "timestamp": "2026-12-08T16:39:00",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "Yes, update FR-031. From now on, when a rule changes, update every spec file that mentions it (spec.md, data-model.md, research.md, contracts, tasks.md) in the same prompt, without asking me file by file.",
+  "sent_prompt": "Yes, update FR-031. From now on, when a rule changes, update every spec file that mentions it (spec.md, data-model.md, research.md, contracts, tasks.md) in the same prompt, without asking me file by file.",
+  "enhanced": false,
+  "parent": "P-0027",
+  "in_reply_to": "Should I add 'if the sign-in provider confirms the address belongs to the user' to FR-031 in spec.md?",
+  "changes": [
+    {"file": "specs/001-shared-core/spec.md", "added": [[271, 273], [306, 306]], "deleted_lines": 2},
+    {"file": "specs/001-shared-core/tasks.md", "added": [[110, 110], [117, 117]], "deleted_lines": 2}
+  ],
+  "completed": "2026-12-08T16:39:45"
+}

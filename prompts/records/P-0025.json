@@ -1,0 +1,72 @@
+{
+  "id": "P-0025",
+  "timestamp": "2026-12-08T15:04:22",
+  "branch": "001-shared-core",
+  "author": "Mohamed",
+  "raw_prompt": "In BffAuthenticationStateProvider: does a 401 from /bff/user make the user anonymous, and a 403 account_suspended send them to /suspended? Answer from the code; if not, fix it in PARK-99 and tell me.",
+  "sent_prompt": "In BffAuthenticationStateProvider: does a 401 from /bff/user make the user anonymous, and a 403 account_suspended send them to /suspended? Answer from the code; if not, fix it in PARK-99 and tell me.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "src/Parkiny.Client/Auth/BffAuthenticationStateProvider.cs",
+      "added": [
+        [
+          1,
+          1
+        ],
+        [
+          31,
+          36
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          99,
+          104
+        ],
+        [
+          109,
+          124
+        ],
+        [
+          135,
+          149
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Client/Parkiny.Client.csproj",
+      "added": [
+        [
+          20,
+          23
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Parkiny.Tests.csproj",
+      "added": [
+        [
+          28,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/BffAuthenticationStateProviderTests.cs",
+      "added": [
+        [
+          1,
+          137
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-08T15:05:48"
+}

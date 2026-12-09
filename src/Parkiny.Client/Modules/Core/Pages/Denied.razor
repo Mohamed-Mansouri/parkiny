@@ -1,0 +1,16 @@
+@page "/denied"
+@* T045 (FR-015): shown when a page none of the user's roles allows is opened; open to anyone and
+   shows no data. Routing to it is done by RouteGuard / RedirectToLogin (T040). Panel style of
+   specs/design/design.md. *@
+
+<PageTitle>@L["Denied_PageTitle"]</PageTitle>
+
+<div class="page page-narrow">
+    <section class="panel">
+        <h1>@L["Denied_Heading"]</h1>
+        <p>@L["Denied_Text"]</p>
+        <div class="panel-actions">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@RouteGuard.HomePath">@L["Denied_Home"]</MudButton>
+        </div>
+    </section>
+</div>

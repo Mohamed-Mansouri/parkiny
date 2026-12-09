@@ -1,0 +1,13 @@
+{
+  "id": "P-0044",
+  "timestamp": "2026-12-09T08:45:54",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "1. Git name: \"Mohamed Mansouri\" (I already fixed the global config). Use that for all commits.\n2. P-0042: keep it. Every prompt gets a record, even questions; the teacher wants all of them.\n3. Confirm the test-only page for the redirect test exists only in the test project (registered by the test factory), not in src/. If it's in src/, move it to the tests.",
+  "sent_prompt": "Follow-up on PARK-100, answers to your questions:\n1. Git author: Med set his global git name to \"Mohamed Mansouri\". Use that name for all commits and prompt records from now on. Do not rewrite existing commits; just list any unpushed commits or records that still say \"Oumayma\" so Med can decide.\n2. P-0042: keep it. Every prompt gets a prompt record, including read-only questions and prompts that say \"no file changes\".\n3. Check where the test-only route /test/page (used by the redirect test in CookieTests.cs) is registered. It must exist only in the test project (e.g. registered by the test WebApplicationFactory), never in src/. If any part of it is in src/, move it into the tests, keep all tests green (dotnet test), and commit locally as Mohamed Mansouri. If it is already test-only, change nothing except this prompt's record.\nDo not push; do not move tickets to Done.\nReport: where /test/page is registered (file and line), what changed if anything, test results, commit hash, and the list from point 1.",
+  "enhanced": true,
+  "parent": "P-0043",
+  "in_reply_to": "PARK-100 open points: git author (Oumayma vs Mohamed), keep or revert the late P-0042 record, and /test/page being a test-only probe route",
+  "changes": [],
+  "completed": "2026-12-09T08:46:40"
+}

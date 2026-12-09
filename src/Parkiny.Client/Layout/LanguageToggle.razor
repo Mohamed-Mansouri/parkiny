@@ -1,0 +1,36 @@
+@* "FR | EN" (specs/design/design.md "Language"): saves the choice in localStorage and reloads the page,
+   which applies it at startup (Program.cs, UiCulture). *@
+@using System.Globalization
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<div class="lang-toggle" role="group" aria-label="@L["Lang_Label"]">
+    @for (var i = 0; i < UiCulture.Supported.Count; i++)
+    {
+        var culture = UiCulture.Supported[i];
+        var active = culture == Current;
+        @if (i > 0)
+        {
+            <span class="lang-sep" aria-hidden="true">|</span>
+        }
+        <button type="button" class="lang-option @(active ? "active" : null)" lang="@culture"
+                aria-pressed="@(active ? "true" : "false")" @onclick="() => ChangeAsync(culture)">
+            @L[culture == UiCulture.French ? "Lang_Fr" : "Lang_En"]
+        </button>
+    }
+</div>
+
+@code {
+    private static string Current => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private async Task ChangeAsync(string culture)
+    {
+        if (culture == Current)
+        {
+            return;
+        }
+
+        await UiCulture.SaveAsync(JS, culture);
+        Nav.NavigateTo(Nav.Uri, forceLoad: true);
+    }
+}

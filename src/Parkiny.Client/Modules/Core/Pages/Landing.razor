@@ -1,0 +1,95 @@
+@page "/"
+@* T037, styled per mockup 1 (specs/design/design.md): open to anyone. Signed-in users go to /home;
+   onboarding and suspended sessions are moved by Routes.razor (/welcome, /suspended). ?error=signin is
+   set by the server when Google sign-in was cancelled or failed (contracts/api.md, SignInHandler).
+   The parking map on the right is a static illustration, not data. *@
+@inject NavigationManager Navigation
+
+<PageTitle>@L["Landing_PageTitle"]</PageTitle>
+
+<div class="page landing">
+    <section class="hero">
+        <div class="hero-text">
+            <span class="badge">@L["Landing_Badge"]</span>
+            <h1 class="hero-title">@L["Landing_Heading"]</h1>
+            <p class="hero-lead">@L["Landing_Lead"]</p>
+
+            @if (SignInFailed)
+            {
+                <p class="alert-error" role="alert">@L["Landing_SignInError"]</p>
+            }
+
+            <MudButton Variant="Variant.Outlined" Color="Color.Default" Size="Size.Large" Class="google-button" OnClick="SignIn">
+                <svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                </svg>
+                <span>@L["Landing_Google"]</span>
+            </MudButton>
+            <p class="hero-note">@L["Landing_Note"]</p>
+        </div>
+
+        <figure class="demo-map" aria-label="@L["Landing_DemoLabel"]">
+            <figcaption class="demo-head">
+                <span>
+                    <strong>@L["Landing_DemoTitle"]</strong>
+                    <span class="demo-place">@L["Landing_DemoPlace"]</span>
+                </span>
+                <span class="demo-free">@string.Format(L["Landing_DemoFree"], FreeCount)</span>
+            </figcaption>
+            <div class="demo-grid" aria-hidden="true">
+                @for (var i = 0; i < DemoSpaces.Length; i++)
+                {
+                    <span class="space @DemoSpaces[i]">A@((i + 1).ToString("00"))</span>
+                }
+            </div>
+            <div class="legend">
+                <span><i class="space-dot free"></i>@L["Legend_Free"]</span>
+                <span><i class="space-dot occupied"></i>@L["Legend_Occupied"]</span>
+                <span><i class="space-dot reserved"></i>@L["Legend_Reserved"]</span>
+            </div>
+        </figure>
+    </section>
+
+    <ul class="card-grid features">
+        <li class="card"><h2 class="card-title">@L["Feature_Search_Title"]</h2><p class="card-text">@L["Feature_Search_Text"]</p></li>
+        <li class="card"><h2 class="card-title">@L["Feature_Book_Title"]</h2><p class="card-text">@L["Feature_Book_Text"]</p></li>
+        <li class="card"><h2 class="card-title">@L["Feature_Pay_Title"]</h2><p class="card-text">@L["Feature_Pay_Text"]</p></li>
+    </ul>
+</div>
+
+@code {
+    public const string SignInError = "signin";
+
+    // Illustration only (mockup 1): state of spaces A01–A24.
+    private static readonly string[] DemoSpaces =
+    [
+        "free", "occupied", "free", "reserved", "free", "occupied", "occupied", "free",
+        "free", "occupied", "free", "free", "reserved", "free", "occupied", "free",
+        "free", "occupied", "occupied", "free", "free", "reserved", "free", "occupied",
+    ];
+
+    private static readonly int FreeCount = DemoSpaces.Count(s => s == "free");
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    [SupplyParameterFromQuery(Name = "error")]
+    private string? Error { get; set; }
+
+    private bool SignInFailed => string.Equals(Error, SignInError, StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AuthState is not null && RouteGuard.StateOf((await AuthState).User) == SessionState.SignedIn)
+        {
+            Navigation.NavigateTo(RouteGuard.HomePath, replace: true);
+        }
+    }
+
+    // /bff/login is a server endpoint (Google challenge): full page load, not client routing.
+    // After Google, onboarding sessions are sent on to /welcome by Routes.razor.
+    private void SignIn() => Navigation.NavigateTo(RouteGuard.LoginUrl(RouteGuard.HomePath), forceLoad: true);
+}

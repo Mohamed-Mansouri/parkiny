@@ -34,5 +34,7 @@
 - Google sign-in (FR-001) and "no credentials readable in the browser" (FR-008) are product and
   security requirements from the constitution, not implementation choices.
 - No [NEEDS CLARIFICATION] markers: open points were settled with defaults listed under Assumptions
-  (single role per user, first Administrator set at installation, vehicle types Car/Motorcycle/Van).
+  (first Administrator set at installation, vehicle types Car/Motorcycle/Van). Clarification Q1
+  (2026-12-07) made accounts multi-role: Driver, Parking Owner or both, with Administrator added
+  only by an Administrator.
   Review them with `/speckit-clarify` if the team disagrees.

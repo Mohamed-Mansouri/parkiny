@@ -2,7 +2,7 @@
   "id": "P-0002",
   "timestamp": "2026-12-07T14:30:38",
   "branch": "main",
-  "author": "Oumayma",
+  "author": "Mohamed Mansouri",
   "raw_prompt": "/speckit.specify\nParkiny shared core. A visitor signs in with their Google account. On first sign-in they choose a role: Driver or Parking Owner (Administrator can only be granted by an admin). Users manage their profile; a Driver manages their vehicles (licence plate, type). An Administrator lists users, changes a role, and suspends/reactivates an account. A suspended account can no longer do anything. App layout: side menu on desktop, drawer menu on mobile, navigation based on role.",
   "sent_prompt": "/speckit.specify\nParkiny shared core. A visitor signs in with their Google account. On first sign-in they choose a role: Driver or Parking Owner (Administrator can only be granted by an admin). Users manage their profile; a Driver manages their vehicles (licence plate, type). An Administrator lists users, changes a role, and suspends/reactivates an account. A suspended account can no longer do anything. App layout: side menu on desktop, drawer menu on mobile, navigation based on role.",
   "enhanced": false,

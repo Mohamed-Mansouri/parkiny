@@ -1,0 +1,15 @@
+{
+  "id": "P-0049",
+  "timestamp": "2026-12-09T09:44:54",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "All four confirmed:\n1. Menu shows only existing pages (no dead links); later modules add their own entries.\n2. Yes: \"Se déconnecter\" on welcome, \"Se connecter\" on the landing header.\n3. Toggle at the bottom of the side menu on desktop is fine (and in the plain header on landing/welcome).\n4. Hard-coded error bar text in both languages is OK. Note it in design.md as the only allowed exception to \"all UI text from resource files\".",
+  "sent_prompt": "Med confirmed all four choices from the design change (3464f27):\n1. The menu shows only existing pages (no dead links); later modules add their own entries.\n2. Yes: \"Se d?connecter\" on welcome, \"Se connecter\" on the landing header.\n3. The FR | EN toggle at the bottom of the side menu on desktop is fine (and in the plain header on landing/welcome).\n4. The hard-coded error bar text in both languages is OK. Note it in specs/design/design.md as the only allowed exception to \"All UI text comes from the resource files\".\n\nThe only change to make is point 4: a docs-only edit to design.md. No code changes. Commit as Mohamed Mansouri per the repo's CLAUDE.md. Do not push; do not move tickets to Done.\nReport: what changed and the commit hash.",
+  "enhanced": true,
+  "parent": "P-0048",
+  "in_reply_to": "Confirm the design-change choices: 1) only existing menu entries, 2) Welcome sign-out and header 'Se connecter', 3) FR | EN toggle at the bottom of the side menu on desktop, 4) bilingual hard-coded error bar in index.html",
+  "changes": [
+    {"file": "specs/design/design.md", "added": [[71, 74]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-09T09:46:10"
+}

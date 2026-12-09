@@ -1,0 +1,11 @@
+{
+  "id": "P-0042",
+  "timestamp": "2026-12-09T08:34:26",
+  "branch": "001-shared-core",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Ask the worker which ticket is next in Jira and what it covers. No code.",
+  "sent_prompt": "Read-only question, do not write or change any code, files or Jira tickets.\nCheck Jira and tell me which ticket is next to work on (the next one by priority/backlog order that is not Done or in progress). Reply with: ticket key, title, status, and a short summary of what it covers (scope and acceptance criteria if present). If it is unclear which is next, list the top 2-3 candidates and say why.",
+  "enhanced": true,
+  "changes": [],
+  "completed": "2026-12-09T08:35:30"
+}

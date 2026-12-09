@@ -1,0 +1,40 @@
+@page "/home"
+@attribute [Authorize(Policy = ClientPolicies.SignedIn)]
+@* T039, styled per mockup 3 (specs/design/design.md): greeting, then the shortcuts of the user's roles,
+   one titled group per role (menu order), then General. The first card is highlighted. The full menu
+   comes from Navigation.BuildMenu (T042) in the layout; these are just quick links. *@
+@inject BffAuthenticationStateProvider Session
+
+<PageTitle>@L["Home_PageTitle"]</PageTitle>
+
+<div class="page">
+    <h1 class="page-title">
+        @(string.IsNullOrEmpty(Session.Session.DisplayName) ? L["Home_HelloNoName"] : string.Format(L["Home_Hello"], FirstName(Session.Session.DisplayName)))
+    </h1>
+    <p class="page-intro">@L["Home_Intro"]</p>
+
+    @{ var first = true; }
+    @foreach (var group in Shortcuts.GroupsFor(Session.Session.Roles))
+    {
+        <section aria-labelledby="@($"group-{group.TitleKey}")">
+            <h2 class="section-title" id="@($"group-{group.TitleKey}")">@L[group.TitleKey]</h2>
+            <ul class="card-grid">
+                @foreach (var shortcut in group.Shortcuts)
+                {
+                    <li>
+                        <a class="card @(first ? "primary" : null)" href="@shortcut.Href">
+                            <span class="card-title">@L[shortcut.TitleKey]</span>
+                            <span class="card-text">@L[shortcut.TextKey]</span>
+                        </a>
+                    </li>
+                    first = false;
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@code {
+    // "Bonjour Mohamed" (mockup 3): the first word of the display name.
+    private static string FirstName(string name) => name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? name;
+}
