@@ -3,9 +3,10 @@
 @* T047 (FR-008, research.md B4, B5): the level as one SVG in canvas units on the 2400 × 1400 dotted board,
    zoomed 25–200 % and scrolled inside its panel. Pointer events go to EditorState; builder-canvas.js only
    captures the pointer during a drag, turns screen points into canvas units and scrolls the panel when
-   panning. It opens fitted to the panel (B5). Navigation (B5, the design-tool convention): two-finger
-   scroll or the mouse wheel pans (Shift + wheel sideways); pinch or Ctrl + wheel zooms around the
-   pointer; dragging the empty board with the select tool, or Space + drag with any tool, pans too.
+   panning. It opens fitted to the panel (B5). Navigation (B5, the map convention): the mouse wheel
+   or a touchpad pinch zooms around the pointer (a vertical two-finger scroll is a wheel too, so it
+   zooms); Shift + wheel pans sideways; dragging the empty board with the select tool, Space + drag with
+   any tool, or a middle-button drag pans.
    Keyboard (canvas focused): V, P, Z,
    A, E choose the tool, Delete removes the selection (OnDelete: the builder confirms a zone with
    spaces), Ctrl+Z undoes, Ctrl+Y / Ctrl+Shift+Z redoes, Escape goes back to Select.
@@ -179,7 +180,10 @@
         }
     }
 
-    private bool SpaceHeld => module?.Invoke<bool>("isSpaceHeld", scroller) == true;
+    /// <summary><c>PointerEvent.button</c> of the middle button (wheel click): it pans (B5).</summary>
+    private const long MiddleButton = 1;
+
+    private bool SpaceHeld =>module?.Invoke<bool>("isSpaceHeld", scroller) == true;
 
     /// <summary>Scrolls the panel with the pointer until it is released (B5).</summary>
     private void Pan(PointerEventArgs e) => module?.InvokeVoid("pan", scroller, svg, e.PointerId, e.ClientX, e.ClientY);
@@ -187,12 +191,12 @@
     private void OnBoardDown(PointerEventArgs e)
     {
         Focus();
-        if (e.Button != 0 || module is null)
+        if (e.Button is not (0 or MiddleButton) || module is null)
         {
             return;
         }
 
-        if (ReadOnly || SpaceHeld)
+        if (ReadOnly || SpaceHeld || e.Button == MiddleButton)
         {
             Pan(e);
             return;
@@ -220,7 +224,7 @@
 
     private void OnElementDown(ElementPointer pointer)
     {
-        if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld)
+        if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld || pointer.Args.Button == MiddleButton)
         {
             OnBoardDown(pointer.Args); // drawing tools work on top of other elements too
             return;
@@ -351,9 +355,9 @@
     }
 
     /// <summary>
-    /// Wheel events (B5, the design-tool convention): with Ctrl (touchpad pinch, Ctrl + mouse wheel) zoom
-    /// around the pointer; without, pan (touchpad two-finger scroll, mouse wheel; Shift + wheel sideways).
-    /// builder-canvas.js stops the browser's own scroll and page zoom.
+    /// Wheel events (B5, the map convention): the wheel and a touchpad pinch (Ctrl + wheel) zoom around the
+    /// pointer; Shift + wheel, or a sideways-only swipe, pans sideways. builder-canvas.js stops the
+    /// browser's own scroll and page zoom.
     /// </summary>
     private async Task OnWheel(WheelEventArgs e)
     {
@@ -365,13 +369,9 @@
 
         // [scrollLeft, scrollTop, width, height, left, top] of the panel
         var view = module.Invoke<double[]>("view", scroller);
-        if (!e.CtrlKey)
+        if (CanvasZoom.WheelPan(e.DeltaX, e.DeltaY, e.ShiftKey, e.CtrlKey) is { } sideways)
         {
-            var (dx, dy) = CanvasZoom.WheelPan(
-                CanvasZoom.WheelPixels(e.DeltaX, e.DeltaMode, view[2]),
-                CanvasZoom.WheelPixels(e.DeltaY, e.DeltaMode, view[3]),
-                e.ShiftKey);
-            module.InvokeVoid("scrollBy", scroller, dx, dy);
+            module.InvokeVoid("scrollBy", scroller, CanvasZoom.WheelPixels(sideways, e.DeltaMode, view[2]), 0);
             return;
         }
 

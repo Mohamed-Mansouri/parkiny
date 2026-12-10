@@ -75,7 +75,9 @@ and `/parkings` replacing `/owner` (B12).
   - Wheel events are handled in C# through Blazor's `@onwheel` (pan or zoom, B5). The module adds a
     **non-passive** `wheel` listener on the canvas panel that calls `preventDefault`, so the browser
     neither scrolls the panel itself nor zooms the page on Ctrl + wheel / pinch; Blazor's own listener
-    can't, because wheel listeners at the document level are passive. Keyboard shortcuts (V, P, Z, A,
+    can't, because wheel listeners at the document level are passive. It also cancels the middle
+    button's `mousedown`, so a middle-button drag pans instead of starting the browser's autoscroll.
+    Keyboard shortcuts (V, P, Z, A,
     E, Delete, Escape, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z) use `@onkeydown` on the focused canvas, and only
     work while it has focus (confirmed by Med).
   - The module also scrolls the panel while panning (B5) and tracks the Space key, because the pan
@@ -91,8 +93,8 @@ and `/parkings` replacing `/owner` (B12).
       ses 10 places ?" / "Delete zone A and its 10 spaces?");
     - **Undo / Redo**, because the autosave makes every deletion immediate: Ctrl+Z, Ctrl+Y or
       Ctrl+Shift+Z on the canvas, and Undo / Redo buttons in the top bar. `EditorState` keeps the
-      layout before each action (an action = one placement, drawing, side-panel change, deletion, or a
-      whole drag), up to the last **50** actions (Med asked for at least 20). A new action clears Redo.
+      layout before each action (an action = one placement, drawing, side-panel change, deletion, a
+      whole drag, or one auto-fill / regenerate of a zone, P-0069), up to the last **50** actions (Med asked for at least 20). A new action clears Redo.
       The restored layout is saved by the normal autosave. A save refused by the API (`400`/`409`) goes
       back to the stored layout and clears the history, whose steps lead through the refused layout;
     - the **accessible marker** is the international wheelchair symbol (inline SVG, Material
@@ -113,25 +115,30 @@ and `/parkings` replacing `/owner` (B12).
 - **Decision**:
   - 1 canvas unit = 1 CSS px at 100 % zoom.
   - Each level is a fixed board of **2400 × 1400 units**, on the dotted background of mockup 5.
-  - Zoom from 25 % to 200 % (− / + through the steps 25, 50, 75, 100, 125, 150, 200; pinch and
-    Ctrl + wheel continuously; footer shows "Zoom n %"). The board scrolls inside the centre panel
+  - Zoom from 25 % to 200 % (− / + through the steps 25, 50, 75, 100, 125, 150, 200; the wheel and
+    pinch continuously; footer shows "Zoom n %"). The board scrolls inside the centre panel
     (FR-019).
   - **Fit** (Med, P-0067): the builder opens at the largest whole percent that shows the whole board in
     the canvas panel, and "Ajuster" / "Fit" next to − / + comes back to it (`CanvasZoom.Fit`). At
     1536 × 730 the panel is about 980 × 580 px, so the board fits at **40 %**: the 25 % minimum is kept.
     On a tablet the panel is narrower (about 430 px at 768 px wide); the fit would be about 17 %, so it
     stays at 25 % and the board scrolls.
-  - **Navigation, the design-tool convention** (Med, P-0068; replaces "the wheel zooms" of P-0067; Med
-    presents on a laptop touchpad):
-    - a wheel event **without Ctrl** pans, horizontally and vertically: a touchpad's two-finger scroll,
-      and so a plain mouse wheel too (Shift + mouse wheel pans sideways). Deltas in lines (Firefox)
-      count 16 px each;
-    - a wheel event **with Ctrl** zooms **around the pointer**: touchpad pinch (browsers report it as
-      Ctrl + wheel) and Ctrl + mouse wheel. The zoom changes smoothly, zoom × e^(−0.005 × delta) with
-      one event's delta capped at 60 px (a mouse notch zooms by about a third), and stays within
-      25–200 %. The board point under the pointer stays under it (`CanvasZoom.CanvasPoint` /
-      `ScrollToKeep`, which take the board's centring in a wider panel into account);
-    - dragging the empty board with the select tool, or Space + drag with any tool, still pans;
+  - **Navigation, the map convention** (Med, P-0069; replaces the design-tool convention of P-0068,
+    which itself replaced P-0067's; Med presents with a mouse, and the app's Leaflet map zooms on the
+    wheel too):
+    - a wheel event zooms **around the pointer**: a plain mouse wheel, a touchpad pinch (browsers report
+      it as Ctrl + wheel) and Ctrl + wheel. The zoom changes smoothly, zoom × e^(−0.005 × delta) with
+      one event's delta capped at 60 px (a mouse notch zooms by about a third, where Leaflet doubles),
+      and stays within 25–200 %. The board point under the pointer stays under it
+      (`CanvasZoom.CanvasPoint` / `ScrollToKeep`, which take the board's centring in a wider panel into
+      account);
+    - **Shift + wheel** pans sideways, and so does a wheel event that only moves sideways (a touchpad's
+      horizontal swipe, a tilting wheel). Deltas in lines (Firefox) count 16 px each
+      (`CanvasZoom.WheelPan`);
+    - browsers can't reliably tell a touchpad's two-finger scroll from a mouse wheel, so a **vertical
+      two-finger scroll zooms**; touchpad users pan by dragging;
+    - dragging the empty board with the select tool, Space + drag with any tool, or a **middle-button
+      drag** pans;
     - the browser's own page zoom is prevented on the canvas (B4).
   - Positions snap to a 10-unit grid. There is no metre scale (clarification Q5).
 - **Rationale**: simple, and matches the mockup. The fixed 50 % first chosen did not fit between the
@@ -141,18 +148,25 @@ and `/parkings` replacing `/owner` (B12).
 
 ## B6. Auto-fill (FR-012)
 
-- **Decision**: a pure function `AutoFill.Generate(zone, count, angle)` in `Parkiny.Shared`, used by
-  the client and covered by unit tests.
+- **Decision**: a pure function `AutoFill.Generate(zone, count, angle, usedCodes)` in `Parkiny.Shared`,
+  used by the client and covered by unit tests.
   - **Zone**: a rotatable rectangle. Spaces form **one row** along the zone's long side
     (mockup 5: "Zone A · 10 places · 90°"). Let L be the long side and D the short side.
+  - **Count**: 1 to **99** (codes A01…A99, B7). The side panel starts at the zone's stored count and
+    angle, or **10 spaces at 90°** (the mockup's example) for a zone never filled *(chosen while
+    building US4, P-0069)*.
   - **Angles**: 90°, 60°, 45° and 0° (spec assumption).
     - At **90°**: each space is `L/N` wide and `D` long.
-    - At **θ = 60° or 45°**: spaces are rectangles tilted by `90° − θ`. Width `w = (L/N)·sin θ`,
-      length `l = (D − w·cos θ) / sin θ`, so the tilted rectangle stays inside the zone's depth.
+    - At **θ = 60° or 45°**: spaces are rectangles tilted by `90° − θ`, a pitch `p` apart along the row.
+      Width `w = p·sin θ`, length `l = (D − w·cos θ) / sin θ`, so the tilted rectangle fills the zone's
+      depth. With `p = L/N` the end spaces' corners stick out of the zone's ends, so the pitch is
+      `p = (L − D·cot θ) / (N − 1 − cos 2θ)`, which puts the outer corners exactly on the ends
+      *(refined while building US4, P-0069; `p = L/N` for one space at 45°, where the divisor is 0)*.
     - At **0°** (parallel): spaces are `L/N` long, along the row, and `D` wide.
   - **Ratio guard** (Q5): refuse when `w : l` is outside `1:1.5 … 1:3`. The result says whether the
-    spaces are too narrow (suggest fewer spaces) or too wide (suggest more), plus the count range that
-    would fit. That range is computed by solving the guard for N.
+    spaces are too narrow or too wide, plus the count range that would fit (1–99, checked one by one).
+    Whether to suggest fewer or more spaces comes from that range compared with N, not from the
+    problem: at 0° too narrow (too long) spaces need **more** spaces.
   - **Size guard** (Q5, kept; 20 units confirmed by Med as D8): refuse when the short side of a space is under **20 units** (20 px at
     100 % zoom), the smallest the canvas can show with a code and still select. The ratio guard does
     not cover this case, because a tiny zone can give well-shaped but unclickable spaces.

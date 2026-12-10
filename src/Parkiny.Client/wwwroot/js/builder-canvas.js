@@ -4,8 +4,8 @@
 // 2. screen -> canvas coordinates through the SVG's own matrix, whatever the zoom and the scroll;
 // 3. panning (B5): scrolling the canvas panel by dragging, at pointer-move speed, and knowing whether
 //    Space is held (Space + drag pans with any tool) without the page scrolling on Space;
-// 4. a non-passive wheel listener: every wheel event over the canvas is handled by C# (pan, or zoom
-//    around the pointer with Ctrl / touchpad pinch), so the browser must neither scroll nor zoom the page.
+// 4. a non-passive wheel listener: every wheel event over the canvas is handled by C# (zoom around the
+//    pointer, or Shift + wheel sideways pan), so the browser must neither scroll nor zoom the page.
 //    Blazor's own wheel listener can't do this (wheel listeners at the document level are passive).
 // Everything else (tools, selection, snapping, maths, when to pan or zoom) is C#.
 
@@ -18,6 +18,12 @@ export function attach(scroller) {
     }
     spaceHeld.set(scroller, false);
     scroller.addEventListener("wheel", e => e.preventDefault(), { passive: false });
+    // A middle-button drag pans (B5): no browser auto-scroll circle.
+    scroller.addEventListener("mousedown", e => {
+        if (e.button === 1) {
+            e.preventDefault();
+        }
+    });
     scroller.addEventListener("keydown", e => {
         if (e.code === "Space") {
             e.preventDefault();

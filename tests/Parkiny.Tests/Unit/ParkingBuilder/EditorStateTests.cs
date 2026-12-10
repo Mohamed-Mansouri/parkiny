@@ -479,6 +479,87 @@ public sealed class EditorStateTests
         Assert.False(editor.CanRedo);
     }
 
+    // ---- Auto-fill (T052) -----------------------------------------------------------------------------
+
+    [Fact]
+    public void Auto_fill_replaces_the_zone_spaces_and_remembers_count_and_angle()
+    {
+        var editor = new Harness().Create();
+        var zone = editor.DrawZone(100, 100, 1100, 200); // 1000 × 100
+        var outside = editor.PlaceSpace(1500, 800);
+        editor.PlaceSpace(150, 150);
+
+        var result = editor.FillZone(zone.Id, 20, 90);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(20, editor.SpacesInZone(zone.Id));
+        Assert.Contains(editor.Spaces, s => s.Id == outside.Id);
+        Assert.Equal(21, editor.Spaces.Count);
+        Assert.Equal((20, 90), (editor.Zones[0].SpaceCount, editor.Zones[0].Angle));
+        Assert.Equal((ElementKind.Zone, zone.Id), (editor.SelectedKind, editor.SelectedId));
+
+        Assert.True(editor.FillZone(zone.Id, 18, 60).Succeeded); // regenerate
+        Assert.Equal(18, editor.SpacesInZone(zone.Id));
+        Assert.Equal((18, 60), (editor.Zones[0].SpaceCount, editor.Zones[0].Angle));
+    }
+
+    [Fact]
+    public void A_refused_auto_fill_changes_nothing_and_adds_no_undo_step()
+    {
+        var editor = new Harness().Create();
+        var zone = editor.DrawZone(100, 100, 1100, 200);
+        editor.PlaceSpace(150, 150);
+        var before = editor.ToLayout();
+
+        var result = editor.FillZone(zone.Id, 40, 90); // 25 × 100: 1:4
+
+        Assert.Equal(AutoFillProblem.TooNarrow, result.Problem);
+        Assert.Equal(before.Spaces, editor.ToLayout().Spaces);
+        Assert.Equal(before.Zones, editor.ToLayout().Zones);
+        editor.Undo(); // undoes the hand-placed space, not a fill
+        Assert.Empty(editor.Spaces);
+        Assert.Equal(AutoFillProblem.Invalid, editor.FillZone(Guid.NewGuid(), 20, 90).Problem);
+    }
+
+    [Fact]
+    public void One_auto_fill_or_regenerate_is_one_undo_step()
+    {
+        var editor = new Harness().Create();
+        var zone = editor.DrawZone(100, 100, 1100, 200);
+        editor.FillZone(zone.Id, 20, 90);
+        editor.FillZone(zone.Id, 15, 45);
+
+        editor.Undo();
+        Assert.Equal(20, editor.SpacesInZone(zone.Id));
+        Assert.Equal(90, editor.Zones[0].Angle);
+
+        editor.Undo();
+        Assert.Equal(0, editor.SpacesInZone(zone.Id));
+        Assert.Null(editor.Zones[0].SpaceCount);
+
+        editor.Redo();
+        Assert.Equal(20, editor.SpacesInZone(zone.Id));
+    }
+
+    [Fact]
+    public void Generated_spaces_edit_like_hand_placed_ones_and_their_codes_skip_other_levels()
+    {
+        var editor = new Harness().Create(codes: ["A01", "A03"]);
+        var zone = editor.DrawZone(100, 100, 1100, 200);
+        editor.FillZone(zone.Id, 20, 90);
+
+        Assert.Equal("A02", editor.Spaces[0].Code);
+        Assert.DoesNotContain(editor.Spaces, s => s.Code is "A01" or "A03");
+
+        var space = editor.Spaces[0];
+        editor.SetSpaceType(space.Id, SpaceType.Pmr);
+        editor.Select(ElementKind.Space, editor.Spaces[1].Id);
+        editor.DeleteSelected();
+
+        Assert.Equal(SpaceType.Pmr, editor.Spaces[0].Type);
+        Assert.Equal(19, editor.SpacesInZone(zone.Id));
+    }
+
     [Fact]
     public void Footer_counts_spaces_pmr_and_electric_out_of_service_included()
     {

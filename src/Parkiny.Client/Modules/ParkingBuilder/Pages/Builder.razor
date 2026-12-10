@@ -10,8 +10,9 @@
    enregistré automatiquement", Saving / Saved / Not saved + retry), Undo / Redo, the level tabs. Then
    the tools, the canvas with the level's counts and the zoom (−, +, "Ajuster") in its footer, and the
    selected element's details. Deleting a zone with spaces asks first (ConfirmDialog, research.md B4).
-   Adding, renaming and moving levels (US5), publishing (US6) and "Aperçu conducteur" (US7) come later;
-   the "ASSISTANT" panel is feature 003. *@
+   T060 (US5): the level tabs add, rename, move and delete levels; deleting asks first, naming the
+   level and its space count (FR-007); the current level is saved before any level change. Publishing
+   (US6) and "Aperçu conducteur" (US7) come later; the "ASSISTANT" panel is feature 003. *@
 
 <PageTitle>@PageTitle</PageTitle>
 
@@ -43,19 +44,27 @@
         </div>
     }
 
-    @if (parking is { Levels.Count: > 0 })
+    @if (parking is not null)
     {
-        <div class="level-tabs" role="tablist" aria-label="@L["Builder_LevelsLabel"]">
-            @foreach (var level in parking.Levels)
-            {
-                var current = level.Id == levelId;
-                <button type="button" role="tab" class="level-tab @(current ? "current" : null)"
-                        aria-selected="@(current ? "true" : "false")" disabled="@switching"
-                        @onclick="() => OpenLevelAsync(level.Id)">@level.Name</button>
-            }
-        </div>
+        <LevelTabs Levels="parking.Levels" CurrentId="levelId" Disabled="switching" OnOpen="OpenLevelAsync"
+                   OnAdd="AddLevelAsync" OnRename="RenameLevelAsync" OnMove="MoveLevelAsync" OnDelete="DeleteLevelAsync" />
     }
 </header>
+
+@if (levelProblem is not null)
+{
+    <div class="alert-error builder-problem builder-level-problem" role="alert">
+        <div>
+            <p>@levelProblem</p>
+            @if (levelProblemItems.Count > 0)
+            {
+                <p class="builder-problem-items">@string.Join(", ", levelProblemItems)</p>
+            }
+        </div>
+        <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="@L["Builder_DismissProblem"]"
+                       OnClick="() => levelProblem = null" />
+    </div>
+}
 
 @if (loadError is not null)
 {
@@ -197,13 +206,9 @@ else
         switching = true;
         try
         {
-            if (state is { HasUnsavedChanges: true })
+            if (!await SaveCurrentAsync())
             {
-                await state.SaveNowAsync();
-                if (state.HasUnsavedChanges)
-                {
-                    return; // Not saved: the status line offers the retry
-                }
+                return; // Not saved: the status line offers the retry
             }
 
             // Codes and letters of the other levels may have changed: read them again (B7).
@@ -218,6 +223,199 @@ else
         catch (HttpRequestException)
         {
             loadError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            switching = false;
+        }
+    }
+
+    // ---- Levels (US5) ---------------------------------------------------------------------------------
+
+    private string? levelProblem;
+    private IReadOnlyList<string> levelProblemItems = [];
+
+    /// <summary>Saves what waits on the current level; false when it could not be saved (the status line offers the retry).</summary>
+    private async Task<bool> SaveCurrentAsync()
+    {
+        if (state is { HasUnsavedChanges: true })
+        {
+            await state.SaveNowAsync();
+        }
+
+        return state is not { HasUnsavedChanges: true };
+    }
+
+    private async Task<bool> RefreshParkingAsync()
+    {
+        var result = await Api.GetParkingAsync(Id);
+        if (result is { Succeeded: true, Value: { } details })
+        {
+            parking = details;
+            return true;
+        }
+
+        ShowLevelProblem(result.Message, result.ListItems);
+        return false;
+    }
+
+    private void ShowLevelProblem(string? message, IReadOnlyList<string>? items = null) =>
+        (levelProblem, levelProblemItems) = (message ?? L["Common_Unreachable"], items ?? []);
+
+    /// <summary>"+": a new level after the others, named "Niveau n" (the first free n), opened and then renamed in its tab.</summary>
+    private async Task<Guid?> AddLevelAsync()
+    {
+        if (parking is null || switching)
+        {
+            return null;
+        }
+
+        levelProblem = null;
+        var names = parking.Levels.Select(l => l.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var n = parking.Levels.Count;
+        while (names.Contains(string.Format(L["Builder_LevelDefaultName"], n)))
+        {
+            n++;
+        }
+
+        try
+        {
+            var result = await Api.AddLevelAsync(Id, string.Format(L["Builder_LevelDefaultName"], n));
+            if (result is not { Succeeded: true, Value: { } added })
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+                return null;
+            }
+
+            await RefreshParkingAsync();
+            await OpenLevelAsync(added.Id);
+            return added.Id;
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
+            return null;
+        }
+    }
+
+    /// <summary>Renames a level; null when done, else the message for the tab.</summary>
+    private async Task<string?> RenameLevelAsync(Guid id, string name)
+    {
+        try
+        {
+            var result = await Api.RenameLevelAsync(Id, id, name);
+            if (!result.Succeeded)
+            {
+                return result.ErrorFields?.Contains(ParkingValidation.NameField) == true ? L["Builder_LevelNameUsed"] : result.Message;
+            }
+
+            await RefreshParkingAsync();
+            return null;
+        }
+        catch (HttpRequestException)
+        {
+            return L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>Moves a level one place left or right (FR-006).</summary>
+    private async Task MoveLevelAsync((Guid Id, int Direction) move)
+    {
+        if (parking is null || switching)
+        {
+            return;
+        }
+
+        var order = parking.Levels.Select(l => l.Id).ToList();
+        var from = order.IndexOf(move.Id);
+        var to = from + move.Direction;
+        if (from < 0 || to < 0 || to >= order.Count)
+        {
+            return;
+        }
+
+        (order[from], order[to]) = (order[to], order[from]);
+        levelProblem = null;
+        try
+        {
+            var result = await Api.ReorderLevelsAsync(Id, order);
+            if (!result.Succeeded)
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+            }
+
+            await RefreshParkingAsync();
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
+        }
+    }
+
+    /// <summary>
+    /// Deletes a level after ConfirmDialog naming it and its space count (FR-007, US5 scenarios 3–4). The
+    /// current level is saved first, so the count is right. A level whose spaces have future bookings is
+    /// refused (FR-017, <c>spaces_booked</c>).
+    /// </summary>
+    private async Task DeleteLevelAsync(Guid id)
+    {
+        if (parking is null || switching)
+        {
+            return;
+        }
+
+        switching = true;
+        levelProblem = null;
+        try
+        {
+            if (!await SaveCurrentAsync() || !await RefreshParkingAsync()
+                || parking.Levels.FirstOrDefault(l => l.Id == id) is not { } level)
+            {
+                return;
+            }
+
+            var key = level.Spaces switch
+            {
+                0 => "Builder_LevelDeleteTextEmpty",
+                1 => "Builder_LevelDeleteTextOne",
+                _ => "Builder_LevelDeleteText",
+            };
+            switching = false;
+            if (!await ConfirmDialog.ShowAsync(
+                    Dialogs,
+                    string.Format(L["Builder_LevelDeleteTitle"], level.Name),
+                    string.Format(L[key], level.Name, level.Spaces),
+                    L["Builder_LevelDeleteConfirm"]))
+            {
+                return;
+            }
+
+            switching = true;
+            var result = await Api.DeleteLevelAsync(Id, id);
+            if (!result.Succeeded)
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+                return;
+            }
+
+            await RefreshParkingAsync();
+            if (id == levelId)
+            {
+                if (state is not null)
+                {
+                    state.Changed -= OnStateChanged;
+                }
+
+                (state, levelId) = (null, Guid.Empty);
+                if (parking.Levels.Count > 0)
+                {
+                    await LoadLevelAsync(parking.Levels[0].Id);
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
         }
         finally
         {

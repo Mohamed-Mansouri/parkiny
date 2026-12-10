@@ -27,6 +27,9 @@ public static class ParkingValidation
     public const string LocationMessage = "Place the pin on the map, or leave the location empty.";
     public const string PeriodsMessage = "Each day has at most one period, with valid times and a close time different from the open time.";
     public const string LevelNameMessage = "The level name must have 1 to 30 characters.";
+    public const string LevelNameUsedMessage = "Another level of the parking already has this name.";
+    public const string LevelOrderMessage = "Give every level of the parking exactly once.";
+    public const string LevelIdsField = "levelIds";
 
     /// <summary>Empty = valid. Keys are camelCase field names, ready for the problem's <c>errors</c>.</summary>
     public static IReadOnlyDictionary<string, string[]> Validate(SaveParkingRequest request)

@@ -48,6 +48,15 @@
         grid-template-columns: 1fr;
     }
 
+    .choices.four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+.fill-message {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
 .choice {
     min-height: var(--pk-touch);
     padding: 0.25rem 0.4rem;

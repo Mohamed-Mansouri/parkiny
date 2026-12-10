@@ -1,7 +1,10 @@
-@* T048 (FR-009, FR-010, mockup 5 right panel): the selected element's details. A space: code, type
-   Standard / PMR / Électrique, "Hors service" (no rate field: prices belong to M3, FR-021). An aisle: its
-   direction. An entrance/exit: its kind. Every change is saved by the autosave. The zone's auto-fill
-   settings come with US4. *@
+@inject IDialogService Dialogs
+@* T048, T055 (FR-009, FR-010, FR-012–FR-014, mockup 5 right panel): the selected element's details. A
+   space: code, type Standard / PMR / Électrique, "Hors service" (no rate field: prices belong to M3,
+   FR-021). A zone: its auto-fill, number of spaces and angle 90° / 60° / 45° / 0°, "Générer les places"
+   or, when it has spaces, "Régénérer les places" after a ConfirmDialog saying how many are replaced;
+   a refusal explains itself (B6). An aisle: its direction. An entrance/exit: its kind. Every change is
+   saved by the autosave. *@
 
 <section class="properties-panel" aria-labelledby="properties-title">
     @if (State.SelectedSpace is { } space)
@@ -34,6 +37,30 @@
     {
         <h2 id="properties-title" class="builder-group-title">@L["Builder_SelectedZone"]</h2>
         <p class="selected-name">@string.Format(L["Builder_ZoneLabel"], zone.Letter)</p>
+
+        <h3 class="builder-group-title">@L["Builder_AutoFillTitle"]</h3>
+        <MudNumericField T="int" @bind-Value="fillCount" Label="@L["Builder_AutoFillCount"]" Variant="Variant.Outlined"
+                         Min="AutoFill.MinCount" Max="AutoFill.MaxCount" HelperText="@L["Builder_AutoFillCountHelp"]" />
+        <fieldset class="choice-group">
+            <legend>@L["Builder_AutoFillAngle"]</legend>
+            <div class="choices four">
+                @foreach (var angle in AutoFill.Angles)
+                {
+                    <button type="button" class="choice @(fillAngle == angle ? "selected" : null)"
+                            aria-pressed="@(fillAngle == angle ? "true" : "false")"
+                            @onclick="() => fillAngle = angle">@string.Format(L["Builder_AutoFillAngleValue"], angle)</button>
+                }
+            </div>
+        </fieldset>
+        @if (fillMessage is not null)
+        {
+            <p class="alert-error fill-message" role="alert">@fillMessage</p>
+        }
+        <MudButton Class="fill-zone" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                   StartIcon="@Icons.Material.Filled.GridOn" OnClick="() => FillAsync(zone)">
+            @(State.SpacesInZone(zone.Id) > 0 ? L["Builder_AutoFillRegenerate"] : L["Builder_AutoFillGenerate"])
+        </MudButton>
+
         <p class="properties-note">@L["Builder_ZoneNote"]</p>
         <DeleteButton Label="@L["Builder_DeleteZone"]" OnDelete="Delete" />
     }
@@ -105,8 +132,67 @@
         _ => null,
     };
 
+    /// <summary>Auto-fill settings of the selected zone: its stored ones, or 10 spaces at 90° (mockup 5).</summary>
+    private const int DefaultFillCount = 10;
+    private const int DefaultFillAngle = 90;
+
+    private Guid? shownZone;
+    private int fillCount = DefaultFillCount;
+    private int fillAngle = DefaultFillAngle;
+    private string? fillMessage;
+
+    private async Task FillAsync(ZoneDto zone)
+    {
+        fillMessage = null;
+        var replaced = State.SpacesInZone(zone.Id);
+        if (replaced > 0)
+        {
+            var one = replaced == 1;
+            var confirmed = await ConfirmDialog.ShowAsync(
+                Dialogs,
+                string.Format(L["Builder_AutoFillConfirmTitle"], zone.Letter),
+                string.Format(L[one ? "Builder_AutoFillConfirmTextOne" : "Builder_AutoFillConfirmText"], replaced, zone.Letter),
+                L["Builder_AutoFillConfirm"]);
+            if (!confirmed)
+            {
+                return; // US4 scenario 4: nothing changes
+            }
+        }
+
+        var result = State.FillZone(zone.Id, fillCount, fillAngle);
+        fillMessage = result.Succeeded ? null : Refusal(result);
+    }
+
+    /// <summary>Why nothing was generated, with the counts that would fit (US4 scenarios 5 and 6).</summary>
+    private string Refusal(AutoFillResult result)
+    {
+        var reason = result.Problem switch
+        {
+            AutoFillProblem.TooNarrow => L["Builder_AutoFillTooNarrow"].Value,
+            AutoFillProblem.TooWide => L["Builder_AutoFillTooWide"].Value,
+            AutoFillProblem.TooSmall => L["Builder_AutoFillTooSmall"].Value,
+            _ => string.Format(L["Builder_AutoFillInvalid"], AutoFill.MinCount, AutoFill.MaxCount),
+        };
+        if (result.Problem == AutoFillProblem.Invalid)
+        {
+            return reason;
+        }
+
+        var hint = result is { FitMin: { } min, FitMax: { } max }
+            ? string.Format(L[result.SuggestFewer ? "Builder_AutoFillTryFewer" : "Builder_AutoFillTryMore"], min, max)
+            : L["Builder_AutoFillNoCountFits"].Value;
+        return $"{reason} {hint}";
+    }
+
     protected override void OnParametersSet()
     {
+        var zone = State.SelectedZone;
+        if (zone?.Id != shownZone)
+        {
+            shownZone = zone?.Id;
+            (fillCount, fillAngle, fillMessage) = (zone?.SpaceCount ?? DefaultFillCount, zone?.Angle ?? DefaultFillAngle, null);
+        }
+
         var space = State.SelectedSpace;
         if (space?.Id != shownSpace)
         {

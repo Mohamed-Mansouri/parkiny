@@ -392,6 +392,39 @@ public sealed class EditorState
         }
     }
 
+    // ---- Auto-fill (US4) ------------------------------------------------------------------------------
+
+    /// <summary>How many spaces a zone holds (what "Régénérer les places" would replace, FR-014).</summary>
+    public int SpacesInZone(Guid zoneId) => spaces.Count(s => s.ZoneId == zoneId);
+
+    /// <summary>
+    /// "Générer / Régénérer les places" (FR-012–FR-014, B6): replaces all the zone's spaces with
+    /// <paramref name="count"/> new ones at <paramref name="angle"/> and stores both settings on the zone,
+    /// as ONE action (one Undo step), then the autosave. A refused generation changes nothing. The
+    /// builder asks for confirmation first when the zone already has spaces.
+    /// </summary>
+    public AutoFillResult FillZone(Guid zoneId, int count, int angle)
+    {
+        if (drag is not null || zones.FindIndex(z => z.Id == zoneId) is not (var i and >= 0))
+        {
+            return new AutoFillResult([], AutoFillProblem.Invalid) { Count = count };
+        }
+
+        var zone = zones[i];
+        var used = spaces.Where(s => s.ZoneId != zoneId).Select(s => s.Code ?? "").Concat(otherCodes);
+        var result = AutoFill.Generate(zone, count, angle, used);
+        if (!result.Succeeded)
+        {
+            return result;
+        }
+
+        spaces.RemoveAll(s => s.ZoneId == zoneId);
+        spaces.AddRange(result.Spaces);
+        zones[i] = zone with { SpaceCount = count, Angle = angle };
+        SelectAndTouch(ElementKind.Zone, zoneId);
+        return result;
+    }
+
     /// <summary>
     /// What the builder must confirm before <see cref="DeleteSelected"/>: the selected zone when it holds
     /// spaces ("Supprimer la zone A et ses 10 places ?"). Null when no dialog is needed: a single space,

@@ -55,16 +55,19 @@ public sealed class CanvasZoomTests
         Assert.Equal(expected, CanvasZoom.WheelPixels(delta, mode, 580));
 
     [Fact]
-    public void A_wheel_without_ctrl_pans_both_ways_and_shift_turns_a_vertical_wheel_sideways()
+    public void The_wheel_and_pinch_zoom_and_shift_or_a_sideways_swipe_pans_sideways()
     {
-        Assert.Equal((15.0, -40.0), CanvasZoom.WheelPan(15, -40, shift: false)); // two-finger scroll
-        Assert.Equal((0.0, 100.0), CanvasZoom.WheelPan(0, 100, shift: false));   // mouse wheel: down
-        Assert.Equal((100.0, 0.0), CanvasZoom.WheelPan(0, 100, shift: true));    // Shift + mouse wheel: right
-        Assert.Equal((30.0, 5.0), CanvasZoom.WheelPan(30, 5, shift: true));      // already sideways: as is
+        Assert.Null(CanvasZoom.WheelPan(0, 100, shift: false, ctrl: false));    // mouse wheel: zoom
+        Assert.Null(CanvasZoom.WheelPan(3, -40, shift: false, ctrl: false));    // vertical two-finger scroll: zoom too
+        Assert.Null(CanvasZoom.WheelPan(0, -4, shift: false, ctrl: true));      // pinch: zoom
+        Assert.Null(CanvasZoom.WheelPan(0, 100, shift: true, ctrl: true));      // Ctrl wins
+        Assert.Equal(100.0, CanvasZoom.WheelPan(0, 100, shift: true, ctrl: false));   // Shift + wheel (deltaY): right
+        Assert.Equal(-100.0, CanvasZoom.WheelPan(-100, 0, shift: true, ctrl: false)); // Shift + wheel (deltaX): left
+        Assert.Equal(25.0, CanvasZoom.WheelPan(25, 0, shift: false, ctrl: false));    // sideways swipe or tilt: pan
     }
 
     [Fact]
-    public void Pinch_and_ctrl_wheel_zoom_smoothly_in_and_out_within_25_and_200()
+    public void The_wheel_and_pinch_zoom_smoothly_in_and_out_within_25_and_200()
     {
         var pinchedOut = CanvasZoom.WheelZoom(40, -4);  // a small pinch step zooms in a little
         Assert.InRange(pinchedOut, 40.5, 41.5);

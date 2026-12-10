@@ -31,6 +31,7 @@ public static class ParkingBuilderModule
         services.AddScoped<ParkingAccess>();
         services.AddScoped<ParkingService>();
         services.AddScoped<LayoutService>();
+        services.AddScoped<LevelService>();
         services.AddSingleton<IModuleEndpoints, ParkingBuilderEndpoints>();
         return services;
     }
@@ -49,6 +50,7 @@ public static class ParkingBuilderModule
         public void Map(IEndpointRouteBuilder endpoints) =>
             endpoints.MapParkingBuilderGroup()
                 .MapParkingEndpoints() // US1, US2
-                .MapLayoutEndpoints(); // US3
+                .MapLayoutEndpoints() // US3
+                .MapLevelEndpoints(); // US5
     }
 }

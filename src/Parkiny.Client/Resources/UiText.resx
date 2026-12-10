@@ -277,7 +277,23 @@
   <data name="Builder_NotSaved" xml:space="preserve"><value>non enregistré</value></data>
   <data name="Builder_Retry" xml:space="preserve"><value>Réessayer</value></data>
   <data name="Builder_LevelsLabel" xml:space="preserve"><value>Niveaux</value></data>
-  <data name="Builder_NoLevel" xml:space="preserve"><value>Ce parking n'a aucun niveau.</value></data>
+  <data name="Builder_NoLevel" xml:space="preserve"><value>Ce parking n'a aucun niveau. Ajoutez-en un avec « + ».</value></data>
+  <data name="Builder_LevelAdd" xml:space="preserve"><value>Ajouter un niveau</value></data>
+  <data name="Builder_LevelDefaultName" xml:space="preserve"><value>Niveau {0}</value></data>
+  <data name="Builder_LevelTabHint" xml:space="preserve"><value>Double-cliquez pour renommer</value></data>
+  <data name="Builder_LevelMenu" xml:space="preserve"><value>Actions du niveau {0}</value></data>
+  <data name="Builder_LevelRename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="Builder_LevelRenameLabel" xml:space="preserve"><value>Nom du niveau</value></data>
+  <data name="Builder_LevelMoveLeft" xml:space="preserve"><value>Déplacer à gauche</value></data>
+  <data name="Builder_LevelMoveRight" xml:space="preserve"><value>Déplacer à droite</value></data>
+  <data name="Builder_LevelDelete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Builder_LevelNameInvalid" xml:space="preserve"><value>De 1 à 30 caractères.</value></data>
+  <data name="Builder_LevelNameUsed" xml:space="preserve"><value>Un autre niveau porte déjà ce nom.</value></data>
+  <data name="Builder_LevelDeleteTitle" xml:space="preserve"><value>Supprimer le niveau « {0} » ?</value></data>
+  <data name="Builder_LevelDeleteText" xml:space="preserve"><value>Le niveau « {0} » et ses {1} places seront supprimés, avec ses zones, allées et accès.</value></data>
+  <data name="Builder_LevelDeleteTextOne" xml:space="preserve"><value>Le niveau « {0} » et sa place seront supprimés, avec ses zones, allées et accès.</value></data>
+  <data name="Builder_LevelDeleteTextEmpty" xml:space="preserve"><value>Le niveau « {0} » ne contient aucune place ; il sera supprimé avec ses zones, allées et accès.</value></data>
+  <data name="Builder_LevelDeleteConfirm" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Builder_CanvasArea" xml:space="preserve"><value>Plan du niveau</value></data>
   <data name="Builder_CanvasLabel" xml:space="preserve"><value>Plan du niveau {0}. Raccourcis : V sélectionner, P place, Z zone, A allée, E entrée / sortie, Suppr pour supprimer.</value></data>
   <data name="Builder_DismissProblem" xml:space="preserve"><value>Fermer le message</value></data>
@@ -289,7 +305,7 @@
   <data name="Builder_ZoomOut" xml:space="preserve"><value>Dézoomer</value></data>
   <data name="Builder_ZoomFit" xml:space="preserve"><value>Ajuster</value></data>
   <data name="Builder_ZoomFitHint" xml:space="preserve"><value>Afficher tout le plan</value></data>
-  <data name="Builder_NavigationHint" xml:space="preserve"><value>Se déplacer : défilement à deux doigts, molette ou Espace + glisser. Zoomer : pincer ou Ctrl + molette.</value></data>
+  <data name="Builder_NavigationHint" xml:space="preserve"><value>Zoomer : molette (ou pincer sur un pavé tactile). Se déplacer : faire glisser le fond du plan, Espace + glisser, clic molette + glisser, ou Maj + molette pour aller sur les côtés.</value></data>
   <data name="Builder_HistoryLabel" xml:space="preserve"><value>Annuler et rétablir</value></data>
   <data name="Builder_Undo" xml:space="preserve"><value>Annuler</value></data>
   <data name="Builder_UndoHint" xml:space="preserve"><value>Annuler la dernière action (Ctrl+Z)</value></data>
@@ -306,7 +322,7 @@
   <data name="Builder_Tool_Zone" xml:space="preserve"><value>Zone (remplissage auto)</value></data>
   <data name="Builder_Tool_Aisle" xml:space="preserve"><value>Allée</value></data>
   <data name="Builder_Tool_Entrance" xml:space="preserve"><value>Entrée / sortie</value></data>
-  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Cliquez sur un élément pour le sélectionner, faites-le glisser pour le déplacer. Les poignées le redimensionnent et le font pivoter. Pour vous déplacer, défilez à deux doigts ou avec la molette, ou faites glisser le fond du plan (Espace + glisser avec tout outil). Pour zoomer, pincez ou utilisez Ctrl + molette.</value></data>
+  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Cliquez sur un élément pour le sélectionner, faites-le glisser pour le déplacer. Les poignées le redimensionnent et le font pivoter. La molette zoome ; pour vous déplacer, faites glisser le fond du plan, ou Espace + glisser, ou clic molette + glisser.</value></data>
   <data name="Builder_ToolHint_Space" xml:space="preserve"><value>Cliquez sur le plan pour placer une place. Dans une zone, elle prend la lettre de la zone.</value></data>
   <data name="Builder_ToolHint_Zone" xml:space="preserve"><value>Faites glisser sur le plan pour dessiner une zone.</value></data>
   <data name="Builder_ToolHint_Aisle" xml:space="preserve"><value>Faites glisser sur le plan pour dessiner une allée, dans le sens de circulation.</value></data>
@@ -317,6 +333,26 @@
   <data name="Builder_SpaceTitle" xml:space="preserve"><value>Place {0} · {1}</value></data>
   <data name="Builder_SpaceTitleOutOfService" xml:space="preserve"><value>Place {0} · {1} · hors service</value></data>
   <data name="Builder_ZoneLabel" xml:space="preserve"><value>Zone {0}</value></data>
+  <data name="Builder_ZoneLabelFilled" xml:space="preserve"><value>Zone {0} · {1} places · {2}°</value></data>
+  <data name="Builder_ZoneLabelFilledOne" xml:space="preserve"><value>Zone {0} · 1 place · {2}°</value></data>
+  <data name="Builder_AutoFillTitle" xml:space="preserve"><value>Remplissage auto</value></data>
+  <data name="Builder_AutoFillCount" xml:space="preserve"><value>Nombre de places</value></data>
+  <data name="Builder_AutoFillCountHelp" xml:space="preserve"><value>De 1 à 99, en une rangée le long du grand côté de la zone</value></data>
+  <data name="Builder_AutoFillAngle" xml:space="preserve"><value>Angle</value></data>
+  <data name="Builder_AutoFillAngleValue" xml:space="preserve"><value>{0}°</value></data>
+  <data name="Builder_AutoFillGenerate" xml:space="preserve"><value>Générer les places</value></data>
+  <data name="Builder_AutoFillRegenerate" xml:space="preserve"><value>Régénérer les places</value></data>
+  <data name="Builder_AutoFillConfirmTitle" xml:space="preserve"><value>Régénérer les places de la zone {0} ?</value></data>
+  <data name="Builder_AutoFillConfirmText" xml:space="preserve"><value>Les {0} places de la zone {1} seront remplacées par de nouvelles places ; les modifications faites à ces places seront perdues. Ctrl+Z permet d'annuler.</value></data>
+  <data name="Builder_AutoFillConfirmTextOne" xml:space="preserve"><value>La place de la zone {1} sera remplacée par de nouvelles places ; les modifications faites à cette place seront perdues. Ctrl+Z permet d'annuler.</value></data>
+  <data name="Builder_AutoFillConfirm" xml:space="preserve"><value>Régénérer</value></data>
+  <data name="Builder_AutoFillTooNarrow" xml:space="preserve"><value>Les places seraient trop étroites pour leur longueur.</value></data>
+  <data name="Builder_AutoFillTooWide" xml:space="preserve"><value>Les places seraient trop larges pour leur longueur.</value></data>
+  <data name="Builder_AutoFillTooSmall" xml:space="preserve"><value>Les places seraient trop petites pour être affichées et sélectionnées sur le plan.</value></data>
+  <data name="Builder_AutoFillInvalid" xml:space="preserve"><value>Choisissez de {0} à {1} places et un angle.</value></data>
+  <data name="Builder_AutoFillTryFewer" xml:space="preserve"><value>Essayez moins de places : de {0} à {1}.</value></data>
+  <data name="Builder_AutoFillTryMore" xml:space="preserve"><value>Essayez plus de places : de {0} à {1}.</value></data>
+  <data name="Builder_AutoFillNoCountFits" xml:space="preserve"><value>Aucun nombre de places ne convient à cette zone avec cet angle : changez la taille de la zone ou l'angle.</value></data>
   <data name="Builder_AisleLabel_TwoWay" xml:space="preserve"><value>Allée · double sens</value></data>
   <data name="Builder_AisleLabel_OneWay" xml:space="preserve"><value>Allée · sens unique</value></data>
   <data name="SpaceType_Standard" xml:space="preserve"><value>Standard</value></data>

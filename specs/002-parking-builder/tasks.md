@@ -158,6 +158,7 @@ integration test for every endpoint, including its authorization rules (research
 - [X] T050b [US3] `EditorState`: Undo/Redo (`HistoryLimit` 50), zone deleted with its spaces, `DeletionToConfirm()`; `CanvasZoom` (fit, steps); `builder-canvas.js`: panel size, Space key, drag to pan; `LevelCanvas`: opens fitted, pan on the empty board (select tool) or with Space + drag, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z; `SpaceShape`: wheelchair symbol for PMR / accessible spaces
 - [X] T050c [US3] `Builder.razor`: Undo / Redo in the top bar, "Ajuster" / "Fit" next to − / +, `ConfirmDialog` before deleting a zone with spaces ("Supprimer la zone A et ses 10 places ?"); the matching `Builder_*` keys in FR and EN (`Builder_PmrMarker` removed)
 - [X] T050d [US3] Canvas navigation, the design-tool convention (Med, P-0068; research.md B4, B5): a wheel without Ctrl (two-finger scroll, mouse wheel) pans both ways, Shift + wheel sideways; pinch / Ctrl + wheel zooms around the pointer within 25–200 % (`CanvasZoom.WheelPixels`, `WheelPan`, `WheelZoom`, `CanvasPoint`, `ScrollToKeep`, tested in `CanvasZoomTests.cs`); non-passive wheel listener with `preventDefault` in `builder-canvas.js` (no page zoom); `Builder_NavigationHint` tooltip on the footer's zoom and `Builder_ToolHint_Select` updated in FR and EN
+- [X] T050e [US3] Canvas navigation, the map convention (Med, P-0069, replaces T050d's; research.md B4, B5): the mouse wheel and pinch zoom around the pointer within 25–200 %; Shift + wheel or a sideways-only wheel pans sideways (`CanvasZoom.WheelPan`, tested in `CanvasZoomTests.cs`); middle-button drag pans like dragging the empty board or Space + drag (`LevelCanvas`; `builder-canvas.js` cancels the middle button's autoscroll); `Builder_NavigationHint` and `Builder_ToolHint_Select` updated in FR and EN
 
 **Checkpoint**: A level can be drawn and is saved as the Owner works
 
@@ -171,15 +172,15 @@ integration test for every endpoint, including its authorization rules (research
 
 ### Tests for User Story 4
 
-- [ ] T051 [P] [US4] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/AutoFillTests.cs`: N spaces in one row along the long side at 90°, 60°, 45° and 0°, all inside the zone (including a rotated zone); ratio outside 1:1.5–1:3 refused as too narrow (suggest fewer) or too wide (suggest more) with the count range that fits; short side under 20 units refused as too small; codes `<letter><2 digits>` skipping codes used in the parking (FR-012, B6, B7, D8)
-- [ ] T052 [P] [US4] Add to `tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateTests.cs`: regenerate replaces all the zone's spaces and stores `Zone.SpaceCount` and `Zone.Angle`; cancelling the confirmation changes nothing; a refused generation leaves the layout unchanged; generated spaces edit like hand-placed ones (FR-013, FR-014)
+- [X] T051 [P] [US4] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/AutoFillTests.cs`: N spaces in one row along the long side at 90°, 60°, 45° and 0°, all inside the zone (including a rotated zone); ratio outside 1:1.5–1:3 refused as too narrow (suggest fewer) or too wide (suggest more) with the count range that fits; short side under 20 units refused as too small; codes `<letter><2 digits>` skipping codes used in the parking (FR-012, B6, B7, D8)
+- [X] T052 [P] [US4] Add to `tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateTests.cs`: regenerate replaces all the zone's spaces and stores `Zone.SpaceCount` and `Zone.Angle`; cancelling the confirmation changes nothing; a refused generation leaves the layout unchanged; generated spaces edit like hand-placed ones (FR-013, FR-014)
 
 ### Implementation for User Story 4
 
-- [ ] T053 [US4] Create `AutoFill.Generate(zone, count, angle, usedCodes)` in `src/Parkiny.Shared/ParkingBuilder/AutoFill.cs`: even split, the formulas and both guards of research.md B6, result = spaces or a refusal (`TooNarrow`, `TooWide` with the count range, `TooSmall`) (data-model.md `Zone.SpaceCount`, `Zone.Angle`)
-- [ ] T054 [US4] Add generate and regenerate to `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs` (replace the zone's spaces, keep `ZoneId`, then autosave)
-- [ ] T055 [US4] Add the zone section to `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/PropertiesPanel.razor`: number of spaces, angle 90° / 60° / 45° / 0°, "Générer les places" / "Régénérer les places" with `ConfirmDialog` saying how many spaces will be replaced (design.md "Confirmations"), refusal messages; zone label "Zone A · 10 places · 90°" in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ZoneShape.razor`
-- [ ] T056 [US4] Add the `Builder_AutoFill*` keys used by T055 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T053 [US4] Create `AutoFill.Generate(zone, count, angle, usedCodes)` in `src/Parkiny.Shared/ParkingBuilder/AutoFill.cs`: even split, the formulas and both guards of research.md B6, result = spaces or a refusal (`TooNarrow`, `TooWide` with the count range, `TooSmall`) (data-model.md `Zone.SpaceCount`, `Zone.Angle`)
+- [X] T054 [US4] Add generate and regenerate to `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs` (replace the zone's spaces, keep `ZoneId`, then autosave)
+- [X] T055 [US4] Add the zone section to `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/PropertiesPanel.razor`: number of spaces, angle 90° / 60° / 45° / 0°, "Générer les places" / "Régénérer les places" with `ConfirmDialog` saying how many spaces will be replaced (design.md "Confirmations"), refusal messages; zone label "Zone A · 10 places · 90°" in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ZoneShape.razor`
+- [X] T056 [US4] Add the `Builder_AutoFill*` keys used by T055 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
 
 **Checkpoint**: Zones fill themselves; generated spaces stay editable
 
@@ -193,14 +194,14 @@ integration test for every endpoint, including its authorization rules (research
 
 ### Tests for User Story 5
 
-- [ ] T057 [P] [US5] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/LevelEndpointsTests.cs`: add (`201`, last position), name empty / too long / duplicate case-insensitive → `400 validation`; rename; reorder with every level exactly once (otherwise `400`), positions 0-based with no gaps; delete → `204` and positions closed up, rows deleted in a never-published parking, `Level.RemovedAt` and `Space.RemovedAt` set in an ever-published one; deleting the only level allowed; other owner / archived → `404`; access matrix as T021
+- [X] T057 [P] [US5] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/LevelEndpointsTests.cs`: add (`201`, last position), name empty / too long / duplicate case-insensitive → `400 validation`; rename; reorder with every level exactly once (otherwise `400`), positions 0-based with no gaps; delete → `204` and positions closed up, rows deleted in a never-published parking, `Level.RemovedAt` and `Space.RemovedAt` set in an ever-published one; deleting the only level allowed; other owner / archived → `404`; access matrix as T021
 
 ### Implementation for User Story 5
 
-- [ ] T058 [US5] Create `LevelService` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelService.cs`: add, rename, reorder, delete (data-model.md `Level.Name`, `Level.Position`, `Level.RemovedAt`; booked spaces of the level → `spaces_booked` with `codes`, B8; soft delete when `Parking.EverPublished`, B9)
-- [ ] T059 [US5] Create endpoints `POST /api/builder/parkings/{id}/levels`, `PUT …/levels/{levelId:guid}`, `PUT …/levels/order`, `DELETE …/levels/{levelId:guid}` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelEndpoints.cs`
-- [ ] T060 [US5] Create `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelTabs.razor` and use it in `Builder.razor`: "+" adds a level, double-click or menu to rename, move left/right, delete with `ConfirmDialog` naming the level and its space count (FR-007); unsaved layout changes are saved before switching level
-- [ ] T061 [US5] Add the `Builder_Level*` keys used by T060 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T058 [US5] Create `LevelService` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelService.cs`: add, rename, reorder, delete (data-model.md `Level.Name`, `Level.Position`, `Level.RemovedAt`; booked spaces of the level → `spaces_booked` with `codes`, B8; soft delete when `Parking.EverPublished`, B9)
+- [X] T059 [US5] Create endpoints `POST /api/builder/parkings/{id}/levels`, `PUT …/levels/{levelId:guid}`, `PUT …/levels/order`, `DELETE …/levels/{levelId:guid}` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelEndpoints.cs`
+- [X] T060 [US5] Create `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelTabs.razor` and use it in `Builder.razor`: "+" adds a level, double-click or menu to rename, move left/right, delete with `ConfirmDialog` naming the level and its space count (FR-007); unsaved layout changes are saved before switching level
+- [X] T061 [US5] Add the `Builder_Level*` keys used by T060 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
 
 **Checkpoint**: Multi-level parkings can be built
 

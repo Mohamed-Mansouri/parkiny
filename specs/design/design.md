@@ -184,13 +184,15 @@ between the panels. Accessible spaces show the international wheelchair symbol i
 instead of a "PMR" text marker, in both languages; the type is "PMR" in French and "Accessible" in
 English. Electric spaces keep the green "EV" marker.
 
-**Canvas navigation (Med, 2026-12-10): the standard design-tool convention.** Two-finger scroll on a
-touchpad, or a plain mouse wheel, pans the canvas horizontally and vertically (Shift + wheel pans
-sideways). Pinch on a touchpad, or Ctrl + mouse wheel, zooms around the pointer within 25–200 %; the
-browser never zooms the page over the canvas. The empty board shows a grab cursor with the select tool:
-dragging it, or Space + drag with any tool, also pans. The footer's zoom area has a tooltip summing this
-up ("Se déplacer : défilement à deux doigts, molette ou Espace + glisser. Zoomer : pincer ou Ctrl +
-molette."), and the select tool's hint says it too. Keyboard shortcuts work while the canvas has focus.
+**Canvas navigation (Med, 2026-12-10, P-0069): the map convention.** The mouse wheel zooms around the
+pointer within 25–200 %, like the app's map; a touchpad pinch zooms too, and the browser never zooms the
+page over the canvas. To pan: drag the empty board (it shows a grab cursor with the select tool), Space +
+drag with any tool, or drag with the middle button; Shift + wheel pans sideways. Browsers can't tell a
+touchpad's two-finger scroll from a mouse wheel, so a vertical two-finger scroll zooms and a sideways
+swipe pans sideways. The footer's zoom area has a tooltip summing this up ("Zoomer : molette (ou pincer
+sur un pavé tactile). Se déplacer : faire glisser le fond du plan, Espace + glisser, clic molette +
+glisser, ou Maj + molette pour aller sur les côtés."), and the select tool's hint says it too. Keyboard
+shortcuts work while the canvas has focus.
 
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores

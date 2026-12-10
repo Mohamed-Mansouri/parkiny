@@ -5,8 +5,8 @@ namespace Parkiny.Client.Modules.ParkingBuilder.Canvas;
 /// <summary>
 /// Zoom and wheel navigation of the builder canvas, in percent (research.md B5): − / + go through
 /// <see cref="Steps"/>; "Ajuster" / "Fit" (and the builder's opening zoom) shows the whole board in the
-/// canvas panel; pinch and Ctrl + wheel zoom smoothly around the pointer; a plain wheel or two-finger
-/// scroll pans. Always within 25–200 %.
+/// canvas panel; the wheel and a touchpad pinch zoom smoothly around the pointer; Shift + wheel pans
+/// sideways. Always within 25–200 %.
 /// </summary>
 public static class CanvasZoom
 {
@@ -43,14 +43,17 @@ public static class CanvasZoom
 
     public static int Clamp(int zoom) => Math.Clamp(zoom, Board.MinZoomPercent, Board.MaxZoomPercent);
 
-    // ---- Wheel and touchpad (B5: the design-tool convention) ------------------------------------------
-    // A wheel event without Ctrl (touchpad two-finger scroll, plain mouse wheel) pans; with Ctrl (touchpad
-    // pinch, which browsers report as Ctrl + wheel, or Ctrl + mouse wheel) it zooms around the pointer.
+    // ---- Wheel and touchpad (B5: the map convention, Med presents with a mouse) ----------------------
+    // The mouse wheel zooms around the pointer, like the app's Leaflet map; so does a touchpad pinch, which
+    // browsers report as Ctrl + wheel. Shift + wheel, and a wheel event that only moves sideways (a
+    // touchpad's horizontal swipe, a tilting wheel), pan sideways. Browsers can't tell a touchpad's vertical
+    // two-finger scroll from a mouse wheel, so it zooms too.
 
     /// <summary>Zoom change per wheel pixel: zoom × e^(−deltaY × rate).</summary>
     public const double WheelZoomRate = 0.005;
 
-    /// <summary>Largest wheel step counted for one zoom event, so a mouse notch (~100 px) zooms by about a third.</summary>
+    /// <summary>Largest wheel step counted for one zoom event, so a mouse notch (~100 px) zooms by about a third.
+    /// (Leaflet doubles per notch on a map; a third keeps the canvas readable between notches.)</summary>
     public const double MaxWheelZoomStep = 60;
 
     /// <summary>Pixels of one wheel "line" (Firefox reports mouse wheels in lines).</summary>
@@ -65,11 +68,24 @@ public static class CanvasZoom
     };
 
     /// <summary>
-    /// How far a wheel event without Ctrl scrolls the panel, in CSS px. Shift + a vertical-only mouse wheel
-    /// scrolls sideways.
+    /// What a wheel event does: null = zoom around the pointer (by <c>deltaY</c>); otherwise the sideways
+    /// scroll in CSS px. Ctrl (pinch) always zooms; Shift pans sideways by whichever delta moved (browsers
+    /// give Shift + wheel as <c>deltaX</c> or <c>deltaY</c>); an event that only moves sideways pans.
     /// </summary>
-    public static (double Dx, double Dy) WheelPan(double deltaX, double deltaY, bool shift) =>
-        shift && deltaX == 0 ? (deltaY, 0) : (deltaX, deltaY);
+    public static double? WheelPan(double deltaX, double deltaY, bool shift, bool ctrl)
+    {
+        if (ctrl)
+        {
+            return null;
+        }
+
+        if (shift)
+        {
+            return deltaX != 0 ? deltaX : deltaY;
+        }
+
+        return deltaY == 0 && deltaX != 0 ? deltaX : null;
+    }
 
     /// <summary>
     /// The exact (unrounded) zoom after a Ctrl + wheel event: smooth for small touchpad pinch steps,

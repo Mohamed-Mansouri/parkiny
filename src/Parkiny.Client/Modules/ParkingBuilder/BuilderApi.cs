@@ -77,6 +77,37 @@ public sealed class BuilderApi(HttpClient http, IStringLocalizer<UiText> localiz
         return await ReadAsync<LevelLayout>(response, cancellationToken);
     }
 
+    /// <summary>Adds a level after the others (US5).</summary>
+    public async Task<BuilderResult<LevelSummary>> AddLevelAsync(Guid parkingId, string name, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync(LevelsUrl(parkingId), new LevelNameRequest(name), cancellationToken);
+        return await ReadAsync<LevelSummary>(response, cancellationToken);
+    }
+
+    /// <summary>Renames a level (US5).</summary>
+    public async Task<BuilderResult<LevelSummary>> RenameLevelAsync(Guid parkingId, Guid levelId, string name, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PutAsJsonAsync($"{LevelsUrl(parkingId)}/{levelId}", new LevelNameRequest(name), cancellationToken);
+        return await ReadAsync<LevelSummary>(response, cancellationToken);
+    }
+
+    /// <summary>Puts the levels in this order, every level exactly once (US5).</summary>
+    public async Task<BuilderResult<IReadOnlyList<LevelSummary>>> ReorderLevelsAsync(
+        Guid parkingId, IReadOnlyList<Guid> levelIds, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PutAsJsonAsync($"{LevelsUrl(parkingId)}/order", new LevelOrderRequest(levelIds), cancellationToken);
+        return await ReadAsync<IReadOnlyList<LevelSummary>>(response, cancellationToken);
+    }
+
+    /// <summary>Deletes a level with its contents (US5); refused when its spaces have future bookings.</summary>
+    public async Task<BuilderResult<object>> DeleteLevelAsync(Guid parkingId, Guid levelId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.DeleteAsync($"{LevelsUrl(parkingId)}/{levelId}", cancellationToken);
+        return await ReadAsync<object>(response, cancellationToken);
+    }
+
+    private static string LevelsUrl(Guid parkingId) => $"{ParkingsUrl}/{parkingId}/levels";
+
     private static string LayoutUrl(Guid parkingId, Guid levelId) => $"{ParkingsUrl}/{parkingId}/levels/{levelId}/layout";
 
     /// <summary>Turns a reply into a <see cref="BuilderResult{T}"/>: the JSON body on success, else the localized problem.</summary>

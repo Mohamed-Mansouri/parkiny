@@ -1,0 +1,71 @@
+/* T060, mockup 5 top bar: level tabs on a light track, the current one raised, then "+". */
+
+.level-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.25rem;
+    border-radius: 12px;
+    background: var(--pk-background);
+    overflow-x: auto;
+}
+
+.level-tab {
+    flex: none;
+    min-height: 40px;
+    padding: 0 1rem;
+    border: none;
+    border-radius: var(--pk-radius-control);
+    background: none;
+    color: var(--pk-text-secondary);
+    font: inherit;
+    font-size: 1.05rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+    .level-tab.current {
+        background: var(--pk-surface);
+        color: var(--pk-text);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(20, 22, 28, 0.08);
+    }
+
+    .level-tab:focus-visible {
+        outline: 2px solid var(--pk-primary);
+        outline-offset: 1px;
+    }
+
+.level-rename {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+}
+
+.level-rename-input {
+    width: 10rem;
+    min-height: 40px;
+    padding: 0 0.75rem;
+    border: 2px solid var(--pk-primary);
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-surface);
+    font: inherit;
+    font-size: 1.05rem;
+    outline: none;
+}
+
+    .level-rename-input[aria-invalid="true"] {
+        border-color: var(--pk-error);
+    }
+
+.level-rename-error {
+    max-width: 14rem;
+    color: var(--pk-error);
+    font-size: 0.8rem;
+    white-space: normal;
+}
+
+::deep .level-menu, ::deep .level-add {
+    flex: none;
+}
