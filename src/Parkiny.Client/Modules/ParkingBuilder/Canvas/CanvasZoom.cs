@@ -3,9 +3,10 @@ using Parkiny.Shared.ParkingBuilder;
 namespace Parkiny.Client.Modules.ParkingBuilder.Canvas;
 
 /// <summary>
-/// Zoom of the builder canvas, in percent (research.md B5): the wheel and −/+ go through
+/// Zoom and wheel navigation of the builder canvas, in percent (research.md B5): − / + go through
 /// <see cref="Steps"/>; "Ajuster" / "Fit" (and the builder's opening zoom) shows the whole board in the
-/// canvas panel, which may give a value between two steps. Always within 25–200 %.
+/// canvas panel; pinch and Ctrl + wheel zoom smoothly around the pointer; a plain wheel or two-finger
+/// scroll pans. Always within 25–200 %.
 /// </summary>
 public static class CanvasZoom
 {
@@ -41,4 +42,64 @@ public static class CanvasZoom
     }
 
     public static int Clamp(int zoom) => Math.Clamp(zoom, Board.MinZoomPercent, Board.MaxZoomPercent);
+
+    // ---- Wheel and touchpad (B5: the design-tool convention) ------------------------------------------
+    // A wheel event without Ctrl (touchpad two-finger scroll, plain mouse wheel) pans; with Ctrl (touchpad
+    // pinch, which browsers report as Ctrl + wheel, or Ctrl + mouse wheel) it zooms around the pointer.
+
+    /// <summary>Zoom change per wheel pixel: zoom × e^(−deltaY × rate).</summary>
+    public const double WheelZoomRate = 0.005;
+
+    /// <summary>Largest wheel step counted for one zoom event, so a mouse notch (~100 px) zooms by about a third.</summary>
+    public const double MaxWheelZoomStep = 60;
+
+    /// <summary>Pixels of one wheel "line" (Firefox reports mouse wheels in lines).</summary>
+    public const double LinePixels = 16;
+
+    /// <summary>A wheel delta in CSS px, whatever its <c>deltaMode</c> (0 pixels, 1 lines, 2 pages).</summary>
+    public static double WheelPixels(double delta, long deltaMode, double pageSize) => deltaMode switch
+    {
+        1 => delta * LinePixels,
+        2 => delta * pageSize,
+        _ => delta,
+    };
+
+    /// <summary>
+    /// How far a wheel event without Ctrl scrolls the panel, in CSS px. Shift + a vertical-only mouse wheel
+    /// scrolls sideways.
+    /// </summary>
+    public static (double Dx, double Dy) WheelPan(double deltaX, double deltaY, bool shift) =>
+        shift && deltaX == 0 ? (deltaY, 0) : (deltaX, deltaY);
+
+    /// <summary>
+    /// The exact (unrounded) zoom after a Ctrl + wheel event: smooth for small touchpad pinch steps,
+    /// within 25–200 %. A negative delta (pinch out, wheel up) zooms in.
+    /// </summary>
+    public static double WheelZoom(double zoom, double deltaY)
+    {
+        var step = Math.Clamp(deltaY, -MaxWheelZoomStep, MaxWheelZoomStep);
+        return Math.Clamp(zoom * Math.Exp(-step * WheelZoomRate), Board.MinZoomPercent, Board.MaxZoomPercent);
+    }
+
+    /// <summary>Left offset of the board in the panel: it is centred when narrower than the panel.</summary>
+    public static double BoardLeft(double panelWidth, int zoom) => Math.Max(0, (panelWidth - (Board.Width * zoom / 100.0)) / 2);
+
+    /// <summary>The board point (canvas units) under a pointer at (<paramref name="pointerX"/>, <paramref name="pointerY"/>) in the panel.</summary>
+    public static (double X, double Y) CanvasPoint(
+        double scrollLeft, double scrollTop, double pointerX, double pointerY, int zoom, double panelWidth)
+    {
+        var scale = zoom / 100.0;
+        return ((scrollLeft + pointerX - BoardLeft(panelWidth, zoom)) / scale, (scrollTop + pointerY) / scale);
+    }
+
+    /// <summary>
+    /// The panel scroll that keeps a board point under the same pointer position at a new zoom (zoom
+    /// around the pointer). The browser clamps it to the scrollable range.
+    /// </summary>
+    public static (double Left, double Top) ScrollToKeep(
+        double canvasX, double canvasY, double pointerX, double pointerY, int zoom, double panelWidth)
+    {
+        var scale = zoom / 100.0;
+        return (BoardLeft(panelWidth, zoom) + (canvasX * scale) - pointerX, (canvasY * scale) - pointerY);
+    }
 }

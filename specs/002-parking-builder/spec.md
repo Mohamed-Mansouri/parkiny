@@ -87,8 +87,11 @@ The "hourly rate" in this description was removed by clarification Q1: rates bel
 - A space placed outside a zone gets a code P01, P02…; a space dragged out of its zone leaves it.
 - The builder opens fitted to the screen (the whole board visible between the panels), with an
   "Ajuster" / "Fit" button next to − / +; zoom stays 25–200 %.
-- The wheel zooms. The board can also be panned without a wheel (laptop touchpad): drag the empty board
-  with the select tool, or hold Space and drag with any tool.
+- Canvas navigation follows the design-tool convention (Med, 2026-12-10, replacing "the wheel zooms"):
+  a touchpad's two-finger scroll or a plain mouse wheel pans, horizontally and vertically; a touchpad
+  pinch or Ctrl + mouse wheel zooms around the pointer, within 25–200 %, and never zooms the page
+  itself. Dragging the empty board with the select tool, or holding Space and dragging with any tool,
+  also pans. Keyboard shortcuts work while the canvas has focus.
 - The rotate handle turns in 15° steps.
 - Accessible spaces are marked with the international wheelchair symbol in both languages; the type is
   called "PMR" in French and "Accessible" in English.
@@ -179,7 +182,9 @@ space's code, type and out-of-service flag; reopen the parking: everything is as
    zone and its space count, and confirming deletes the zone with its spaces; a single space, aisle,
    entrance or an empty zone is deleted without a confirmation.
 9. **Given** the builder opens at 1536 × 730, **Then** the whole board is visible between the panels
-   ("Ajuster" brings it back), and the Owner can pan by dragging the empty board or with Space + drag.
+   ("Ajuster" brings it back). The Owner pans with a two-finger scroll or the mouse wheel, by dragging
+   the empty board or with Space + drag, and zooms around the pointer by pinching or with Ctrl + wheel,
+   without the page itself zooming.
 
 ---
 

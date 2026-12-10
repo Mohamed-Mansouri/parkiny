@@ -180,10 +180,17 @@ code, type (Standard / PMR / Électrique), "Hors service", then the auto-fill se
 **Added after the US3 review (Med, 2026-12-09):** Undo / Redo icon buttons (outlined, like the back
 button) in the top bar after the parking name, also Ctrl+Z and Ctrl+Y / Ctrl+Shift+Z. The footer's zoom
 has − / + and a text button "Ajuster" / "Fit"; the builder opens fitted, with the whole board visible
-between the panels. The empty board shows a grab cursor with the select tool: dragging it (or Space +
-drag with any tool) pans, for laptop touchpads with no wheel. Accessible spaces show the international
-wheelchair symbol in the primary color instead of a "PMR" text marker, in both languages; the type is
-"PMR" in French and "Accessible" in English. Electric spaces keep the green "EV" marker.
+between the panels. Accessible spaces show the international wheelchair symbol in the primary color
+instead of a "PMR" text marker, in both languages; the type is "PMR" in French and "Accessible" in
+English. Electric spaces keep the green "EV" marker.
+
+**Canvas navigation (Med, 2026-12-10): the standard design-tool convention.** Two-finger scroll on a
+touchpad, or a plain mouse wheel, pans the canvas horizontally and vertically (Shift + wheel pans
+sideways). Pinch on a touchpad, or Ctrl + mouse wheel, zooms around the pointer within 25–200 %; the
+browser never zooms the page over the canvas. The empty board shows a grab cursor with the select tool:
+dragging it, or Space + drag with any tool, also pans. The footer's zoom area has a tooltip summing this
+up ("Se déplacer : défilement à deux doigts, molette ou Espace + glisser. Zoomer : pincer ou Ctrl +
+molette."), and the select tool's hint says it too. Keyboard shortcuts work while the canvas has focus.
 
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores

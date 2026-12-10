@@ -72,8 +72,12 @@ and `/parkings` replacing `/owner` (B12).
        are relative to whichever child element was hit, and with zoom and the panel's scroll they
        can't be turned into canvas units reliably. The module converts `clientX/Y` with the SVG's own
        matrix.
-  - Wheel zoom uses Blazor's `@onwheel:preventDefault`. Keyboard shortcuts (V, P, Z, A, E, Delete,
-    Escape, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z) use `@onkeydown` on the focused canvas, so neither needs JS.
+  - Wheel events are handled in C# through Blazor's `@onwheel` (pan or zoom, B5). The module adds a
+    **non-passive** `wheel` listener on the canvas panel that calls `preventDefault`, so the browser
+    neither scrolls the panel itself nor zooms the page on Ctrl + wheel / pinch; Blazor's own listener
+    can't, because wheel listeners at the document level are passive. Keyboard shortcuts (V, P, Z, A,
+    E, Delete, Escape, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z) use `@onkeydown` on the focused canvas, and only
+    work while it has focus (confirmed by Med).
   - The module also scrolls the panel while panning (B5) and tracks the Space key, because the pan
     must follow the pointer at its own speed and Space must not scroll the panel.
   - Editing details (built in US3, P-0066; **confirmed by Med** after the US3 review, P-0067):
@@ -109,16 +113,26 @@ and `/parkings` replacing `/owner` (B12).
 - **Decision**:
   - 1 canvas unit = 1 CSS px at 100 % zoom.
   - Each level is a fixed board of **2400 × 1400 units**, on the dotted background of mockup 5.
-  - Zoom from 25 % to 200 % (wheel, − / + through the steps 25, 50, 75, 100, 125, 150, 200; footer
-    shows "Zoom n %"). The board scrolls inside the centre panel (FR-019).
+  - Zoom from 25 % to 200 % (− / + through the steps 25, 50, 75, 100, 125, 150, 200; pinch and
+    Ctrl + wheel continuously; footer shows "Zoom n %"). The board scrolls inside the centre panel
+    (FR-019).
   - **Fit** (Med, P-0067): the builder opens at the largest whole percent that shows the whole board in
     the canvas panel, and "Ajuster" / "Fit" next to − / + comes back to it (`CanvasZoom.Fit`). At
     1536 × 730 the panel is about 980 × 580 px, so the board fits at **40 %**: the 25 % minimum is kept.
     On a tablet the panel is narrower (about 430 px at 768 px wide); the fit would be about 17 %, so it
     stays at 25 % and the board scrolls.
-  - **Panning** without a wheel (laptop touchpad, Med presents on a laptop): drag the empty board with
-    the select tool, or hold Space and drag with any tool. The wheel (and a touchpad's two-finger
-    scroll) zooms.
+  - **Navigation, the design-tool convention** (Med, P-0068; replaces "the wheel zooms" of P-0067; Med
+    presents on a laptop touchpad):
+    - a wheel event **without Ctrl** pans, horizontally and vertically: a touchpad's two-finger scroll,
+      and so a plain mouse wheel too (Shift + mouse wheel pans sideways). Deltas in lines (Firefox)
+      count 16 px each;
+    - a wheel event **with Ctrl** zooms **around the pointer**: touchpad pinch (browsers report it as
+      Ctrl + wheel) and Ctrl + mouse wheel. The zoom changes smoothly, zoom × e^(−0.005 × delta) with
+      one event's delta capped at 60 px (a mouse notch zooms by about a third), and stays within
+      25–200 %. The board point under the pointer stays under it (`CanvasZoom.CanvasPoint` /
+      `ScrollToKeep`, which take the board's centring in a wider panel into account);
+    - dragging the empty board with the select tool, or Space + drag with any tool, still pans;
+    - the browser's own page zoom is prevented on the canvas (B4).
   - Positions snap to a 10-unit grid. There is no metre scale (clarification Q5).
 - **Rationale**: simple, and matches the mockup. The fixed 50 % first chosen did not fit between the
   panels at 1536 × 730 (2400 × 50 % = 1200 px for about 980 px), hence Fit.

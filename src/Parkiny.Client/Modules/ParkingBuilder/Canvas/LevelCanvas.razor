@@ -3,15 +3,17 @@
 @* T047 (FR-008, research.md B4, B5): the level as one SVG in canvas units on the 2400 × 1400 dotted board,
    zoomed 25–200 % and scrolled inside its panel. Pointer events go to EditorState; builder-canvas.js only
    captures the pointer during a drag, turns screen points into canvas units and scrolls the panel when
-   panning. It opens fitted to the panel (B5). Panning (B5, for touchpads with no wheel): drag the empty
-   board with the select tool, or hold Space and drag with any tool. Keyboard (canvas focused): V, P, Z,
+   panning. It opens fitted to the panel (B5). Navigation (B5, the design-tool convention): two-finger
+   scroll or the mouse wheel pans (Shift + wheel sideways); pinch or Ctrl + wheel zooms around the
+   pointer; dragging the empty board with the select tool, or Space + drag with any tool, pans too.
+   Keyboard (canvas focused): V, P, Z,
    A, E choose the tool, Delete removes the selection (OnDelete: the builder confirms a zone with
    spaces), Ctrl+Z undoes, Ctrl+Y / Ctrl+Shift+Z redoes, Escape goes back to Select.
    With ReadOnly nothing can be edited (read-only view, US7). *@
 
 <div class="canvas-scroll" @ref="scroller" tabindex="0" role="application"
      aria-label="@string.Format(L["Builder_CanvasLabel"], LevelName)"
-     @onkeydown="OnKeyDown" @onwheel="OnWheel" @onwheel:preventDefault="true">
+     @onkeydown="OnKeyDown" @onwheel="OnWheel">
     <svg @ref="svg" class="level-canvas tool-@State.Tool.ToString().ToLowerInvariant() @(ReadOnly ? "read-only" : null)"
          width="@N(Board.Width * Scale)" height="@N(Board.Height * Scale)"
          viewBox="0 0 @N(Board.Width) @N(Board.Height)" xmlns="http://www.w3.org/2000/svg"
@@ -92,6 +94,8 @@
     private (double X, double Y)? drawEnd;
     private long? capturedPointer;
     private bool skipRender;
+    private double? zoomExact;
+    private (int Zoom, double Left, double Top)? zoomAnchor;
 
     private double Scale => Zoom / 100.0;
 
@@ -114,6 +118,12 @@
             module = await JS.InvokeAsync<IJSInProcessObjectReference>("import", "./js/builder-canvas.js");
             module.InvokeVoid("attach", scroller);
             await ZoomChanged.InvokeAsync(FitZoom()); // opens with the whole board in view (B5)
+        }
+        else if (zoomAnchor is { } anchor && anchor.Zoom == Zoom)
+        {
+            // The board has its new size: scroll so the point under the pointer stays there.
+            zoomAnchor = null;
+            module?.InvokeVoid("scrollTo", scroller, anchor.Left, anchor.Top);
         }
     }
 
@@ -340,18 +350,46 @@
         }
     }
 
+    /// <summary>
+    /// Wheel events (B5, the design-tool convention): with Ctrl (touchpad pinch, Ctrl + mouse wheel) zoom
+    /// around the pointer; without, pan (touchpad two-finger scroll, mouse wheel; Shift + wheel sideways).
+    /// builder-canvas.js stops the browser's own scroll and page zoom.
+    /// </summary>
     private async Task OnWheel(WheelEventArgs e)
     {
-        if (e.DeltaY == 0)
+        skipRender = true;
+        if (module is null)
         {
-            return; // a sideways touchpad swipe
+            return;
         }
 
-        var next = CanvasZoom.Step(Zoom, e.DeltaY < 0 ? 1 : -1);
-        if (next != Zoom)
+        // [scrollLeft, scrollTop, width, height, left, top] of the panel
+        var view = module.Invoke<double[]>("view", scroller);
+        if (!e.CtrlKey)
         {
-            await ZoomChanged.InvokeAsync(next);
+            var (dx, dy) = CanvasZoom.WheelPan(
+                CanvasZoom.WheelPixels(e.DeltaX, e.DeltaMode, view[2]),
+                CanvasZoom.WheelPixels(e.DeltaY, e.DeltaMode, view[3]),
+                e.ShiftKey);
+            module.InvokeVoid("scrollBy", scroller, dx, dy);
+            return;
         }
+
+        // Pinch steps are small: keep the exact zoom between events so they add up.
+        var exact = zoomExact is { } z && CanvasZoom.Clamp((int)Math.Round(z)) == Zoom ? z : Zoom;
+        zoomExact = CanvasZoom.WheelZoom(exact, CanvasZoom.WheelPixels(e.DeltaY, e.DeltaMode, view[3]));
+        var next = CanvasZoom.Clamp((int)Math.Round(zoomExact.Value));
+        if (next == Zoom)
+        {
+            return;
+        }
+
+        var (px, py) = (e.ClientX - view[4], e.ClientY - view[5]);
+        var (cx, cy) = CanvasZoom.CanvasPoint(view[0], view[1], px, py, Zoom, view[2]);
+        var (left, top) = CanvasZoom.ScrollToKeep(cx, cy, px, py, next, view[2]);
+        zoomAnchor = (next, left, top);
+        skipRender = false;
+        await ZoomChanged.InvokeAsync(next);
     }
 
     public async ValueTask DisposeAsync()

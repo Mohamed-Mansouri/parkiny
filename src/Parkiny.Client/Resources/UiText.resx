@@ -289,6 +289,7 @@
   <data name="Builder_ZoomOut" xml:space="preserve"><value>Dézoomer</value></data>
   <data name="Builder_ZoomFit" xml:space="preserve"><value>Ajuster</value></data>
   <data name="Builder_ZoomFitHint" xml:space="preserve"><value>Afficher tout le plan</value></data>
+  <data name="Builder_NavigationHint" xml:space="preserve"><value>Se déplacer : défilement à deux doigts, molette ou Espace + glisser. Zoomer : pincer ou Ctrl + molette.</value></data>
   <data name="Builder_HistoryLabel" xml:space="preserve"><value>Annuler et rétablir</value></data>
   <data name="Builder_Undo" xml:space="preserve"><value>Annuler</value></data>
   <data name="Builder_UndoHint" xml:space="preserve"><value>Annuler la dernière action (Ctrl+Z)</value></data>
@@ -305,7 +306,7 @@
   <data name="Builder_Tool_Zone" xml:space="preserve"><value>Zone (remplissage auto)</value></data>
   <data name="Builder_Tool_Aisle" xml:space="preserve"><value>Allée</value></data>
   <data name="Builder_Tool_Entrance" xml:space="preserve"><value>Entrée / sortie</value></data>
-  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Cliquez sur un élément pour le sélectionner, faites-le glisser pour le déplacer. Les poignées le redimensionnent et le font pivoter. Faites glisser le fond du plan (ou Espace + glisser) pour vous déplacer.</value></data>
+  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Cliquez sur un élément pour le sélectionner, faites-le glisser pour le déplacer. Les poignées le redimensionnent et le font pivoter. Pour vous déplacer, défilez à deux doigts ou avec la molette, ou faites glisser le fond du plan (Espace + glisser avec tout outil). Pour zoomer, pincez ou utilisez Ctrl + molette.</value></data>
   <data name="Builder_ToolHint_Space" xml:space="preserve"><value>Cliquez sur le plan pour placer une place. Dans une zone, elle prend la lettre de la zone.</value></data>
   <data name="Builder_ToolHint_Zone" xml:space="preserve"><value>Faites glisser sur le plan pour dessiner une zone.</value></data>
   <data name="Builder_ToolHint_Aisle" xml:space="preserve"><value>Faites glisser sur le plan pour dessiner une allée, dans le sens de circulation.</value></data>

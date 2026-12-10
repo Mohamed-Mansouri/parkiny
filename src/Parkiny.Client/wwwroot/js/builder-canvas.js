@@ -3,17 +3,21 @@
 //    drags on tablets aren't cut off by the browser);
 // 2. screen -> canvas coordinates through the SVG's own matrix, whatever the zoom and the scroll;
 // 3. panning (B5): scrolling the canvas panel by dragging, at pointer-move speed, and knowing whether
-//    Space is held (Space + drag pans with any tool) without the page scrolling on Space.
-// Everything else (tools, selection, snapping, maths, when to pan) is C#.
+//    Space is held (Space + drag pans with any tool) without the page scrolling on Space;
+// 4. a non-passive wheel listener: every wheel event over the canvas is handled by C# (pan, or zoom
+//    around the pointer with Ctrl / touchpad pinch), so the browser must neither scroll nor zoom the page.
+//    Blazor's own wheel listener can't do this (wheel listeners at the document level are passive).
+// Everything else (tools, selection, snapping, maths, when to pan or zoom) is C#.
 
 const spaceHeld = new WeakMap();
 
-/** Tracks the Space key on the focused canvas panel; Space no longer scrolls it. Call once. */
+/** Tracks the Space key on the focused canvas panel and takes over its wheel events. Call once. */
 export function attach(scroller) {
     if (!scroller || spaceHeld.has(scroller)) {
         return;
     }
     spaceHeld.set(scroller, false);
+    scroller.addEventListener("wheel", e => e.preventDefault(), { passive: false });
     scroller.addEventListener("keydown", e => {
         if (e.code === "Space") {
             e.preventDefault();
@@ -41,6 +45,35 @@ export function isSpaceHeld(scroller) {
 /** The inner size of the canvas panel, [width, height] in CSS px (for "Fit"). */
 export function size(scroller) {
     return scroller ? [scroller.clientWidth, scroller.clientHeight] : [0, 0];
+}
+
+/**
+ * The panel's scroll and inner size, and where its inner box starts on the screen:
+ * [scrollLeft, scrollTop, clientWidth, clientHeight, left, top] in CSS px.
+ */
+export function view(scroller) {
+    if (!scroller) {
+        return [0, 0, 0, 0, 0, 0];
+    }
+    const rect = scroller.getBoundingClientRect();
+    return [scroller.scrollLeft, scroller.scrollTop, scroller.clientWidth, scroller.clientHeight,
+        rect.left + scroller.clientLeft, rect.top + scroller.clientTop];
+}
+
+/** Scrolls the panel by (dx, dy) CSS px (wheel / two-finger pan). */
+export function scrollBy(scroller, dx, dy) {
+    if (scroller) {
+        scroller.scrollLeft += dx;
+        scroller.scrollTop += dy;
+    }
+}
+
+/** Scrolls the panel to (left, top); the browser keeps it within range (zoom around the pointer). */
+export function scrollTo(scroller, left, top) {
+    if (scroller) {
+        scroller.scrollLeft = left;
+        scroller.scrollTop = top;
+    }
 }
 
 /** Scrolls the canvas panel with the pointer until it is released (drag to pan). */

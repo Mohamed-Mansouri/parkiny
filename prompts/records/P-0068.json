@@ -1,0 +1,210 @@
+{
+  "id": "P-0068",
+  "timestamp": "2026-12-10T13:22:32",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Switch to the standard design-tool convention:\n- Two-finger scroll (wheel without Ctrl) pans, horizontally and vertically.\n- Pinch (wheel with ctrlKey, which is how browsers report touchpad pinch) and Ctrl + mouse wheel zoom around the pointer; prevent the browser's own page zoom on the canvas.\n- Space + drag and dragging the empty board still pan.\nUpdate design.md and the builder's help/tooltips accordingly.\nKeyboard shortcuts only working while the canvas has focus: OK.",
+  "sent_prompt": "Med's decision on builder canvas navigation (after 3ce830f): switch to the standard design-tool convention.\n- Two-finger scroll on a touchpad (a wheel event without Ctrl) pans the canvas, horizontally and vertically. A plain mouse wheel therefore pans too.\n- Pinch on a touchpad (a wheel event with ctrlKey, which is how browsers report touchpad pinch) and Ctrl + mouse wheel zoom around the pointer, within the existing zoom range. Prevent the browser's own page zoom on the canvas (non-passive wheel listener with preventDefault in the JS interop).\n- Space + drag and dragging the empty board with the select tool still pan.\n- Keyboard shortcuts only working while the canvas has focus: confirmed, no change.\n\nUpdate specs/design/design.md, and any spec, research or quickstart text that says \"the wheel zooms\" (e.g. research B5, quickstart 6b), plus the builder's help text and tooltips (FR + EN resource keys). Add or adjust tests where the logic is testable (e.g. zoom-around-pointer maths, pan offsets). Keep the full suite green in Release; try Debug, and if Visual Studio locks it, say so.\nAdd a comment on PARK-104 listing this change; don't change its status. Do not start US4.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: what changed, files updated, test results, commit hash, and what Med should check on a laptop touchpad and with a mouse.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "What to check in the browser after the US3 review changes (3ce830f): fit zoom, undo/redo, zone delete dialog, panning on a laptop touchpad (drag, Space + drag, two-finger scroll zooms), wheelchair marker; note that keyboard shortcuts only work while the canvas has focus.",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/quickstart.md",
+      "added": [
+        [
+          27,
+          27
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/002-parking-builder/research.md",
+      "added": [
+        [
+          75,
+          80
+        ],
+        [
+          116,
+          118
+        ],
+        [
+          124,
+          135
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          90,
+          94
+        ],
+        [
+          185,
+          187
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          160,
+          160
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          183,
+          193
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/CanvasZoom.cs",
+      "added": [
+        [
+          6,
+          6
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          45,
+          104
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor",
+      "added": [
+        [
+          6,
+          9
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          97,
+          98
+        ],
+        [
+          122,
+          127
+        ],
+        [
+          353,
+          357
+        ],
+        [
+          360,
+          368
+        ],
+        [
+          370,
+          375
+        ],
+        [
+          378,
+          382
+        ],
+        [
+          384,
+          384
+        ],
+        [
+          386,
+          392
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor",
+      "added": [
+        [
+          119,
+          119
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          292,
+          292
+        ],
+        [
+          309,
+          309
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          292,
+          292
+        ],
+        [
+          309,
+          309
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/builder-canvas.js",
+      "added": [
+        [
+          6,
+          10
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          50,
+          78
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/CanvasZoomTests.cs",
+      "added": [
+        [
+          47,
+          123
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-10T13:28:25"
+}

@@ -289,6 +289,7 @@
   <data name="Builder_ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
   <data name="Builder_ZoomFit" xml:space="preserve"><value>Fit</value></data>
   <data name="Builder_ZoomFitHint" xml:space="preserve"><value>Show the whole plan</value></data>
+  <data name="Builder_NavigationHint" xml:space="preserve"><value>Pan: two-finger scroll, mouse wheel or Space + drag. Zoom: pinch or Ctrl + wheel.</value></data>
   <data name="Builder_HistoryLabel" xml:space="preserve"><value>Undo and redo</value></data>
   <data name="Builder_Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="Builder_UndoHint" xml:space="preserve"><value>Undo the last action (Ctrl+Z)</value></data>
@@ -305,7 +306,7 @@
   <data name="Builder_Tool_Zone" xml:space="preserve"><value>Zone (auto-fill)</value></data>
   <data name="Builder_Tool_Aisle" xml:space="preserve"><value>Aisle</value></data>
   <data name="Builder_Tool_Entrance" xml:space="preserve"><value>Entrance / exit</value></data>
-  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Click an element to select it, drag it to move it. Its handles resize and rotate it. Drag the empty plan (or Space + drag) to pan.</value></data>
+  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Click an element to select it, drag it to move it. Its handles resize and rotate it. To pan, scroll with two fingers or the mouse wheel, or drag the empty plan (Space + drag with any tool). To zoom, pinch or use Ctrl + wheel.</value></data>
   <data name="Builder_ToolHint_Space" xml:space="preserve"><value>Click the plan to place a space. Inside a zone, it takes the zone's letter.</value></data>
   <data name="Builder_ToolHint_Zone" xml:space="preserve"><value>Drag on the plan to draw a zone.</value></data>
   <data name="Builder_ToolHint_Aisle" xml:space="preserve"><value>Drag on the plan to draw an aisle, in the direction of traffic.</value></data>

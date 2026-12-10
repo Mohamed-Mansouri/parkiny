@@ -116,7 +116,7 @@ else
                         <span><strong>@state.Counts.Pmr</strong> @L["Builder_FooterPmr"]</span>
                         <span><strong>@state.Counts.Electric</strong> @L["Builder_FooterElectric"]</span>
                     </p>
-                    <div class="builder-zoom">
+                    <div class="builder-zoom" title="@L["Builder_NavigationHint"]">
                         <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" aria-label="@L["Builder_ZoomOut"]"
                                        Disabled="zoom <= Board.MinZoomPercent" OnClick="() => StepZoom(-1)" />
                         <span>@string.Format(L["Builder_Zoom"], zoom)</span>
