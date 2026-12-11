@@ -160,8 +160,8 @@
     white-space: nowrap;
 }
 
-/* T069 / T073, mockup 5: "Aperçu conducteur" (outlined) and "Publier le parking" (filled), or the
-   "Publié" pill, on the right of the top bar. */
+/* T069 / T073 / T077, mockup 5: "Aperçu conducteur" (outlined) and "Publier le parking" (filled), or the
+   "Publié" pill and "Dépublier" (outlined), on the right of the top bar. */
 .builder-actions {
     flex: none;
     display: flex;
@@ -206,6 +206,20 @@
     }
 }
 
+/* Tablets (768–1023 px, T082): back, name, Undo / Redo and the actions ("Aperçu conducteur", "Publier" or
+   "Publié" + "Dépublier") on the first row, the level tabs on their own row below, so nothing overflows. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .builder-top {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+
+    .builder-top ::deep .level-tabs {
+        order: 1;
+        flex: 1 1 100%;
+    }
+}
+
 /* Phones (US7, FR-018): the read-only view only. The top bar wraps: back, name and status on the first
    line, the level tabs below (scrolling sideways); the footer keeps the counts and the zoom. */
 @media (max-width: 767.98px) {
@@ -222,6 +236,12 @@
         .builder-title h1 {
             font-size: 1.2rem;
         }
+
+    /* T082: a long name or status wraps instead of widening the page at 360 px. */
+    .builder-status {
+        flex-wrap: wrap;
+        white-space: normal;
+    }
 
     .builder-top ::deep .level-tabs {
         flex: 1 1 100%;

@@ -6,7 +6,8 @@ namespace Parkiny.Api.Modules.ParkingBuilder.Parkings;
 
 /// <summary>
 /// <c>GET/POST /api/builder/parkings</c>, <c>GET/PUT /api/builder/parkings/{id}</c> and
-/// <c>POST /api/builder/parkings/{id}/publish</c> (contracts/api.md "Parkings"; US1, US2, US6). The group requires policy <c>ParkingOwner</c>; another Owner's or an archived
+/// <c>POST /api/builder/parkings/{id}/publish</c>, <c>/unpublish</c> and <c>DELETE /api/builder/parkings/{id}</c>
+/// (contracts/api.md "Parkings"; US1, US2, US6, US8). The group requires policy <c>ParkingOwner</c>; another Owner's or an archived
 /// parking is <c>404 not_found</c> (B15).
 /// </summary>
 public static class ParkingEndpoints
@@ -20,7 +21,21 @@ public static class ParkingEndpoints
         group.MapGet(Path + "/{id:guid}", GetAsync);
         group.MapPut(Path + "/{id:guid}", UpdateAsync);
         group.MapPost(Path + "/{id:guid}/publish", PublishAsync); // US6
+        group.MapPost(Path + "/{id:guid}/unpublish", UnpublishAsync); // US8
+        group.MapDelete(Path + "/{id:guid}", DeleteAsync); // US8
         return group;
+    }
+
+    private static async Task<IResult> UnpublishAsync(Guid id, ParkingService parkings, CancellationToken ct)
+    {
+        var result = await parkings.UnpublishAsync(id, ct);
+        return result.Outcome == ParkingOutcome.Done ? Results.Ok(result.Parking) : ToProblem(result);
+    }
+
+    private static async Task<IResult> DeleteAsync(Guid id, ParkingService parkings, CancellationToken ct)
+    {
+        var outcome = await parkings.DeleteAsync(id, ct);
+        return outcome == ParkingOutcome.Done ? Results.NoContent() : ToProblem(new ParkingResult(outcome));
     }
 
     private static async Task<IResult> PublishAsync(Guid id, ParkingService parkings, CancellationToken ct)
@@ -57,6 +72,11 @@ public static class ParkingEndpoints
             statusCode: StatusCodes.Status409Conflict,
             type: BuilderProblemTypes.PublishIncomplete,
             extensions: new Dictionary<string, object?> { ["missing"] = result.Missing }),
+        ParkingOutcome.HasFutureBookings => Conflict(BuilderProblemTypes.HasFutureBookings),
+        ParkingOutcome.NotPublished => Conflict(BuilderProblemTypes.NotPublished),
+        ParkingOutcome.Published => Conflict(BuilderProblemTypes.ParkingPublished),
         _ => ParkingAccess.NotFound(),
     };
+
+    private static IResult Conflict(string type) => Results.Problem(statusCode: StatusCodes.Status409Conflict, type: type);
 }

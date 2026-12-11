@@ -16,7 +16,9 @@
    T060 (US5): the level tabs add, rename, move and delete levels; deleting asks first, naming the
    level and its space count (FR-007); the current level is saved before any level change.
    T069 (US6): "Publier le parking" saves what waits, then publishes; a refusal lists every missing
-   item (FR-015, SC-007); once published the top bar shows "Publié" (unpublishing is US8).
+   item (FR-015, SC-007); once published the top bar shows "Publié" and "Dépublier".
+   T077 (US8): "Dépublier" asks first (ConfirmDialog naming the parking, FR-024), then the parking is a
+   draft again; deleting a parking is on its details page (drafts only).
    T073 (US7): the read-only view (FR-018, FR-026, B12): below 768 px, or as "Aperçu conducteur"
    (Preview, from ParkingView), the same page shows the level read-only: no tools, details, Undo / Redo
    or level editing; tabs switch level, and pan and zoom stay (touch: drag and pinch; mouse: the
@@ -66,6 +68,8 @@
                 @if (parking.Status == ParkingStatus.Published)
                 {
                     <span class="parking-status published builder-published" title="@L["Builder_PublishedHint"]">@L["Builder_Published"]</span>
+                    <MudButton Class="builder-unpublish" Variant="Variant.Outlined" title="@L["Parkings_UnpublishHint"]"
+                               Disabled="publishing || switching" OnClick="UnpublishAsync">@L["Parkings_Unpublish"]</MudButton>
                 }
                 else
                 {
@@ -628,6 +632,50 @@ else
             }
 
             var result = await Api.PublishParkingAsync(Id);
+            if (result is { Succeeded: true, Value: { } details })
+            {
+                parking = details;
+            }
+            else
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
+        }
+        finally
+        {
+            publishing = false;
+        }
+    }
+
+    /// <summary>
+    /// "Dépublier" next to "Publié" (US8, FR-022, FR-024): after ConfirmDialog naming the parking it is a
+    /// draft again and "Publier le parking" comes back; refused while M2 reports future bookings.
+    /// </summary>
+    private async Task UnpublishAsync()
+    {
+        if (parking is null || publishing)
+        {
+            return;
+        }
+
+        levelProblem = null;
+        if (!await ConfirmDialog.ShowAsync(
+                Dialogs,
+                string.Format(L["Parkings_UnpublishTitle"], parking.Name),
+                string.Format(L["Parkings_UnpublishText"], parking.Name),
+                L["Parkings_UnpublishConfirm"]))
+        {
+            return;
+        }
+
+        publishing = true;
+        try
+        {
+            var result = await Api.UnpublishParkingAsync(Id);
             if (result is { Succeeded: true, Value: { } details })
             {
                 parking = details;

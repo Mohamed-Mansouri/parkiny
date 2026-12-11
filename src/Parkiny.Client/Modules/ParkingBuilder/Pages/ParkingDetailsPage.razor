@@ -5,9 +5,13 @@
    one's details. Name, address (free text, no geocoding), a pin placed by hand on the map, opening hours,
    and on create the first level's name. Saving a new parking opens it in the builder; saving an existing
    one keeps its status. Same rules as the API (ParkingValidation); messages come from the UI resources,
-   never from the validator or the server. *@
+   never from the validator or the server.
+   T077 (US8, FR-022–FR-024): an existing parking also offers "Dépublier" when published and "Supprimer"
+   when a draft, each after ConfirmDialog naming the parking. Deleting a draft that was published before
+   archives it, and the dialog says so; after deleting, back to "Mes parkings". *@
 @inject BuilderApi Api
 @inject NavigationManager Navigation
+@inject IDialogService Dialogs
 
 <PageTitle>@L[IsNew ? "Parkings_NewPageTitle" : "Parkings_DetailsPageTitle"]</PageTitle>
 
@@ -21,6 +25,22 @@
         @if (status is { } current)
         {
             <span class="parking-status @current.ToString().ToLowerInvariant()">@L[$"ParkingStatus_{current}"]</span>
+            <div class="parking-details-actions">
+                @if (current == ParkingStatus.Published)
+                {
+                    <MudButton Variant="Variant.Outlined" Disabled="saving || busy" OnClick="UnpublishAsync"
+                               Class="parking-unpublish" title="@L["Parkings_UnpublishHint"]">
+                        @L["Parkings_Unpublish"]
+                    </MudButton>
+                }
+                else if (current == ParkingStatus.Draft)
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="saving || busy" OnClick="DeleteAsync"
+                               StartIcon="@Icons.Material.Outlined.Delete" Class="parking-delete" title="@L["Parkings_DeleteHint"]">
+                        @L["Parkings_Delete"]
+                    </MudButton>
+                }
+            </div>
         }
     </div>
     <p class="page-intro">@L[IsNew ? "Parkings_NewIntro" : "Parkings_DetailsIntro"]</p>
@@ -28,6 +48,11 @@
     @if (savedMessage is not null)
     {
         <p class="alert-success" role="status">@savedMessage</p>
+    }
+
+    @if (actionError is not null)
+    {
+        <p class="alert-error parking-action-error" role="alert">@actionError</p>
     }
 
     @if (loadError is not null)
@@ -107,7 +132,10 @@
     private bool loaded;
     private string? loadError;
     private ParkingStatus? status;
+    private bool everPublished;
     private string? savedName;
+    private string? actionError;
+    private bool busy;
 
     private string? name;
     private string? address;
@@ -156,6 +184,7 @@
     private void Show(ParkingDetails parking)
     {
         status = parking.Status;
+        everPublished = parking.EverPublished;
         savedName = parking.Name;
         name = parking.Name;
         address = parking.Address;
@@ -164,6 +193,81 @@
     }
 
     private void ClearSaved() => savedMessage = null;
+
+    /// <summary>"Dépublier" after ConfirmDialog (FR-022, FR-024); refused while M2 reports future bookings.</summary>
+    private async Task UnpublishAsync()
+    {
+        savedMessage = actionError = null;
+        if (!await ConfirmDialog.ShowAsync(
+                Dialogs,
+                string.Format(L["Parkings_UnpublishTitle"], savedName),
+                string.Format(L["Parkings_UnpublishText"], savedName),
+                L["Parkings_UnpublishConfirm"]))
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await Api.UnpublishParkingAsync(Id!.Value);
+            if (result is { Succeeded: true, Value: { } parking })
+            {
+                status = parking.Status;
+                everPublished = parking.EverPublished;
+                savedMessage = L["Parkings_Unpublished"];
+                return;
+            }
+
+            actionError = result.Message;
+        }
+        catch (HttpRequestException)
+        {
+            actionError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>
+    /// "Supprimer" a draft after ConfirmDialog (FR-023, FR-024): gone for good if never published,
+    /// otherwise archived (the dialog says which); then back to "Mes parkings".
+    /// </summary>
+    private async Task DeleteAsync()
+    {
+        savedMessage = actionError = null;
+        if (!await ConfirmDialog.ShowAsync(
+                Dialogs,
+                string.Format(L["Parkings_DeleteTitle"], savedName),
+                string.Format(L[everPublished ? "Parkings_DeleteTextArchived" : "Parkings_DeleteText"], savedName),
+                L["Parkings_DeleteConfirm"]))
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await Api.DeleteParkingAsync(Id!.Value);
+            if (result.Succeeded)
+            {
+                Navigation.NavigateTo("/parkings");
+                return;
+            }
+
+            actionError = result.Message;
+        }
+        catch (HttpRequestException)
+        {
+            actionError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
 
     private async Task SaveAsync()
     {

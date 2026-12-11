@@ -69,6 +69,23 @@ public sealed class BuilderApi(HttpClient http, IStringLocalizer<UiText> localiz
         return await ReadAsync<ParkingDetails>(response, cancellationToken);
     }
 
+    /// <summary>Unpublishes a parking (US8); refused with <c>has_future_bookings</c> or <c>not_published</c>.</summary>
+    public async Task<BuilderResult<ParkingDetails>> UnpublishParkingAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{ParkingsUrl}/{id}/unpublish", content: null, cancellationToken);
+        return await ReadAsync<ParkingDetails>(response, cancellationToken);
+    }
+
+    /// <summary>
+    /// Deletes a draft (US8): for good if it was never published, otherwise archived; refused with
+    /// <c>parking_published</c> while it is published.
+    /// </summary>
+    public async Task<BuilderResult<object>> DeleteParkingAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.DeleteAsync($"{ParkingsUrl}/{id}", cancellationToken);
+        return await ReadAsync<object>(response, cancellationToken);
+    }
+
     /// <summary>The layout of one level (US3).</summary>
     public async Task<BuilderResult<LevelLayout>> GetLayoutAsync(Guid parkingId, Guid levelId, CancellationToken cancellationToken = default)
     {

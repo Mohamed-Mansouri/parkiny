@@ -195,14 +195,24 @@ glisser, ou Maj + molette pour aller sur les côtés."), and the select tool's h
 shortcuts work while the canvas has focus.
 
 **Publish and the read-only view (Med, 2026-12-11, P-0071).** "Publier le parking" saves what waits,
-then either lists every missing item in the error banner under the top bar, or turns into a green
-"Publié" pill (same pill as "Mes parkings"); "Dépublier" comes with US8. The read-only view (phones
+then either lists every missing item in the error banner under the top bar, or turns into the
+primary-light "Publié" pill (same pill as "Mes parkings") followed by an outlined "Dépublier" (US8). The
+read-only view (phones
 below 768 px, and "Aperçu conducteur") is the builder without the side panels, Undo / Redo, "+" or the
 level menu: the canvas takes the whole width, the level tabs only switch level, and the status line
 reads "… · lecture seule". With a mouse it pans and zooms like the builder; on a touch screen one finger
 drags and two fingers pinch (the zoom tooltip says so). On a phone the top bar wraps (tabs on their own
 row) and a primary-light banner says "Lecture seule : pour modifier le plan, utilisez une tablette ou un
-ordinateur." In the preview, the back button returns to the builder on the same level.
+ordinateur." (wording confirmed by Med in French and English, P-0072). "Aperçu conducteur" opens on the
+level being edited (confirmed by Med, P-0072), and in the preview the back button returns to the builder
+on that level. From 768 to 1023 px the builder's level tabs go on their own row under the top bar.
+
+**Unpublish and delete (US8, P-0072).** On the parking's details page, the heading row ends with
+"Dépublier" (outlined) when the parking is published, or "Supprimer" (outlined, error color, bin icon)
+when it is a draft; below 480 px they go under the title. Both open `ConfirmDialog` naming the parking
+("Dépublier « Parking Lac 2 » ?", "Supprimer « Parking Lac 2 » ?"). For a draft that was published
+before, the delete dialog says it is archived and kept for past bookings and payments. After deleting,
+the Owner is back on "Mes parkings"; after unpublishing, a success line says it is a draft again.
 
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores

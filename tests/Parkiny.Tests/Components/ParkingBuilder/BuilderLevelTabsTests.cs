@@ -9,6 +9,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using Parkiny.Api.Bff;
 using Parkiny.Shared.Core;
+using Parkiny.Shared.ParkingBuilder;
 using Parkiny.Tests.Integration;
 using Parkiny.Tests.Integration.ParkingBuilder;
 using Builder = client::Parkiny.Client.Modules.ParkingBuilder.Pages.Builder;
@@ -86,10 +87,10 @@ public sealed class BuilderLevelTabsTests(SqlServerFixture sql) : IAsyncDisposab
     private SeededParking? _parking;
 
     private async Task<(IRenderedComponent<Builder> Page, IRenderedComponent<MudPopoverProvider> Popovers, IRenderedComponent<MudDialogProvider> Dialogs)> OpenBuilderAsync(
-        bool preview = false, Func<SeededParking, Task>? seed = null)
+        bool preview = false, Func<SeededParking, Task>? seed = null, ParkingStatus status = ParkingStatus.Draft)
     {
         var owner = await _api.SeedUserAsync([Role.ParkingOwner]);
-        var parking = _parking = await _api.SeedParkingAsync(owner, levelNames: ["Niveau 0"]);
+        var parking = _parking = await _api.SeedParkingAsync(owner, status, levelNames: ["Niveau 0"]);
         if (seed is not null)
         {
             await seed(parking);
@@ -198,6 +199,29 @@ public sealed class BuilderLevelTabsTests(SqlServerFixture sql) : IAsyncDisposab
         page.WaitForAssertion(() => Assert.Equal(T("Builder_Published"), page.Find(".builder-published").TextContent.Trim()), Wait);
         Assert.Empty(page.FindAll("button.builder-publish"));
         Assert.Contains(T("ParkingStatus_Published"), page.Find(".builder-status").TextContent);
+    }
+
+    [Fact]
+    public async Task Unpublish_asks_first_then_the_parking_is_a_draft_again()
+    {
+        var (page, _, dialogs) = await OpenBuilderAsync(status: ParkingStatus.Published);
+        Assert.Equal(T("Builder_Published"), page.Find(".builder-published").TextContent.Trim());
+
+        // Cancel: nothing changes (US8 scenario 6).
+        ClickWhenSettled(page, "button.builder-unpublish");
+        dialogs.WaitForAssertion(() => Assert.Contains(dialogs.FindAll("button"), b => b.TextContent.Trim() == T("Parkings_UnpublishConfirm")), Wait);
+        Assert.Contains("Parking Lac 2", dialogs.Markup, StringComparison.Ordinal); // the dialog names the parking
+        ClickWhenSettled(dialogs, "button", b => b.TextContent.Trim() == T("Common_Cancel"));
+        dialogs.WaitForAssertion(() => Assert.Empty(dialogs.FindAll(".confirm-dialog")), Wait);
+        Assert.NotEmpty(page.FindAll(".builder-published"));
+
+        // Confirm: a draft again, "Publier le parking" is back.
+        ClickWhenSettled(page, "button.builder-unpublish");
+        dialogs.WaitForAssertion(() => Assert.Contains(dialogs.FindAll("button"), b => b.TextContent.Trim() == T("Parkings_UnpublishConfirm")), Wait);
+        ClickWhenSettled(dialogs, "button", b => b.TextContent.Trim() == T("Parkings_UnpublishConfirm"));
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("button.builder-publish")), Wait);
+        Assert.Empty(page.FindAll(".builder-published"));
+        Assert.Contains(T("ParkingStatus_Draft"), page.Find(".builder-status").TextContent);
     }
 
     [Fact]

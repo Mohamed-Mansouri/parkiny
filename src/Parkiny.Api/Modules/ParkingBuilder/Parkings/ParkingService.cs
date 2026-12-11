@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
 using Parkiny.Shared.ParkingBuilder;
 
@@ -13,6 +14,15 @@ public enum ParkingOutcome
 
     /// <summary>Publishing refused: <see cref="ParkingResult.Missing"/> lists what is missing (B14).</summary>
     Incomplete,
+
+    /// <summary>Unpublishing refused: M2 reports future bookings (FR-022, SC-009).</summary>
+    HasFutureBookings,
+
+    /// <summary>Unpublishing a draft.</summary>
+    NotPublished,
+
+    /// <summary>Deleting a published parking: unpublish first (FR-023).</summary>
+    Published,
 }
 
 /// <summary>Result of a parking request: the parking's details, or why it was refused.</summary>
@@ -27,7 +37,7 @@ public sealed record ParkingResult(
 /// own parkings that aren't archived (<see cref="ParkingAccess"/>): anything else is not found. The role is
 /// checked by the endpoints' policy.
 /// </summary>
-public sealed class ParkingService(ParkingBuilderDbContext db, ParkingAccess access)
+public sealed class ParkingService(ParkingBuilderDbContext db, ParkingAccess access, IFutureBookings bookings)
 {
     /// <summary>"Mes parkings" (FR-005): the caller's parkings that aren't archived, newest first, with counts.</summary>
     public async Task<IReadOnlyList<ParkingSummary>> ListAsync(CancellationToken ct = default)
@@ -137,6 +147,70 @@ public sealed class ParkingService(ParkingBuilderDbContext db, ParkingAccess acc
         await db.SaveChangesAsync(ct);
 
         return new ParkingResult(ParkingOutcome.Done, await DetailsAsync(parking.Id, ct));
+    }
+
+    /// <summary>
+    /// Unpublishes a parking (US8, FR-022): back to a draft, no longer offered to M2, unless M2 reports
+    /// future bookings (<see cref="IFutureBookings.HasAnyAsync"/>, B8). <c>EverPublished</c> stays set.
+    /// </summary>
+    public async Task<ParkingResult> UnpublishAsync(Guid parkingId, CancellationToken ct = default)
+    {
+        var parking = await access.OwnedParkings().FirstOrDefaultAsync(p => p.Id == parkingId, ct);
+        if (parking is null)
+        {
+            return new ParkingResult(ParkingOutcome.NotFound);
+        }
+
+        if (parking.Status != ParkingStatus.Published)
+        {
+            return new ParkingResult(ParkingOutcome.NotPublished);
+        }
+
+        if (await bookings.HasAnyAsync(parking.Id, ct))
+        {
+            return new ParkingResult(ParkingOutcome.HasFutureBookings);
+        }
+
+        parking.Status = ParkingStatus.Draft;
+        parking.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
+
+        return new ParkingResult(ParkingOutcome.Done, await DetailsAsync(parking.Id, ct));
+    }
+
+    /// <summary>
+    /// Deletes a draft (US8, FR-023; data-model.md "Parking status"). A draft that was never published is
+    /// removed for good with everything in it; one that was ever published is archived instead (kept for
+    /// M2/M3, invisible to its Owner). A published parking is refused: unpublish first.
+    /// </summary>
+    public async Task<ParkingOutcome> DeleteAsync(Guid parkingId, CancellationToken ct = default)
+    {
+        var parking = await access.OwnedParkings().FirstOrDefaultAsync(p => p.Id == parkingId, ct);
+        if (parking is null)
+        {
+            return ParkingOutcome.NotFound;
+        }
+
+        if (parking.Status == ParkingStatus.Published)
+        {
+            return ParkingOutcome.Published;
+        }
+
+        if (parking.EverPublished)
+        {
+            parking.Status = ParkingStatus.Archived;
+            parking.UpdatedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(ct);
+            return ParkingOutcome.Done;
+        }
+
+        // Spaces point to the parking without a cascade (data-model.md), so they go first; deleting the
+        // parking then cascades to its opening periods, levels, zones, aisles and entrances/exits.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.Spaces.Where(s => s.ParkingId == parking.Id).ExecuteDeleteAsync(ct);
+        await db.Parkings.Where(p => p.Id == parking.Id).ExecuteDeleteAsync(ct);
+        await transaction.CommitAsync(ct);
+        return ParkingOutcome.Done;
     }
 
     /// <summary>The stored parking as the fields the publishing check reads.</summary>

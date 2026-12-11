@@ -1,0 +1,408 @@
+{
+  "id": "P-0072",
+  "timestamp": "2026-12-11T09:13:50",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "1. Yes, the preview opens on the level I was editing.\n2. Phone message wording: OK in FR and EN.\n3. Only the \"Publié\" pill until US8: OK.\nUS6 + US7 checked in the browser: OK.\nNow US8 (unpublish, archive, delete) + the Polish phase of 002, in one prompt: ConfirmDialog for unpublish and delete; never-published drafts deleted for good, ever-published ones archived; then polish (authorization matrix for the builder endpoints, README section, responsive check at 1536×730 and 360 px, quickstart validation without timing). Stop after both for my check.",
+  "sent_prompt": "Med checked US6 + US7 (dcf9254) in the browser: OK. His answers, to record where they belong (research/spec/design.md), no code change needed:\n1. The preview opens on the level being edited: confirmed.\n2. The phone message wording is OK in FR and EN.\n3. Only the \"Publié\" pill in the top bar until US8: OK.\n\nNow build US8 (unpublish, archive, delete; PARK-109) and then the Polish phase of 002 (PARK-111), in tasks.md order, in this one prompt. Follow the spec, plan, research, data-model, contracts and design.md; do not invent requirements.\n\nUS8, Med's points:\n- Unpublish and delete each use ConfirmDialog (naming the parking), per FR-024 and design.md.\n- Unpublish requires no future bookings (always true until M2, via the existing stand-in).\n- Deleting: only drafts. A never-published draft is deleted for good with all its contents; an ever-published one is archived (hidden from Mes parkings, drivers and search, kept in the database).\n- All UI text from FR + EN resource keys.\n\nPolish (002):\n- Authorization matrix test for all the builder endpoints (every caller type, as in 001's AuthorizationMatrixTests, including another Owner's and an archived parking).\n- A README section for the Parking Builder.\n- Responsive check at 1536 x 730 and 360 px (CSS review; list what still needs Med's browser).\n- Quickstart validation without timing: record it in a validation file the way 001 does, with no manual timing table (time-based criteria checked by hand without a stopwatch, as decided for 001).\n\nKeep the full suite green in Debug and Release (if Debug is locked by Visual Studio or the running API, say so). Move PARK-109 and PARK-111 to In Review with a comment and tick their checklists.\n\nMed will check after this prompt, so stop after the Polish phase.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not merge; do not move tickets to Done.\nReport: US8 and Polish tasks done, anything that failed and how it was fixed, commit hash(es), test results (Debug and Release), any migration, and what Med should check in the browser (FR and EN, 1536 x 730 and 360 px) or decide.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "After US6 + US7 (dcf9254): Med to check in the browser and decide: preview opens on the edited level?, phone message wording FR/EN?, only the 'Publié' pill until US8?",
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          13,
+          13
+        ],
+        [
+          41,
+          43
+        ],
+        [
+          48,
+          51
+        ],
+        [
+          53,
+          54
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          62,
+          87
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/002-parking-builder/contracts/navigation.md",
+      "added": [
+        [
+          32,
+          33
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/002-parking-builder/research.md",
+      "added": [
+        [
+          283,
+          285
+        ],
+        [
+          326,
+          328
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          57,
+          58
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          265,
+          265
+        ],
+        [
+          269,
+          271
+        ],
+        [
+          279,
+          283
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "specs/002-parking-builder/validation.md",
+      "added": [
+        [
+          1,
+          109
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          198,
+          200
+        ],
+        [
+          206,
+          215
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs",
+      "added": [
+        [
+          9,
+          10
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          29,
+          40
+        ],
+        [
+          75,
+          77
+        ],
+        [
+          80,
+          81
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs",
+      "added": [
+        [
+          2,
+          2
+        ],
+        [
+          17,
+          25
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          152,
+          215
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs",
+      "added": [
+        [
+          72,
+          88
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor",
+      "added": [
+        [
+          19,
+          21
+        ],
+        [
+          71,
+          72
+        ],
+        [
+          654,
+          697
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor.css",
+      "added": [
+        [
+          163,
+          164
+        ],
+        [
+          209,
+          222
+        ],
+        [
+          240,
+          245
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor",
+      "added": [
+        [
+          8,
+          11
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          28,
+          43
+        ],
+        [
+          53,
+          57
+        ],
+        [
+          135,
+          135
+        ],
+        [
+          137,
+          138
+        ],
+        [
+          187,
+          187
+        ],
+        [
+          197,
+          271
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor.css",
+      "added": [
+        [
+          18,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          271,
+          282
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          271,
+          282
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/ParkingBuilder/BuilderLevelTabsTests.cs",
+      "added": [
+        [
+          12,
+          12
+        ],
+        [
+          90,
+          90
+        ],
+        [
+          93,
+          93
+        ],
+        [
+          204,
+          226
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs",
+      "added": [
+        [
+          6,
+          7
+        ],
+        [
+          12,
+          18
+        ],
+        [
+          29,
+          39
+        ],
+        [
+          41,
+          41
+        ],
+        [
+          47,
+          64
+        ],
+        [
+          85,
+          108
+        ],
+        [
+          111,
+          113
+        ],
+        [
+          132,
+          132
+        ],
+        [
+          151,
+          151
+        ],
+        [
+          159,
+          188
+        ],
+        [
+          192,
+          204
+        ],
+        [
+          213,
+          226
+        ]
+      ],
+      "deleted_lines": 13
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LayoutPerformanceTests.cs",
+      "added": [
+        [
+          1,
+          79
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/UnpublishDeleteTests.cs",
+      "added": [
+        [
+          1,
+          248
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs",
+      "added": [
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          99,
+          170
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-11T09:28:03"
+}

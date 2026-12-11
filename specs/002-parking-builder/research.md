@@ -280,8 +280,9 @@ and `/parkings` replacing `/owner` (B12).
     itself below 768 px. So the phone view and "Aperçu conducteur" are literally the same view: the
     level tabs (switch only, no rename, menu or "+"), the canvas with nothing to select, draw or
     move, no tools, details or Undo / Redo, and the status line says "lecture seule". "Aperçu
-    conducteur" saves what waits, then opens the view on the same level (`?level=`); its back button
-    returns to the builder on that level.
+    conducteur" saves what waits, then opens the view on the same level (`?level=`) **(confirmed by
+    Med, P-0072)**; its back button returns to the builder on that level. The phone message wording
+    is confirmed by Med in French and English (P-0072).
   - **Pan and zoom in the read-only view (Med, P-0071)**: with a mouse, the builder's navigation
     (wheel, Ctrl + wheel, drag on the board); on a touch screen, one finger drags the board and two
     fingers pinch to zoom around their middle (`builder-canvas.js` tracks the touch pointers and calls
@@ -322,8 +323,9 @@ and `/parkings` replacing `/owner` (B12).
   The API returns them in a `409 publish_incomplete` problem (`missing: [...]`). The client shows one
   localized line per code. Republishing runs the same check.
   - Publishing an already published parking returns it unchanged (`200`). Once published, the
-    builder's top bar shows a "Publié" pill in place of "Publier le parking"; "Dépublier" comes with
-    US8 (T077).
+    builder's top bar shows a "Publié" pill in place of "Publier le parking", with "Dépublier" next to
+    it (US8, T077; until US8 the pill alone, confirmed by Med in P-0072). "Dépublier" asks first
+    (`ConfirmDialog` naming the parking, FR-024); a draft again shows "Publier le parking".
 - **Rationale**: SC-007 asks for every missing item to be named. The API returns codes, never UI text
   (constitution III).
 

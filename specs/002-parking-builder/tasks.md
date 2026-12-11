@@ -262,13 +262,13 @@ integration test for every endpoint, including its authorization rules (research
 
 ### Tests for User Story 8
 
-- [ ] T075 [P] [US8] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/UnpublishDeleteTests.cs`: unpublish → `200` Draft and no longer in `IParkingDirectory.GetPublishedAsync`; draft → `409 not_published`; future bookings (`FakeFutureBookings`) → `409 has_future_bookings`, still published (SC-009); delete a published parking → `409 parking_published`; delete a never-published draft → `204` and every row gone; delete an ever-published draft → `204`, `Parking.Status` Archived, rows kept, absent from the list, every endpoint on it → `404`, `IParkingDirectory.FindAsync` still finds it (SC-008); access matrix as T021
+- [X] T075 [P] [US8] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/UnpublishDeleteTests.cs`: unpublish → `200` Draft and no longer in `IParkingDirectory.GetPublishedAsync`; draft → `409 not_published`; future bookings (`FakeFutureBookings`) → `409 has_future_bookings`, still published (SC-009); delete a published parking → `409 parking_published`; delete a never-published draft → `204` and every row gone; delete an ever-published draft → `204`, `Parking.Status` Archived, rows kept, absent from the list, every endpoint on it → `404`, `IParkingDirectory.FindAsync` still finds it (SC-008); access matrix as T021
 
 ### Implementation for User Story 8
 
-- [ ] T076 [US8] Add `UnpublishAsync` (`IFutureBookings.HasAnyAsync`, B8) and `DeleteAsync` (physical delete when not `Parking.EverPublished`, otherwise `Parking.Status` Archived; data-model.md "Parking status") to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs`, and `POST …/{id}/unpublish` and `DELETE /api/builder/parkings/{id}` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs`
-- [ ] T077 [US8] Add "Dépublier" (published only) and "Supprimer" (drafts only) with `ConfirmDialog` naming the parking (design.md "Confirmations", FR-024) to `src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor`, and "Dépublier" next to "Publié" in the top bar of `Builder.razor`; after deleting, go back to `/parkings`
-- [ ] T078 [US8] Add the `Parkings_Unpublish*` / `Parkings_Delete*` keys used by T077 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T076 [US8] Add `UnpublishAsync` (`IFutureBookings.HasAnyAsync`, B8) and `DeleteAsync` (physical delete when not `Parking.EverPublished`, otherwise `Parking.Status` Archived; data-model.md "Parking status") to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs`, and `POST …/{id}/unpublish` and `DELETE /api/builder/parkings/{id}` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs`
+- [X] T077 [US8] Add "Dépublier" (published only) and "Supprimer" (drafts only) with `ConfirmDialog` naming the parking (design.md "Confirmations", FR-024) to `src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor`, and "Dépublier" next to "Publié" in the top bar of `Builder.razor`; after deleting, go back to `/parkings`
+- [X] T078 [US8] Add the `Parkings_Unpublish*` / `Parkings_Delete*` keys used by T077 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
 
 **Checkpoint**: All eight stories work
 
@@ -276,11 +276,11 @@ integration test for every endpoint, including its authorization rules (research
 
 ## Phase 11: Polish & Cross-Cutting Concerns [PARK-111]
 
-- [ ] T079 [P] Add every endpoint of contracts/api.md to `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs` (anonymous, onboarding, each role, suspended; SC-002)
-- [ ] T080 [P] Extend `tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs`: no `IsInRole` under `src/Parkiny.Api/Modules/ParkingBuilder/`, every `/api/builder` endpoint has policy `ParkingOwner`, no hard-coded UI text in `src/Parkiny.Client/Modules/ParkingBuilder/` (all FR/EN keys present, checked by `UiTextTests`)
-- [ ] T081 [P] Performance test in `tests/Parkiny.Tests/Integration/ParkingBuilder/LayoutPerformanceTests.cs`: saving a level of 300 elements takes < 500 ms server time (plan.md "Performance Goals")
-- [ ] T082 Check the builder at 1536 × 730 (fits with no page scroll), 1024 and 768 px (editing), 360 px (read-only, no horizontal scroll), and "Mes parkings" and details at 360 px; resize across 768 px while drawing; fix `src/Parkiny.Client/wwwroot/css/app.css` (SC-006, FR-019)
-- [ ] T083 Run quickstart.md scenarios 1–15 in French and English and record the results in `specs/002-parking-builder/validation.md`
+- [X] T079 [P] Add every endpoint of contracts/api.md to `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs` (anonymous, onboarding, each role, suspended; SC-002)
+- [X] T080 [P] Extend `tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs`: no `IsInRole` under `src/Parkiny.Api/Modules/ParkingBuilder/`, every `/api/builder` endpoint has policy `ParkingOwner`, no hard-coded UI text in `src/Parkiny.Client/Modules/ParkingBuilder/` (all FR/EN keys present, checked by `UiTextTests`)
+- [X] T081 [P] Performance test in `tests/Parkiny.Tests/Integration/ParkingBuilder/LayoutPerformanceTests.cs`: saving a level of 300 elements takes < 500 ms server time (plan.md "Performance Goals")
+- [X] T082 Check the builder at 1536 × 730 (fits with no page scroll), 1024 and 768 px (editing), 360 px (read-only, no horizontal scroll), and "Mes parkings" and details at 360 px; resize across 768 px while drawing; fix `src/Parkiny.Client/wwwroot/css/app.css` (SC-006, FR-019)
+- [X] T083 Run quickstart.md scenarios 1–15 in French and English and record the results in `specs/002-parking-builder/validation.md`
 
 ---
 

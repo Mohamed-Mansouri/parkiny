@@ -29,7 +29,7 @@ The top bar shows, from left to right:
 - the level tabs: click to open; double-click or a menu to rename, move or delete (`ConfirmDialog`);
   "+" adds a level;
 - "Aperçu conducteur" (opens `/parkings/{id}/view`);
-- "Publier le parking", which becomes "Publié" with "Dépublier" once published ("Dépublier" comes with
-  US8, T077).
+- "Publier le parking", which becomes "Publié" with "Dépublier" once published ("Dépublier" asks first,
+  `ConfirmDialog`).
 
 The "ASSISTANT" panel of mockup 5 is not shown (feature 003).

@@ -54,7 +54,8 @@ The "hourly rate" in this description was removed by clarification Q1: rates bel
   time is invalid.
 - Q: What does the mockup's "Aperçu conducteur" button do? → A: It opens the same read-only view as the
   phone view (user story 7), shown at desktop size, so the Owner sees what drivers will see. No separate
-  design.
+  design. Confirmed afterwards (Med, P-0072): it opens on the level being edited, and the phone
+  message wording is right in French and English.
 - Q: How big are the spaces that auto-fill creates in a zone? → A: Option B: the N spaces share the zone
   evenly at the chosen angle; there is no metre scale. Guard: auto-fill is refused when the resulting
   spaces would look wrong, i.e. a width:length ratio outside 1:1.5 to 1:3 (a normal space is about
