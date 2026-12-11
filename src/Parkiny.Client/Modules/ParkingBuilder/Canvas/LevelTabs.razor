@@ -23,27 +23,27 @@
         else
         {
             <button type="button" role="tab" class="level-tab @(current ? "current" : null)"
-                    aria-selected="@(current ? "true" : "false")" disabled="@Disabled" title="@L["Builder_LevelTabHint"]"
+                    aria-selected="@(current ? "true" : "false")" disabled="@Locked" title="@L["Builder_LevelTabHint"]"
                     @onclick="() => OnOpen.InvokeAsync(level.Id)" @ondblclick="() => StartRename(level)">@level.Name</button>
         }
 
         @if (current && editingId != level.Id)
         {
             var index = Levels.ToList().FindIndex(l => l.Id == level.Id);
-            <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" Disabled="Disabled"
+            <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" Disabled="Locked"
                      AriaLabel="@string.Format(L["Builder_LevelMenu"], level.Name)" Class="level-menu">
                 <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => StartRename(level)">@L["Builder_LevelRename"]</MudMenuItem>
                 <MudMenuItem Icon="@Icons.Material.Filled.ChevronLeft" Disabled="index == 0"
-                             OnClick="() => OnMove.InvokeAsync((level.Id, -1))">@L["Builder_LevelMoveLeft"]</MudMenuItem>
+                             OnClick="() => RunAsync(() => OnMove.InvokeAsync((level.Id, -1)))">@L["Builder_LevelMoveLeft"]</MudMenuItem>
                 <MudMenuItem Icon="@Icons.Material.Filled.ChevronRight" Disabled="index == Levels.Count - 1"
-                             OnClick="() => OnMove.InvokeAsync((level.Id, 1))">@L["Builder_LevelMoveRight"]</MudMenuItem>
+                             OnClick="() => RunAsync(() => OnMove.InvokeAsync((level.Id, 1)))">@L["Builder_LevelMoveRight"]</MudMenuItem>
                 <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error"
-                             OnClick="() => OnDelete.InvokeAsync(level.Id)">@L["Builder_LevelDelete"]</MudMenuItem>
+                             OnClick="() => RunAsync(() => OnDelete.InvokeAsync(level.Id))">@L["Builder_LevelDelete"]</MudMenuItem>
             </MudMenu>
         }
     }
 
-    <MudIconButton Class="level-add" Icon="@Icons.Material.Filled.Add" Size="Size.Small" Disabled="Disabled"
+    <MudIconButton Class="level-add" Icon="@Icons.Material.Filled.Add" Size="Size.Small" Disabled="Locked"
                    aria-label="@L["Builder_LevelAdd"]" title="@L["Builder_LevelAdd"]" OnClick="AddAsync" />
 </div>
 
@@ -57,6 +57,10 @@
 
     [Parameter] public EventCallback<Guid> OnOpen { get; set; }
 
+    // OnAdd and OnRename return a value, so they are plain delegates, not EventCallbacks. Blazor only
+    // re-renders the parent by itself after an EventCallback: the parent must call StateHasChanged
+    // once it has changed its levels, or the new tab / name stays unseen until a reload (P-0070).
+
     /// <summary>Adds a level; returns its id (then renamed here), or null when it failed.</summary>
     [Parameter] public Func<Task<Guid?>>? OnAdd { get; set; }
 
@@ -69,6 +73,29 @@
     [Parameter] public EventCallback<Guid> OnDelete { get; set; }
 
     private Guid? editingId;
+
+    /// <summary>While an add, move or delete runs: one at a time, so a double click can't fire it twice.</summary>
+    private bool busy;
+
+    private bool Locked => Disabled || busy;
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (Locked)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
     private string renameText = "";
     private string? renameError;
     private bool committing;
@@ -97,14 +124,14 @@
     private Guid? addedId;
 
     /// <summary>"+": the new level's tab arrives with the parent's next render, then it is renamed.</summary>
-    private async Task AddAsync()
+    private Task AddAsync() => RunAsync(async () =>
     {
         if (OnAdd is not null && await OnAdd() is { } id)
         {
             addedId = id;
             RenameAdded();
         }
-    }
+    });
 
     protected override void OnParametersSet() => RenameAdded();
 

@@ -296,6 +296,12 @@ else
             ShowLevelProblem(null);
             return null;
         }
+        finally
+        {
+            // Called through a plain delegate, not an EventCallback: Blazor doesn't re-render this page
+            // by itself, so the new tab would only show after a reload (P-0070).
+            StateHasChanged();
+        }
     }
 
     /// <summary>Renames a level; null when done, else the message for the tab.</summary>
@@ -315,6 +321,10 @@ else
         catch (HttpRequestException)
         {
             return L["Common_Unreachable"];
+        }
+        finally
+        {
+            StateHasChanged(); // plain delegate, as in AddLevelAsync
         }
     }
 

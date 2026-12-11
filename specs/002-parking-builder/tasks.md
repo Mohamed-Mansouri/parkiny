@@ -202,6 +202,7 @@ integration test for every endpoint, including its authorization rules (research
 - [X] T059 [US5] Create endpoints `POST /api/builder/parkings/{id}/levels`, `PUT …/levels/{levelId:guid}`, `PUT …/levels/order`, `DELETE …/levels/{levelId:guid}` in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelEndpoints.cs`
 - [X] T060 [US5] Create `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelTabs.razor` and use it in `Builder.razor`: "+" adds a level, double-click or menu to rename, move left/right, delete with `ConfirmDialog` naming the level and its space count (FR-007); unsaved layout changes are saved before switching level
 - [X] T061 [US5] Add the `Builder_Level*` keys used by T060 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T061a [US5] Fix (Med, P-0070): the "+" tab and a rename showed only after a reload, because `OnAdd` / `OnRename` are plain delegates and `Builder.razor` didn't re-render; it now calls `StateHasChanged`. `LevelTabs` locks "+", move and delete while one runs (no double add). bUnit component test `tests/Parkiny.Tests/Components/ParkingBuilder/BuilderLevelTabsTests.cs` (add, rename, move, delete without a reload; research.md B16)
 
 **Checkpoint**: Multi-level parkings can be built
 

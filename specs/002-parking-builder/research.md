@@ -128,7 +128,8 @@ and `/parkings` replacing `/owner` (B12).
     wheel too):
     - a wheel event zooms **around the pointer**: a plain mouse wheel, a touchpad pinch (browsers report
       it as Ctrl + wheel) and Ctrl + wheel. The zoom changes smoothly, zoom × e^(−0.005 × delta) with
-      one event's delta capped at 60 px (a mouse notch zooms by about a third, where Leaflet doubles),
+      one event's delta capped at 60 px (a mouse notch zooms by about a third, where Leaflet doubles:
+      finer than the map on purpose, **confirmed by Med**, P-0070),
       and stays within 25–200 %. The board point under the pointer stays under it
       (`CanvasZoom.CanvasPoint` / `ScrollToKeep`, which take the board's centring in a wider panel into
       account);
@@ -154,7 +155,7 @@ and `/parkings` replacing `/owner` (B12).
     (mockup 5: "Zone A · 10 places · 90°"). Let L be the long side and D the short side.
   - **Count**: 1 to **99** (codes A01…A99, B7). The side panel starts at the zone's stored count and
     angle, or **10 spaces at 90°** (the mockup's example) for a zone never filled *(chosen while
-    building US4, P-0069)*.
+    building US4, P-0069; default and maximum **confirmed by Med**, P-0070)*.
   - **Angles**: 90°, 60°, 45° and 0° (spec assumption).
     - At **90°**: each space is `L/N` wide and `D` long.
     - At **θ = 60° or 45°**: spaces are rectangles tilted by `90° − θ`, a pitch `p` apart along the row.
@@ -332,5 +333,18 @@ and `/parkings` replacing `/owner` (B12).
   - **Integration tests**: each endpoint × {owner, other owner, Driver, Administrator, anonymous,
     suspended}, plus archived parkings and booked spaces through a fake `IFutureBookings`.
   - `SqlServerFixture.ResetAsync` also clears the `builder` tables.
-  - No bUnit: canvas maths is in C# services that are tested directly.
+  - Canvas maths is in C# services that are tested directly, without bUnit.
+  - **Component tests with bUnit** (added in P-0070, test project only): a bug in US5 (the "+" tab and
+    a rename only showed after a reload) came from how Blazor re-renders a page after a child's
+    callback, which no service test can see. `Components/ParkingBuilder/BuilderLevelTabsTests.cs`
+    renders the real `Builder` page with bUnit, against the real API (`ParkinyApiFactory`), and checks
+    that add, rename, move and delete show in the tabs at once and that "+" can't add twice. bUnit
+    is used only where the bug is in rendering; logic stays in services with plain unit tests.
 - **Rationale**: constitution V.
+- **bUnit justification** (constitution "Technology Stack": new framework → written reason): it is a
+  test-only package (MIT, the standard Blazor component-testing library, from the .NET Foundation);
+  nothing ships to the browser or the server. It adds no new vulnerable package (the two NuGet
+  advisories in the test project's graph were already there, from the API and the client).
+  - Rejected: Playwright end-to-end tests (a browser to install and run, much slower, a bigger
+    addition for one bug class); calling `StateHasChanged` without a test (the bug would come back
+    unseen).

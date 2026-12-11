@@ -1,0 +1,148 @@
+{
+  "id": "P-0070",
+  "timestamp": "2026-12-11T08:18:46",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Bug in US5: clicking \"+\" (add level) creates the level on the server but the tab doesn't appear until I reload the page or re-open the parking. Expected: the new tab appears immediately, is selected, and its name is in edit mode (\"Niveau n\"). Because nothing showed, I clicked several times and created extra levels.\nFix it, check the same refresh problem for rename, move and delete, and add a test (bUnit or equivalent) that the tab list updates without reload. Also disable the \"+\" button while the add request is running, so double clicks can't create duplicates.\nDecisions: zoom step of about a third per notch is fine (finer than the map on purpose). Auto-fill defaults 10 spaces at 90°, max 99 per zone: OK.",
+  "sent_prompt": "Bug in US5 (c54b44e), found by Med in the browser:\nClicking \"+\" (add level) creates the level on the server, but the tab doesn't appear until the page is reloaded or the parking re-opened. Expected: the new tab appears immediately, is selected, and its name is in edit mode (\"Niveau n\"). Because nothing showed, Med clicked several times and created extra levels.\n\nFix:\n1. Make the new tab appear immediately, selected, with its name in edit mode.\n2. Check the same refresh problem for rename, move left/right and delete, and fix any that don't update the tabs without a reload.\n3. Disable the \"+\" button while the add request is running, so double clicks can't create duplicates. Apply the same guard to the other level actions if they can be double-fired.\n4. Add a component test (bUnit or equivalent) that the tab list updates without a reload after add, rename, move and delete. The project doesn't use bUnit yet. If you add it, record the justification the constitution requires for a new dependency (research.md / plan.md).\n5. Find the root cause and say it in the report; if the same pattern exists elsewhere in the builder, fix it there too.\n\nMed's decisions, to record in research.md B6 (and design.md if it mentions them):\n- Zoom step of about a third per wheel notch is fine (finer than the map on purpose).\n- Auto-fill defaults: 10 spaces at 90°, max 99 per zone: OK.\n\nKeep the full suite green in Debug and Release (if Visual Studio locks Debug, say so). Add a comment on PARK-106 describing the bug and the fix; keep it In Review. Do not start US6.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: root cause, what was fixed (add/rename/move/delete), the test added, test results (Debug and Release), commit hash, and what Med should re-check in the browser. Also tell Med how to remove the extra levels he created (in the UI if delete now works).\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Decisions for Med after US4/US5 (c54b44e): zoom step about a third per wheel notch vs Leaflet x2; auto-fill defaults 10 spaces at 90 degrees, max 99 per zone; tilted-row pitch; default level name Niveau n",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/plan.md",
+      "added": [
+        [
+          47,
+          48
+        ],
+        [
+          86,
+          86
+        ],
+        [
+          89,
+          90
+        ],
+        [
+          180,
+          180
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/002-parking-builder/research.md",
+      "added": [
+        [
+          131,
+          132
+        ],
+        [
+          158,
+          158
+        ],
+        [
+          336,
+          342
+        ],
+        [
+          344,
+          350
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          205,
+          205
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelTabs.razor",
+      "added": [
+        [
+          26,
+          26
+        ],
+        [
+          33,
+          33
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          41,
+          41
+        ],
+        [
+          46,
+          46
+        ],
+        [
+          60,
+          63
+        ],
+        [
+          76,
+          98
+        ],
+        [
+          127,
+          127
+        ],
+        [
+          134,
+          134
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor",
+      "added": [
+        [
+          299,
+          304
+        ],
+        [
+          325,
+          328
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/ParkingBuilder/BuilderLevelTabsTests.cs",
+      "added": [
+        [
+          1,
+          139
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Parkiny.Tests.csproj",
+      "added": [
+        [
+          11,
+          11
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-11T08:26:33"
+}

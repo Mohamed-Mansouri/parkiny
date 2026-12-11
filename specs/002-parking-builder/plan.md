@@ -44,7 +44,8 @@ Decisions are in [research.md](research.md) (B1–B16).
 - `Entrances`
 
 **Testing**: xUnit, WebApplicationFactory and SQL Server Express (database `ParkinyTests`), as in 001.
-The canvas and auto-fill maths are covered by unit tests on C# services, without bUnit (B16).
+The canvas and auto-fill maths are covered by unit tests on C# services. bUnit (test project only,
+added in P-0070) renders the builder page where a bug is in rendering, e.g. the level tabs (B16).
 
 **Target Platform**:
 - Builder editing: desktop and tablet browsers at ≥ 768 px, with mouse or touch.
@@ -82,10 +83,11 @@ The canvas and auto-fill maths are covered by unit tests on C# services, without
 | III. Desktop-First, Responsive | The builder edits from 768 px; below that, a read-only view with a message (FR-018, B12). It fits in 100vh at 1536 × 730. Other pages are usable at 360 px. It follows design.md and mockup 5 (the price field is dropped, as noted in design.md). All text is FR/EN from `UiText`. | ✅ Pass |
 | IV. Human-Validated AI | M1's AI feature is feature 003 (photo detection), by Med's description. This feature has no AI output. The builder is the non-AI way to draw spaces, i.e. 003's fallback. | ✅ Pass (AI in 003) |
 | V. Tests | Unit tests for auto-fill, opening hours, the publishing check, layout validation and zone letters. Integration tests for every endpoint × caller kind, archived parkings and booked spaces (B16). | ✅ Pass |
-| Stack | .NET 10, Blazor WASM with MudBlazor, EF Core, SQL Server. **Leaflet** is a new client library, justified in B11. The two small JS modules are interop, not frameworks. | ✅ Pass (justified) |
+| Stack | .NET 10, Blazor WASM with MudBlazor, EF Core, SQL Server. **Leaflet** is a new client library, justified in B11. **bUnit** is a new test-only library, justified in B16 (P-0070). The two small JS modules are interop, not frameworks. | ✅ Pass (justified) |
 
 **Post-design re-check (after Phase 1)**: the data model, contracts and quickstart keep every check
-above. Leaflet is the only addition, and it is justified in B11 and listed in Complexity Tracking.
+above. Leaflet is the only addition to the app, justified in B11 and listed in Complexity Tracking;
+bUnit (tests only, P-0070) is justified in B16 and listed there too.
 
 ## Project Structure
 
@@ -175,4 +177,5 @@ Med accepted the recommended option in every row (D1–D8). Also confirmed:
 | Addition | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Leaflet (new client JS library) | FR-001: the location is chosen on a map; MudBlazor has no map | Google Maps needs a paid key that is visible in the browser; typed coordinates are not "on a map" |
+| bUnit (test project only, P-0070) | A US5 bug lived in Blazor's re-rendering of the builder page (new tab unseen until a reload); only a rendered component shows it (B16) | Playwright: a browser to install and run, slower, a bigger addition; a fix without a test would let the bug come back unseen |
 | `builder-canvas.js` (~110 lines of JS interop) | Pointer capture for drag, resize and rotate, screen→SVG coordinates under zoom, and panning by drag or Space + drag (B4, B5) | Blazor has no pointer-capture API, and `OffsetX/Y` are relative to the hit child element |
