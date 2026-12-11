@@ -1,0 +1,35 @@
+@inherits ShapeComponent<AisleDto>
+@* T047: an aisle (mockup 5): a grey band with its label along its length; a one-way aisle has an arrow
+   that points along its length and turns with it (research.md B13, D6). The label never reads upside
+   down. *@
+
+<g class="shape aisle @(Selected ? "selected" : null)" @onpointerdown="Down" @onpointerdown:stopPropagation="true">
+    <title>@Label</title>
+    <g transform="@Place(Element.X, Element.Y, Element.Rotation)">
+        <rect x="@N(-Element.Width / 2)" y="@N(-Element.Length / 2)" width="@N(Element.Width)" height="@N(Element.Length)" />
+        @if (Element.Direction == AisleDirection.OneWay)
+        {
+            <path class="aisle-arrow" d="@ArrowPath" />
+        }
+    </g>
+    <text class="aisle-label" transform="@Place(Element.X, Element.Y, Readable(Element.Rotation + 90))"
+          y="@N(Element.Direction == AisleDirection.OneWay ? -Math.Min(14, Element.Width * 0.25) : 0)"
+          font-size="@N(Math.Clamp(Element.Width * 0.28, 8, 16))">@Label</text>
+</g>
+
+@code {
+    private string Label => L[$"Builder_AisleLabel_{Element.Direction}"];
+
+    /// <summary>A line along the aisle's own y axis with an arrowhead at its +y end.</summary>
+    private string ArrowPath
+    {
+        get
+        {
+            var half = Math.Max(Element.Length / 2 - 16, 6);
+            var head = Math.Min(10, Element.Width / 4);
+            return $"M 0 {N(-half)} L 0 {N(half)} M {N(-head)} {N(half - head)} L 0 {N(half)} L {N(head)} {N(half - head)}";
+        }
+    }
+
+    private Task Down(PointerEventArgs e) => OnPointerDown.InvokeAsync(new ElementPointer(ElementKind.Aisle, Element.Id, e));
+}

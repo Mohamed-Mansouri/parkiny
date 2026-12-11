@@ -1,0 +1,971 @@
+using Parkiny.Shared.ParkingBuilder;
+
+namespace Parkiny.Client.Modules.ParkingBuilder.Canvas;
+
+/// <summary>The drawing tools of the left panel (mockup 5), with their keyboard letters.</summary>
+public enum EditorTool
+{
+    Select,
+    Space,
+    Zone,
+    Aisle,
+    Entrance,
+}
+
+/// <summary>Kinds of layout element.</summary>
+public enum ElementKind
+{
+    Zone,
+    Space,
+    Aisle,
+    Entrance,
+}
+
+/// <summary>What the status line says about the level (FR-011, research.md B3).</summary>
+public enum SaveState
+{
+    /// <summary>Everything shown is stored.</summary>
+    Saved,
+
+    /// <summary>A change waits for the autosave (about 1 s after the last change).</summary>
+    Pending,
+
+    Saving,
+
+    /// <summary>The last save failed (network or server); the change is kept and can be retried.</summary>
+    NotSaved,
+}
+
+/// <summary>Why a space code typed in the side panel is refused.</summary>
+public enum CodeProblem
+{
+    None,
+    Invalid,
+    Duplicate,
+}
+
+/// <summary>
+/// Reply of one layout save. <see cref="Saved"/> on success; otherwise <see cref="Refused"/> is true when
+/// the API refused the layout itself (<c>400</c>/<c>409</c>: the editor goes back to the last saved
+/// layout), false when the save just failed (network, server: the editor keeps the change for a retry).
+/// </summary>
+public sealed record SaveOutcome(LevelLayout? Saved, bool Refused = false, string? Message = null, IReadOnlyList<string>? Items = null)
+{
+    public static SaveOutcome Success(LevelLayout saved) => new(saved);
+}
+
+/// <summary>A zone whose deletion must be confirmed: it holds <see cref="SpaceCount"/> spaces (research.md B4).</summary>
+public sealed record ZoneDeletion(string Letter, int SpaceCount);
+
+/// <summary>
+/// The level being edited in the builder (US3; research.md B3, B4, B5): its layout in memory, the tool,
+/// the selection, snapping and the drag / resize / rotate maths, new ids, free codes and zone letters,
+/// the footer counts and the autosave. Pure C# so it is unit-tested; the canvas only turns pointer events
+/// into calls here. Elements are immutable records: a changed element is a new instance, so each shape
+/// component re-renders only when its own element changes.
+/// </summary>
+public sealed class EditorState
+{
+    /// <summary>Autosave delay after the last change (B3).</summary>
+    public static readonly TimeSpan SaveDelay = TimeSpan.FromSeconds(1);
+
+    /// <summary>A space placed with the "Place" tool: about the size of mockup 5's spaces at 100 % (1:2).</summary>
+    public const double SpaceWidth = 50;
+    public const double SpaceLength = 100;
+
+    /// <summary>A zone or aisle created with a click instead of a drag.</summary>
+    public const double ZoneWidth = 500;
+    public const double ZoneLength = 100;
+    public const double AisleWidth = 70;
+    public const double AisleLength = 500;
+
+    /// <summary>Smallest side of a drawn or resized shape; a shorter drag counts as a click.</summary>
+    public const double MinSize = Board.MinSpaceSize;
+
+    /// <summary>Rotation steps of the rotate handle, in degrees.</summary>
+    public const double RotationStep = 15;
+
+    /// <summary>Prefix of the code of a space placed outside any zone ("P" for place: P01, P02…).</summary>
+    public const string LooseSpacePrefix = "P";
+
+    /// <summary>How many actions Undo can go back (Med asked for at least 20, B4).</summary>
+    public const int HistoryLimit = 50;
+
+    private readonly Func<LevelLayout, CancellationToken, Task<SaveOutcome>> save;
+    private readonly Func<TimeSpan, CancellationToken, Task> delay;
+    private readonly HashSet<string> otherCodes;
+    private readonly HashSet<string> otherLetters;
+
+    private List<ZoneDto> zones = [];
+    private List<SpaceDto> spaces = [];
+    private List<AisleDto> aisles = [];
+    private List<EntranceDto> entrances = [];
+    private LevelLayout lastSaved;
+
+    // Undo / redo (B4): the layout after the last action, and the layouts before (undo) and after (redo) it.
+    private readonly LinkedList<LevelLayout> undo = new();
+    private readonly Stack<LevelLayout> redo = new();
+    private LevelLayout committed;
+
+    private CancellationTokenSource? debounce;
+    private bool saving;
+    private int version;
+    private int savedVersion;
+
+    private Drag? drag;
+
+    /// <param name="layout">The level as stored.</param>
+    /// <param name="otherCodes">Space codes used on the parking's other levels (from <c>ParkingDetails.spaceCodes</c>).</param>
+    /// <param name="otherLetters">Zone letters used on the other levels (from <c>ParkingDetails.zoneLetters</c>).</param>
+    /// <param name="save">Saves the whole level (<c>PUT …/layout</c>).</param>
+    /// <param name="delay">Waits before an autosave; tests replace it.</param>
+    public EditorState(
+        LevelLayout layout,
+        IEnumerable<string> otherCodes,
+        IEnumerable<string> otherLetters,
+        Func<LevelLayout, CancellationToken, Task<SaveOutcome>> save,
+        Func<TimeSpan, CancellationToken, Task>? delay = null)
+    {
+        this.save = save;
+        this.delay = delay ?? Task.Delay;
+        this.otherCodes = otherCodes.Select(LayoutValidation.NormalizeCode).ToHashSet(StringComparer.Ordinal);
+        this.otherLetters = otherLetters.Select(LayoutValidation.NormalizeCode).ToHashSet(StringComparer.Ordinal);
+        lastSaved = LayoutValidation.Normalize(layout);
+        committed = lastSaved;
+        Load(lastSaved);
+    }
+
+    /// <summary>Raised after any change of what the builder shows (layout, tool, selection, save state).</summary>
+    public event Action? Changed;
+
+    public IReadOnlyList<ZoneDto> Zones => zones;
+
+    public IReadOnlyList<SpaceDto> Spaces => spaces;
+
+    public IReadOnlyList<AisleDto> Aisles => aisles;
+
+    public IReadOnlyList<EntranceDto> Entrances => entrances;
+
+    public EditorTool Tool { get; private set; } = EditorTool.Select;
+
+    public Guid? SelectedId { get; private set; }
+
+    public ElementKind? SelectedKind { get; private set; }
+
+    public SaveState SaveState { get; private set; } = SaveState.Saved;
+
+    /// <summary>The localized message of the last failed or refused save, until the next good one.</summary>
+    public string? ProblemMessage { get; private set; }
+
+    /// <summary>Lines under <see cref="ProblemMessage"/> (e.g. the codes of <c>duplicate_space_code</c>).</summary>
+    public IReadOnlyList<string> ProblemItems { get; private set; } = [];
+
+    /// <summary>True while a drag, resize or rotation is under way.</summary>
+    public bool IsDragging => drag is not null;
+
+    private bool readOnly;
+
+    /// <summary>
+    /// The read-only view (US7, FR-018, FR-026): every edit is ignored and nothing is saved; the layout
+    /// stays loaded when it is switched on or off (spec edge case). A drag under way ends first.
+    /// </summary>
+    public bool ReadOnly
+    {
+        get => readOnly;
+        set
+        {
+            if (value == readOnly)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                EndDrag();
+                (SelectedKind, SelectedId) = (null, null);
+            }
+
+            readOnly = value;
+            Notify();
+        }
+    }
+
+    /// <summary>Footer counts (FR-010): spaces, PMR, electric; out-of-service spaces included.</summary>
+    public (int Spaces, int Pmr, int Electric) Counts =>
+        (spaces.Count, spaces.Count(s => s.Type == SpaceType.Pmr), spaces.Count(s => s.Type == SpaceType.Electric));
+
+    public SpaceDto? SelectedSpace => SelectedKind == ElementKind.Space ? spaces.Find(s => s.Id == SelectedId) : null;
+
+    public ZoneDto? SelectedZone => SelectedKind == ElementKind.Zone ? zones.Find(z => z.Id == SelectedId) : null;
+
+    public AisleDto? SelectedAisle => SelectedKind == ElementKind.Aisle ? aisles.Find(a => a.Id == SelectedId) : null;
+
+    public EntranceDto? SelectedEntrance => SelectedKind == ElementKind.Entrance ? entrances.Find(e => e.Id == SelectedId) : null;
+
+    /// <summary>The whole level as it is now, for the save.</summary>
+    public LevelLayout ToLayout() => new([.. zones], [.. spaces], [.. aisles], [.. entrances]);
+
+    /// <summary>A value on the 10-unit grid (B5).</summary>
+    public static double Snap(double value) => Math.Round(value / Board.Snap) * Board.Snap;
+
+    public void SetTool(EditorTool tool)
+    {
+        Tool = tool;
+        Notify();
+    }
+
+    public void Select(ElementKind kind, Guid id)
+    {
+        (SelectedKind, SelectedId) = (kind, id);
+        Notify();
+    }
+
+    public void ClearSelection()
+    {
+        (SelectedKind, SelectedId) = (null, null);
+        Notify();
+    }
+
+    // ---- Creating -------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// "Place" tool: a Standard space centred on the point (snapped, kept on the board), selected. Inside a
+    /// zone it belongs to that zone, takes its rotation and a code from its letter; elsewhere its code is
+    /// P01, P02… Codes are free in the whole parking (FR-009, B7).
+    /// </summary>
+    public SpaceDto PlaceSpace(double x, double y)
+    {
+        var zone = ZoneAt(x, y);
+        var rotation = zone?.Rotation ?? 0;
+        var (cx, cy) = KeepOnBoard(new Shape(Snap(x), Snap(y), SpaceWidth, SpaceLength, rotation));
+        var space = new SpaceDto(
+            Guid.NewGuid(), zone?.Id, NextCode(zone?.Letter ?? LooseSpacePrefix), SpaceType.Standard, false,
+            cx, cy, SpaceWidth, SpaceLength, rotation);
+        if (ReadOnly)
+        {
+            return space; // not added
+        }
+
+        spaces.Add(space);
+        SelectAndTouch(ElementKind.Space, space.Id);
+        return space;
+    }
+
+    /// <summary>"Zone" tool: a zone over the dragged rectangle (or a default one for a click), with the next free letter (D2).</summary>
+    public ZoneDto DrawZone(double x1, double y1, double x2, double y2)
+    {
+        var (x, y, width, length) = DrawnRectangle(x1, y1, x2, y2, ZoneWidth, ZoneLength);
+        var (cx, cy) = KeepOnBoard(new Shape(x, y, width, length, 0));
+        var letter = ZoneLetters.Next(otherLetters.Concat(zones.Select(z => z.Letter ?? "")));
+        var zone = new ZoneDto(Guid.NewGuid(), letter, cx, cy, width, length, 0, null, null);
+        if (ReadOnly)
+        {
+            return zone; // not added
+        }
+
+        zones.Add(zone);
+        SelectAndTouch(ElementKind.Zone, zone.Id);
+        return zone;
+    }
+
+    /// <summary>
+    /// "Aisle" tool: a two-way aisle over the dragged rectangle. Its length follows the longer side of the
+    /// drag and points the way the pointer moved, so a one-way arrow follows the drag (B13); a click gives
+    /// a default aisle pointing right.
+    /// </summary>
+    public AisleDto DrawAisle(double x1, double y1, double x2, double y2)
+    {
+        var (dx, dy) = (Snap(x2) - Snap(x1), Snap(y2) - Snap(y1));
+        double x, y, width, length, rotation;
+        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) < MinSize || Math.Min(Math.Abs(dx), Math.Abs(dy)) < MinSize)
+        {
+            (x, y, width, length, rotation) = (Snap(x1), Snap(y1), AisleWidth, AisleLength, 270);
+        }
+        else if (Math.Abs(dx) >= Math.Abs(dy))
+        {
+            (x, y, width, length, rotation) = (Snap(x1) + (dx / 2), Snap(y1) + (dy / 2), Math.Abs(dy), Math.Abs(dx), dx > 0 ? 270 : 90);
+        }
+        else
+        {
+            (x, y, width, length, rotation) = (Snap(x1) + (dx / 2), Snap(y1) + (dy / 2), Math.Abs(dx), Math.Abs(dy), dy > 0 ? 0 : 180);
+        }
+
+        var (cx, cy) = KeepOnBoard(new Shape(x, y, width, length, rotation));
+        var aisle = new AisleDto(Guid.NewGuid(), cx, cy, width, length, rotation, AisleDirection.TwoWay);
+        if (ReadOnly)
+        {
+            return aisle; // not added
+        }
+
+        aisles.Add(aisle);
+        SelectAndTouch(ElementKind.Aisle, aisle.Id);
+        return aisle;
+    }
+
+    /// <summary>"Entrance / exit" tool: an entrance marker on the point (snapped, on the board).</summary>
+    public EntranceDto PlaceEntrance(double x, double y)
+    {
+        var entrance = new EntranceDto(
+            Guid.NewGuid(), Math.Clamp(Snap(x), 0, Board.Width), Math.Clamp(Snap(y), 0, Board.Height), EntranceKind.Entrance);
+        if (ReadOnly)
+        {
+            return entrance; // not added
+        }
+
+        entrances.Add(entrance);
+        SelectAndTouch(ElementKind.Entrance, entrance.Id);
+        return entrance;
+    }
+
+    // ---- Moving, resizing, rotating -------------------------------------------------------------------
+
+    /// <summary>Starts moving an element from the board point where the pointer went down; it gets selected.</summary>
+    public void BeginMove(ElementKind kind, Guid id, double x, double y)
+    {
+        if (ReadOnly)
+        {
+            return;
+        }
+
+        (SelectedKind, SelectedId) = (kind, id);
+        drag = new Drag(DragMode.Move, kind, id, x, y, ToLayout());
+        Notify();
+    }
+
+    /// <summary>Starts resizing the selected zone, space or aisle from its own bottom-right corner.</summary>
+    public void BeginResize(double x, double y) => BeginTransform(DragMode.Resize, x, y);
+
+    /// <summary>Starts rotating the selected zone, space or aisle around its centre.</summary>
+    public void BeginRotate(double x, double y) => BeginTransform(DragMode.Rotate, x, y);
+
+    /// <summary>
+    /// Follows the pointer during a move, resize or rotation. Steps are snapped (10 units, 15°); a step
+    /// that would leave the board is not taken, so shapes always stay inside it. A zone carries its spaces.
+    /// </summary>
+    public void DragTo(double x, double y)
+    {
+        if (drag is not { } d)
+        {
+            return;
+        }
+
+        var moved = d.Mode switch
+        {
+            DragMode.Move => MoveTo(d, Snap(x - d.StartX), Snap(y - d.StartY)),
+            DragMode.Resize => ResizeTo(d, x, y),
+            _ => RotateTo(d, x, y),
+        };
+
+        if (moved)
+        {
+            Notify();
+        }
+    }
+
+    /// <summary>Ends the drag; a change is then saved (B3). A moved space joins the zone it is dropped in, or none.</summary>
+    public void EndDrag()
+    {
+        if (drag is not { } d)
+        {
+            return;
+        }
+
+        drag = null;
+        if (d.Mode == DragMode.Move && d.Kind == ElementKind.Space && spaces.FindIndex(s => s.Id == d.Id) is var i and >= 0)
+        {
+            var space = spaces[i];
+            var zoneId = ZoneAt(space.X, space.Y)?.Id;
+            if (zoneId != space.ZoneId)
+            {
+                spaces[i] = space with { ZoneId = zoneId };
+            }
+        }
+
+        if (!LayoutsEqual(d.Before, ToLayout()))
+        {
+            Touch();
+        }
+        else
+        {
+            Notify();
+        }
+    }
+
+    // ---- Side panel -----------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The code a space may take: valid (B7) and not used by another space of the parking (FR-009), so the
+    /// refusal is explained before anything is saved (US3 scenario 5).
+    /// </summary>
+    public CodeProblem CheckCode(Guid spaceId, string? code)
+    {
+        var normalized = LayoutValidation.NormalizeCode(code);
+        if (!LayoutValidation.IsValidCode(normalized))
+        {
+            return CodeProblem.Invalid;
+        }
+
+        return otherCodes.Contains(normalized) || spaces.Any(s => s.Id != spaceId && s.Code == normalized)
+            ? CodeProblem.Duplicate
+            : CodeProblem.None;
+    }
+
+    /// <summary>Gives a space a new code (upper-cased); a refused code changes nothing.</summary>
+    public CodeProblem SetSpaceCode(Guid spaceId, string? code)
+    {
+        if (ReadOnly)
+        {
+            return CodeProblem.None; // nothing changes
+        }
+
+        var problem = CheckCode(spaceId, code);
+        if (problem == CodeProblem.None)
+        {
+            UpdateSpace(spaceId, s => s with { Code = LayoutValidation.NormalizeCode(code) });
+        }
+
+        return problem;
+    }
+
+    public void SetSpaceType(Guid spaceId, SpaceType type) => UpdateSpace(spaceId, s => s with { Type = type });
+
+    public void SetOutOfService(Guid spaceId, bool outOfService) => UpdateSpace(spaceId, s => s with { OutOfService = outOfService });
+
+    public void SetAisleDirection(Guid aisleId, AisleDirection direction)
+    {
+        if (!ReadOnly && aisles.FindIndex(a => a.Id == aisleId) is var i and >= 0 && aisles[i].Direction != direction)
+        {
+            aisles[i] = aisles[i] with { Direction = direction };
+            Touch();
+        }
+    }
+
+    public void SetEntranceKind(Guid entranceId, EntranceKind kind)
+    {
+        if (!ReadOnly && entrances.FindIndex(e => e.Id == entranceId) is var i and >= 0 && entrances[i].Kind != kind)
+        {
+            entrances[i] = entrances[i] with { Kind = kind };
+            Touch();
+        }
+    }
+
+    // ---- Auto-fill (US4) ------------------------------------------------------------------------------
+
+    /// <summary>How many spaces a zone holds (what "Régénérer les places" would replace, FR-014).</summary>
+    public int SpacesInZone(Guid zoneId) => spaces.Count(s => s.ZoneId == zoneId);
+
+    /// <summary>
+    /// "Générer / Régénérer les places" (FR-012–FR-014, B6): replaces all the zone's spaces with
+    /// <paramref name="count"/> new ones at <paramref name="angle"/> and stores both settings on the zone,
+    /// as ONE action (one Undo step), then the autosave. A refused generation changes nothing. The
+    /// builder asks for confirmation first when the zone already has spaces.
+    /// </summary>
+    public AutoFillResult FillZone(Guid zoneId, int count, int angle)
+    {
+        if (ReadOnly || drag is not null || zones.FindIndex(z => z.Id == zoneId) is not (var i and >= 0))
+        {
+            return new AutoFillResult([], AutoFillProblem.Invalid) { Count = count };
+        }
+
+        var zone = zones[i];
+        var used = spaces.Where(s => s.ZoneId != zoneId).Select(s => s.Code ?? "").Concat(otherCodes);
+        var result = AutoFill.Generate(zone, count, angle, used);
+        if (!result.Succeeded)
+        {
+            return result;
+        }
+
+        spaces.RemoveAll(s => s.ZoneId == zoneId);
+        spaces.AddRange(result.Spaces);
+        zones[i] = zone with { SpaceCount = count, Angle = angle };
+        SelectAndTouch(ElementKind.Zone, zoneId);
+        return result;
+    }
+
+    /// <summary>
+    /// What the builder must confirm before <see cref="DeleteSelected"/>: the selected zone when it holds
+    /// spaces ("Supprimer la zone A et ses 10 places ?"). Null when no dialog is needed: a single space,
+    /// aisle or entrance, or an empty zone (B4; Undo can bring them back).
+    /// </summary>
+    public ZoneDeletion? DeletionToConfirm()
+    {
+        if (SelectedZone is not { } zone)
+        {
+            return null;
+        }
+
+        var count = spaces.Count(s => s.ZoneId == zone.Id);
+        return count > 0 ? new ZoneDeletion(zone.Letter ?? "", count) : null;
+    }
+
+    /// <summary>Deletes the selected element; a zone is deleted with its spaces (FR-017, B4).</summary>
+    public void DeleteSelected()
+    {
+        if (ReadOnly || SelectedId is not { } id || drag is not null)
+        {
+            return;
+        }
+
+        var removed = SelectedKind switch
+        {
+            ElementKind.Zone => zones.RemoveAll(z => z.Id == id),
+            ElementKind.Space => spaces.RemoveAll(s => s.Id == id),
+            ElementKind.Aisle => aisles.RemoveAll(a => a.Id == id),
+            ElementKind.Entrance => entrances.RemoveAll(e => e.Id == id),
+            _ => 0,
+        };
+
+        if (SelectedKind == ElementKind.Zone)
+        {
+            spaces.RemoveAll(s => s.ZoneId == id);
+        }
+
+        (SelectedKind, SelectedId) = (null, null);
+        if (removed > 0)
+        {
+            Touch();
+        }
+        else
+        {
+            Notify();
+        }
+    }
+
+    // ---- Undo / redo ----------------------------------------------------------------------------------
+
+    /// <summary>True when an action can be undone (not during a drag).</summary>
+    public bool CanUndo => undo.Count > 0 && drag is null && !ReadOnly;
+
+    /// <summary>True when an undone action can be done again (not during a drag).</summary>
+    public bool CanRedo => redo.Count > 0 && drag is null && !ReadOnly;
+
+    /// <summary>
+    /// Ctrl+Z / the top bar's Undo: the level goes back to how it was before the last action (up to
+    /// <see cref="HistoryLimit"/> actions). The result is saved by the normal autosave (B3, B4).
+    /// </summary>
+    public void Undo()
+    {
+        if (!CanUndo)
+        {
+            return;
+        }
+
+        redo.Push(committed);
+        var previous = undo.Last!.Value;
+        undo.RemoveLast();
+        Restore(previous);
+    }
+
+    /// <summary>Ctrl+Y, Ctrl+Shift+Z / the top bar's Redo: does the last undone action again.</summary>
+    public void Redo()
+    {
+        if (!CanRedo)
+        {
+            return;
+        }
+
+        Remember(committed);
+        Restore(redo.Pop());
+    }
+
+    // ---- Autosave -------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Saves now (status Saving). On success the status is Saved, unless something changed meanwhile, which
+    /// is saved next. A refused layout (<c>400</c>/<c>409</c>) is replaced by the last saved one and the
+    /// problem is shown; a failed save keeps the change with status Not saved (retry, B3).
+    /// </summary>
+    public async Task SaveNowAsync()
+    {
+        debounce?.Cancel();
+        if (saving)
+        {
+            return; // the running save checks the version when it ends and saves again if needed
+        }
+
+        if (version == savedVersion)
+        {
+            SaveState = SaveState.Saved;
+            Notify();
+            return;
+        }
+
+        saving = true;
+        SaveState = SaveState.Saving;
+        Notify();
+
+        var sentVersion = version;
+        var layout = ToLayout();
+        SaveOutcome outcome;
+        try
+        {
+            outcome = await save(layout, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            outcome = new SaveOutcome(null);
+        }
+        finally
+        {
+            saving = false;
+        }
+
+        if (outcome.Saved is not null)
+        {
+            lastSaved = layout;
+            savedVersion = sentVersion;
+            (ProblemMessage, ProblemItems) = (null, []);
+            if (version != savedVersion)
+            {
+                SaveState = SaveState.Pending;
+                Notify();
+                _ = ScheduleSaveAsync();
+                return;
+            }
+
+            SaveState = SaveState.Saved;
+        }
+        else if (outcome.Refused)
+        {
+            // Back to the stored level. The history is dropped: its steps lead to or through the refused layout.
+            drag = null;
+            Load(lastSaved);
+            committed = lastSaved;
+            undo.Clear();
+            redo.Clear();
+            savedVersion = ++version;
+            SaveState = SaveState.Saved;
+            (ProblemMessage, ProblemItems) = (outcome.Message, outcome.Items ?? []);
+        }
+        else
+        {
+            SaveState = SaveState.NotSaved;
+            (ProblemMessage, ProblemItems) = (outcome.Message, outcome.Items ?? []);
+        }
+
+        Notify();
+    }
+
+    /// <summary>"Réessayer" after Not saved.</summary>
+    public Task RetryAsync() => SaveNowAsync();
+
+    /// <summary>True when a change hasn't been stored yet (before leaving the level).</summary>
+    public bool HasUnsavedChanges => version != savedVersion || saving;
+
+    /// <summary>Hides the problem message.</summary>
+    public void DismissProblem()
+    {
+        (ProblemMessage, ProblemItems) = (null, []);
+        Notify();
+    }
+
+    // ---- Internals ------------------------------------------------------------------------------------
+
+    private enum DragMode
+    {
+        Move,
+        Resize,
+        Rotate,
+    }
+
+    private sealed record Drag(DragMode Mode, ElementKind Kind, Guid Id, double StartX, double StartY, LevelLayout Before);
+
+    private void Load(LevelLayout layout)
+    {
+        zones = [.. layout.Zones];
+        spaces = [.. layout.Spaces];
+        aisles = [.. layout.Aisles];
+        entrances = [.. layout.Entrances];
+        if (SelectedId is { } id && !zones.Any(z => z.Id == id) && !spaces.Any(s => s.Id == id)
+            && !aisles.Any(a => a.Id == id) && !entrances.Any(e => e.Id == id))
+        {
+            (SelectedKind, SelectedId) = (null, null);
+        }
+    }
+
+    private void Notify() => Changed?.Invoke();
+
+    private void SelectAndTouch(ElementKind kind, Guid id)
+    {
+        (SelectedKind, SelectedId) = (kind, id);
+        Touch();
+    }
+
+    /// <summary>Records an action (for Undo) and (re)starts the 1 s autosave delay.</summary>
+    private void Touch()
+    {
+        Remember(committed);
+        redo.Clear();
+        committed = ToLayout();
+        MarkChanged();
+    }
+
+    /// <summary>Adds a layout to the undo history, dropping the oldest beyond <see cref="HistoryLimit"/>.</summary>
+    private void Remember(LevelLayout layout)
+    {
+        undo.AddLast(layout);
+        if (undo.Count > HistoryLimit)
+        {
+            undo.RemoveFirst();
+        }
+    }
+
+    /// <summary>Shows a layout from the history; it is saved like any change.</summary>
+    private void Restore(LevelLayout layout)
+    {
+        Load(layout);
+        committed = layout;
+        MarkChanged();
+    }
+
+    private void MarkChanged()
+    {
+        version++;
+        if (!saving)
+        {
+            SaveState = SaveState.Pending;
+        }
+
+        Notify();
+        _ = ScheduleSaveAsync();
+    }
+
+    private async Task ScheduleSaveAsync()
+    {
+        debounce?.Cancel();
+        var cts = new CancellationTokenSource();
+        debounce = cts;
+        try
+        {
+            // ConfigureAwait(false): Blazor WebAssembly has one thread anyway; tests then run the save inline.
+            await delay(SaveDelay, cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (debounce == cts && !saving)
+        {
+            await SaveNowAsync().ConfigureAwait(false);
+        }
+    }
+
+    private void UpdateSpace(Guid spaceId, Func<SpaceDto, SpaceDto> change)
+    {
+        if (!ReadOnly && spaces.FindIndex(s => s.Id == spaceId) is var i and >= 0)
+        {
+            var updated = change(spaces[i]);
+            if (updated != spaces[i])
+            {
+                spaces[i] = updated;
+                Touch();
+            }
+        }
+    }
+
+    private ZoneDto? ZoneAt(double x, double y) =>
+        zones.LastOrDefault(z => new Shape(z.X, z.Y, z.Width, z.Length, z.Rotation).Contains(x, y));
+
+    /// <summary>The first free code <c>prefix</c> + 2 digits (A01, A02… P01…) in the whole parking.</summary>
+    private string NextCode(string prefix)
+    {
+        var used = spaces.Select(s => s.Code ?? "").Concat(otherCodes).ToHashSet(StringComparer.Ordinal);
+        for (var n = 1; ; n++)
+        {
+            var code = $"{prefix}{n:00}";
+            if (!used.Contains(code))
+            {
+                return code;
+            }
+        }
+    }
+
+    private static (double X, double Y, double Width, double Length) DrawnRectangle(
+        double x1, double y1, double x2, double y2, double defaultWidth, double defaultLength)
+    {
+        var (left, top) = (Snap(Math.Min(x1, x2)), Snap(Math.Min(y1, y2)));
+        var (right, bottom) = (Snap(Math.Max(x1, x2)), Snap(Math.Max(y1, y2)));
+        if (right - left < MinSize || bottom - top < MinSize)
+        {
+            return (Snap(x1), Snap(y1), defaultWidth, defaultLength);
+        }
+
+        return ((left + right) / 2, (top + bottom) / 2, right - left, bottom - top);
+    }
+
+    /// <summary>The centre moved just enough for the whole shape to be on the board.</summary>
+    private static (double X, double Y) KeepOnBoard(Shape shape)
+    {
+        var (minX, minY, maxX, maxY) = shape.Bounds();
+        var dx = minX < 0 ? -minX : maxX > Board.Width ? Board.Width - maxX : 0;
+        var dy = minY < 0 ? -minY : maxY > Board.Height ? Board.Height - maxY : 0;
+        return (shape.X + dx, shape.Y + dy);
+    }
+
+    private void BeginTransform(DragMode mode, double x, double y)
+    {
+        if (!ReadOnly && SelectedId is { } id && SelectedKind is { } kind and not ElementKind.Entrance)
+        {
+            drag = new Drag(mode, kind, id, x, y, ToLayout());
+            Notify();
+        }
+    }
+
+    private bool MoveTo(Drag d, double dx, double dy)
+    {
+        var before = d.Before;
+        switch (d.Kind)
+        {
+            case ElementKind.Entrance:
+                var entrance = before.Entrances.First(e => e.Id == d.Id);
+                var (ex, ey) = (Math.Clamp(entrance.X + dx, 0, Board.Width), Math.Clamp(entrance.Y + dy, 0, Board.Height));
+                return Replace(entrances, d.Id, e => e.Id, entrance with { X = ex, Y = ey });
+
+            case ElementKind.Space:
+                var space = before.Spaces.First(s => s.Id == d.Id);
+                (dx, dy) = Limit(dx, dy, [ShapeOf(space)]);
+                return Replace(spaces, d.Id, s => s.Id, space with { X = space.X + dx, Y = space.Y + dy });
+
+            case ElementKind.Aisle:
+                var aisle = before.Aisles.First(a => a.Id == d.Id);
+                (dx, dy) = Limit(dx, dy, [ShapeOf(aisle)]);
+                return Replace(aisles, d.Id, a => a.Id, aisle with { X = aisle.X + dx, Y = aisle.Y + dy });
+
+            default:
+                var zone = before.Zones.First(z => z.Id == d.Id);
+                var members = before.Spaces.Where(s => s.ZoneId == zone.Id).ToList();
+                (dx, dy) = Limit(dx, dy, [ShapeOf(zone), .. members.Select(ShapeOf)]);
+                var changed = Replace(zones, d.Id, z => z.Id, zone with { X = zone.X + dx, Y = zone.Y + dy });
+                foreach (var member in members)
+                {
+                    changed |= Replace(spaces, member.Id, s => s.Id, member with { X = member.X + dx, Y = member.Y + dy });
+                }
+
+                return changed;
+        }
+    }
+
+    /// <summary>The largest part of a move (on the grid) that keeps every shape on the board.</summary>
+    private static (double Dx, double Dy) Limit(double dx, double dy, IReadOnlyList<Shape> shapes)
+    {
+        var minX = shapes.Min(s => s.Bounds().MinX);
+        var minY = shapes.Min(s => s.Bounds().MinY);
+        var maxX = shapes.Max(s => s.Bounds().MaxX);
+        var maxY = shapes.Max(s => s.Bounds().MaxY);
+        dx = Math.Clamp(dx, Math.Ceiling(-minX / Board.Snap) * Board.Snap, Math.Floor((Board.Width - maxX) / Board.Snap) * Board.Snap);
+        dy = Math.Clamp(dy, Math.Ceiling(-minY / Board.Snap) * Board.Snap, Math.Floor((Board.Height - maxY) / Board.Snap) * Board.Snap);
+        return (dx, dy);
+    }
+
+    private bool ResizeTo(Drag d, double x, double y)
+    {
+        var original = ShapeOfElement(d.Before, d.Kind, d.Id);
+        if (original is not { } shape)
+        {
+            return false;
+        }
+
+        // The shape's own top-left corner stays where it is; the pointer gives the bottom-right one.
+        var (lx, ly) = shape.ToLocal(x, y);
+        var width = Math.Max(MinSize, Snap(lx + (shape.Width / 2)));
+        var length = Math.Max(MinSize, Snap(ly + (shape.Length / 2)));
+        var (cx, cy) = shape.ToBoard((width - shape.Width) / 2, (length - shape.Length) / 2);
+        var resized = shape with { X = cx, Y = cy, Width = width, Length = length };
+        return resized.IsInsideBoard() && Apply(d.Kind, d.Id, resized);
+    }
+
+    private bool RotateTo(Drag d, double x, double y)
+    {
+        var original = ShapeOfElement(d.Before, d.Kind, d.Id);
+        if (original is not { } shape)
+        {
+            return false;
+        }
+
+        // The handle sits above the shape's own top edge: straight up is 0°.
+        var angle = (Math.Atan2(y - shape.Y, x - shape.X) * 180 / Math.PI) + 90;
+        angle = ((Math.Round(angle / RotationStep) * RotationStep) % 360 + 360) % 360;
+        var turn = angle - shape.Rotation;
+        var rotated = shape with { Rotation = angle };
+        if (!rotated.IsInsideBoard())
+        {
+            return false;
+        }
+
+        if (d.Kind != ElementKind.Zone)
+        {
+            return Apply(d.Kind, d.Id, rotated);
+        }
+
+        // A zone turns with its spaces, around the zone's centre.
+        var pivot = new Shape(shape.X, shape.Y, 0, 0, turn);
+        var members = d.Before.Spaces.Where(s => s.ZoneId == d.Id)
+            .Select(s =>
+            {
+                var (px, py) = pivot.ToBoard(s.X - shape.X, s.Y - shape.Y);
+                return s with { X = px, Y = py, Rotation = ((s.Rotation + turn) % 360 + 360) % 360 };
+            })
+            .ToList();
+        if (members.Any(s => !ShapeOf(s).IsInsideBoard()))
+        {
+            return false;
+        }
+
+        var changed = Apply(d.Kind, d.Id, rotated);
+        foreach (var member in members)
+        {
+            changed |= Replace(spaces, member.Id, s => s.Id, member);
+        }
+
+        return changed;
+    }
+
+    private bool Apply(ElementKind kind, Guid id, Shape shape) => kind switch
+    {
+        ElementKind.Zone => Replace(zones, id, z => z.Id, zones.First(z => z.Id == id) with
+        {
+            X = shape.X, Y = shape.Y, Width = shape.Width, Length = shape.Length, Rotation = shape.Rotation,
+        }),
+        ElementKind.Space => Replace(spaces, id, s => s.Id, spaces.First(s => s.Id == id) with
+        {
+            X = shape.X, Y = shape.Y, Width = shape.Width, Length = shape.Length, Rotation = shape.Rotation,
+        }),
+        ElementKind.Aisle => Replace(aisles, id, a => a.Id, aisles.First(a => a.Id == id) with
+        {
+            X = shape.X, Y = shape.Y, Width = shape.Width, Length = shape.Length, Rotation = shape.Rotation,
+        }),
+        _ => false,
+    };
+
+    private static bool Replace<T>(List<T> list, Guid id, Func<T, Guid> idOf, T value)
+        where T : class
+    {
+        var i = list.FindIndex(item => idOf(item) == id);
+        if (i < 0 || Equals(list[i], value))
+        {
+            return false;
+        }
+
+        list[i] = value;
+        return true;
+    }
+
+    private static Shape? ShapeOfElement(LevelLayout layout, ElementKind kind, Guid id) => kind switch
+    {
+        ElementKind.Zone => layout.Zones.FirstOrDefault(z => z.Id == id) is { } z ? ShapeOf(z) : null,
+        ElementKind.Space => layout.Spaces.FirstOrDefault(s => s.Id == id) is { } s ? ShapeOf(s) : null,
+        ElementKind.Aisle => layout.Aisles.FirstOrDefault(a => a.Id == id) is { } a ? ShapeOf(a) : null,
+        _ => null,
+    };
+
+    public static Shape ShapeOf(ZoneDto z) => new(z.X, z.Y, z.Width, z.Length, z.Rotation);
+
+    public static Shape ShapeOf(SpaceDto s) => new(s.X, s.Y, s.Width, s.Length, s.Rotation);
+
+    public static Shape ShapeOf(AisleDto a) => new(a.X, a.Y, a.Width, a.Length, a.Rotation);
+
+    private static bool LayoutsEqual(LevelLayout a, LevelLayout b) =>
+        a.Zones.SequenceEqual(b.Zones) && a.Spaces.SequenceEqual(b.Spaces)
+        && a.Aisles.SequenceEqual(b.Aisles) && a.Entrances.SequenceEqual(b.Entrances);
+}

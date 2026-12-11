@@ -1,0 +1,32 @@
+{
+  "id": "P-0056",
+  "timestamp": "2026-12-09T13:34:42",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Start feature 002-parking-builder: new branch from main.\nRun /speckit.specify for M1 Parking Builder, using specs/design/5-builder.png and specs/design/design.md as the UI reference:\n- An Owner creates a parking: name, address, location on a map, opening hours.\n- In the builder (desktop/tablet only; on mobile, view only) the Owner draws per level: zones, spaces, aisles, entrances/exits on a canvas.\n- Spaces have a code, a type (Standard / PMR / Électrique), an hourly rate, and can be marked out of service.\n- Auto-fill: draw a zone, give a number of spaces and an angle, the spaces are generated and stay editable.\n- Levels can be added, renamed, reordered, deleted (with confirmation).\n- The parking is a draft until the Owner publishes it; only published parkings will be visible to drivers (M2). Editing a published parking is allowed; spaces with future bookings can't be deleted (M2 will tell M1 which ones).\n- The Owner sees only their own parkings; the \"Mes parkings\" page lists them with status and space counts.\n- AI detection of spaces from a photo is a separate later feature (003), not in this spec.\nThen run /speckit.clarify and bring me the questions one at a time.",
+  "sent_prompt": "Start feature 002-parking-builder.\n\n1. Create a new branch 002-parking-builder from main (local only; do not push).\n2. Run /speckit.specify for module M1 Parking Builder. Use specs/design/5-builder.png and specs/design/design.md as the UI reference. Med's description (keep it; don't add requirements beyond it):\n   - An Owner creates a parking: name, address, location on a map, opening hours.\n   - In the builder (desktop/tablet only; on mobile, view only) the Owner draws per level: zones, spaces, aisles, entrances/exits on a canvas.\n   - Spaces have a code, a type (Standard / PMR / Électrique), an hourly rate, and can be marked out of service.\n   - Auto-fill: draw a zone, give a number of spaces and an angle; the spaces are generated and stay editable.\n   - Levels can be added, renamed, reordered, deleted (deletion with confirmation, per the ConfirmDialog rule in design.md).\n   - A parking is a draft until the Owner publishes it; only published parkings will be visible to drivers (M2). Editing a published parking is allowed; spaces with future bookings can't be deleted (M2 will tell M1 which ones).\n   - The Owner sees only their own parkings; the \"Mes parkings\" page lists them with status and space counts.\n   - Out of scope: AI detection of spaces from a photo is a separate later feature (003), not in this spec.\n3. Then run /speckit.clarify. Med answers clarification questions himself, so ask them ONE AT A TIME: output only the first question (with your options and recommendation) and stop. Do not answer it yourself or write the answer into the spec.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira statuses.\nReport: branch name, spec file path, a short summary of the spec, the commit hash if any, and clarification question 1.\n",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/checklists/requirements.md",
+      "added": [
+        [
+          1,
+          46
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          1,
+          312
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T13:36:41"
+}

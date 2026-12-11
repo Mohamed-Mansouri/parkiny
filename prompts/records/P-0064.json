@@ -1,0 +1,413 @@
+{
+  "id": "P-0064",
+  "timestamp": "2026-12-09T15:14:53",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "(a): Leaflet 1.9.4 files are now in src/Parkiny.Client/wwwroot/lib/leaflet/ (leaflet.js, leaflet.css). Add the references and finish T001.\nBrowser check OK: app works as before, the builder schema has its 7 tables.\nThen send US1 + US2.",
+  "sent_prompt": "Med's browser check of Setup & Foundation (d00143c) is OK: the app works as before, and the builder schema has its 7 tables.\n\n1. Finish T001: Med copied the Leaflet 1.9.4 files into src/Parkiny.Client/wwwroot/lib/leaflet/ (leaflet.js, leaflet.css). Add the references (index.html) and tick T001. Note: Med copied only those two files. If the map pin needs Leaflet's images/ folder (marker icons) and it's missing, tell Med exactly which files to copy rather than downloading anything. Then move PARK-110 to In Review with a comment.\n\n2. Build US1 (create a parking, PARK-102) and US2 (Mes parkings, PARK-103), in tasks.md order, and nothing beyond them. Follow the spec, plan, research, data-model, contracts, design.md and mockups; do not invent requirements. The pin is placed by hand on the map and the address is free text (no geocoding). All UI text from FR + EN resource keys. /parkings replaces /owner, and the \"every menu entry leads to an existing page\" test must pass. Keep the full suite green in Debug and Release (if Visual Studio locks Debug, say so). Move PARK-102 and PARK-103 to In Review with a comment, and tick their checklists.\n\nMed will check in the browser after this prompt before US3 is sent, so stop after US2.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: T001 result, US1/US2 tasks done, commit hash, test results (Debug and Release), any migration, and exactly what Med should check in the browser (FR and EN, 1536 x 730 and 360 px) or decide.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "T001 (vendor Leaflet) blocked: approve the download, or Med copies Leaflet 1.9.4 dist/ into src/Parkiny.Client/wwwroot/lib/leaflet/ and Claude adds the index.html references",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          36,
+          36
+        ],
+        [
+          87,
+          89
+        ],
+        [
+          93,
+          100
+        ],
+        [
+          114,
+          115
+        ],
+        [
+          119,
+          122
+        ],
+        [
+          260,
+          260
+        ]
+      ],
+      "deleted_lines": 19
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs",
+      "added": [
+        [
+          31,
+          31
+        ],
+        [
+          47,
+          49
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs",
+      "added": [
+        [
+          1,
+          51
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs",
+      "added": [
+        [
+          1,
+          193
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/OwnerHome.razor (deleted)",
+      "added": [],
+      "deleted_lines": 11
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Shortcuts.cs",
+      "added": [
+        [
+          21,
+          21
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs",
+      "added": [
+        [
+          6,
+          6
+        ],
+        [
+          35,
+          63
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Components/.gitkeep (deleted)",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Components/GeoPoint.cs",
+      "added": [
+        [
+          1,
+          4
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Components/MapPicker.razor",
+      "added": [
+        [
+          1,
+          110
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Components/MapPicker.razor.css",
+      "added": [
+        [
+          1,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Components/OpeningHoursEditor.razor",
+      "added": [
+        [
+          1,
+          83
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Components/OpeningHoursEditor.razor.css",
+      "added": [
+        [
+          1,
+          60
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Components/OpeningHoursForm.cs",
+      "added": [
+        [
+          1,
+          80
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/.gitkeep (deleted)",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/MyParkings.razor",
+      "added": [
+        [
+          1,
+          95
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/MyParkings.razor.css",
+      "added": [
+        [
+          1,
+          100
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor",
+      "added": [
+        [
+          1,
+          225
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor.css",
+      "added": [
+        [
+          1,
+          45
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/_Imports.razor",
+      "added": [
+        [
+          1,
+          3
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          206,
+          270
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          206,
+          270
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          308,
+          328
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/index.html",
+      "added": [
+        [
+          15,
+          16
+        ],
+        [
+          39,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/map-picker.js",
+      "added": [
+        [
+          1,
+          95
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          34,
+          34
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/OpeningHours.cs",
+      "added": [
+        [
+          1,
+          122
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/ParkingValidation.cs",
+      "added": [
+        [
+          1,
+          92
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          266
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingListTests.cs",
+      "added": [
+        [
+          1,
+          107
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          27,
+          27
+        ],
+        [
+          34,
+          34
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          74,
+          74
+        ],
+        [
+          127,
+          127
+        ],
+        [
+          134,
+          134
+        ],
+        [
+          136,
+          136
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs",
+      "added": [
+        [
+          109,
+          109
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          60,
+          62
+        ],
+        [
+          83,
+          99
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/OpeningHoursTests.cs",
+      "added": [
+        [
+          1,
+          156
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/ParkingValidationTests.cs",
+      "added": [
+        [
+          1,
+          88
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T15:28:46"
+}

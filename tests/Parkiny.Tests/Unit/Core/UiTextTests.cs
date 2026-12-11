@@ -9,6 +9,7 @@ using client::Parkiny.Client.Localization;
 using client::Parkiny.Client.Modules.Core;
 using client::Parkiny.Client.Resources;
 using Parkiny.Shared.Core;
+using Parkiny.Shared.ParkingBuilder;
 
 namespace Parkiny.Tests.Unit.Core;
 
@@ -56,7 +57,14 @@ public sealed class UiTextTests
             .Concat(Shortcuts.ResourceKeys)
             .Concat(Enum.GetNames<Role>().Select(r => "Role_" + r)) // user box (MainLayout), profile
             .Concat(Enum.GetNames<VehicleType>().Select(t => "VehicleType_" + t)) // vehicles page
-            .Concat(Enum.GetNames<UserStatus>().Select(s => "Status_" + s)); // users page
+            .Concat(Enum.GetNames<UserStatus>().Select(s => "Status_" + s)) // users page
+            .Concat(new[] { ParkingStatus.Draft, ParkingStatus.Published }.Select(s => "ParkingStatus_" + s)) // Mes parkings, details
+            .Concat(OpeningHours.DayNames.Select(d => "Day_" + d)) // opening hours editor
+            .Concat(Enum.GetNames<SpaceType>().Select(t => "SpaceType_" + t)) // builder: canvas, side panel
+            .Concat(Enum.GetNames<AisleDirection>().SelectMany(d => new[] { "AisleDirection_" + d, "Builder_AisleLabel_" + d }))
+            .Concat(Enum.GetNames<EntranceKind>().Select(k => "EntranceKind_" + k))
+            .Concat(Enum.GetNames<client::Parkiny.Client.Modules.ParkingBuilder.Canvas.EditorTool>()
+                .SelectMany(t => new[] { "Builder_Tool_" + t, "Builder_ToolHint_" + t }));
 
         Assert.All(keys, k => Assert.True(French.ContainsKey(k), $"Missing UI text key '{k}'"));
     }
@@ -78,9 +86,27 @@ public sealed class UiTextTests
     }
 
     [Fact]
+    public void Every_key_chosen_by_a_condition_in_a_razor_file_exists()
+    {
+        // L[condition ? "KeyA" : "KeyB"]: both keys must exist.
+        var client = Path.Combine(RepoRoot(), "src", "Parkiny.Client");
+        var used = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(
+                    File.ReadAllText(f), @"L\[[^\[\]""]+\?\s*""([A-Za-z0-9_]+)""\s*:\s*""([A-Za-z0-9_]+)""\]")
+                .SelectMany(m => new[] { m.Groups[1].Value, m.Groups[2].Value })
+                .Select(k => (File: Path.GetFileName(f), Key: k)))
+            .ToList();
+
+        Assert.Contains(used, u => u.Key == "Parkings_NewPageTitle");
+        Assert.All(used, u => Assert.True(French.ContainsKey(u.Key), $"{u.File}: missing UI text key '{u.Key}'"));
+    }
+
+    [Fact]
     public void Every_problem_type_has_a_message()
     {
-        var codes = typeof(ProblemTypes).GetFields(BindingFlags.Public | BindingFlags.Static)
+        var codes = new[] { typeof(ProblemTypes), typeof(BuilderProblemTypes) }
+            .SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.Static))
             .Where(f => f.IsLiteral)
             .Select(f => (string)f.GetRawConstantValue()!)
             .ToList();
@@ -91,8 +117,16 @@ public sealed class UiTextTests
             k => Assert.True(French.ContainsKey(k), $"Missing UI text key '{k}'"));
     }
 
+    [Fact]
+    public void Every_publish_missing_item_has_a_message() =>
+        Assert.All(
+            PublishMissing.All.Select(ProblemMessages.MissingKeyFor),
+            k => Assert.True(French.ContainsKey(k), $"Missing UI text key '{k}'"));
+
     [Theory]
     [InlineData("duplicate_plate", HttpStatusCode.Conflict, "Problem_duplicate_plate")]
+    [InlineData("publish_incomplete", HttpStatusCode.Conflict, "Problem_publish_incomplete")]
+    [InlineData("spaces_booked", HttpStatusCode.Conflict, "Problem_spaces_booked")]
     [InlineData("last_admin", HttpStatusCode.Conflict, "Problem_last_admin")]
     [InlineData(null, HttpStatusCode.Forbidden, "Problem_forbidden")]
     [InlineData(null, HttpStatusCode.NotFound, "Problem_not_found")]

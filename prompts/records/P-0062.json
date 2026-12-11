@@ -1,0 +1,166 @@
+{
+  "id": "P-0062",
+  "timestamp": "2026-12-09T14:33:24",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "All recommended (D1–D8), board 2400×1400 with zoom 25–200% and 10-unit snap, /parkings replacing /owner: all OK.\nTwo additions:\n- Map: the Owner places the pin by hand on the Leaflet map; the address is free text (no automatic geocoding).\n- Autosave: if the same level is open in two tabs, last save wins; state it in the spec as accepted behaviour.\nNext: /speckit.tasks, then /speckit.analyze. Then /jira-push with one Story per user story (tasks as a checklist inside the Story, not separate tickets), under a new Epic \"002 Parking Builder\".",
+  "sent_prompt": "Med's decisions on the 002 plan (79fc7ab):\n- D1-D8: all as recommended (Leaflet + OpenStreetMap; zone letters unique per parking; removed spaces/levels of an ever-published parking kept but hidden; publishing needs at least one open day or 24/7; Entrance/Exit/both; aisles two-way or one-way with arrow; builder full screen without side menu; smallest auto-filled space 20 canvas units).\n- Board 2400 x 1400, zoom 25-200 %, 10-unit snap: OK.\n- /parkings replaces /owner: OK.\nTwo additions:\n- Map: the Owner places the pin by hand on the Leaflet map; the address is free text (no automatic geocoding).\n- Autosave: if the same level is open in two tabs, the last save wins. State it in the spec as accepted behaviour.\nRecord all of this in the spec/plan/research files where it belongs (mark the D1-D8 decisions as confirmed by Med).\n\nThen, in order:\n1. /speckit.tasks for 002-parking-builder.\n2. /speckit.analyze. Fix findings that only need consistency edits within decisions already made. If any finding needs a decision from Med (new requirement, conflicting choice), stop here, before Jira, and report it with options and a recommendation.\n3. /jira-push: create a new Epic \"002 Parking Builder\"; one Story per user story, under that Epic; each Story's tasks as a checklist inside the Story (not separate tickets). Leave every new issue in its initial status.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push to git; do not move any ticket to Done.\nReport: tasks.md summary (task count per user story), analyze findings and what you fixed, Epic key and Story keys (with their user story), commit hash, and anything Med must decide.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Plan open decisions D1-D8 (map library, space codes across levels, removed spaces of ever-published parkings, open day needed to publish, entrance/exit kinds, aisle direction, builder layout, minimum auto-fill space size), each with a recommended option; plus board/zoom/snap and /parkings replacing /owner",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/contracts/api.md",
+      "added": [
+        [
+          56,
+          60
+        ],
+        [
+          96,
+          97
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/002-parking-builder/data-model.md",
+      "added": [
+        [
+          52,
+          52
+        ],
+        [
+          111,
+          112
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/002-parking-builder/plan.md",
+      "added": [
+        [
+          71,
+          71
+        ],
+        [
+          124,
+          128
+        ],
+        [
+          134,
+          134
+        ],
+        [
+          144,
+          145
+        ],
+        [
+          149,
+          149
+        ],
+        [
+          151,
+          151
+        ],
+        [
+          153,
+          160
+        ]
+      ],
+      "deleted_lines": 10
+    },
+    {
+      "file": "specs/002-parking-builder/research.md",
+      "added": [
+        [
+          4,
+          6
+        ],
+        [
+          52,
+          53
+        ],
+        [
+          114,
+          114
+        ],
+        [
+          123,
+          123
+        ],
+        [
+          132,
+          134
+        ],
+        [
+          157,
+          157
+        ],
+        [
+          180,
+          180
+        ],
+        [
+          186,
+          186
+        ],
+        [
+          216,
+          216
+        ],
+        [
+          231,
+          231
+        ],
+        [
+          233,
+          233
+        ]
+      ],
+      "deleted_lines": 11
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          67,
+          78
+        ],
+        [
+          302,
+          303
+        ],
+        [
+          324,
+          326
+        ],
+        [
+          375,
+          376
+        ],
+        [
+          423,
+          424
+        ],
+        [
+          456,
+          457
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          1,
+          351
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T14:41:10"
+}

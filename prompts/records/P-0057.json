@@ -1,0 +1,96 @@
+{
+  "id": "P-0057",
+  "timestamp": "2026-12-09T13:59:15",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Custom answer, based on D without rates:\nPublish requires: name, address, map location, opening hours, at least one in-service space, and at least one entrance/exit on some level.\nPrices are NOT part of M1: rates are owned by M3 (Paiement & Tarification), per the constitution's data ownership. Remove the hourly rate from M1's spec and from the builder's properties panel (note in design.md that mockup 5's \"Tarif horaire\" field is dropped). Record in the spec: \"M3 will set base rates per parking and space type; a published parking can't be booked until M3 has its rates.\"",
+  "sent_prompt": "Med's answer to clarification question 1 (custom answer, based on D without rates):\n\nPublishing requires: name, address, map location, opening hours, at least one in-service space, and at least one entrance/exit on some level.\n\nPrices are NOT part of M1. Rates are owned by M3 (Paiement & Tarification), per the constitution's data ownership. This replaces the \"hourly rate\" in Med's original M1 description:\n- Remove the hourly rate from M1's spec (spaces, requirements, entities, success criteria, anywhere else it appears).\n- The builder's properties panel has no rate field. In specs/design/design.md, note that mockup 5's \"Tarif horaire\" field is dropped and why.\n- Record in the spec: \"M3 will set base rates per parking and space type; a published parking can't be booked until M3 has its rates.\"\n\nWrite this answer into the spec the way /speckit.clarify does (Clarifications section and the affected requirements), then continue /speckit.clarify: output only the NEXT question (with options and recommendation) and stop. Do not answer it yourself.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira.\nReport: what changed in the spec and design.md, the commit hash if any, and the next clarification question.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Clarify Q1: What must a parking have before its Owner can publish it? (A: details + 1 space + rates on in-service spaces [recommended]; B: A with optional rates; C: details only; D: A + an entrance/exit; Short)",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/checklists/requirements.md",
+      "added": [
+        [
+          41,
+          45
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          28,
+          39
+        ],
+        [
+          94,
+          94
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          106,
+          106
+        ],
+        [
+          166,
+          169
+        ],
+        [
+          178,
+          184
+        ],
+        [
+          186,
+          186
+        ],
+        [
+          251,
+          252
+        ],
+        [
+          270,
+          272
+        ],
+        [
+          278,
+          282
+        ],
+        [
+          299,
+          299
+        ],
+        [
+          319,
+          320
+        ],
+        [
+          331,
+          332
+        ],
+        [
+          339,
+          339
+        ]
+      ],
+      "deleted_lines": 16
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          171,
+          176
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-09T14:00:09"
+}

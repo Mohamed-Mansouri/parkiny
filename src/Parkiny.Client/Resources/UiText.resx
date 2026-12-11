@@ -88,9 +88,6 @@
   <data name="Suspended_PageTitle" xml:space="preserve"><value>Compte suspendu – Parkiny</value></data>
   <data name="Suspended_Heading" xml:space="preserve"><value>Votre compte est suspendu</value></data>
   <data name="Suspended_Text" xml:space="preserve"><value>Vous ne pouvez pas utiliser Parkiny tant qu'un administrateur n'a pas réactivé votre compte.</value></data>
-  <data name="Owner_PageTitle" xml:space="preserve"><value>Mes parkings – Parkiny</value></data>
-  <data name="Owner_Heading" xml:space="preserve"><value>Mes parkings</value></data>
-  <data name="Owner_Text" xml:space="preserve"><value>La gestion de vos parkings sera bientôt disponible ici.</value></data>
   <data name="NotFound_PageTitle" xml:space="preserve"><value>Page introuvable – Parkiny</value></data>
   <data name="NotFound_Heading" xml:space="preserve"><value>Page introuvable</value></data>
   <data name="NotFound_Text" xml:space="preserve"><value>Désolé, cette page n'existe pas.</value></data>
@@ -103,6 +100,18 @@
   <data name="Problem_self_action_forbidden" xml:space="preserve"><value>Vous ne pouvez pas faire cela sur votre propre compte.</value></data>
   <data name="Problem_last_admin" xml:space="preserve"><value>Il doit toujours rester au moins un administrateur actif.</value></data>
   <data name="Problem_unknown" xml:space="preserve"><value>Une erreur est survenue. Réessayez.</value></data>
+  <data name="Problem_publish_incomplete" xml:space="preserve"><value>Le parking ne peut pas encore être publié. Il manque :</value></data>
+  <data name="Problem_has_future_bookings" xml:space="preserve"><value>Ce parking a des réservations à venir : il ne peut pas être dépublié.</value></data>
+  <data name="Problem_not_published" xml:space="preserve"><value>Ce parking est déjà un brouillon.</value></data>
+  <data name="Problem_parking_published" xml:space="preserve"><value>Un parking publié ne peut pas être supprimé. Dépubliez-le d'abord.</value></data>
+  <data name="Problem_spaces_booked" xml:space="preserve"><value>Ces places ont des réservations à venir et ne peuvent pas être supprimées :</value></data>
+  <data name="Problem_duplicate_space_code" xml:space="preserve"><value>Ces codes sont déjà utilisés dans ce parking :</value></data>
+  <data name="PublishMissing_name" xml:space="preserve"><value>le nom</value></data>
+  <data name="PublishMissing_address" xml:space="preserve"><value>l'adresse</value></data>
+  <data name="PublishMissing_location" xml:space="preserve"><value>l'emplacement sur la carte</value></data>
+  <data name="PublishMissing_opening_hours" xml:space="preserve"><value>des horaires avec au moins un jour d'ouverture (ou 24h/24, 7j/7)</value></data>
+  <data name="PublishMissing_in_service_space" xml:space="preserve"><value>au moins une place en service</value></data>
+  <data name="PublishMissing_entrance" xml:space="preserve"><value>au moins une entrée ou sortie sur un niveau</value></data>
   <data name="Profile_PageTitle" xml:space="preserve"><value>Mon profil – Parkiny</value></data>
   <data name="Profile_Heading" xml:space="preserve"><value>Mon profil</value></data>
   <data name="Profile_Intro" xml:space="preserve"><value>Vos coordonnées et vos rôles.</value></data>
@@ -194,4 +203,207 @@
   <data name="Users_Previous" xml:space="preserve"><value>Précédent</value></data>
   <data name="Users_Next" xml:space="preserve"><value>Suivant</value></data>
   <data name="Users_PageOf" xml:space="preserve"><value>Page {0} sur {1}</value></data>
+  <data name="Parkings_PageTitle" xml:space="preserve"><value>Mes parkings – Parkiny</value></data>
+  <data name="Parkings_Heading" xml:space="preserve"><value>Mes parkings</value></data>
+  <data name="Parkings_Intro" xml:space="preserve"><value>Les parkings que vous louez, en brouillon ou publiés.</value></data>
+  <data name="Parkings_CreateAction" xml:space="preserve"><value>Créer un parking</value></data>
+  <data name="Parkings_Empty" xml:space="preserve"><value>Vous n'avez encore aucun parking. Créez-en un pour dessiner ses niveaux et ses places.</value></data>
+  <data name="Parkings_ListLabel" xml:space="preserve"><value>Vos parkings</value></data>
+  <data name="Parkings_Counts" xml:space="preserve"><value>{0} places · {1} PMR · {2} électriques</value></data>
+  <data name="Parkings_OpenAction" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Parkings_OpenAria" xml:space="preserve"><value>Ouvrir {0} dans l'éditeur</value></data>
+  <data name="Parkings_DetailsAction" xml:space="preserve"><value>Détails</value></data>
+  <data name="Parkings_DetailsAria" xml:space="preserve"><value>Détails de {0}</value></data>
+  <data name="ParkingStatus_Draft" xml:space="preserve"><value>Brouillon</value></data>
+  <data name="ParkingStatus_Published" xml:space="preserve"><value>Publié</value></data>
+  <data name="Parkings_NewPageTitle" xml:space="preserve"><value>Créer un parking – Parkiny</value></data>
+  <data name="Parkings_DetailsPageTitle" xml:space="preserve"><value>Détails du parking – Parkiny</value></data>
+  <data name="Parkings_BackToList" xml:space="preserve"><value>Mes parkings</value></data>
+  <data name="Parkings_NewHeading" xml:space="preserve"><value>Créer un parking</value></data>
+  <data name="Parkings_DetailsHeading" xml:space="preserve"><value>Détails du parking</value></data>
+  <data name="Parkings_NewIntro" xml:space="preserve"><value>Renseignez le parking. Il est créé en brouillon et s'ouvre dans l'éditeur pour dessiner son premier niveau.</value></data>
+  <data name="Parkings_DetailsIntro" xml:space="preserve"><value>Modifiez les informations du parking. Son statut ne change pas.</value></data>
+  <data name="Parkings_InfoTitle" xml:space="preserve"><value>Informations</value></data>
+  <data name="Parkings_Name" xml:space="preserve"><value>Nom du parking</value></data>
+  <data name="Parkings_NameError" xml:space="preserve"><value>Le nom doit contenir entre 2 et 100 caractères.</value></data>
+  <data name="Parkings_Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Parkings_AddressHelp" xml:space="preserve"><value>Telle que les conducteurs la liront.</value></data>
+  <data name="Parkings_AddressError" xml:space="preserve"><value>L'adresse doit contenir entre 5 et 200 caractères.</value></data>
+  <data name="Parkings_FirstLevelName" xml:space="preserve"><value>Nom du premier niveau</value></data>
+  <data name="Parkings_FirstLevelNameHelp" xml:space="preserve"><value>Par exemple « Rez-de-chaussée » ou « -1 ». D'autres niveaux pourront être ajoutés dans l'éditeur.</value></data>
+  <data name="Parkings_FirstLevelNameError" xml:space="preserve"><value>Le nom du niveau doit contenir entre 1 et 30 caractères.</value></data>
+  <data name="Parkings_DefaultLevelName" xml:space="preserve"><value>Rez-de-chaussée</value></data>
+  <data name="Parkings_LocationTitle" xml:space="preserve"><value>Emplacement</value></data>
+  <data name="Parkings_LocationNote" xml:space="preserve"><value>Placez l'épingle à l'entrée du parking. L'adresse n'est pas recherchée sur la carte : placez l'épingle vous-même.</value></data>
+  <data name="Parkings_LocationError" xml:space="preserve"><value>La position de l'épingle n'est pas valide. Replacez-la sur la carte.</value></data>
+  <data name="Parkings_MapLabel" xml:space="preserve"><value>Carte : cliquez pour placer l'épingle, faites-la glisser pour la déplacer</value></data>
+  <data name="Parkings_MapUnavailable" xml:space="preserve"><value>La carte n'a pas pu être chargée. Vous pourrez placer l'épingle plus tard.</value></data>
+  <data name="Parkings_MapHint" xml:space="preserve"><value>Cliquez sur la carte pour placer l'épingle, puis faites-la glisser pour l'ajuster.</value></data>
+  <data name="Parkings_MapPlaced" xml:space="preserve"><value>Épingle placée : {0}, {1}</value></data>
+  <data name="Parkings_MapNoPin" xml:space="preserve"><value>Aucune épingle placée.</value></data>
+  <data name="Parkings_MapAttribution" xml:space="preserve"><value>© contributeurs OpenStreetMap</value></data>
+  <data name="Parkings_HoursTitle" xml:space="preserve"><value>Horaires d'ouverture</value></data>
+  <data name="Parkings_HoursNote" xml:space="preserve"><value>Ouvert 24 h/24, ou pour chaque jour une plage d'ouverture ou fermé. Une plage peut se terminer le lendemain.</value></data>
+  <data name="Parkings_HoursError" xml:space="preserve"><value>Corrigez les horaires : l'heure de fermeture doit être différente de l'heure d'ouverture.</value></data>
+  <data name="Parkings_AlwaysOpen" xml:space="preserve"><value>Ouvert 24 h/24, 7 j/7</value></data>
+  <data name="Parkings_HoursListLabel" xml:space="preserve"><value>Horaires par jour</value></data>
+  <data name="Parkings_DayOpen" xml:space="preserve"><value>Ouvert</value></data>
+  <data name="Parkings_DayClosed" xml:space="preserve"><value>Fermé</value></data>
+  <data name="Parkings_DayOpenAria" xml:space="preserve"><value>{0} : ouvert</value></data>
+  <data name="Parkings_Opens" xml:space="preserve"><value>Ouverture</value></data>
+  <data name="Parkings_Closes" xml:space="preserve"><value>Fermeture</value></data>
+  <data name="Parkings_OpensAria" xml:space="preserve"><value>{0} : heure d'ouverture</value></data>
+  <data name="Parkings_ClosesAria" xml:space="preserve"><value>{0} : heure de fermeture</value></data>
+  <data name="Parkings_DayInvalid" xml:space="preserve"><value>Indiquez deux heures différentes.</value></data>
+  <data name="Parkings_DayCrossesMidnight" xml:space="preserve"><value>Se termine le lendemain à {0}.</value></data>
+  <data name="Day_Monday" xml:space="preserve"><value>Lundi</value></data>
+  <data name="Day_Tuesday" xml:space="preserve"><value>Mardi</value></data>
+  <data name="Day_Wednesday" xml:space="preserve"><value>Mercredi</value></data>
+  <data name="Day_Thursday" xml:space="preserve"><value>Jeudi</value></data>
+  <data name="Day_Friday" xml:space="preserve"><value>Vendredi</value></data>
+  <data name="Day_Saturday" xml:space="preserve"><value>Samedi</value></data>
+  <data name="Day_Sunday" xml:space="preserve"><value>Dimanche</value></data>
+  <data name="Parkings_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Parkings_Saving" xml:space="preserve"><value>Enregistrement…</value></data>
+  <data name="Parkings_Create" xml:space="preserve"><value>Créer le parking</value></data>
+  <data name="Parkings_Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Parkings_Saved" xml:space="preserve"><value>Modifications enregistrées.</value></data>
+  <data name="Parkings_Unpublish" xml:space="preserve"><value>Dépublier</value></data>
+  <data name="Parkings_UnpublishHint" xml:space="preserve"><value>Ne plus proposer le parking aux conducteurs ; il redevient un brouillon.</value></data>
+  <data name="Parkings_UnpublishTitle" xml:space="preserve"><value>Dépublier le parking {0} ?</value></data>
+  <data name="Parkings_UnpublishText" xml:space="preserve"><value>Le parking {0} ne sera plus proposé aux conducteurs et redeviendra un brouillon. Vous pourrez le publier de nouveau.</value></data>
+  <data name="Parkings_UnpublishConfirm" xml:space="preserve"><value>Dépublier</value></data>
+  <data name="Parkings_Unpublished" xml:space="preserve"><value>Parking dépublié : c'est de nouveau un brouillon.</value></data>
+  <data name="Parkings_Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Parkings_DeleteHint" xml:space="preserve"><value>Supprimer ce brouillon</value></data>
+  <data name="Parkings_DeleteTitle" xml:space="preserve"><value>Supprimer le parking {0} ?</value></data>
+  <data name="Parkings_DeleteText" xml:space="preserve"><value>Le parking {0} sera supprimé définitivement, avec ses niveaux, zones, places, allées et accès.</value></data>
+  <data name="Parkings_DeleteTextArchived" xml:space="preserve"><value>Le parking {0} disparaîtra de Mes parkings. Comme il a déjà été publié, il est archivé : il reste enregistré pour l'historique des réservations et des paiements.</value></data>
+  <data name="Parkings_DeleteConfirm" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Builder_PageTitle" xml:space="preserve"><value>{0} – Éditeur – Parkiny</value></data>
+  <data name="Builder_Heading" xml:space="preserve"><value>Éditeur du parking</value></data>
+  <data name="Builder_Back" xml:space="preserve"><value>Retour à Mes parkings</value></data>
+  <data name="Builder_StatusLine" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Builder_Saved" xml:space="preserve"><value>enregistré automatiquement</value></data>
+  <data name="Builder_Saving" xml:space="preserve"><value>enregistrement…</value></data>
+  <data name="Builder_NotSaved" xml:space="preserve"><value>non enregistré</value></data>
+  <data name="Builder_Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Builder_LevelsLabel" xml:space="preserve"><value>Niveaux</value></data>
+  <data name="Builder_NoLevel" xml:space="preserve"><value>Ce parking n'a aucun niveau. Ajoutez-en un avec « + ».</value></data>
+  <data name="Builder_LevelAdd" xml:space="preserve"><value>Ajouter un niveau</value></data>
+  <data name="Builder_LevelDefaultName" xml:space="preserve"><value>Niveau {0}</value></data>
+  <data name="Builder_LevelTabHint" xml:space="preserve"><value>Double-cliquez pour renommer</value></data>
+  <data name="Builder_LevelMenu" xml:space="preserve"><value>Actions du niveau {0}</value></data>
+  <data name="Builder_LevelRename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="Builder_LevelRenameLabel" xml:space="preserve"><value>Nom du niveau</value></data>
+  <data name="Builder_LevelMoveLeft" xml:space="preserve"><value>Déplacer à gauche</value></data>
+  <data name="Builder_LevelMoveRight" xml:space="preserve"><value>Déplacer à droite</value></data>
+  <data name="Builder_LevelDelete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Builder_LevelNameInvalid" xml:space="preserve"><value>De 1 à 30 caractères.</value></data>
+  <data name="Builder_LevelNameUsed" xml:space="preserve"><value>Un autre niveau porte déjà ce nom.</value></data>
+  <data name="Builder_LevelDeleteTitle" xml:space="preserve"><value>Supprimer le niveau « {0} » ?</value></data>
+  <data name="Builder_LevelDeleteText" xml:space="preserve"><value>Le niveau « {0} » et ses {1} places seront supprimés, avec ses zones, allées et accès.</value></data>
+  <data name="Builder_LevelDeleteTextOne" xml:space="preserve"><value>Le niveau « {0} » et sa place seront supprimés, avec ses zones, allées et accès.</value></data>
+  <data name="Builder_LevelDeleteTextEmpty" xml:space="preserve"><value>Le niveau « {0} » ne contient aucune place ; il sera supprimé avec ses zones, allées et accès.</value></data>
+  <data name="Builder_LevelDeleteConfirm" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Builder_Publish" xml:space="preserve"><value>Publier le parking</value></data>
+  <data name="Builder_PublishHint" xml:space="preserve"><value>Rend le parking visible des conducteurs. Il faut un nom, une adresse, l'emplacement sur la carte, des horaires, au moins une place en service et une entrée ou sortie.</value></data>
+  <data name="Builder_Published" xml:space="preserve"><value>Publié</value></data>
+  <data name="Builder_PublishedHint" xml:space="preserve"><value>Le parking est visible des conducteurs. Vos modifications restent enregistrées automatiquement.</value></data>
+  <data name="Builder_ViewPreview" xml:space="preserve"><value>Aperçu conducteur</value></data>
+  <data name="Builder_ViewPreviewHint" xml:space="preserve"><value>Voir le plan en lecture seule, comme les conducteurs le verront</value></data>
+  <data name="Builder_ViewBack" xml:space="preserve"><value>Retour à l'éditeur</value></data>
+  <data name="Builder_ViewReadOnly" xml:space="preserve"><value>lecture seule</value></data>
+  <data name="Builder_ViewPageTitle" xml:space="preserve"><value>{0} – Aperçu conducteur – Parkiny</value></data>
+  <data name="Builder_ViewPhoneMessage" xml:space="preserve"><value>Lecture seule : pour modifier le plan, utilisez une tablette ou un ordinateur.</value></data>
+  <data name="Builder_ViewTouchHint" xml:space="preserve"><value>Faites glisser pour vous déplacer, pincez pour zoomer.</value></data>
+  <data name="Builder_CanvasArea" xml:space="preserve"><value>Plan du niveau</value></data>
+  <data name="Builder_CanvasLabel" xml:space="preserve"><value>Plan du niveau {0}. Raccourcis : V sélectionner, P place, Z zone, A allée, E entrée / sortie, Suppr pour supprimer.</value></data>
+  <data name="Builder_DismissProblem" xml:space="preserve"><value>Fermer le message</value></data>
+  <data name="Builder_FooterSpaces" xml:space="preserve"><value>places</value></data>
+  <data name="Builder_FooterPmr" xml:space="preserve"><value>PMR</value></data>
+  <data name="Builder_FooterElectric" xml:space="preserve"><value>électriques</value></data>
+  <data name="Builder_Zoom" xml:space="preserve"><value>Zoom {0} %</value></data>
+  <data name="Builder_ZoomIn" xml:space="preserve"><value>Zoomer</value></data>
+  <data name="Builder_ZoomOut" xml:space="preserve"><value>Dézoomer</value></data>
+  <data name="Builder_ZoomFit" xml:space="preserve"><value>Ajuster</value></data>
+  <data name="Builder_ZoomFitHint" xml:space="preserve"><value>Afficher tout le plan</value></data>
+  <data name="Builder_NavigationHint" xml:space="preserve"><value>Zoomer : molette (ou pincer sur un pavé tactile). Se déplacer : faire glisser le fond du plan, Espace + glisser, clic molette + glisser, ou Maj + molette pour aller sur les côtés.</value></data>
+  <data name="Builder_HistoryLabel" xml:space="preserve"><value>Annuler et rétablir</value></data>
+  <data name="Builder_Undo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Builder_UndoHint" xml:space="preserve"><value>Annuler la dernière action (Ctrl+Z)</value></data>
+  <data name="Builder_Redo" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="Builder_RedoHint" xml:space="preserve"><value>Rétablir l'action annulée (Ctrl+Y)</value></data>
+  <data name="Builder_DeleteZoneTitle" xml:space="preserve"><value>Supprimer la zone {0} et ses {1} places ?</value></data>
+  <data name="Builder_DeleteZoneTitleOne" xml:space="preserve"><value>Supprimer la zone {0} et sa place ?</value></data>
+  <data name="Builder_DeleteZoneText" xml:space="preserve"><value>Les {1} places de la zone {0} seront supprimées avec elle. Ctrl+Z permet d'annuler.</value></data>
+  <data name="Builder_DeleteZoneTextOne" xml:space="preserve"><value>La place de la zone {0} sera supprimée avec elle. Ctrl+Z permet d'annuler.</value></data>
+  <data name="Builder_DeleteZoneConfirm" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Builder_ToolsTitle" xml:space="preserve"><value>Dessiner</value></data>
+  <data name="Builder_Tool_Select" xml:space="preserve"><value>Sélectionner</value></data>
+  <data name="Builder_Tool_Space" xml:space="preserve"><value>Place</value></data>
+  <data name="Builder_Tool_Zone" xml:space="preserve"><value>Zone (remplissage auto)</value></data>
+  <data name="Builder_Tool_Aisle" xml:space="preserve"><value>Allée</value></data>
+  <data name="Builder_Tool_Entrance" xml:space="preserve"><value>Entrée / sortie</value></data>
+  <data name="Builder_ToolHint_Select" xml:space="preserve"><value>Cliquez sur un élément pour le sélectionner, faites-le glisser pour le déplacer. Les poignées le redimensionnent et le font pivoter. La molette zoome ; pour vous déplacer, faites glisser le fond du plan, ou Espace + glisser, ou clic molette + glisser.</value></data>
+  <data name="Builder_ToolHint_Space" xml:space="preserve"><value>Cliquez sur le plan pour placer une place. Dans une zone, elle prend la lettre de la zone.</value></data>
+  <data name="Builder_ToolHint_Zone" xml:space="preserve"><value>Faites glisser sur le plan pour dessiner une zone.</value></data>
+  <data name="Builder_ToolHint_Aisle" xml:space="preserve"><value>Faites glisser sur le plan pour dessiner une allée, dans le sens de circulation.</value></data>
+  <data name="Builder_ToolHint_Entrance" xml:space="preserve"><value>Cliquez sur le plan pour placer une entrée ou une sortie.</value></data>
+  <data name="Builder_RotateHandle" xml:space="preserve"><value>Faire pivoter</value></data>
+  <data name="Builder_ResizeHandle" xml:space="preserve"><value>Redimensionner</value></data>
+  <data name="Builder_EvMarker" xml:space="preserve"><value>EV</value></data>
+  <data name="Builder_SpaceTitle" xml:space="preserve"><value>Place {0} · {1}</value></data>
+  <data name="Builder_SpaceTitleOutOfService" xml:space="preserve"><value>Place {0} · {1} · hors service</value></data>
+  <data name="Builder_ZoneLabel" xml:space="preserve"><value>Zone {0}</value></data>
+  <data name="Builder_ZoneLabelFilled" xml:space="preserve"><value>Zone {0} · {1} places · {2}°</value></data>
+  <data name="Builder_ZoneLabelFilledOne" xml:space="preserve"><value>Zone {0} · 1 place · {2}°</value></data>
+  <data name="Builder_AutoFillTitle" xml:space="preserve"><value>Remplissage auto</value></data>
+  <data name="Builder_AutoFillCount" xml:space="preserve"><value>Nombre de places</value></data>
+  <data name="Builder_AutoFillCountHelp" xml:space="preserve"><value>De 1 à 99, en une rangée le long du grand côté de la zone</value></data>
+  <data name="Builder_AutoFillAngle" xml:space="preserve"><value>Angle</value></data>
+  <data name="Builder_AutoFillAngleValue" xml:space="preserve"><value>{0}°</value></data>
+  <data name="Builder_AutoFillGenerate" xml:space="preserve"><value>Générer les places</value></data>
+  <data name="Builder_AutoFillRegenerate" xml:space="preserve"><value>Régénérer les places</value></data>
+  <data name="Builder_AutoFillConfirmTitle" xml:space="preserve"><value>Régénérer les places de la zone {0} ?</value></data>
+  <data name="Builder_AutoFillConfirmText" xml:space="preserve"><value>Les {0} places de la zone {1} seront remplacées par de nouvelles places ; les modifications faites à ces places seront perdues. Ctrl+Z permet d'annuler.</value></data>
+  <data name="Builder_AutoFillConfirmTextOne" xml:space="preserve"><value>La place de la zone {1} sera remplacée par de nouvelles places ; les modifications faites à cette place seront perdues. Ctrl+Z permet d'annuler.</value></data>
+  <data name="Builder_AutoFillConfirm" xml:space="preserve"><value>Régénérer</value></data>
+  <data name="Builder_AutoFillTooNarrow" xml:space="preserve"><value>Les places seraient trop étroites pour leur longueur.</value></data>
+  <data name="Builder_AutoFillTooWide" xml:space="preserve"><value>Les places seraient trop larges pour leur longueur.</value></data>
+  <data name="Builder_AutoFillTooSmall" xml:space="preserve"><value>Les places seraient trop petites pour être affichées et sélectionnées sur le plan.</value></data>
+  <data name="Builder_AutoFillInvalid" xml:space="preserve"><value>Choisissez de {0} à {1} places et un angle.</value></data>
+  <data name="Builder_AutoFillTryFewer" xml:space="preserve"><value>Essayez moins de places : de {0} à {1}.</value></data>
+  <data name="Builder_AutoFillTryMore" xml:space="preserve"><value>Essayez plus de places : de {0} à {1}.</value></data>
+  <data name="Builder_AutoFillNoCountFits" xml:space="preserve"><value>Aucun nombre de places ne convient à cette zone avec cet angle : changez la taille de la zone ou l'angle.</value></data>
+  <data name="Builder_AisleLabel_TwoWay" xml:space="preserve"><value>Allée · double sens</value></data>
+  <data name="Builder_AisleLabel_OneWay" xml:space="preserve"><value>Allée · sens unique</value></data>
+  <data name="SpaceType_Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="SpaceType_Pmr" xml:space="preserve"><value>PMR</value></data>
+  <data name="SpaceType_Electric" xml:space="preserve"><value>Électrique</value></data>
+  <data name="AisleDirection_TwoWay" xml:space="preserve"><value>Double sens</value></data>
+  <data name="AisleDirection_OneWay" xml:space="preserve"><value>Sens unique</value></data>
+  <data name="EntranceKind_Entrance" xml:space="preserve"><value>Entrée</value></data>
+  <data name="EntranceKind_Exit" xml:space="preserve"><value>Sortie</value></data>
+  <data name="EntranceKind_EntranceExit" xml:space="preserve"><value>Entrée / sortie</value></data>
+  <data name="Builder_SelectedSpace" xml:space="preserve"><value>Place sélectionnée</value></data>
+  <data name="Builder_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Builder_CodeHelp" xml:space="preserve"><value>Lettres, chiffres et « - », 10 caractères au plus.</value></data>
+  <data name="Builder_CodeInvalid" xml:space="preserve"><value>Le code doit contenir de 1 à 10 lettres, chiffres ou « - ».</value></data>
+  <data name="Builder_CodeDuplicate" xml:space="preserve"><value>Ce code est déjà utilisé par une autre place du parking.</value></data>
+  <data name="Builder_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Builder_OutOfService" xml:space="preserve"><value>Hors service</value></data>
+  <data name="Builder_DeleteSpace" xml:space="preserve"><value>Supprimer la place</value></data>
+  <data name="Builder_SelectedZone" xml:space="preserve"><value>Zone sélectionnée</value></data>
+  <data name="Builder_ZoneNote" xml:space="preserve"><value>Déplacer ou faire pivoter la zone déplace aussi ses places. Supprimer la zone supprime aussi ses places.</value></data>
+  <data name="Builder_DeleteZone" xml:space="preserve"><value>Supprimer la zone</value></data>
+  <data name="Builder_SelectedAisle" xml:space="preserve"><value>Allée sélectionnée</value></data>
+  <data name="Builder_Direction" xml:space="preserve"><value>Sens de circulation</value></data>
+  <data name="Builder_DirectionNote" xml:space="preserve"><value>La flèche d'un sens unique suit la longueur de l'allée. Faites pivoter l'allée pour la retourner.</value></data>
+  <data name="Builder_DeleteAisle" xml:space="preserve"><value>Supprimer l'allée</value></data>
+  <data name="Builder_SelectedEntrance" xml:space="preserve"><value>Entrée / sortie sélectionnée</value></data>
+  <data name="Builder_Kind" xml:space="preserve"><value>Type d'accès</value></data>
+  <data name="Builder_DeleteEntrance" xml:space="preserve"><value>Supprimer l'accès</value></data>
+  <data name="Builder_NothingSelected" xml:space="preserve"><value>Aucun élément sélectionné</value></data>
+  <data name="Builder_NothingSelectedHint" xml:space="preserve"><value>Choisissez un outil à gauche pour dessiner, ou sélectionnez un élément du plan pour voir et modifier ses détails.</value></data>
 </root>

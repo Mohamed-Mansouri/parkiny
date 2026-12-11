@@ -1,0 +1,18 @@
+@inherits ShapeComponent<ZoneDto>
+@* T047, T055: a zone, a dashed rectangle with its label above its own top-left corner: "Zone A", or
+   "Zone A · 10 places · 90°" once auto-filled (mockup 5, US4 scenario 1). *@
+
+<g class="shape zone @(Selected ? "selected" : null)" transform="@Place(Element.X, Element.Y, Element.Rotation)"
+   @onpointerdown="Down" @onpointerdown:stopPropagation="true">
+    <title>@Label</title>
+    <rect x="@N(-Element.Width / 2)" y="@N(-Element.Length / 2)" width="@N(Element.Width)" height="@N(Element.Length)" rx="6" />
+    <text class="zone-label" x="@N(-Element.Width / 2 + 4)" y="@N(-Element.Length / 2 - 8)">@Label</text>
+</g>
+
+@code {
+    private string Label => Element is { SpaceCount: { } count, Angle: { } angle }
+        ? string.Format(L[count == 1 ? "Builder_ZoneLabelFilledOne" : "Builder_ZoneLabelFilled"], Element.Letter, count, angle)
+        : string.Format(L["Builder_ZoneLabel"], Element.Letter);
+
+    private Task Down(PointerEventArgs e) => OnPointerDown.InvokeAsync(new ElementPointer(ElementKind.Zone, Element.Id, e));
+}

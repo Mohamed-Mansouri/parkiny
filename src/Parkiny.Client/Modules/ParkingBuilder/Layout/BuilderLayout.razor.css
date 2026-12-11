@@ -1,0 +1,13 @@
+/* T045: the page never scrolls; the builder's panels scroll inside (FR-019). */
+.builder-shell {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--pk-background);
+    color: var(--pk-text);
+    font-family: var(--pk-font-text);
+}

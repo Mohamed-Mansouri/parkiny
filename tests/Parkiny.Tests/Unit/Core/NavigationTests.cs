@@ -24,18 +24,18 @@ public sealed class NavigationTests
         new("Nav_Home", "/home", []),
         new("Nav_Profile", "/profile", []),
         new("Nav_Vehicles", "/vehicles", [Role.Driver]),
-        new("Nav_Parkings", "/owner", [Role.ParkingOwner]),
+        new("Nav_Parkings", "/parkings", [Role.ParkingOwner]),
         new("Nav_Users", "/admin/users", [Role.Administrator]),
     ];
 
     public static TheoryData<Role[], string[]> RealMenus => new()
     {
         { [Role.Driver], [General, "NavGroup_Driver: Nav_Vehicles /vehicles"] },
-        { [Role.ParkingOwner], [General, "NavGroup_Owner: Nav_Parkings /owner"] },
+        { [Role.ParkingOwner], [General, "NavGroup_Owner: Nav_Parkings /parkings"] },
         { [Role.Administrator], [General, "NavGroup_Admin: Nav_Users /admin/users"] },
         {
             [Role.Administrator, Role.ParkingOwner, Role.Driver],
-            [General, "NavGroup_Driver: Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /owner", "NavGroup_Admin: Nav_Users /admin/users"]
+            [General, "NavGroup_Driver: Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /parkings", "NavGroup_Admin: Nav_Users /admin/users"]
         },
     };
 
@@ -67,11 +67,11 @@ public sealed class NavigationTests
         },
         {
             [Role.ParkingOwner],
-            [General, "NavGroup_Owner: Nav_Parkings /owner"]
+            [General, "NavGroup_Owner: Nav_Parkings /parkings"]
         },
         {
             [Role.ParkingOwner, Role.Driver],
-            [General, "NavGroup_Driver: Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /owner"]
+            [General, "NavGroup_Driver: Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /parkings"]
         },
         {
             [Role.Administrator],
@@ -124,16 +124,16 @@ public sealed class NavigationTests
             new("Home", "/home", []),
             new("Map", "/map", [Role.Driver, Role.ParkingOwner]),
             new("Vehicles", "/vehicles", [Role.Driver]),
-            new("Parkings", "/owner", [Role.ParkingOwner]),
+            new("Parkings", "/parkings", [Role.ParkingOwner]),
         ];
 
         var both = Navigation.BuildMenu([Role.Driver, Role.ParkingOwner], items);
         var ownerOnly = Navigation.BuildMenu([Role.ParkingOwner], items);
 
         Assert.Equal(
-            ["NavGroup_General: Home /home", "NavGroup_Driver: Map /map, Vehicles /vehicles", "NavGroup_Owner: Parkings /owner"],
+            ["NavGroup_General: Home /home", "NavGroup_Driver: Map /map, Vehicles /vehicles", "NavGroup_Owner: Parkings /parkings"],
             Describe(both));
-        Assert.Equal(["NavGroup_General: Home /home", "NavGroup_Owner: Map /map, Parkings /owner"], Describe(ownerOnly));
+        Assert.Equal(["NavGroup_General: Home /home", "NavGroup_Owner: Map /map, Parkings /parkings"], Describe(ownerOnly));
     }
 
     [Fact]

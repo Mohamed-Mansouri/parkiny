@@ -12,6 +12,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" />
     <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
+    <!-- Leaflet (map pin of the parking details, 002 research.md B11): served from lib/leaflet, no CDN. -->
+    <link rel="stylesheet" href="lib/leaflet/leaflet.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="Parkiny.Client.styles.css" />
     <script type="importmap"></script>
@@ -34,6 +36,8 @@
     </div>
     <script src="js/culture.js"></script>
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <!-- Leaflet 1.9.4 (window.L), used by js/map-picker.js. -->
+    <script src="lib/leaflet/leaflet.js"></script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 

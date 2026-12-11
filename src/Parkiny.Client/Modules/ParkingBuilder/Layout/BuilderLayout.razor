@@ -1,0 +1,17 @@
+@inherits LayoutComponentBase
+@* T045 (mockup 5, FR-019, research.md B12, D7): the builder's full-screen layout, without the app's side
+   menu. It fills the viewport (100vh, 100dvh on phones) and never scrolls the page: the builder page
+   lays out its top bar, panels and footer inside it, and each panel scrolls on its own. *@
+
+<MudThemeProvider Theme="theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="builder-shell">
+    @Body
+</div>
+
+@code {
+    private readonly MudTheme theme = Parkiny.Client.Theme.ParkinyTheme.Create();
+}

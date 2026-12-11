@@ -1,0 +1,201 @@
+@* T060 (US5; FR-006, FR-007; mockup 5 top bar "Niveau -1, Niveau 0, +"; contracts/navigation.md "Builder top
+   bar"): the level tabs. Click opens a level; double-click, or the current tab's menu, renames it; the
+   menu also moves it left / right and deletes it (the builder asks first, ConfirmDialog); "+" adds a level
+   and starts renaming it. Names are checked here first (1–30 characters, not used by another level,
+   case-insensitive) and again by the API. *@
+
+<div class="level-tabs" role="tablist" aria-label="@L["Builder_LevelsLabel"]">
+    @foreach (var level in Levels)
+    {
+        var current = level.Id == CurrentId;
+        @if (editingId == level.Id)
+        {
+            <div class="level-rename">
+                <input @ref="renameInput" class="level-rename-input" maxlength="@ParkingValidation.LevelNameMax"
+                       aria-label="@L["Builder_LevelRenameLabel"]" aria-invalid="@(renameError is null ? "false" : "true")"
+                       @bind="renameText" @bind:event="oninput" @onkeydown="OnRenameKeyAsync" @onblur="CommitRenameAsync" />
+                @if (renameError is not null)
+                {
+                    <span class="level-rename-error" role="alert">@renameError</span>
+                }
+            </div>
+        }
+        else
+        {
+            <button type="button" role="tab" class="level-tab @(current ? "current" : null)"
+                    aria-selected="@(current ? "true" : "false")" disabled="@Locked" title="@(ReadOnly ? null : L["Builder_LevelTabHint"].Value)"
+                    @onclick="() => OnOpen.InvokeAsync(level.Id)" @ondblclick="() => { if (!ReadOnly) StartRename(level); }">@level.Name</button>
+        }
+
+        @if (current && editingId != level.Id && !ReadOnly)
+        {
+            var index = Levels.ToList().FindIndex(l => l.Id == level.Id);
+            <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" Disabled="Locked"
+                     AriaLabel="@string.Format(L["Builder_LevelMenu"], level.Name)" Class="level-menu">
+                <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => StartRename(level)">@L["Builder_LevelRename"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.ChevronLeft" Disabled="index == 0"
+                             OnClick="() => RunAsync(() => OnMove.InvokeAsync((level.Id, -1)))">@L["Builder_LevelMoveLeft"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.ChevronRight" Disabled="index == Levels.Count - 1"
+                             OnClick="() => RunAsync(() => OnMove.InvokeAsync((level.Id, 1)))">@L["Builder_LevelMoveRight"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error"
+                             OnClick="() => RunAsync(() => OnDelete.InvokeAsync(level.Id))">@L["Builder_LevelDelete"]</MudMenuItem>
+            </MudMenu>
+        }
+    }
+
+    @if (!ReadOnly)
+    {
+        <MudIconButton Class="level-add" Icon="@Icons.Material.Filled.Add" Size="Size.Small" Disabled="Locked"
+                       aria-label="@L["Builder_LevelAdd"]" title="@L["Builder_LevelAdd"]" OnClick="AddAsync" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<LevelSummary> Levels { get; set; } = [];
+
+    [Parameter] public Guid CurrentId { get; set; }
+
+    /// <summary>While a level is being switched, added or deleted.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnOpen { get; set; }
+
+    /// <summary>The read-only view (US7): the tabs only switch level; no rename, menu or "+".</summary>
+    [Parameter] public bool ReadOnly { get; set; }
+
+    // OnAdd and OnRename return a value, so they are plain delegates, not EventCallbacks. Blazor only
+    // re-renders the parent by itself after an EventCallback: the parent must call StateHasChanged
+    // once it has changed its levels, or the new tab / name stays unseen until a reload (P-0070).
+
+    /// <summary>Adds a level; returns its id (then renamed here), or null when it failed.</summary>
+    [Parameter] public Func<Task<Guid?>>? OnAdd { get; set; }
+
+    /// <summary>Renames a level; returns null when done, else the message to show.</summary>
+    [Parameter] public Func<Guid, string, Task<string?>>? OnRename { get; set; }
+
+    /// <summary>Moves a level one place left (−1) or right (+1).</summary>
+    [Parameter] public EventCallback<(Guid Id, int Direction)> OnMove { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnDelete { get; set; }
+
+    private Guid? editingId;
+
+    /// <summary>While an add, move or delete runs: one at a time, so a double click can't fire it twice.</summary>
+    private bool busy;
+
+    private bool Locked => Disabled || busy;
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (Locked)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+    private string renameText = "";
+    private string? renameError;
+    private bool committing;
+    private bool focusInput;
+    private ElementReference renameInput;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusInput && editingId is not null)
+        {
+            focusInput = false;
+            await renameInput.FocusAsync();
+        }
+    }
+
+    private void StartRename(LevelSummary level)
+    {
+        if (Disabled)
+        {
+            return;
+        }
+
+        (editingId, renameText, renameError, focusInput) = (level.Id, level.Name, null, true);
+    }
+
+    private Guid? addedId;
+
+    /// <summary>"+": the new level's tab arrives with the parent's next render, then it is renamed.</summary>
+    private Task AddAsync() => RunAsync(async () =>
+    {
+        if (OnAdd is not null && await OnAdd() is { } id)
+        {
+            addedId = id;
+            RenameAdded();
+        }
+    });
+
+    protected override void OnParametersSet() => RenameAdded();
+
+    private void RenameAdded()
+    {
+        if (addedId is { } id && Levels.FirstOrDefault(l => l.Id == id) is { } added && !Disabled)
+        {
+            addedId = null;
+            StartRename(added);
+        }
+    }
+
+    private async Task OnRenameKeyAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await CommitRenameAsync();
+        }
+        else if (e.Key == "Escape")
+        {
+            (editingId, renameError) = (null, null);
+        }
+    }
+
+    private async Task CommitRenameAsync()
+    {
+        if (editingId is not { } id || committing)
+        {
+            return;
+        }
+
+        var name = ParkingValidation.Clean(renameText);
+        if (Levels.FirstOrDefault(l => l.Id == id)?.Name == name)
+        {
+            (editingId, renameError) = (null, null); // unchanged
+            return;
+        }
+
+        renameError = !ParkingValidation.IsValidLevelName(name) ? L["Builder_LevelNameInvalid"].Value
+            : Levels.Any(l => l.Id != id && string.Equals(l.Name, name, StringComparison.OrdinalIgnoreCase)) ? L["Builder_LevelNameUsed"].Value
+            : null;
+        if (renameError is not null || OnRename is null)
+        {
+            return;
+        }
+
+        committing = true;
+        try
+        {
+            renameError = await OnRename(id, name);
+            if (renameError is null)
+            {
+                editingId = null;
+            }
+        }
+        finally
+        {
+            committing = false;
+        }
+    }
+}

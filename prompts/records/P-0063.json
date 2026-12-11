@@ -1,0 +1,493 @@
+{
+  "id": "P-0063",
+  "timestamp": "2026-12-09T14:56:36",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Move them into two Stories under PARK-101: \"002 Setup & Foundation\" (setup + foundational) and \"002 Polish\". Remove the checklists from the Epic description.\nThen build in this order, one prompt each, stop after each for my browser check:\n1. Setup & Foundation.\n2. US1 (create a parking) + US2 (Mes parkings).\n3. US3 (draw a level), following mockup 5 and design.md; target 1536×730, no page scroll.",
+  "sent_prompt": "Two parts in this prompt.\n\nPart 1 - Jira restructure for 002:\n- Create two Stories under Epic PARK-101: \"002 Setup & Foundation\" (Setup + Foundational tasks as a checklist) and \"002 Polish\" (Polish tasks as a checklist). Leave them in To Do.\n- Remove those checklists from PARK-101's description.\n- Put the new Story keys on the matching phase headers in specs/002-parking-builder/tasks.md.\n\nPart 2 - Build the Setup and Foundational phases of 002-parking-builder (tasks.md order), and nothing beyond them. Follow the spec, plan, research, data-model and contracts; do not invent requirements. All UI text from FR + EN resource keys. Keep the full suite green (dotnet test, Debug and Release; if Visual Studio locks Debug, say so). If a migration is added, say how Med applies it.\n- Move \"002 Setup & Foundation\" to In Review with a comment when done.\n\nMed will check in the browser after this prompt before the next phase is sent, so stop after the Foundational phase.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: new Story keys, tasks done, commit hash, test results (Debug and Release), migrations, and exactly what Med can check in the browser at this stage (if anything is visible yet) or decide.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Setup/Foundational/Polish tasks were put as checklists in Epic PARK-101's description; track them in a separate Story instead (e.g. '002 Setup & Foundation')?",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/data-model.md",
+      "added": [
+        [
+          127,
+          130
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          26,
+          28
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          41,
+          41
+        ],
+        [
+          49,
+          52
+        ],
+        [
+          56,
+          59
+        ],
+        [
+          63,
+          67
+        ],
+        [
+          71,
+          73
+        ],
+        [
+          145,
+          145
+        ],
+        [
+          267,
+          267
+        ]
+      ],
+      "deleted_lines": 24
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IFutureBookings.cs",
+      "added": [
+        [
+          1,
+          15
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/NoFutureBookings.cs",
+      "added": [
+        [
+          1,
+          15
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Aisle.cs",
+      "added": [
+        [
+          1,
+          25
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Entrance.cs",
+      "added": [
+        [
+          1,
+          18
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Level.cs",
+      "added": [
+        [
+          1,
+          26
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/20261209140029_InitialBuilder.Designer.cs",
+      "added": [
+        [
+          1,
+          375
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/20261209140029_InitialBuilder.cs",
+      "added": [
+        [
+          1,
+          290
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/ParkingBuilderDbContextModelSnapshot.cs",
+      "added": [
+        [
+          1,
+          372
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/OpeningPeriod.cs",
+      "added": [
+        [
+          1,
+          18
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Parking.cs",
+      "added": [
+        [
+          1,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/ParkingBuilderDbContext.cs",
+      "added": [
+        [
+          1,
+          106
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Space.cs",
+      "added": [
+        [
+          1,
+          42
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Zone.cs",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Layouts/.gitkeep",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs",
+      "added": [
+        [
+          1,
+          48
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingAccess.cs",
+      "added": [
+        [
+          1,
+          47
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Program.cs",
+      "added": [
+        [
+          5,
+          6
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          24,
+          24
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/ApiErrorHandler.cs",
+      "added": [
+        [
+          67,
+          78
+        ],
+        [
+          92,
+          98
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Localization/ProblemMessages.cs",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          16,
+          19
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          33,
+          52
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs",
+      "added": [
+        [
+          1,
+          55
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/.gitkeep",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Components/.gitkeep",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Layout/.gitkeep",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/.gitkeep",
+      "added": [],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Program.cs",
+      "added": [
+        [
+          9,
+          9
+        ],
+        [
+          31,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          106,
+          117
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          106,
+          117
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/Board.cs",
+      "added": [
+        [
+          1,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/BuilderProblemTypes.cs",
+      "added": [
+        [
+          1,
+          43
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/Dtos.cs",
+      "added": [
+        [
+          1,
+          116
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/Enums.cs",
+      "added": [
+        [
+          1,
+          42
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/BuilderFoundationTests.cs",
+      "added": [
+        [
+          1,
+          221
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/BuilderTestData.cs",
+      "added": [
+        [
+          1,
+          158
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/FakeFutureBookings.cs",
+      "added": [
+        [
+          1,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          10,
+          10
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          29,
+          31
+        ],
+        [
+          49,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          4,
+          4
+        ],
+        [
+          34,
+          44
+        ],
+        [
+          55,
+          60
+        ],
+        [
+          64,
+          67
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          12,
+          12
+        ],
+        [
+          84,
+          85
+        ],
+        [
+          96,
+          101
+        ],
+        [
+          104,
+          105
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/FoundationTests.cs",
+      "added": [
+        [
+          1,
+          135
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-09T15:06:05"
+}

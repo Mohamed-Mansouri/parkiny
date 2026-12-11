@@ -1,0 +1,95 @@
+@page "/parkings"
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@* T033 (US2, FR-005; contracts/navigation.md): "Mes parkings". The Owner's parkings that aren't archived,
+   newest first: name, status (Brouillon / Publié) and space counts (total, PMR, electric). Each one opens
+   in the builder or its details; with none, a panel says so with "Créer un parking". Same page style as the
+   vehicles page (design.md "Pages without a mockup"); usable at 360 px. *@
+@inject BuilderApi Api
+
+<PageTitle>@L["Parkings_PageTitle"]</PageTitle>
+
+<div class="page my-parkings">
+    <div class="my-parkings-head">
+        <div>
+            <h1 class="page-title">@L["Parkings_Heading"]</h1>
+            <p class="page-intro">@L["Parkings_Intro"]</p>
+        </div>
+        @if (parkings is { Count: > 0 })
+        {
+            <MudButton Href="/parkings/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+                @L["Parkings_CreateAction"]
+            </MudButton>
+        }
+    </div>
+
+    @if (listError is not null)
+    {
+        <p class="alert-error" role="alert">@listError</p>
+    }
+    else if (parkings is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else if (parkings.Count == 0)
+    {
+        <section class="panel my-parkings-empty">
+            <p>@L["Parkings_Empty"]</p>
+            <MudButton Href="/parkings/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+                @L["Parkings_CreateAction"]
+            </MudButton>
+        </section>
+    }
+    else
+    {
+        <ul class="parking-list" aria-label="@L["Parkings_ListLabel"]">
+            @foreach (var parking in parkings)
+            {
+                <li class="parking-card">
+                    <div class="parking-card-text">
+                        <div class="parking-card-title">
+                            <span class="parking-name">@parking.Name</span>
+                            <span class="parking-status @parking.Status.ToString().ToLowerInvariant()">@L[$"ParkingStatus_{parking.Status}"]</span>
+                        </div>
+                        <span class="parking-counts">
+                            @string.Format(L["Parkings_Counts"], parking.Spaces, parking.Pmr, parking.Electric)
+                        </span>
+                    </div>
+                    <div class="parking-actions">
+                        <MudButton Href="@($"/parkings/{parking.Id}/details")" Variant="Variant.Outlined"
+                                   aria-label="@string.Format(L["Parkings_DetailsAria"], parking.Name)">
+                            @L["Parkings_DetailsAction"]
+                        </MudButton>
+                        <MudButton Href="@($"/parkings/{parking.Id}/builder")" Variant="Variant.Filled" Color="Color.Primary"
+                                   aria-label="@string.Format(L["Parkings_OpenAria"], parking.Name)">
+                            @L["Parkings_OpenAction"]
+                        </MudButton>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<ParkingSummary>? parkings;
+    private string? listError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var result = await Api.ListParkingsAsync();
+            if (result.Succeeded)
+            {
+                parkings = result.Value ?? [];
+                return;
+            }
+
+            listError = result.Message;
+        }
+        catch (HttpRequestException)
+        {
+            listError = L["Common_Unreachable"];
+        }
+    }
+}

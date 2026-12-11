@@ -305,6 +305,39 @@ a.card.primary:hover, a.card.primary:focus-visible {
     color: var(--pk-text);
 }
 
+/* Parking status (M1: "Mes parkings", details): a pill like the users page status. Draft in the muted
+   colors, published in the primary light colors. */
+.parking-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--pk-background);
+    color: var(--pk-text-secondary);
+    border: 1px solid var(--pk-border);
+}
+
+    .parking-status.published {
+        background: var(--pk-primary-light);
+        color: var(--pk-primary);
+        border-color: var(--pk-primary-light);
+    }
+
+/* Group titles of the builder's panels ("DESSINER", "PLACE SÉLECTIONNÉE", mockup 5): small upper-case
+   muted text, letter-spaced (design.md "Shapes and sizes"). */
+.builder-group-title {
+    margin: 0 0 0.75rem;
+    color: var(--pk-text-muted);
+    font-family: var(--pk-font-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 /* Text for screen readers only. */
 .visually-hidden {
     position: absolute;
@@ -334,10 +367,24 @@ a.card.primary:hover, a.card.primary:focus-visible {
         padding: 0.5rem 1.5rem 1.25rem;
     }
 
+        /* A title naming something (P-0073): the words regular, the name in bold, no quotes. */
+        .mud-dialog.confirm-dialog .confirm-dialog-title.named {
+            font-weight: 500;
+        }
+
+        .mud-dialog.confirm-dialog .confirm-dialog-title.named strong {
+            font-weight: 700;
+        }
+
 .confirm-dialog-message {
     margin: 0;
     color: var(--pk-text-secondary);
 }
+
+    .confirm-dialog-message strong {
+        color: var(--pk-text);
+        font-weight: 700;
+    }
 
 /* MudBlazor buttons: touch target ≥ 44 px. */
 .mud-button-root.mud-button {

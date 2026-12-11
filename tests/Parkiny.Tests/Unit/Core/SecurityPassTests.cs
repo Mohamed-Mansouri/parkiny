@@ -1,21 +1,27 @@
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Parkiny.Api.Bff;
+using Parkiny.Api.Modules;
 using Parkiny.Api.Modules.Core.Auth;
+using Parkiny.Api.Modules.ParkingBuilder;
 
 namespace Parkiny.Tests.Unit.Core;
 
 /// <summary>
 /// Security pass (tasks.md T070, FR-008, constitution principle II), kept as regression tests:
 /// Google tokens not saved, session cookie flags, local return URLs only, nothing sensitive in browser
-/// storage, no secrets in committed settings.
+/// storage, no secrets in committed settings. 002 (T080): the Parking Builder uses no <c>IsInRole</c>,
+/// every <c>/api/builder</c> endpoint has policy <c>ParkingOwner</c>, and its UI holds no hard-coded text.
 /// </summary>
 public sealed class SecurityPassTests
 {
@@ -88,6 +94,78 @@ public sealed class SecurityPassTests
             Assert.DoesNotContain("ClientId", text, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Password", text, StringComparison.OrdinalIgnoreCase);
         }
+    }
+
+    // ---- 002 Parking Builder (tasks.md T080) ------------------------------------------------------------
+
+    [Fact]
+    public void The_builder_module_never_uses_IsInRole()
+    {
+        // CLAUDE.md "Code rules": access checks use policies (IsInRole ignores suspension).
+        var module = Path.Combine(RepoRoot(), "src", "Parkiny.Api", "Modules", "ParkingBuilder");
+        var users = SourceFiles(module, "*.cs")
+            .Where(f => File.ReadLines(f).Any(line => line.Contains("IsInRole", StringComparison.Ordinal) && !IsComment(line)))
+            .Select(f => Path.GetRelativePath(module, f))
+            .ToList();
+
+        Assert.Empty(users);
+    }
+
+    [Fact]
+    public void Every_builder_endpoint_requires_policy_ParkingOwner()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Services.AddParkingBuilder(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Parkiny"] = "Server=(none);Database=none" })
+            .Build());
+        builder.Services.AddScoped<ICurrentUser>(_ => throw new InvalidOperationException("not called"));
+        var app = builder.Build();
+        foreach (var module in app.Services.GetServices<IModuleEndpoints>())
+        {
+            module.Map(app);
+        }
+
+        var endpoints = ((IEndpointRouteBuilder)app).DataSources
+            .SelectMany(d => d.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.RawText?.StartsWith(ParkingBuilderModule.BasePath, StringComparison.Ordinal) == true)
+            .ToList();
+
+        Assert.Equal(13, endpoints.Count); // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout
+        foreach (var endpoint in endpoints)
+        {
+            var policies = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy).ToList();
+            Assert.True(policies.SequenceEqual([Policies.ParkingOwner]), $"{endpoint.DisplayName}: [{string.Join(", ", policies)}]");
+            Assert.Null(endpoint.Metadata.GetMetadata<IAllowAnonymous>());
+        }
+    }
+
+    /// <summary>
+    /// The builder's pages and components take every text from <c>UiText</c> (FR + EN, checked key by key
+    /// by <see cref="UiTextTests"/>): no letters between tags, and no literal text in the attributes people
+    /// read (title, aria-label, placeholder, Label, HelperText, ErrorText, Text).
+    /// </summary>
+    [Fact]
+    public void The_builder_razor_files_hold_no_hard_coded_text()
+    {
+        var module = Path.Combine(RepoRoot(), "src", "Parkiny.Client", "Modules", "ParkingBuilder");
+        var comments = new Regex(@"@\*.*?\*@|<!--.*?-->", RegexOptions.Singleline);
+        var code = new Regex(@"@code\s*\{.*", RegexOptions.Singleline);
+        // Text between tags; C# comparisons in expressions (a > b ... c < d) hold code characters instead.
+        var between = new Regex(@">([^<>@{}=;""()\[\]?]*\p{L}[^<>@{}=;""()\[\]?]*)<");
+        var attribute = new Regex(@"\b(title|aria-label|placeholder|alt|Label|HelperText|ErrorText|Text)=""([^""@]*\p{L}[^""]*)""");
+
+        var found = new List<string>();
+        foreach (var file in SourceFiles(module, "*.razor"))
+        {
+            var markup = code.Replace(comments.Replace(File.ReadAllText(file), ""), "");
+            found.AddRange(between.Matches(markup).Select(m => m.Groups[1].Value.Trim())
+                .Concat(attribute.Matches(markup).Select(m => $"{m.Groups[1].Value}=\"{m.Groups[2].Value}\""))
+                .Where(text => text.Length > 0)
+                .Select(text => $"{Path.GetFileName(file)}: {text}"));
+        }
+
+        Assert.Empty(found);
     }
 
     private static ServiceProvider Services()

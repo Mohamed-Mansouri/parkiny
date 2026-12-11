@@ -41,8 +41,13 @@ From Google Fonts:
 ## Confirmations
 
 - **Destructive actions use the `ConfirmDialog` component** (`src/Parkiny.Client/Layout/ConfirmDialog.razor`):
-  suspending a user, deleting a vehicle, deleting a parking, and any later action that removes data or
-  blocks someone. Always this component, never an ad-hoc message box.
+  suspending a user, deleting a vehicle, deleting a parking, unpublishing a parking (it hides the parking
+  from all drivers, so it deserves a confirmation; confirmed by Med), regenerating a zone's spaces in the
+  Parking Builder (the zone's spaces and their edits are replaced), deleting a builder zone that holds
+  spaces ("Supprimer la zone A et ses 10 places ?"), and any later action that removes data or blocks someone. Always this component, never an ad-hoc message box.
+  - Exception, the builder's single drawing edits (Med, 2026-12-09): deleting one space, aisle or
+    entrance, or an empty zone, has no dialog; the builder's Undo (Ctrl+Z, top-bar button) brings it
+    back instead.
   - Content: a title (a question, e.g. "Supprimer ce véhicule ?"), one sentence naming what is affected
     (e.g. the plate, or the user's name and email), a **red filled** button named after the action
     ("Supprimer", "Suspendre") on the right, and an outlined "Annuler" / "Cancel" on its left.
@@ -51,6 +56,9 @@ From Google Fonts:
   - Use: `await ConfirmDialog.ShowAsync(dialogs, title, message, confirmText)` → true only when the red
     button is chosen; cancel, Escape or a click outside → false and nothing happens. All texts come
     from the resource files.
+  - Naming something (Med, P-0073): `ConfirmDialog.ShowNamedAsync(dialogs, title, message, name,
+    confirmText)`, where title and message hold `{0}`. The name is shown in bold and without quotes,
+    in the title (whose other words are then regular) and in the sentence.
 - Non-destructive actions that still need a confirmation (e.g. adding a role to oneself on the profile)
   confirm inline, in the page, without a dialog.
 
@@ -163,10 +171,55 @@ in the error color; field errors under the field.
 
 M1, desktop and tablet only. Fits in 100vh. Top bar: back button, parking name and "Brouillon ·
 enregistré automatiquement", level tabs (Niveau -1, Niveau 0, +), "Aperçu conducteur" (outlined) and
-"Publier le parking" (filled primary). Left panel "DESSINER": tools with keyboard letters (V Sélectionner,
+"Publier le parking" (filled primary). "Aperçu conducteur" opens the parking's read-only view (the same
+one phones get) at desktop size, so the Owner sees what drivers will see; it has no design of its own. Left panel "DESSINER": tools with keyboard letters (V Sélectionner,
 P Place, Z Zone (remplissage auto), A Allée, E Entrée / sortie), then "ASSISTANT" with the AI action
 "Détecter depuis une photo" in the AI colors. Centre: dotted canvas with zones of spaces (codes, PMR and
 EV markers), an aisle with direction and a green "Entrée" marker; an AI suggestion is drawn with the
 dashed AI outline and "Accepter" (filled AI color) / "Ignorer" buttons. Right panel "PLACE SÉLECTIONNÉE":
-code, type (Standard / PMR / Électrique), hourly price (TND), "Hors service", then the auto-fill settings
-of the zone (places, angle, "Régénérer les places"). Footer: counts (places, PMR, electric) and zoom.
+code, type (Standard / PMR / Électrique), "Hors service", then the auto-fill settings of the zone
+(places, angle, "Régénérer les places"). Footer: counts (places, PMR, electric) and zoom.
+
+**Added after the US3 review (Med, 2026-12-09):** Undo / Redo icon buttons (outlined, like the back
+button) in the top bar after the parking name, also Ctrl+Z and Ctrl+Y / Ctrl+Shift+Z. The footer's zoom
+has − / + and a text button "Ajuster" / "Fit"; the builder opens fitted, with the whole board visible
+between the panels. Accessible spaces show the international wheelchair symbol in the primary color
+instead of a "PMR" text marker, in both languages; the type is "PMR" in French and "Accessible" in
+English. Electric spaces keep the green "EV" marker.
+
+**Canvas navigation (Med, 2026-12-10, P-0069): the map convention.** The mouse wheel zooms around the
+pointer within 25–200 %, like the app's map; a touchpad pinch zooms too, and the browser never zooms the
+page over the canvas. To pan: drag the empty board (it shows a grab cursor with the select tool), Space +
+drag with any tool, or drag with the middle button; Shift + wheel pans sideways. Browsers can't tell a
+touchpad's two-finger scroll from a mouse wheel, so a vertical two-finger scroll zooms and a sideways
+swipe pans sideways. The footer's zoom area has a tooltip summing this up ("Zoomer : molette (ou pincer
+sur un pavé tactile). Se déplacer : faire glisser le fond du plan, Espace + glisser, clic molette +
+glisser, ou Maj + molette pour aller sur les côtés."), and the select tool's hint says it too. Keyboard
+shortcuts work while the canvas has focus.
+
+**Publish and the read-only view (Med, 2026-12-11, P-0071).** "Publier le parking" saves what waits,
+then either lists every missing item in the error banner under the top bar, or turns into the
+primary-light "Publié" pill (same pill as "Mes parkings") followed by an outlined "Dépublier" (US8). The
+read-only view (phones
+below 768 px, and "Aperçu conducteur") is the builder without the side panels, Undo / Redo, "+" or the
+level menu: the canvas takes the whole width, the level tabs only switch level, and the status line
+reads "… · lecture seule". With a mouse it pans and zooms like the builder; on a touch screen one finger
+drags and two fingers pinch (the zoom tooltip says so). On a phone the top bar wraps (tabs on their own
+row) and a primary-light banner says "Lecture seule : pour modifier le plan, utilisez une tablette ou un
+ordinateur." (wording confirmed by Med in French and English, P-0072). "Aperçu conducteur" opens on the
+level being edited (confirmed by Med, P-0072), and in the preview the back button returns to the builder
+on that level. From 768 to 1023 px the builder's level tabs go on their own row under the top bar.
+
+**Unpublish and delete (US8, P-0072).** On the parking's details page, the heading row ends with
+"Dépublier" (outlined) when the parking is published, or "Supprimer" (outlined, error color, bin icon)
+when it is a draft; below 480 px they go under the title. Both open `ConfirmDialog` naming the parking
+in bold, without quotes (Med, P-0073): title "Dépublier le parking **Parking Lac 2** ?" / "Unpublish
+parking **Parking Lac 2**?", or "Supprimer le parking **Parking Lac 2** ?" / "Delete parking **Parking
+Lac 2**?"; the sentence below names it in bold too. In such a title the words are regular and only the
+name is bold. For a draft that was published before, the delete dialog says it is archived and kept for
+past bookings and payments. "Supprimer" is on the details page only, not in the builder (Med, P-0073). After deleting,
+the Owner is back on "Mes parkings"; after unpublishing, a success line says it is a draft again.
+
+**Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
+(Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
+no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).

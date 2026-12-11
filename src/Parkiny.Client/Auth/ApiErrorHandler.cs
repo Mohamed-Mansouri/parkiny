@@ -64,12 +64,28 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         return problem?.Errors?.Keys.ToList() ?? [];
     }
 
+    /// <summary>
+    /// The lines to show under the message of a failed API response: the localized missing items of
+    /// <c>publish_incomplete</c>, or the space codes of <c>spaces_booked</c> / <c>duplicate_space_code</c>
+    /// (<see cref="ProblemMessages.ListItems"/>); empty for any other response.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> GetListItemsAsync(
+        HttpResponseMessage response, IStringLocalizer localizer, CancellationToken cancellationToken = default)
+    {
+        var problem = await ReadProblemAsync(response, cancellationToken);
+        return ProblemMessages.ListItems(problem?.Type, problem?.Missing, problem?.Codes, key => localizer[key]);
+    }
+
     private static async Task<Problem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         try
         {
-            await response.Content.LoadIntoBufferAsync(cancellationToken); // keep the body readable for the caller
-            return await response.Content.ReadFromJsonAsync<Problem>(cancellationToken);
+            // Read from the buffer as text: the body is read more than once (message, then list items), and
+            // a second ReadFromJsonAsync would get the cached stream already at its end (P-0071 bug: the
+            // publish refusal showed "Missing:" with no items).
+            await response.Content.LoadIntoBufferAsync(cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            return body.Length == 0 ? null : JsonSerializer.Deserialize<Problem>(body, JsonSerializerOptions.Web);
         }
         catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException)
         {
@@ -77,5 +93,11 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         }
     }
 
-    private sealed record Problem(string? Type, string? Title, string? Detail, Dictionary<string, string[]>? Errors);
+    private sealed record Problem(
+        string? Type,
+        string? Title,
+        string? Detail,
+        Dictionary<string, string[]>? Errors,
+        string[]? Missing,
+        string[]? Codes);
 }

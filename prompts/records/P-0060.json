@@ -1,0 +1,96 @@
+{
+  "id": "P-0060",
+  "timestamp": "2026-12-09T14:16:50",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "A. Also allow a period that crosses midnight (e.g. 18:00–02:00 means open until 02:00 the next day); close time equal to open time is invalid. \nAbout \"Aperçu conducteur\" (still open): keep it as a button that opens the same read-only view as the phone view (US7), shown at desktop size, so the Owner sees what drivers will see. No separate design.",
+  "sent_prompt": "Med's answers:\n1. Clarification question 4: option A (one period per day of the week, or \"closed\", plus \"open 24/7\"), with two additions:\n   - A period may cross midnight: e.g. 18:00-02:00 on a day means open from 18:00 until 02:00 the next day.\n   - A close time equal to the open time is invalid.\n2. \"Aperçu conducteur\" (the open point): keep it as a button that opens the same read-only view as the phone view (US7), shown at desktop size, so the Owner sees what drivers will see. No separate design. Remove it from the open points.\n\nWrite both into the spec the way /speckit.clarify does (Clarifications section and the affected stories, requirements, edge cases, assumptions), and update design.md's mockup 5 description for the button if needed. Then continue /speckit.clarify: output only the NEXT question (with options and recommendation) and stop. Do not answer it yourself. If there are no more questions, say so and give the clarify coverage summary instead.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira.\nReport: what changed, the commit hash if any, and the next clarification question (or that clarify is complete).\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "Clarify Q4: How should an Owner enter a parking's opening hours? (A: one period per weekday or closed, plus open 24/7 [recommended]; B: several periods per day; C: same hours every day; D: A plus exceptional closures; Short) - plus the open point on the 'Aperçu conducteur' button",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/checklists/requirements.md",
+      "added": [
+        [
+          37,
+          37
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          50,
+          52
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          51,
+          57
+        ],
+        [
+          64,
+          66
+        ],
+        [
+          84,
+          87
+        ],
+        [
+          222,
+          222
+        ],
+        [
+          225,
+          226
+        ],
+        [
+          232,
+          232
+        ],
+        [
+          239,
+          241
+        ],
+        [
+          287,
+          288
+        ],
+        [
+          302,
+          305
+        ],
+        [
+          377,
+          379
+        ],
+        [
+          387,
+          388
+        ],
+        [
+          426,
+          427
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          167,
+          168
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-09T14:17:46"
+}

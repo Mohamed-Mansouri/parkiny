@@ -1,0 +1,435 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@* T047 (FR-008, research.md B4, B5): the level as one SVG in canvas units on the 2400 × 1400 dotted board,
+   zoomed 25–200 % and scrolled inside its panel. Pointer events go to EditorState; builder-canvas.js only
+   captures the pointer during a drag, turns screen points into canvas units and scrolls the panel when
+   panning. It opens fitted to the panel (B5). Navigation (B5, the map convention): the mouse wheel
+   or a touchpad pinch zooms around the pointer (a vertical two-finger scroll is a wheel too, so it
+   zooms); Shift + wheel pans sideways; dragging the empty board with the select tool, Space + drag with
+   any tool, or a middle-button drag pans. On touch screens one finger pans and two fingers pinch to
+   zoom (US7: phones and tablets).
+   Keyboard (canvas focused): V, P, Z,
+   A, E choose the tool, Delete removes the selection (OnDelete: the builder confirms a zone with
+   spaces), Ctrl+Z undoes, Ctrl+Y / Ctrl+Shift+Z redoes, Escape goes back to Select.
+   With ReadOnly nothing can be edited (read-only view, US7). *@
+
+<div class="canvas-scroll" @ref="scroller" tabindex="0" role="application"
+     aria-label="@string.Format(L["Builder_CanvasLabel"], LevelName)"
+     @onkeydown="OnKeyDown" @onwheel="OnWheel">
+    <svg @ref="svg" class="level-canvas tool-@State.Tool.ToString().ToLowerInvariant() @(ReadOnly ? "read-only" : null)"
+         width="@N(Board.Width * Scale)" height="@N(Board.Height * Scale)"
+         viewBox="0 0 @N(Board.Width) @N(Board.Height)" xmlns="http://www.w3.org/2000/svg"
+         @onpointerdown="OnBoardDown" @onpointermove="OnPointerMove" @onpointerup="OnPointerUp" @onpointercancel="OnPointerUp">
+        <defs>
+            <pattern id="board-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="10" cy="10" r="1.4" />
+            </pattern>
+        </defs>
+        <rect class="board" x="0" y="0" width="@N(Board.Width)" height="@N(Board.Height)" />
+        <rect class="board-dots" x="0" y="0" width="@N(Board.Width)" height="@N(Board.Height)" fill="url(#board-dots)" />
+
+        @foreach (var zone in State.Zones)
+        {
+            <ZoneShape @key="zone.Id" Element="zone" Selected="IsSelected(zone.Id)" Zoom="Zoom" OnPointerDown="OnElementDown" />
+        }
+        @foreach (var aisle in State.Aisles)
+        {
+            <AisleShape @key="aisle.Id" Element="aisle" Selected="IsSelected(aisle.Id)" Zoom="Zoom" OnPointerDown="OnElementDown" />
+        }
+        @foreach (var space in State.Spaces)
+        {
+            <SpaceShape @key="space.Id" Element="space" Selected="IsSelected(space.Id)" Zoom="Zoom" OnPointerDown="OnElementDown" />
+        }
+        @foreach (var entrance in State.Entrances)
+        {
+            <EntranceMarker @key="entrance.Id" Element="entrance" Selected="IsSelected(entrance.Id)" Zoom="Zoom" OnPointerDown="OnElementDown" />
+        }
+
+        @if (drawStart is { } start && drawEnd is { } end)
+        {
+            <rect class="draw-preview" x="@N(Math.Min(start.X, end.X))" y="@N(Math.Min(start.Y, end.Y))"
+                  width="@N(Math.Abs(end.X - start.X))" height="@N(Math.Abs(end.Y - start.Y))" />
+        }
+
+        @if (!ReadOnly && SelectedShape is { } shape)
+        {
+            var (rx, ry) = shape.ToBoard(shape.Width / 2, shape.Length / 2);
+            var (tx, ty) = shape.ToBoard(0, -shape.Length / 2);
+            var (hx, hy) = shape.ToBoard(0, -shape.Length / 2 - (28 / Scale));
+            <g class="handles">
+                <line class="rotate-line" x1="@N(tx)" y1="@N(ty)" x2="@N(hx)" y2="@N(hy)" stroke-width="@N(1.5 / Scale)" />
+                <circle class="handle rotate" cx="@N(hx)" cy="@N(hy)" r="@N(HandleSize / 2)" stroke-width="@N(2 / Scale)"
+                        @onpointerdown="OnRotateDown" @onpointerdown:stopPropagation="true">
+                    <title>@L["Builder_RotateHandle"]</title>
+                </circle>
+                <rect class="handle resize" x="@N(rx - HandleSize / 2)" y="@N(ry - HandleSize / 2)"
+                      width="@N(HandleSize)" height="@N(HandleSize)" stroke-width="@N(2 / Scale)"
+                      transform="rotate(@N(shape.Rotation) @N(rx) @N(ry))"
+                      @onpointerdown="OnResizeDown" @onpointerdown:stopPropagation="true">
+                    <title>@L["Builder_ResizeHandle"]</title>
+                </rect>
+            </g>
+        }
+    </svg>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
+
+    [Parameter] public string LevelName { get; set; } = "";
+
+    /// <summary>Zoom in percent, 25–200.</summary>
+    [Parameter] public int Zoom { get; set; } = 100;
+
+    [Parameter] public EventCallback<int> ZoomChanged { get; set; }
+
+    /// <summary>Delete key: the builder deletes the selection (after a confirmation for a zone with spaces).</summary>
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    /// <summary>The read-only view (US7): nothing can be selected, drawn or moved.</summary>
+    [Parameter] public bool ReadOnly { get; set; }
+
+    private ElementReference scroller;
+    private ElementReference svg;
+    private IJSInProcessObjectReference? module;
+    private DotNetObjectReference<LevelCanvas>? self; // for touch pinch (Pinch)
+    private (double X, double Y)? drawStart;
+    private (double X, double Y)? drawEnd;
+    private long? capturedPointer;
+    private bool skipRender;
+    private double? zoomExact;
+    private (int Zoom, double Left, double Top)? zoomAnchor;
+
+    private double Scale => Zoom / 100.0;
+
+    private double HandleSize => 14 / Scale;
+
+    private static string N(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    private bool IsSelected(Guid id) => State.SelectedId == id;
+
+    private Shape? SelectedShape =>
+        State.SelectedZone is { } z ? EditorState.ShapeOf(z)
+        : State.SelectedSpace is { } s ? EditorState.ShapeOf(s)
+        : State.SelectedAisle is { } a ? EditorState.ShapeOf(a)
+        : null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await JS.InvokeAsync<IJSInProcessObjectReference>("import", "./js/builder-canvas.js");
+            self = DotNetObjectReference.Create(this);
+            module.InvokeVoid("attach", scroller, self);
+            await ZoomChanged.InvokeAsync(FitZoom()); // opens with the whole board in view (B5)
+        }
+        else if (zoomAnchor is { } anchor && anchor.Zoom == Zoom)
+        {
+            // The board has its new size: scroll so the point under the pointer stays there.
+            zoomAnchor = null;
+            module?.InvokeVoid("scrollTo", scroller, anchor.Left, anchor.Top);
+        }
+    }
+
+    /// <summary>The zoom that shows the whole board in the panel ("Ajuster" / "Fit").</summary>
+    public int FitZoom()
+    {
+        if (module is null)
+        {
+            return Zoom;
+        }
+
+        var size = module.Invoke<double[]>("size", scroller);
+        return CanvasZoom.Fit(size[0], size[1]);
+    }
+
+    protected override bool ShouldRender()
+    {
+        if (skipRender)
+        {
+            skipRender = false;
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>Focuses the canvas, so the keyboard shortcuts work.</summary>
+    public void Focus() => module?.InvokeVoid("focus", scroller);
+
+    private (double X, double Y) ToCanvas(PointerEventArgs e)
+    {
+        if (module is null)
+        {
+            return (0, 0);
+        }
+
+        var point = module.Invoke<double[]>("toCanvas", svg, e.ClientX, e.ClientY);
+        return (point[0], point[1]);
+    }
+
+    private void Capture(PointerEventArgs e)
+    {
+        capturedPointer = e.PointerId;
+        module?.InvokeVoid("capture", svg, e.PointerId);
+    }
+
+    private void Release()
+    {
+        if (capturedPointer is { } id)
+        {
+            module?.InvokeVoid("release", svg, id);
+            capturedPointer = null;
+        }
+    }
+
+    /// <summary><c>PointerEvent.button</c> of the middle button (wheel click): it pans (B5).</summary>
+    private const long MiddleButton = 1;
+
+    private bool SpaceHeld =>module?.Invoke<bool>("isSpaceHeld", scroller) == true;
+
+    /// <summary>Scrolls the panel with the pointer until it is released (B5).</summary>
+    private void Pan(PointerEventArgs e) => module?.InvokeVoid("pan", scroller, svg, e.PointerId, e.ClientX, e.ClientY);
+
+    private void OnBoardDown(PointerEventArgs e)
+    {
+        Focus();
+        if (e.Button is not (0 or MiddleButton) || module is null)
+        {
+            return;
+        }
+
+        if (ReadOnly || SpaceHeld || e.Button == MiddleButton)
+        {
+            Pan(e);
+            return;
+        }
+
+        var (x, y) = ToCanvas(e);
+        switch (State.Tool)
+        {
+            case EditorTool.Space:
+                State.PlaceSpace(x, y);
+                break;
+            case EditorTool.Entrance:
+                State.PlaceEntrance(x, y);
+                break;
+            case EditorTool.Zone or EditorTool.Aisle:
+                drawStart = drawEnd = (x, y);
+                Capture(e);
+                break;
+            default:
+                State.ClearSelection(); // select tool on the empty board: deselect and pan
+                Pan(e);
+                break;
+        }
+    }
+
+    private void OnElementDown(ElementPointer pointer)
+    {
+        if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld || pointer.Args.Button == MiddleButton)
+        {
+            OnBoardDown(pointer.Args); // drawing tools work on top of other elements too
+            return;
+        }
+
+        Focus();
+        if (ReadOnly || pointer.Args.Button != 0 || module is null)
+        {
+            return;
+        }
+
+        var (x, y) = ToCanvas(pointer.Args);
+        State.BeginMove(pointer.Kind, pointer.Id, x, y);
+        Capture(pointer.Args);
+    }
+
+    private void OnResizeDown(PointerEventArgs e) => BeginTransform(e, rotate: false);
+
+    private void OnRotateDown(PointerEventArgs e) => BeginTransform(e, rotate: true);
+
+    private void BeginTransform(PointerEventArgs e, bool rotate)
+    {
+        if (ReadOnly || e.Button != 0 || module is null)
+        {
+            return;
+        }
+
+        var (x, y) = ToCanvas(e);
+        if (rotate)
+        {
+            State.BeginRotate(x, y);
+        }
+        else
+        {
+            State.BeginResize(x, y);
+        }
+
+        Capture(e);
+    }
+
+    private void OnPointerMove(PointerEventArgs e)
+    {
+        if (State.IsDragging)
+        {
+            var (x, y) = ToCanvas(e);
+            State.DragTo(x, y);
+        }
+        else if (drawStart is not null)
+        {
+            drawEnd = ToCanvas(e);
+        }
+        else
+        {
+            skipRender = true; // nothing to show for a plain hover
+        }
+    }
+
+    private void OnPointerUp(PointerEventArgs e)
+    {
+        Release();
+        if (State.IsDragging)
+        {
+            State.EndDrag();
+        }
+        else if (drawStart is { } start)
+        {
+            var end = drawEnd ?? start;
+            (drawStart, drawEnd) = (null, null);
+            if (State.Tool == EditorTool.Zone)
+            {
+                State.DrawZone(start.X, start.Y, end.X, end.Y);
+            }
+            else
+            {
+                State.DrawAisle(start.X, start.Y, end.X, end.Y);
+            }
+        }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (ReadOnly || e.AltKey)
+        {
+            return;
+        }
+
+        if (e.CtrlKey || e.MetaKey)
+        {
+            switch (e.Key.ToLowerInvariant())
+            {
+                case "z" when e.ShiftKey:
+                case "y":
+                    State.Redo();
+                    break;
+                case "z":
+                    State.Undo();
+                    break;
+            }
+
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case "Delete" or "Backspace":
+                if (OnDelete.HasDelegate)
+                {
+                    await OnDelete.InvokeAsync();
+                }
+                else
+                {
+                    State.DeleteSelected();
+                }
+
+                break;
+            case "Escape":
+                State.SetTool(EditorTool.Select);
+                State.ClearSelection();
+                break;
+            default:
+                if (e.Key.Length == 1 && EditorTools.FromKey(e.Key[0]) is { } tool)
+                {
+                    State.SetTool(tool);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Wheel events (B5, the map convention): the wheel and a touchpad pinch (Ctrl + wheel) zoom around the
+    /// pointer; Shift + wheel, or a sideways-only swipe, pans sideways. builder-canvas.js stops the
+    /// browser's own scroll and page zoom.
+    /// </summary>
+    private async Task OnWheel(WheelEventArgs e)
+    {
+        skipRender = true;
+        if (module is null)
+        {
+            return;
+        }
+
+        // [scrollLeft, scrollTop, width, height, left, top] of the panel
+        var view = module.Invoke<double[]>("view", scroller);
+        if (CanvasZoom.WheelPan(e.DeltaX, e.DeltaY, e.ShiftKey, e.CtrlKey) is { } sideways)
+        {
+            module.InvokeVoid("scrollBy", scroller, CanvasZoom.WheelPixels(sideways, e.DeltaMode, view[2]), 0);
+            return;
+        }
+
+        await ZoomAroundAsync(CanvasZoom.WheelZoom(ExactZoom, CanvasZoom.WheelPixels(e.DeltaY, e.DeltaMode, view[3])), e.ClientX, e.ClientY, view);
+    }
+
+    /// <summary>
+    /// Touch pinch (US7, B5), from builder-canvas.js: the fingers spread by <paramref name="ratio"/>
+    /// around (clientX, clientY); the zoom follows, around that point, within 25–200 %.
+    /// </summary>
+    [JSInvokable]
+    public Task Pinch(double ratio, double clientX, double clientY) => InvokeAsync(async () =>
+    {
+        if (module is null || !(ratio > 0))
+        {
+            return;
+        }
+
+        var view = module.Invoke<double[]>("view", scroller);
+        await ZoomAroundAsync(ExactZoom * ratio, clientX, clientY, view);
+    });
+
+    /// <summary>Pinch and wheel steps are small: the exact zoom is kept between events so they add up.</summary>
+    private double ExactZoom => zoomExact is { } z && CanvasZoom.Clamp((int)Math.Round(z)) == Zoom ? z : Zoom;
+
+    /// <summary>Zooms to <paramref name="exact"/> % keeping the board point under (clientX, clientY) there.</summary>
+    private async Task ZoomAroundAsync(double exact, double clientX, double clientY, double[] view)
+    {
+        zoomExact = Math.Clamp(exact, Board.MinZoomPercent, Board.MaxZoomPercent);
+        var next = CanvasZoom.Clamp((int)Math.Round(zoomExact.Value));
+        if (next == Zoom)
+        {
+            return;
+        }
+
+        var (px, py) = (clientX - view[4], clientY - view[5]);
+        var (cx, cy) = CanvasZoom.CanvasPoint(view[0], view[1], px, py, Zoom, view[2]);
+        var (left, top) = CanvasZoom.ScrollToKeep(cx, cy, px, py, next, view[2]);
+        zoomAnchor = (next, left, top);
+        skipRender = false;
+        await ZoomChanged.InvokeAsync(next);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        self?.Dispose();
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+}

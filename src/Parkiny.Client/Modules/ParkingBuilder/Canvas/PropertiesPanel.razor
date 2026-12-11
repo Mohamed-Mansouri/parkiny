@@ -1,0 +1,219 @@
+@inject IDialogService Dialogs
+@* T048, T055 (FR-009, FR-010, FR-012–FR-014, mockup 5 right panel): the selected element's details. A
+   space: code, type Standard / PMR / Électrique, "Hors service" (no rate field: prices belong to M3,
+   FR-021). A zone: its auto-fill, number of spaces and angle 90° / 60° / 45° / 0°, "Générer les places"
+   or, when it has spaces, "Régénérer les places" after a ConfirmDialog saying how many are replaced;
+   a refusal explains itself (B6). An aisle: its direction. An entrance/exit: its kind. Every change is
+   saved by the autosave. *@
+
+<section class="properties-panel" aria-labelledby="properties-title">
+    @if (State.SelectedSpace is { } space)
+    {
+        <h2 id="properties-title" class="builder-group-title">@L["Builder_SelectedSpace"]</h2>
+        <p class="selected-name">@space.Code</p>
+
+        <MudTextField T="string" Value="codeText" ValueChanged="OnCodeChanged" Label="@L["Builder_Code"]"
+                      Variant="Variant.Outlined" MaxLength="LayoutValidation.CodeMaxLength" autocomplete="off"
+                      Error="codeProblem != CodeProblem.None" ErrorText="@CodeError" HelperText="@L["Builder_CodeHelp"]" />
+
+        <fieldset class="choice-group">
+            <legend>@L["Builder_Type"]</legend>
+            <div class="choices three">
+                @foreach (var type in Enum.GetValues<SpaceType>())
+                {
+                    <button type="button" class="choice @(space.Type == type ? "selected" : null)"
+                            aria-pressed="@(space.Type == type ? "true" : "false")"
+                            @onclick="() => State.SetSpaceType(space.Id, type)">@L[$"SpaceType_{type}"]</button>
+                }
+            </div>
+        </fieldset>
+
+        <MudCheckBox T="bool" Value="space.OutOfService" ValueChanged="value => State.SetOutOfService(space.Id, value)"
+                     Label="@L["Builder_OutOfService"]" Color="Color.Primary" />
+
+        <DeleteButton Label="@L["Builder_DeleteSpace"]" OnDelete="Delete" />
+    }
+    else if (State.SelectedZone is { } zone)
+    {
+        <h2 id="properties-title" class="builder-group-title">@L["Builder_SelectedZone"]</h2>
+        <p class="selected-name">@string.Format(L["Builder_ZoneLabel"], zone.Letter)</p>
+
+        <h3 class="builder-group-title">@L["Builder_AutoFillTitle"]</h3>
+        <MudNumericField T="int" @bind-Value="fillCount" Label="@L["Builder_AutoFillCount"]" Variant="Variant.Outlined"
+                         Min="AutoFill.MinCount" Max="AutoFill.MaxCount" HelperText="@L["Builder_AutoFillCountHelp"]" />
+        <fieldset class="choice-group">
+            <legend>@L["Builder_AutoFillAngle"]</legend>
+            <div class="choices four">
+                @foreach (var angle in AutoFill.Angles)
+                {
+                    <button type="button" class="choice @(fillAngle == angle ? "selected" : null)"
+                            aria-pressed="@(fillAngle == angle ? "true" : "false")"
+                            @onclick="() => fillAngle = angle">@string.Format(L["Builder_AutoFillAngleValue"], angle)</button>
+                }
+            </div>
+        </fieldset>
+        @if (fillMessage is not null)
+        {
+            <p class="alert-error fill-message" role="alert">@fillMessage</p>
+        }
+        <MudButton Class="fill-zone" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                   StartIcon="@Icons.Material.Filled.GridOn" OnClick="() => FillAsync(zone)">
+            @(State.SpacesInZone(zone.Id) > 0 ? L["Builder_AutoFillRegenerate"] : L["Builder_AutoFillGenerate"])
+        </MudButton>
+
+        <p class="properties-note">@L["Builder_ZoneNote"]</p>
+        <DeleteButton Label="@L["Builder_DeleteZone"]" OnDelete="Delete" />
+    }
+    else if (State.SelectedAisle is { } aisle)
+    {
+        <h2 id="properties-title" class="builder-group-title">@L["Builder_SelectedAisle"]</h2>
+        <fieldset class="choice-group">
+            <legend>@L["Builder_Direction"]</legend>
+            <div class="choices">
+                @foreach (var direction in Enum.GetValues<AisleDirection>())
+                {
+                    <button type="button" class="choice @(aisle.Direction == direction ? "selected" : null)"
+                            aria-pressed="@(aisle.Direction == direction ? "true" : "false")"
+                            @onclick="() => State.SetAisleDirection(aisle.Id, direction)">@L[$"AisleDirection_{direction}"]</button>
+                }
+            </div>
+        </fieldset>
+        <p class="properties-note">@L["Builder_DirectionNote"]</p>
+        <DeleteButton Label="@L["Builder_DeleteAisle"]" OnDelete="Delete" />
+    }
+    else if (State.SelectedEntrance is { } entrance)
+    {
+        <h2 id="properties-title" class="builder-group-title">@L["Builder_SelectedEntrance"]</h2>
+        <fieldset class="choice-group">
+            <legend>@L["Builder_Kind"]</legend>
+            <div class="choices stacked">
+                @foreach (var kind in Enum.GetValues<EntranceKind>())
+                {
+                    <button type="button" class="choice @(entrance.Kind == kind ? "selected" : null)"
+                            aria-pressed="@(entrance.Kind == kind ? "true" : "false")"
+                            @onclick="() => State.SetEntranceKind(entrance.Id, kind)">@L[$"EntranceKind_{kind}"]</button>
+                }
+            </div>
+        </fieldset>
+        <DeleteButton Label="@L["Builder_DeleteEntrance"]" OnDelete="Delete" />
+    }
+    else
+    {
+        <h2 id="properties-title" class="builder-group-title">@L["Builder_NothingSelected"]</h2>
+        <p class="properties-note">@L["Builder_NothingSelectedHint"]</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
+
+    /// <summary>The delete buttons: the builder deletes the selection (after a confirmation for a zone with spaces).</summary>
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    private Task Delete()
+    {
+        if (OnDelete.HasDelegate)
+        {
+            return OnDelete.InvokeAsync();
+        }
+
+        State.DeleteSelected();
+        return Task.CompletedTask;
+    }
+
+    private Guid? shownSpace;
+    private string? codeText;
+    private CodeProblem codeProblem;
+
+    private string? CodeError => codeProblem switch
+    {
+        CodeProblem.Invalid => L["Builder_CodeInvalid"].Value,
+        CodeProblem.Duplicate => L["Builder_CodeDuplicate"].Value,
+        _ => null,
+    };
+
+    /// <summary>Auto-fill settings of the selected zone: its stored ones, or 10 spaces at 90° (mockup 5).</summary>
+    private const int DefaultFillCount = 10;
+    private const int DefaultFillAngle = 90;
+
+    private Guid? shownZone;
+    private int fillCount = DefaultFillCount;
+    private int fillAngle = DefaultFillAngle;
+    private string? fillMessage;
+
+    private async Task FillAsync(ZoneDto zone)
+    {
+        fillMessage = null;
+        var replaced = State.SpacesInZone(zone.Id);
+        if (replaced > 0)
+        {
+            var one = replaced == 1;
+            var confirmed = await ConfirmDialog.ShowAsync(
+                Dialogs,
+                string.Format(L["Builder_AutoFillConfirmTitle"], zone.Letter),
+                string.Format(L[one ? "Builder_AutoFillConfirmTextOne" : "Builder_AutoFillConfirmText"], replaced, zone.Letter),
+                L["Builder_AutoFillConfirm"]);
+            if (!confirmed)
+            {
+                return; // US4 scenario 4: nothing changes
+            }
+        }
+
+        var result = State.FillZone(zone.Id, fillCount, fillAngle);
+        fillMessage = result.Succeeded ? null : Refusal(result);
+    }
+
+    /// <summary>Why nothing was generated, with the counts that would fit (US4 scenarios 5 and 6).</summary>
+    private string Refusal(AutoFillResult result)
+    {
+        var reason = result.Problem switch
+        {
+            AutoFillProblem.TooNarrow => L["Builder_AutoFillTooNarrow"].Value,
+            AutoFillProblem.TooWide => L["Builder_AutoFillTooWide"].Value,
+            AutoFillProblem.TooSmall => L["Builder_AutoFillTooSmall"].Value,
+            _ => string.Format(L["Builder_AutoFillInvalid"], AutoFill.MinCount, AutoFill.MaxCount),
+        };
+        if (result.Problem == AutoFillProblem.Invalid)
+        {
+            return reason;
+        }
+
+        var hint = result is { FitMin: { } min, FitMax: { } max }
+            ? string.Format(L[result.SuggestFewer ? "Builder_AutoFillTryFewer" : "Builder_AutoFillTryMore"], min, max)
+            : L["Builder_AutoFillNoCountFits"].Value;
+        return $"{reason} {hint}";
+    }
+
+    protected override void OnParametersSet()
+    {
+        var zone = State.SelectedZone;
+        if (zone?.Id != shownZone)
+        {
+            shownZone = zone?.Id;
+            (fillCount, fillAngle, fillMessage) = (zone?.SpaceCount ?? DefaultFillCount, zone?.Angle ?? DefaultFillAngle, null);
+        }
+
+        var space = State.SelectedSpace;
+        if (space?.Id != shownSpace)
+        {
+            (shownSpace, codeText, codeProblem) = (space?.Id, space?.Code, CodeProblem.None);
+        }
+        else if (space is not null && codeProblem == CodeProblem.None)
+        {
+            codeText = space.Code; // e.g. back to the stored code after a refused save
+        }
+    }
+
+    private void OnCodeChanged(string? value)
+    {
+        codeText = value;
+        if (State.SelectedSpace is { } space)
+        {
+            codeProblem = State.SetSpaceCode(space.Id, value);
+            if (codeProblem == CodeProblem.None)
+            {
+                codeText = LayoutValidation.NormalizeCode(value);
+            }
+        }
+    }
+}

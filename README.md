@@ -10,7 +10,7 @@ The system is a **shared core** plus four modules, each owning its own data
 | Part | Scope |
 |---|---|
 | Shared core (feature `001-shared-core`) | Google sign-in, roles (Driver, Parking Owner, Administrator), suspension, profile, Driver vehicles, user administration, app layout and menu |
-| M1 Parking Builder | Parkings, levels, zones, spaces, geometry |
+| M1 Parking Builder (feature `002-parking-builder`) | Parkings, levels, zones, spaces, geometry: see [Parking Builder](#parking-builder-m1) |
 | M2 Reservations | Search, map, booking, QR check-in |
 | M3 Payment & Pricing | Prices and payments |
 | M4 Reviews & Complaints | Reviews and complaints |
@@ -38,21 +38,52 @@ src/
     Http/                 Problem details, request body errors
     Modules/Core/         Shared core: Auth (Google, cookie, policies, suspension), Data (EF Core,
                           migrations), Users (onboarding, profile, administration), Vehicles
-    Modules/<Module>/     Placeholders for M1–M4
+    Modules/ParkingBuilder/  M1: Parkings (parkings, levels, publish), Layouts (level layout),
+                          Contracts (IParkingDirectory, IFutureBookings for M2), Data (schema builder)
+    Modules/<Module>/     Placeholders for M2–M4
   Parkiny.Client/         Blazor WebAssembly client
     Auth/ Layout/         Session state, layout, side menu / drawer, confirmation dialog
     Pages/                Shared core pages (welcome, home, profile, vehicles, admin users, ...)
     Resources/            UI text (UiText.resx French, UiText.en.resx English)
-    Modules/<Module>/     Placeholders for M1–M4
-    wwwroot/              index.html, css/app.css
-  Parkiny.Shared/Core/    DTOs and validation rules shared by the client and the API
+    Modules/ParkingBuilder/  M1: Mes parkings, details form, map pin, builder (SVG canvas, tools, levels)
+    Modules/<Module>/     Placeholders for M2–M4
+    wwwroot/              index.html, css/app.css, js/ (builder canvas, map, language)
+  Parkiny.Shared/         DTOs and validation rules shared by the client and the API (Core/, ParkingBuilder/)
 tests/
-  Parkiny.Tests/          Unit/ (rules, menu, UI text) and Integration/ (API against SQL Server Express)
+  Parkiny.Tests/          Unit/ (rules, menu, UI text), Integration/ (API against SQL Server Express),
+                          Components/ (bUnit, builder page)
 specs/
   001-shared-core/        Spec Kit feature: spec, plan, research, data model, contracts, tasks, quickstart
+  002-parking-builder/    Same for M1, plus validation.md
   design/                 Design system and mockups
 prompts/, tools/          Prompt tracking (see PROMPT-TRACKING.md)
 ```
+
+## Parking Builder (M1)
+
+Parking Owners describe their parkings and draw them level by level
+([spec](specs/002-parking-builder/spec.md), [quickstart](specs/002-parking-builder/quickstart.md)).
+
+- **Mes parkings** (`/parkings`): the Owner's parkings with status (Brouillon / Publié) and counts.
+  **Details** (`/parkings/new`, `/parkings/{id}/details`): name, address, a pin placed by hand on the
+  map, opening hours per day or 24/7 (a period may cross midnight), "Dépublier" and "Supprimer".
+- **Builder** (`/parkings/{id}/builder`): full screen, edits from 768 px. Level tabs (add, rename,
+  move, delete); tools to place spaces, draw zones with auto-fill (N spaces at 90°, 60°, 45° or 0°),
+  aisles (one-way or two-way) and entrances/exits; space type Standard / PMR / Électrique and "Hors
+  service"; Undo / Redo; wheel and pinch zoom, drag to pan. Every change is saved automatically.
+- **Publish**: needs a name, an address, the map pin, opening hours, an in-service space and an
+  entrance/exit; a refusal lists every missing item. A published parking stays editable.
+- **Read-only view**: on a phone (below 768 px), and on desktop through "Aperçu conducteur"
+  (`/parkings/{id}/view`).
+- **Unpublish and delete**: unpublish only without future bookings; only drafts can be deleted. A
+  draft never published is deleted for good; one published before is archived (hidden, kept for M2/M3).
+- **For M2**: `IParkingDirectory` gives published parkings and their spaces; M2 implements
+  `IFutureBookings` so spaces with future bookings can't be removed. Until then, nothing is booked
+  ([contracts/services.md](specs/002-parking-builder/contracts/services.md)).
+- **API**: `/api/builder/*`, policy `ParkingOwner`; another Owner's or an archived parking is `404`
+  ([contracts/api.md](specs/002-parking-builder/contracts/api.md)). Data in schema `builder`, own
+  migrations (`ParkingBuilderDbContext`), applied by `dotnet run` in Development.
+- **No prices**: rates belong to M3.
 
 ## Working on the project
 

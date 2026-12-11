@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Http;
 using Parkiny.Api.Modules.Core;
 using Parkiny.Api.Modules.Core.Data;
+using Parkiny.Api.Modules.ParkingBuilder;
+using Parkiny.Api.Modules.ParkingBuilder.Data;
 using Parkiny.Shared.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddUnreadableRequestProblems();
 builder.Services.AddCore(builder.Configuration, builder.Environment);
+builder.Services.AddParkingBuilder(builder.Configuration);
 
 var app = builder.Build();
 
@@ -18,6 +21,7 @@ if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     scope.ServiceProvider.GetRequiredService<CoreDbContext>().Database.Migrate();
+    scope.ServiceProvider.GetRequiredService<ParkingBuilderDbContext>().Database.Migrate();
 }
 
 if (!app.Environment.IsDevelopment())

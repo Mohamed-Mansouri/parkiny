@@ -3,15 +3,19 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Shared.Core;
+using Parkiny.Shared.ParkingBuilder;
+using Parkiny.Tests.Integration.ParkingBuilder;
 
 namespace Parkiny.Tests.Integration.Core;
 
 /// <summary>
-/// Authorization matrix (tasks.md T068, SC-004): every endpoint of contracts/api.md called by each kind
-/// of caller: anonymous, onboarding, Driver, Parking Owner, Administrator and a suspended user holding
-/// all three roles (so suspension is the only reason to refuse). Allowed callers get the endpoint's
-/// success status with a valid request; refused ones get 401 (anonymous), 403 <c>account_suspended</c>
-/// (suspended) or 403 <c>forbidden</c> (anyone else).
+/// Authorization matrix (001 tasks.md T068, SC-004; 002 tasks.md T079, SC-002): every endpoint of 001's
+/// and 002's contracts/api.md called by each kind of caller: anonymous, onboarding, Driver, Parking
+/// Owner, Administrator and a suspended user holding all three roles (so suspension is the only reason to
+/// refuse). Allowed callers get the endpoint's success status with a valid request; refused ones get 401
+/// (anonymous), 403 <c>account_suspended</c> (suspended) or 403 <c>forbidden</c> (anyone else). For the
+/// builder's endpoints every signed-in caller owns the parking in the state the endpoint needs, so a
+/// refusal comes only from the rights; another Owner's or an archived parking is <c>404 not_found</c>.
 /// </summary>
 [Collection(SqlServerCollection.Name)]
 public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
@@ -22,15 +26,42 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
     private static readonly Caller[] NotSuspended = [Caller.Anonymous, Caller.Onboarding, Caller.Driver, Caller.ParkingOwner, Caller.Administrator];
     private static readonly Caller[] Onboarded = [Caller.Driver, Caller.ParkingOwner, Caller.Administrator];
 
-    /// <summary>The caller's ids for one row: the caller itself, one of its vehicles, and another user to administer.</summary>
-    private sealed record Context(Caller Caller, Guid? UserId, IReadOnlyList<Role> Roles, Guid VehicleId, Guid TargetId);
+    /// <summary>
+    /// The caller's ids for one row: the caller itself, one of its vehicles, another user to administer,
+    /// and for a builder endpoint a parking (owned by the caller when signed in) with two levels, the first
+    /// holding an in-service space and an entrance.
+    /// </summary>
+    private sealed record Context(Caller Caller, Guid? UserId, IReadOnlyList<Role> Roles, Guid VehicleId, Guid TargetId, SeededParking? Parking = null)
+    {
+        public string ParkingPath => $"/api/builder/parkings/{Parking!.Id}";
 
+        public Guid Level(int index) => Parking!.LevelIds[index];
+    }
+
+    /// <summary>An endpoint; <paramref name="Parking"/> is the state of the parking a builder endpoint needs.</summary>
     private sealed record Endpoint(
         string Method,
         Func<Context, string> Path,
         Func<Context, object?> Body,
         HttpStatusCode Success,
-        Caller[] Allowed);
+        Caller[] Allowed,
+        ParkingStatus? Parking = null);
+
+    private static readonly Caller[] Owners = [Caller.ParkingOwner];
+
+    private static readonly object ParkingBody = new
+    {
+        name = "Parking Matrix",
+        address = "Avenue Habib Bourguiba, Tunis",
+        latitude = 36.8, longitude = 10.18,
+        alwaysOpen = true,
+        periods = Array.Empty<object>(),
+    };
+
+    private static readonly object EmptyLayout = new
+    {
+        zones = Array.Empty<object>(), spaces = Array.Empty<object>(), aisles = Array.Empty<object>(), entrances = Array.Empty<object>(),
+    };
 
     private static readonly Dictionary<string, Endpoint> Endpoints = new()
     {
@@ -51,7 +82,34 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
             _ => new { roles = new[] { "Driver", "ParkingOwner" } }, HttpStatusCode.OK, [Caller.Administrator]),
         ["POST /api/core/admin/users/{id}/suspend"] = new("POST", c => $"/api/core/admin/users/{c.TargetId}/suspend", _ => null, HttpStatusCode.OK, [Caller.Administrator]),
         ["POST /api/core/admin/users/{id}/reactivate"] = new("POST", c => $"/api/core/admin/users/{c.TargetId}/reactivate", _ => null, HttpStatusCode.OK, [Caller.Administrator]),
+
+        // 002 Parking Builder: policy ParkingOwner on every endpoint (contracts/api.md "Access").
+        ["GET /api/builder/parkings"] = new("GET", _ => "/api/builder/parkings", _ => null, HttpStatusCode.OK, Owners),
+        ["POST /api/builder/parkings"] = new("POST", _ => "/api/builder/parkings",
+            _ => new { name = "Parking Matrix", address = "Avenue Habib Bourguiba, Tunis", latitude = (decimal?)null, longitude = (decimal?)null,
+                       alwaysOpen = true, periods = Array.Empty<object>(), firstLevelName = "Niveau 0" },
+            HttpStatusCode.Created, Owners),
+        ["GET /api/builder/parkings/{id}"] = new("GET", c => c.ParkingPath, _ => null, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["PUT /api/builder/parkings/{id}"] = new("PUT", c => c.ParkingPath, _ => ParkingBody, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["POST /api/builder/parkings/{id}/publish"] = new("POST", c => c.ParkingPath + "/publish", _ => null, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["POST /api/builder/parkings/{id}/unpublish"] = new("POST", c => c.ParkingPath + "/unpublish", _ => null, HttpStatusCode.OK, Owners, ParkingStatus.Published),
+        ["DELETE /api/builder/parkings/{id}"] = new("DELETE", c => c.ParkingPath, _ => null, HttpStatusCode.NoContent, Owners, ParkingStatus.Draft),
+        ["POST /api/builder/parkings/{id}/levels"] = new("POST", c => c.ParkingPath + "/levels", _ => new { name = "Niveau 2" },
+            HttpStatusCode.Created, Owners, ParkingStatus.Draft),
+        ["PUT /api/builder/parkings/{id}/levels/{levelId}"] = new("PUT", c => $"{c.ParkingPath}/levels/{c.Level(1)}", _ => new { name = "Sous-sol" },
+            HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["PUT /api/builder/parkings/{id}/levels/order"] = new("PUT", c => c.ParkingPath + "/levels/order",
+            c => new { levelIds = new[] { c.Level(1), c.Level(0) } }, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["DELETE /api/builder/parkings/{id}/levels/{levelId}"] = new("DELETE", c => $"{c.ParkingPath}/levels/{c.Level(1)}", _ => null,
+            HttpStatusCode.NoContent, Owners, ParkingStatus.Draft),
+        ["GET /api/builder/parkings/{id}/levels/{levelId}/layout"] = new("GET", c => $"{c.ParkingPath}/levels/{c.Level(0)}/layout", _ => null,
+            HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["PUT /api/builder/parkings/{id}/levels/{levelId}/layout"] = new("PUT", c => $"{c.ParkingPath}/levels/{c.Level(1)}/layout", _ => EmptyLayout,
+            HttpStatusCode.OK, Owners, ParkingStatus.Draft),
     };
+
+    /// <summary>The builder endpoints that work on one parking.</summary>
+    public static TheoryData<string> ParkingEndpointNames => new(Endpoints.Where(e => e.Value.Parking is not null).Select(e => e.Key));
 
     public static TheoryData<string> EndpointNames => new(Endpoints.Keys);
 
@@ -71,7 +129,7 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
 
         foreach (var caller in Everyone)
         {
-            var (client, context) = await ArrangeAsync(caller);
+            var (client, context) = await ArrangeAsync(caller, endpoint);
             var response = await SendAsync(client, endpoint, context);
             var (status, type) = Expected(endpoint, caller);
 
@@ -90,7 +148,7 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
     public async Task Without_the_csrf_header_even_an_administrator_driver_owner_gets_403(string name)
     {
         var endpoint = Endpoints[name];
-        var (_, context) = await ArrangeAsync(Caller.Administrator, roles: [Role.Driver, Role.ParkingOwner, Role.Administrator]);
+        var (_, context) = await ArrangeAsync(Caller.Administrator, endpoint, roles: [Role.Driver, Role.ParkingOwner, Role.Administrator]);
         var client = _api.CreateUserClient(context.UserId!.Value, csrf: false);
 
         var response = await SendAsync(client, endpoint, context);
@@ -98,11 +156,52 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    /// <summary>
+    /// A Parking Owner calling a builder endpoint on another Owner's parking, or on their own archived
+    /// parking, gets <c>404 not_found</c> and nothing changes (002 FR-004, FR-023; research.md B15).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ParkingEndpointNames))]
+    public async Task Another_owners_or_an_archived_parking_is_not_found(string name)
+    {
+        var endpoint = Endpoints[name];
+        var (client, own) = await ArrangeAsync(Caller.ParkingOwner, endpoint);
+        var other = await _api.SeedUserAsync([Role.ParkingOwner]);
+        var mismatches = new List<string>();
+
+        foreach (var (label, parking) in new[]
+                 {
+                     ("another Owner's", await SeedBuilderParkingAsync(other, endpoint.Parking!.Value)),
+                     ("archived", await SeedBuilderParkingAsync(own.UserId!.Value, ParkingStatus.Archived)),
+                 })
+        {
+            var response = await SendAsync(client, endpoint, own with { Parking = parking });
+            var type = await ProblemTypeAsync(response);
+            if (response.StatusCode != HttpStatusCode.NotFound || type != ProblemTypes.NotFound)
+            {
+                mismatches.Add($"{label}: expected 404 not_found, got {(int)response.StatusCode} {type}");
+            }
+        }
+
+        Assert.True(mismatches.Count == 0, $"{name}:\n" + string.Join("\n", mismatches));
+    }
+
     [Fact]
     public void The_matrix_covers_every_endpoint_of_the_contract()
     {
-        // contracts/api.md: 3 BFF + 1 onboarding + 3 profile + 4 vehicles + 4 administration.
-        Assert.Equal(15, Endpoints.Count);
+        // 001 contracts/api.md: 3 BFF + 1 onboarding + 3 profile + 4 vehicles + 4 administration.
+        // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout.
+        Assert.Equal(15 + 13, Endpoints.Count);
+        Assert.Equal(13, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
+    }
+
+    /// <summary>A parking with two levels; the first holds an in-service space and an entrance, so it can be published.</summary>
+    private async Task<SeededParking> SeedBuilderParkingAsync(Guid ownerId, ParkingStatus status)
+    {
+        var parking = await _api.SeedParkingAsync(ownerId, status, everPublished: null, "Niveau 0", "Niveau 1");
+        await _api.SeedSpaceAsync(parking, parking.LevelIds[0], "A01");
+        await _api.SeedEntranceAsync(parking.LevelIds[0]);
+        return parking;
     }
 
     private static (HttpStatusCode Status, string? Type) Expected(Endpoint endpoint, Caller caller) =>
@@ -111,7 +210,20 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         : caller == Caller.Suspended ? (HttpStatusCode.Forbidden, ProblemTypes.AccountSuspended)
         : (HttpStatusCode.Forbidden, ProblemTypes.Forbidden);
 
-    private async Task<(HttpClient Client, Context Context)> ArrangeAsync(Caller caller, IReadOnlyList<Role>? roles = null)
+    private async Task<(HttpClient Client, Context Context)> ArrangeAsync(Caller caller, Endpoint endpoint, IReadOnlyList<Role>? roles = null)
+    {
+        var (client, context) = await ArrangeCallerAsync(caller, roles);
+        if (endpoint.Parking is not { } status)
+        {
+            return (client, context);
+        }
+
+        // Signed-in callers own the parking; anonymous and onboarding callers get someone else's.
+        var owner = context.UserId ?? await _api.SeedUserAsync([Role.ParkingOwner]);
+        return (client, context with { Parking = await SeedBuilderParkingAsync(owner, status) });
+    }
+
+    private async Task<(HttpClient Client, Context Context)> ArrangeCallerAsync(Caller caller, IReadOnlyList<Role>? roles)
     {
         var target = await _api.SeedUserAsync([Role.Driver]);
         roles ??= caller switch

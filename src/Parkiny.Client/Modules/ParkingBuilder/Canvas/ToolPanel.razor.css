@@ -1,0 +1,85 @@
+/* T048: left panel of mockup 5. Below 1200 px only the key letters show (labels stay as titles). */
+
+.tool-panel {
+    padding: 1.25rem 1rem;
+}
+
+.tool-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tool-button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: var(--pk-touch);
+    padding: 0.4rem 0.75rem;
+    border: none;
+    border-radius: var(--pk-radius-control);
+    background: none;
+    color: var(--pk-text);
+    font: inherit;
+    font-size: 1.05rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .tool-button:hover {
+        background: var(--pk-background);
+    }
+
+    .tool-button.current {
+        background: var(--pk-primary-light);
+        color: var(--pk-primary);
+        font-weight: 500;
+    }
+
+    .tool-button:focus-visible {
+        outline: 2px solid var(--pk-primary);
+        outline-offset: 2px;
+    }
+
+.tool-key {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1.5px solid currentColor;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.tool-hint {
+    margin: 1rem 0 0;
+    color: var(--pk-text-muted);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 1199.98px) {
+    .tool-panel {
+        padding: 1rem 0.5rem;
+    }
+
+    .tool-button {
+        justify-content: center;
+        padding: 0.4rem;
+    }
+
+    .tool-name, .tool-hint {
+        display: none;
+    }
+
+    .builder-group-title {
+        text-align: center;
+        font-size: 0.7rem;
+    }
+}

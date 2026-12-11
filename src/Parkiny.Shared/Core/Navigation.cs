@@ -31,7 +31,7 @@ public static class Navigation
         new("Nav_Home", "/home", []),
         new("Nav_Profile", "/profile", []),
         new("Nav_Vehicles", "/vehicles", [Role.Driver]),
-        new("Nav_Parkings", "/owner", [Role.ParkingOwner]),
+        new("Nav_Parkings", "/parkings", [Role.ParkingOwner]),
         new("Nav_Users", "/admin/users", [Role.Administrator]),
     ];
 

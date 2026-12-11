@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Parkiny.Api.Modules.Core.Data;
+using Parkiny.Api.Modules.ParkingBuilder.Data;
 
 namespace Parkiny.Tests.Integration;
 
@@ -30,8 +31,17 @@ public sealed class SqlServerFixture : IAsyncLifetime
 
         ConnectionString = configured;
 
-        await using var db = CreateDbContext();
-        await db.Database.MigrateAsync();
+        await using (var db = CreateDbContext())
+        {
+            await db.Database.MigrateAsync();
+        }
+
+        // M1 Parking Builder: schema `builder`, its own migrations (002 research.md B1, B16).
+        await using (var builderDb = CreateBuilderDbContext())
+        {
+            await builderDb.Database.MigrateAsync();
+        }
+
         await ResetAsync();
     }
 
@@ -42,10 +52,19 @@ public sealed class SqlServerFixture : IAsyncLifetime
             .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", CoreDbContext.Schema))
             .Options);
 
-    /// <summary>Empties the core tables.</summary>
+    public ParkingBuilderDbContext CreateBuilderDbContext() =>
+        new(new DbContextOptionsBuilder<ParkingBuilderDbContext>()
+            .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", ParkingBuilderDbContext.Schema))
+            .Options);
+
+    /// <summary>Empties the core and builder tables.</summary>
     public async Task ResetAsync()
     {
         await using var db = CreateDbContext();
+        // Builder first, children before parents (Spaces → Zones is NO ACTION, so spaces go before zones).
+        await db.Database.ExecuteSqlRawAsync(
+            "DELETE FROM builder.Spaces; DELETE FROM builder.Zones; DELETE FROM builder.Aisles; DELETE FROM builder.Entrances; "
+            + "DELETE FROM builder.Levels; DELETE FROM builder.OpeningPeriods; DELETE FROM builder.Parkings;");
         await db.Database.ExecuteSqlRawAsync(
             "DELETE FROM core.AccountActions; DELETE FROM core.Vehicles; DELETE FROM core.UserRoles; DELETE FROM core.Users;");
     }

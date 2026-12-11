@@ -1,0 +1,760 @@
+@page "/parkings/{Id:guid}/builder"
+@layout BuilderLayout
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@implements IDisposable
+@inject BuilderApi Api
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject IBrowserViewportService Viewport
+@using MudBlazor.Services
+@* T049 (US3; FR-008–FR-011, FR-019; mockup 5; contracts/navigation.md "Builder top bar"): the builder,
+   full screen. Top bar: back to "Mes parkings", the parking's name and status line ("Brouillon ·
+   enregistré automatiquement", Saving / Saved / Not saved + retry), Undo / Redo, the level tabs,
+   "Aperçu conducteur" and "Publier le parking". Then the tools, the canvas with the level's counts and
+   the zoom (−, +, "Ajuster") in its footer, and the selected element's details. Deleting a zone with
+   spaces asks first (ConfirmDialog, research.md B4).
+   T060 (US5): the level tabs add, rename, move and delete levels; deleting asks first, naming the
+   level and its space count (FR-007); the current level is saved before any level change.
+   T069 (US6): "Publier le parking" saves what waits, then publishes; a refusal lists every missing
+   item (FR-015, SC-007); once published the top bar shows "Publié" and "Dépublier".
+   T077 (US8): "Dépublier" asks first (ConfirmDialog naming the parking, FR-024), then the parking is a
+   draft again; deleting a parking is on its details page (drafts only).
+   T073 (US7): the read-only view (FR-018, FR-026, B12): below 768 px, or as "Aperçu conducteur"
+   (Preview, from ParkingView), the same page shows the level read-only: no tools, details, Undo / Redo
+   or level editing; tabs switch level, and pan and zoom stay (touch: drag and pinch; mouse: the
+   builder's navigation). Switching width keeps the loaded layout. The "ASSISTANT" panel is feature 003. *@
+
+<PageTitle>@PageTitle</PageTitle>
+
+<header class="builder-top @(ReadOnly ? "read-only" : null)">
+    <MudIconButton Class="builder-back" Icon="@Icons.Material.Filled.ChevronLeft" Variant="Variant.Outlined"
+                   aria-label="@(Preview ? L["Builder_ViewBack"] : L["Builder_Back"])"
+                   title="@(Preview ? L["Builder_ViewBack"] : L["Builder_Back"])" OnClick="LeaveAsync" />
+
+    <div class="builder-title">
+        <h1>@(parking?.Name ?? L["Builder_Heading"].Value)</h1>
+        @if (parking is not null)
+        {
+            <p class="builder-status @StatusClass" role="status">
+                @string.Format(L["Builder_StatusLine"], L[$"ParkingStatus_{parking.Status}"].Value, ReadOnly ? L["Builder_ViewReadOnly"].Value : SaveText)
+                @if (!ReadOnly && state?.SaveState == SaveState.NotSaved)
+                {
+                    <button type="button" class="builder-retry" @onclick="RetryAsync">@L["Builder_Retry"]</button>
+                }
+            </p>
+        }
+    </div>
+
+    @if (state is not null && !ReadOnly)
+    {
+        <div class="builder-history" role="group" aria-label="@L["Builder_HistoryLabel"]">
+            <MudIconButton Icon="@Icons.Material.Filled.Undo" Variant="Variant.Outlined" Disabled="!state.CanUndo"
+                           aria-label="@L["Builder_Undo"]" title="@L["Builder_UndoHint"]" OnClick="UndoClicked" />
+            <MudIconButton Icon="@Icons.Material.Filled.Redo" Variant="Variant.Outlined" Disabled="!state.CanRedo"
+                           aria-label="@L["Builder_Redo"]" title="@L["Builder_RedoHint"]" OnClick="RedoClicked" />
+        </div>
+    }
+
+    @if (parking is not null)
+    {
+        <LevelTabs Levels="parking.Levels" CurrentId="levelId" Disabled="switching" ReadOnly="ReadOnly" OnOpen="OpenLevelAsync"
+                   OnAdd="AddLevelAsync" OnRename="RenameLevelAsync" OnMove="MoveLevelAsync" OnDelete="DeleteLevelAsync" />
+
+        @if (!ReadOnly)
+        {
+            <div class="builder-actions">
+                <MudButton Class="builder-preview" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Visibility"
+                           title="@L["Builder_ViewPreviewHint"]" Disabled="switching" OnClick="PreviewAsync">@L["Builder_ViewPreview"]</MudButton>
+                @if (parking.Status == ParkingStatus.Published)
+                {
+                    <span class="parking-status published builder-published" title="@L["Builder_PublishedHint"]">@L["Builder_Published"]</span>
+                    <MudButton Class="builder-unpublish" Variant="Variant.Outlined" title="@L["Parkings_UnpublishHint"]"
+                               Disabled="publishing || switching" OnClick="UnpublishAsync">@L["Parkings_Unpublish"]</MudButton>
+                }
+                else
+                {
+                    <MudButton Class="builder-publish" Variant="Variant.Filled" Color="Color.Primary" title="@L["Builder_PublishHint"]"
+                               Disabled="publishing || switching" OnClick="PublishAsync">@L["Builder_Publish"]</MudButton>
+                }
+            </div>
+        }
+    }
+</header>
+
+@if (narrow)
+{
+    <p class="builder-phone-message" role="note">@L["Builder_ViewPhoneMessage"]</p>
+}
+
+@if (levelProblem is not null)
+{
+    <div class="alert-error builder-problem builder-level-problem" role="alert">
+        <div>
+            <p>@levelProblem</p>
+            @if (levelProblemItems.Count > 0)
+            {
+                <p class="builder-problem-items">@string.Join(", ", levelProblemItems)</p>
+            }
+        </div>
+        <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="@L["Builder_DismissProblem"]"
+                       OnClick="() => levelProblem = null" />
+    </div>
+}
+
+@if (loadError is not null)
+{
+    <div class="builder-message">
+        <p class="alert-error" role="alert">@loadError</p>
+    </div>
+}
+else if (parking is null)
+{
+    <div class="builder-message">
+        <p role="status">@L["Common_Loading"]</p>
+    </div>
+}
+else if (parking.Levels.Count == 0)
+{
+    <div class="builder-message">
+        <p>@L["Builder_NoLevel"]</p>
+    </div>
+}
+else
+{
+    <div class="builder-body @(ReadOnly ? "read-only" : null)">
+        @if (!ReadOnly)
+        {
+            <aside class="builder-panel builder-tools">
+                @if (state is not null)
+                {
+                    <ToolPanel State="state" OnChosen="FocusCanvas" />
+                }
+            </aside>
+        }
+
+        <section class="builder-centre" aria-label="@L["Builder_CanvasArea"]">
+            @if (state?.ProblemMessage is { } problem)
+            {
+                <div class="alert-error builder-problem" role="alert">
+                    <div>
+                        <p>@problem</p>
+                        @if (state.ProblemItems.Count > 0)
+                        {
+                            <p class="builder-problem-items">@string.Join(", ", state.ProblemItems)</p>
+                        }
+                    </div>
+                    <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="@L["Builder_DismissProblem"]"
+                                   OnClick="state.DismissProblem" />
+                </div>
+            }
+
+            @if (state is null)
+            {
+                <p role="status">@L["Common_Loading"]</p>
+            }
+            else
+            {
+                <LevelCanvas @ref="canvas" State="state" LevelName="@CurrentLevel?.Name" Zoom="zoom" ZoomChanged="SetZoom"
+                             OnDelete="DeleteSelectedAsync" ReadOnly="ReadOnly" />
+
+                <footer class="builder-footer">
+                    <p class="builder-counts">
+                        <span><strong>@state.Counts.Spaces</strong> @L["Builder_FooterSpaces"]</span>
+                        <span><strong>@state.Counts.Pmr</strong> @L["Builder_FooterPmr"]</span>
+                        <span><strong>@state.Counts.Electric</strong> @L["Builder_FooterElectric"]</span>
+                    </p>
+                    <div class="builder-zoom" title="@(narrow ? L["Builder_ViewTouchHint"] : L["Builder_NavigationHint"])">
+                        <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" aria-label="@L["Builder_ZoomOut"]"
+                                       Disabled="zoom <= Board.MinZoomPercent" OnClick="() => StepZoom(-1)" />
+                        <span>@string.Format(L["Builder_Zoom"], zoom)</span>
+                        <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" aria-label="@L["Builder_ZoomIn"]"
+                                       Disabled="zoom >= Board.MaxZoomPercent" OnClick="() => StepZoom(1)" />
+                        <MudButton Class="builder-fit" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.FitScreen" title="@L["Builder_ZoomFitHint"]"
+                                   OnClick="FitZoom">@L["Builder_ZoomFit"]</MudButton>
+                    </div>
+                </footer>
+            }
+        </section>
+
+        @if (!ReadOnly)
+        {
+            <aside class="builder-panel builder-properties">
+                @if (state is not null)
+                {
+                    <PropertiesPanel State="state" OnDelete="DeleteSelectedAsync" />
+                }
+            </aside>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    /// <summary>"Aperçu conducteur" (US7, FR-026): the read-only view at any width, from <c>ParkingView</c>.</summary>
+    [Parameter] public bool Preview { get; set; }
+
+    /// <summary>The level to open first (back and forth between the builder and the preview), else the first one.</summary>
+    [SupplyParameterFromQuery(Name = "level")] public Guid? Level { get; set; }
+
+    /// <summary>Below 768 px the builder only shows (FR-018, B12).</summary>
+    public const int EditMinWidth = 768;
+
+    private bool narrow;
+    private bool publishing;
+    private WidthWatcher? watcher;
+
+    private bool ReadOnly => Preview || narrow;
+
+    private ParkingDetails? parking;
+    private string? loadError;
+    private Guid levelId;
+    private EditorState? state;
+    private LevelCanvas? canvas;
+    private int zoom = Board.MinZoomPercent; // the canvas fits the board as soon as it is shown (B5)
+    private bool switching;
+
+    private LevelSummary? CurrentLevel => parking?.Levels.FirstOrDefault(l => l.Id == levelId);
+
+    private string PageTitle => string.Format(
+        L[Preview ? "Builder_ViewPageTitle" : "Builder_PageTitle"], parking?.Name ?? L["Builder_Heading"].Value);
+
+    private string SaveText => state?.SaveState switch
+    {
+        SaveState.Saving or SaveState.Pending => L["Builder_Saving"],
+        SaveState.NotSaved => L["Builder_NotSaved"],
+        _ => L["Builder_Saved"],
+    };
+
+    private string? StatusClass => state?.SaveState == SaveState.NotSaved ? "not-saved" : null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            var result = await Api.GetParkingAsync(Id);
+            if (result is not { Succeeded: true, Value: { } details })
+            {
+                loadError = result.Message;
+                return;
+            }
+
+            parking = details;
+            if (details.Levels.Count > 0)
+            {
+                var first = details.Levels.FirstOrDefault(l => l.Id == Level) ?? details.Levels[0];
+                await LoadLevelAsync(first.Id);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>Opens another level once the current one is saved; with an unsaved change it stays.</summary>
+    private async Task OpenLevelAsync(Guid id)
+    {
+        if (id == levelId || switching)
+        {
+            return;
+        }
+
+        switching = true;
+        try
+        {
+            if (!await SaveCurrentAsync())
+            {
+                return; // Not saved: the status line offers the retry
+            }
+
+            // Codes and letters of the other levels may have changed: read them again (B7).
+            var result = await Api.GetParkingAsync(Id);
+            if (result is { Succeeded: true, Value: { } details })
+            {
+                parking = details;
+            }
+
+            await LoadLevelAsync(id);
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            switching = false;
+        }
+    }
+
+    // ---- Levels (US5) ---------------------------------------------------------------------------------
+
+    private string? levelProblem;
+    private IReadOnlyList<string> levelProblemItems = [];
+
+    /// <summary>Saves what waits on the current level; false when it could not be saved (the status line offers the retry).</summary>
+    private async Task<bool> SaveCurrentAsync()
+    {
+        if (state is { HasUnsavedChanges: true })
+        {
+            await state.SaveNowAsync();
+        }
+
+        return state is not { HasUnsavedChanges: true };
+    }
+
+    private async Task<bool> RefreshParkingAsync()
+    {
+        var result = await Api.GetParkingAsync(Id);
+        if (result is { Succeeded: true, Value: { } details })
+        {
+            parking = details;
+            return true;
+        }
+
+        ShowLevelProblem(result.Message, result.ListItems);
+        return false;
+    }
+
+    private void ShowLevelProblem(string? message, IReadOnlyList<string>? items = null) =>
+        (levelProblem, levelProblemItems) = (message ?? L["Common_Unreachable"], items ?? []);
+
+    /// <summary>"+": a new level after the others, named "Niveau n" (the first free n), opened and then renamed in its tab.</summary>
+    private async Task<Guid?> AddLevelAsync()
+    {
+        if (parking is null || switching)
+        {
+            return null;
+        }
+
+        levelProblem = null;
+        var names = parking.Levels.Select(l => l.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var n = parking.Levels.Count;
+        while (names.Contains(string.Format(L["Builder_LevelDefaultName"], n)))
+        {
+            n++;
+        }
+
+        try
+        {
+            var result = await Api.AddLevelAsync(Id, string.Format(L["Builder_LevelDefaultName"], n));
+            if (result is not { Succeeded: true, Value: { } added })
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+                return null;
+            }
+
+            await RefreshParkingAsync();
+            await OpenLevelAsync(added.Id);
+            return added.Id;
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
+            return null;
+        }
+        finally
+        {
+            // Called through a plain delegate, not an EventCallback: Blazor doesn't re-render this page
+            // by itself, so the new tab would only show after a reload (P-0070).
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Renames a level; null when done, else the message for the tab.</summary>
+    private async Task<string?> RenameLevelAsync(Guid id, string name)
+    {
+        try
+        {
+            var result = await Api.RenameLevelAsync(Id, id, name);
+            if (!result.Succeeded)
+            {
+                return result.ErrorFields?.Contains(ParkingValidation.NameField) == true ? L["Builder_LevelNameUsed"] : result.Message;
+            }
+
+            await RefreshParkingAsync();
+            return null;
+        }
+        catch (HttpRequestException)
+        {
+            return L["Common_Unreachable"];
+        }
+        finally
+        {
+            StateHasChanged(); // plain delegate, as in AddLevelAsync
+        }
+    }
+
+    /// <summary>Moves a level one place left or right (FR-006).</summary>
+    private async Task MoveLevelAsync((Guid Id, int Direction) move)
+    {
+        if (parking is null || switching)
+        {
+            return;
+        }
+
+        var order = parking.Levels.Select(l => l.Id).ToList();
+        var from = order.IndexOf(move.Id);
+        var to = from + move.Direction;
+        if (from < 0 || to < 0 || to >= order.Count)
+        {
+            return;
+        }
+
+        (order[from], order[to]) = (order[to], order[from]);
+        levelProblem = null;
+        try
+        {
+            var result = await Api.ReorderLevelsAsync(Id, order);
+            if (!result.Succeeded)
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+            }
+
+            await RefreshParkingAsync();
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
+        }
+    }
+
+    /// <summary>
+    /// Deletes a level after ConfirmDialog naming it and its space count (FR-007, US5 scenarios 3–4). The
+    /// current level is saved first, so the count is right. A level whose spaces have future bookings is
+    /// refused (FR-017, <c>spaces_booked</c>).
+    /// </summary>
+    private async Task DeleteLevelAsync(Guid id)
+    {
+        if (parking is null || switching)
+        {
+            return;
+        }
+
+        switching = true;
+        levelProblem = null;
+        try
+        {
+            if (!await SaveCurrentAsync() || !await RefreshParkingAsync()
+                || parking.Levels.FirstOrDefault(l => l.Id == id) is not { } level)
+            {
+                return;
+            }
+
+            var key = level.Spaces switch
+            {
+                0 => "Builder_LevelDeleteTextEmpty",
+                1 => "Builder_LevelDeleteTextOne",
+                _ => "Builder_LevelDeleteText",
+            };
+            switching = false;
+            if (!await ConfirmDialog.ShowAsync(
+                    Dialogs,
+                    string.Format(L["Builder_LevelDeleteTitle"], level.Name),
+                    string.Format(L[key], level.Name, level.Spaces),
+                    L["Builder_LevelDeleteConfirm"]))
+            {
+                return;
+            }
+
+            switching = true;
+            var result = await Api.DeleteLevelAsync(Id, id);
+            if (!result.Succeeded)
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+                return;
+            }
+
+            await RefreshParkingAsync();
+            if (id == levelId)
+            {
+                if (state is not null)
+                {
+                    state.Changed -= OnStateChanged;
+                }
+
+                (state, levelId) = (null, Guid.Empty);
+                if (parking.Levels.Count > 0)
+                {
+                    await LoadLevelAsync(parking.Levels[0].Id);
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
+        }
+        finally
+        {
+            switching = false;
+        }
+    }
+
+    private async Task LoadLevelAsync(Guid id)
+    {
+        var result = await Api.GetLayoutAsync(Id, id);
+        if (result is not { Succeeded: true, Value: { } layout })
+        {
+            loadError = result.Message;
+            return;
+        }
+
+        var levelCodes = layout.Spaces.Select(s => s.Code).ToHashSet(StringComparer.Ordinal);
+        var levelLetters = layout.Zones.Select(z => z.Letter).ToHashSet(StringComparer.Ordinal);
+
+        if (state is not null)
+        {
+            state.Changed -= OnStateChanged;
+        }
+
+        levelId = id;
+        state = new EditorState(
+            layout,
+            parking!.SpaceCodes.Where(c => !levelCodes.Contains(c)),
+            parking.ZoneLetters.Where(l => !levelLetters.Contains(l)),
+            SaveAsync)
+        {
+            ReadOnly = ReadOnly,
+        };
+        state.Changed += OnStateChanged;
+    }
+
+    private async Task<SaveOutcome> SaveAsync(LevelLayout layout, CancellationToken cancellationToken)
+    {
+        var level = levelId;
+        var result = await Api.SaveLayoutAsync(Id, level, layout, cancellationToken);
+        if (result is { Succeeded: true, Value: { } saved })
+        {
+            return SaveOutcome.Success(saved);
+        }
+
+        // 400 / 409: the layout itself is refused, so the editor goes back to the last saved one (B3).
+        var refused = result.Status is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Conflict;
+        return new SaveOutcome(null, refused, result.Message, result.ListItems);
+    }
+
+    private void OnStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private Task RetryAsync() => state?.RetryAsync() ?? Task.CompletedTask;
+
+    private void SetZoom(int value) => zoom = CanvasZoom.Clamp(value);
+
+    private void StepZoom(int direction) => SetZoom(CanvasZoom.Step(zoom, direction));
+
+    /// <summary>"Ajuster" / "Fit": the whole board between the panels (B5).</summary>
+    private void FitZoom()
+    {
+        if (canvas is not null)
+        {
+            SetZoom(canvas.FitZoom());
+        }
+    }
+
+    private void FocusCanvas() => canvas?.Focus();
+
+    private void UndoClicked()
+    {
+        state?.Undo();
+        FocusCanvas(); // so Ctrl+Z / Ctrl+Y keep working after a click on the button
+    }
+
+    private void RedoClicked()
+    {
+        state?.Redo();
+        FocusCanvas();
+    }
+
+    /// <summary>
+    /// Delete key or the panel's button. A zone with spaces is deleted with them, so it asks first
+    /// ("Supprimer la zone A et ses 10 places ?"); anything else goes at once and Undo brings it back (B4).
+    /// </summary>
+    private async Task DeleteSelectedAsync()
+    {
+        if (state is null)
+        {
+            return;
+        }
+
+        if (state.DeletionToConfirm() is { } zone)
+        {
+            var one = zone.SpaceCount == 1;
+            var confirmed = await ConfirmDialog.ShowAsync(
+                Dialogs,
+                one ? string.Format(L["Builder_DeleteZoneTitleOne"], zone.Letter)
+                    : string.Format(L["Builder_DeleteZoneTitle"], zone.Letter, zone.SpaceCount),
+                one ? string.Format(L["Builder_DeleteZoneTextOne"], zone.Letter)
+                    : string.Format(L["Builder_DeleteZoneText"], zone.Letter, zone.SpaceCount),
+                L["Builder_DeleteZoneConfirm"]);
+            if (!confirmed)
+            {
+                FocusCanvas();
+                return;
+            }
+        }
+
+        state.DeleteSelected();
+        FocusCanvas();
+    }
+
+    /// <summary>Back to "Mes parkings" (from the preview: back to the builder, on the same level), after saving what is still waiting.</summary>
+    private async Task LeaveAsync()
+    {
+        if (state is { HasUnsavedChanges: true })
+        {
+            await state.SaveNowAsync();
+        }
+
+        Navigation.NavigateTo(Preview ? $"/parkings/{Id}/builder?level={levelId}" : "/parkings");
+    }
+
+    // ---- Publishing (US6) -----------------------------------------------------------------------------
+
+    /// <summary>
+    /// "Publier le parking" (FR-015, US6): what waits on the level is saved first, then the API checks
+    /// the parking. A refusal lists every missing item (<c>publish_incomplete</c>, SC-007) and the parking
+    /// stays a draft; once published the status line says "Publié".
+    /// </summary>
+    private async Task PublishAsync()
+    {
+        if (parking is null || publishing)
+        {
+            return;
+        }
+
+        publishing = true;
+        levelProblem = null;
+        try
+        {
+            if (!await SaveCurrentAsync())
+            {
+                return; // Not saved: the status line offers the retry
+            }
+
+            var result = await Api.PublishParkingAsync(Id);
+            if (result is { Succeeded: true, Value: { } details })
+            {
+                parking = details;
+            }
+            else
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
+        }
+        finally
+        {
+            publishing = false;
+        }
+    }
+
+    /// <summary>
+    /// "Dépublier" next to "Publié" (US8, FR-022, FR-024): after ConfirmDialog naming the parking it is a
+    /// draft again and "Publier le parking" comes back; refused while M2 reports future bookings.
+    /// </summary>
+    private async Task UnpublishAsync()
+    {
+        if (parking is null || publishing)
+        {
+            return;
+        }
+
+        levelProblem = null;
+        if (!await ConfirmDialog.ShowNamedAsync(
+                Dialogs, L["Parkings_UnpublishTitle"], L["Parkings_UnpublishText"], parking.Name, L["Parkings_UnpublishConfirm"]))
+        {
+            return;
+        }
+
+        publishing = true;
+        try
+        {
+            var result = await Api.UnpublishParkingAsync(Id);
+            if (result is { Succeeded: true, Value: { } details })
+            {
+                parking = details;
+            }
+            else
+            {
+                ShowLevelProblem(result.Message, result.ListItems);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            ShowLevelProblem(null);
+        }
+        finally
+        {
+            publishing = false;
+        }
+    }
+
+    // ---- Read-only view (US7) -------------------------------------------------------------------------
+
+    /// <summary>"Aperçu conducteur" (FR-026): the read-only view of this level, after saving what waits.</summary>
+    private async Task PreviewAsync()
+    {
+        if (await SaveCurrentAsync())
+        {
+            Navigation.NavigateTo($"/parkings/{Id}/view?level={levelId}");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            watcher = new WidthWatcher(OnWidthAsync);
+            await Viewport.SubscribeAsync(watcher, fireImmediately: true);
+        }
+    }
+
+    /// <summary>The window's width changed: edit from 768 px, only show below (the layout stays loaded).</summary>
+    private Task OnWidthAsync(int width) => InvokeAsync(() =>
+    {
+        var now = width > 0 && width < EditMinWidth;
+        if (now == narrow)
+        {
+            return;
+        }
+
+        narrow = now;
+        if (state is not null)
+        {
+            state.ReadOnly = ReadOnly;
+        }
+
+        StateHasChanged();
+    });
+
+    /// <summary>MudBlazor's viewport service needs an observer with its own id (the page's Id is the parking's).</summary>
+    private sealed class WidthWatcher(Func<int, Task> changed) : IBrowserViewportObserver
+    {
+        public Guid Id { get; } = Guid.NewGuid();
+
+        public ResizeOptions ResizeOptions { get; } = new() { NotifyOnBreakpointOnly = false, ReportRate = 250 };
+
+        public Task NotifyBrowserViewportChangeAsync(BrowserViewportEventArgs browserViewportEventArgs) =>
+            changed(browserViewportEventArgs.BrowserWindowSize?.Width ?? 0); // 0: width unknown, edit as usual
+    }
+
+    public void Dispose()
+    {
+        if (watcher is not null)
+        {
+            _ = Viewport.UnsubscribeAsync(watcher);
+        }
+
+        if (state is not null)
+        {
+            state.Changed -= OnStateChanged;
+            if (state.HasUnsavedChanges)
+            {
+                _ = state.SaveNowAsync(); // leaving another way (browser back): still send the last change
+            }
+        }
+    }
+}
