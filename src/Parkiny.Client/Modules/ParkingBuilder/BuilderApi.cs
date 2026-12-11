@@ -62,6 +62,13 @@ public sealed class BuilderApi(HttpClient http, IStringLocalizer<UiText> localiz
         return await ReadAsync<ParkingDetails>(response, cancellationToken);
     }
 
+    /// <summary>Publishes a draft (US6); refused with <c>publish_incomplete</c> and every missing item.</summary>
+    public async Task<BuilderResult<ParkingDetails>> PublishParkingAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{ParkingsUrl}/{id}/publish", content: null, cancellationToken);
+        return await ReadAsync<ParkingDetails>(response, cancellationToken);
+    }
+
     /// <summary>The layout of one level (US3).</summary>
     public async Task<BuilderResult<LevelLayout>> GetLayoutAsync(Guid parkingId, Guid levelId, CancellationToken cancellationToken = default)
     {

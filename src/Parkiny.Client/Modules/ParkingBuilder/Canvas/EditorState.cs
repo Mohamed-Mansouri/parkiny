@@ -163,6 +163,33 @@ public sealed class EditorState
     /// <summary>True while a drag, resize or rotation is under way.</summary>
     public bool IsDragging => drag is not null;
 
+    private bool readOnly;
+
+    /// <summary>
+    /// The read-only view (US7, FR-018, FR-026): every edit is ignored and nothing is saved; the layout
+    /// stays loaded when it is switched on or off (spec edge case). A drag under way ends first.
+    /// </summary>
+    public bool ReadOnly
+    {
+        get => readOnly;
+        set
+        {
+            if (value == readOnly)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                EndDrag();
+                (SelectedKind, SelectedId) = (null, null);
+            }
+
+            readOnly = value;
+            Notify();
+        }
+    }
+
     /// <summary>Footer counts (FR-010): spaces, PMR, electric; out-of-service spaces included.</summary>
     public (int Spaces, int Pmr, int Electric) Counts =>
         (spaces.Count, spaces.Count(s => s.Type == SpaceType.Pmr), spaces.Count(s => s.Type == SpaceType.Electric));
@@ -214,6 +241,11 @@ public sealed class EditorState
         var space = new SpaceDto(
             Guid.NewGuid(), zone?.Id, NextCode(zone?.Letter ?? LooseSpacePrefix), SpaceType.Standard, false,
             cx, cy, SpaceWidth, SpaceLength, rotation);
+        if (ReadOnly)
+        {
+            return space; // not added
+        }
+
         spaces.Add(space);
         SelectAndTouch(ElementKind.Space, space.Id);
         return space;
@@ -226,6 +258,11 @@ public sealed class EditorState
         var (cx, cy) = KeepOnBoard(new Shape(x, y, width, length, 0));
         var letter = ZoneLetters.Next(otherLetters.Concat(zones.Select(z => z.Letter ?? "")));
         var zone = new ZoneDto(Guid.NewGuid(), letter, cx, cy, width, length, 0, null, null);
+        if (ReadOnly)
+        {
+            return zone; // not added
+        }
+
         zones.Add(zone);
         SelectAndTouch(ElementKind.Zone, zone.Id);
         return zone;
@@ -255,6 +292,11 @@ public sealed class EditorState
 
         var (cx, cy) = KeepOnBoard(new Shape(x, y, width, length, rotation));
         var aisle = new AisleDto(Guid.NewGuid(), cx, cy, width, length, rotation, AisleDirection.TwoWay);
+        if (ReadOnly)
+        {
+            return aisle; // not added
+        }
+
         aisles.Add(aisle);
         SelectAndTouch(ElementKind.Aisle, aisle.Id);
         return aisle;
@@ -265,6 +307,11 @@ public sealed class EditorState
     {
         var entrance = new EntranceDto(
             Guid.NewGuid(), Math.Clamp(Snap(x), 0, Board.Width), Math.Clamp(Snap(y), 0, Board.Height), EntranceKind.Entrance);
+        if (ReadOnly)
+        {
+            return entrance; // not added
+        }
+
         entrances.Add(entrance);
         SelectAndTouch(ElementKind.Entrance, entrance.Id);
         return entrance;
@@ -275,6 +322,11 @@ public sealed class EditorState
     /// <summary>Starts moving an element from the board point where the pointer went down; it gets selected.</summary>
     public void BeginMove(ElementKind kind, Guid id, double x, double y)
     {
+        if (ReadOnly)
+        {
+            return;
+        }
+
         (SelectedKind, SelectedId) = (kind, id);
         drag = new Drag(DragMode.Move, kind, id, x, y, ToLayout());
         Notify();
@@ -361,6 +413,11 @@ public sealed class EditorState
     /// <summary>Gives a space a new code (upper-cased); a refused code changes nothing.</summary>
     public CodeProblem SetSpaceCode(Guid spaceId, string? code)
     {
+        if (ReadOnly)
+        {
+            return CodeProblem.None; // nothing changes
+        }
+
         var problem = CheckCode(spaceId, code);
         if (problem == CodeProblem.None)
         {
@@ -376,7 +433,7 @@ public sealed class EditorState
 
     public void SetAisleDirection(Guid aisleId, AisleDirection direction)
     {
-        if (aisles.FindIndex(a => a.Id == aisleId) is var i and >= 0 && aisles[i].Direction != direction)
+        if (!ReadOnly && aisles.FindIndex(a => a.Id == aisleId) is var i and >= 0 && aisles[i].Direction != direction)
         {
             aisles[i] = aisles[i] with { Direction = direction };
             Touch();
@@ -385,7 +442,7 @@ public sealed class EditorState
 
     public void SetEntranceKind(Guid entranceId, EntranceKind kind)
     {
-        if (entrances.FindIndex(e => e.Id == entranceId) is var i and >= 0 && entrances[i].Kind != kind)
+        if (!ReadOnly && entrances.FindIndex(e => e.Id == entranceId) is var i and >= 0 && entrances[i].Kind != kind)
         {
             entrances[i] = entrances[i] with { Kind = kind };
             Touch();
@@ -405,7 +462,7 @@ public sealed class EditorState
     /// </summary>
     public AutoFillResult FillZone(Guid zoneId, int count, int angle)
     {
-        if (drag is not null || zones.FindIndex(z => z.Id == zoneId) is not (var i and >= 0))
+        if (ReadOnly || drag is not null || zones.FindIndex(z => z.Id == zoneId) is not (var i and >= 0))
         {
             return new AutoFillResult([], AutoFillProblem.Invalid) { Count = count };
         }
@@ -444,7 +501,7 @@ public sealed class EditorState
     /// <summary>Deletes the selected element; a zone is deleted with its spaces (FR-017, B4).</summary>
     public void DeleteSelected()
     {
-        if (SelectedId is not { } id || drag is not null)
+        if (ReadOnly || SelectedId is not { } id || drag is not null)
         {
             return;
         }
@@ -477,10 +534,10 @@ public sealed class EditorState
     // ---- Undo / redo ----------------------------------------------------------------------------------
 
     /// <summary>True when an action can be undone (not during a drag).</summary>
-    public bool CanUndo => undo.Count > 0 && drag is null;
+    public bool CanUndo => undo.Count > 0 && drag is null && !ReadOnly;
 
     /// <summary>True when an undone action can be done again (not during a drag).</summary>
-    public bool CanRedo => redo.Count > 0 && drag is null;
+    public bool CanRedo => redo.Count > 0 && drag is null && !ReadOnly;
 
     /// <summary>
     /// Ctrl+Z / the top bar's Undo: the level goes back to how it was before the last action (up to
@@ -696,7 +753,7 @@ public sealed class EditorState
 
     private void UpdateSpace(Guid spaceId, Func<SpaceDto, SpaceDto> change)
     {
-        if (spaces.FindIndex(s => s.Id == spaceId) is var i and >= 0)
+        if (!ReadOnly && spaces.FindIndex(s => s.Id == spaceId) is var i and >= 0)
         {
             var updated = change(spaces[i]);
             if (updated != spaces[i])
@@ -748,7 +805,7 @@ public sealed class EditorState
 
     private void BeginTransform(DragMode mode, double x, double y)
     {
-        if (SelectedId is { } id && SelectedKind is { } kind and not ElementKind.Entrance)
+        if (!ReadOnly && SelectedId is { } id && SelectedKind is { } kind and not ElementKind.Entrance)
         {
             drag = new Drag(mode, kind, id, x, y, ToLayout());
             Notify();

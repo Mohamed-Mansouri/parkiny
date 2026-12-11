@@ -275,6 +275,17 @@ and `/parkings` replacing `/owner` (B12).
   - The builder page uses its own **full-screen layout** without the side menu, as in mockup 5 (back
     button, top bar, three panels, 100vh) **(confirmed by Med)**.
   - "Mes parkings" and the details form use the normal app frame.
+  - **One read-only view (P-0071)**: `/parkings/{id}/view` (`ParkingView`) renders the builder page
+    itself in its read-only form (`Builder Preview="true"`), and the builder turns read-only by
+    itself below 768 px. So the phone view and "Aperçu conducteur" are literally the same view: the
+    level tabs (switch only, no rename, menu or "+"), the canvas with nothing to select, draw or
+    move, no tools, details or Undo / Redo, and the status line says "lecture seule". "Aperçu
+    conducteur" saves what waits, then opens the view on the same level (`?level=`); its back button
+    returns to the builder on that level.
+  - **Pan and zoom in the read-only view (Med, P-0071)**: with a mouse, the builder's navigation
+    (wheel, Ctrl + wheel, drag on the board); on a touch screen, one finger drags the board and two
+    fingers pinch to zoom around their middle (`builder-canvas.js` tracks the touch pointers and calls
+    the canvas back with the spread ratio).
 - **Rationale**: mockup 5 and design.md "Target screen"; constitution III.
 - **Alternatives**: the builder inside the normal frame. Too narrow at 1536 px once the side menu
   (272 px) and both panels are shown.
@@ -310,6 +321,9 @@ and `/parkings` replacing `/owner` (B12).
 
   The API returns them in a `409 publish_incomplete` problem (`missing: [...]`). The client shows one
   localized line per code. Republishing runs the same check.
+  - Publishing an already published parking returns it unchanged (`200`). Once published, the
+    builder's top bar shows a "Publié" pill in place of "Publier le parking"; "Dépublier" comes with
+    US8 (T077).
 - **Rationale**: SC-007 asks for every missing item to be named. The API returns codes, never UI text
   (constitution III).
 
@@ -340,6 +354,10 @@ and `/parkings` replacing `/owner` (B12).
     renders the real `Builder` page with bUnit, against the real API (`ParkinyApiFactory`), and checks
     that add, rename, move and delete show in the tabs at once and that "+" can't add twice. bUnit
     is used only where the bug is in rendering; logic stays in services with plain unit tests.
+    P-0071 adds two: "Publier" lists the missing items then shows "Publié" (US6), and the preview has
+    no editing controls (US7). The first one found a client bug: `ApiErrorHandler` read the problem
+    body twice and the second read got an empty stream, so the refusal showed "Il manque :" with no
+    items (also the booked space codes). It now reads the buffered body as text each time.
 - **Rationale**: constitution V.
 - **bUnit justification** (constitution "Technology Stack": new framework → written reason): it is a
   test-only package (MIT, the standard Blazor component-testing library, from the .NET Foundation);

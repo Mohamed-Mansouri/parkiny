@@ -194,6 +194,16 @@ sur un pavé tactile). Se déplacer : faire glisser le fond du plan, Espace + gl
 glisser, ou Maj + molette pour aller sur les côtés."), and the select tool's hint says it too. Keyboard
 shortcuts work while the canvas has focus.
 
+**Publish and the read-only view (Med, 2026-12-11, P-0071).** "Publier le parking" saves what waits,
+then either lists every missing item in the error banner under the top bar, or turns into a green
+"Publié" pill (same pill as "Mes parkings"); "Dépublier" comes with US8. The read-only view (phones
+below 768 px, and "Aperçu conducteur") is the builder without the side panels, Undo / Redo, "+" or the
+level menu: the canvas takes the whole width, the level tabs only switch level, and the status line
+reads "… · lecture seule". With a mouse it pans and zooms like the builder; on a touch screen one finger
+drags and two fingers pinch (the zoom tooltip says so). On a phone the top bar wraps (tabs on their own
+row) and a primary-light banner says "Lecture seule : pour modifier le plan, utilisez une tablette ou un
+ordinateur." In the preview, the back button returns to the builder on the same level.
+
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
 no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).

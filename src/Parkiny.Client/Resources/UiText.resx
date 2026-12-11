@@ -294,6 +294,17 @@
   <data name="Builder_LevelDeleteTextOne" xml:space="preserve"><value>Le niveau « {0} » et sa place seront supprimés, avec ses zones, allées et accès.</value></data>
   <data name="Builder_LevelDeleteTextEmpty" xml:space="preserve"><value>Le niveau « {0} » ne contient aucune place ; il sera supprimé avec ses zones, allées et accès.</value></data>
   <data name="Builder_LevelDeleteConfirm" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Builder_Publish" xml:space="preserve"><value>Publier le parking</value></data>
+  <data name="Builder_PublishHint" xml:space="preserve"><value>Rend le parking visible des conducteurs. Il faut un nom, une adresse, l'emplacement sur la carte, des horaires, au moins une place en service et une entrée ou sortie.</value></data>
+  <data name="Builder_Published" xml:space="preserve"><value>Publié</value></data>
+  <data name="Builder_PublishedHint" xml:space="preserve"><value>Le parking est visible des conducteurs. Vos modifications restent enregistrées automatiquement.</value></data>
+  <data name="Builder_ViewPreview" xml:space="preserve"><value>Aperçu conducteur</value></data>
+  <data name="Builder_ViewPreviewHint" xml:space="preserve"><value>Voir le plan en lecture seule, comme les conducteurs le verront</value></data>
+  <data name="Builder_ViewBack" xml:space="preserve"><value>Retour à l'éditeur</value></data>
+  <data name="Builder_ViewReadOnly" xml:space="preserve"><value>lecture seule</value></data>
+  <data name="Builder_ViewPageTitle" xml:space="preserve"><value>{0} – Aperçu conducteur – Parkiny</value></data>
+  <data name="Builder_ViewPhoneMessage" xml:space="preserve"><value>Lecture seule : pour modifier le plan, utilisez une tablette ou un ordinateur.</value></data>
+  <data name="Builder_ViewTouchHint" xml:space="preserve"><value>Faites glisser pour vous déplacer, pincez pour zoomer.</value></data>
   <data name="Builder_CanvasArea" xml:space="preserve"><value>Plan du niveau</value></data>
   <data name="Builder_CanvasLabel" xml:space="preserve"><value>Plan du niveau {0}. Raccourcis : V sélectionner, P place, Z zone, A allée, E entrée / sortie, Suppr pour supprimer.</value></data>
   <data name="Builder_DismissProblem" xml:space="preserve"><value>Fermer le message</value></data>

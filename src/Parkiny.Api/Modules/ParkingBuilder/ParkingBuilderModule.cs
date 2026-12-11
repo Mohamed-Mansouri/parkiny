@@ -28,6 +28,7 @@ public static class ParkingBuilderModule
 
         // Until M2 exists no space has a future booking; M2 registers its own implementation after this one.
         services.AddScoped<IFutureBookings, NoFutureBookings>();
+        services.AddScoped<IParkingDirectory, ParkingDirectory>(); // US6: what M2 reads (contracts/services.md)
         services.AddScoped<ParkingAccess>();
         services.AddScoped<ParkingService>();
         services.AddScoped<LayoutService>();

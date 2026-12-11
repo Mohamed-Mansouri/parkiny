@@ -560,6 +560,82 @@ public sealed class EditorStateTests
         Assert.Equal(19, editor.SpacesInZone(zone.Id));
     }
 
+    // ---- Read-only view (T071) ------------------------------------------------------------------------
+
+    [Fact]
+    public async Task In_read_only_mode_every_edit_is_ignored_and_nothing_is_saved()
+    {
+        var harness = new Harness();
+        var editor = harness.Create();
+        var zone = editor.DrawZone(100, 100, 1100, 200);
+        var space = editor.PlaceSpace(1500, 800);
+        var aisle = editor.DrawAisle(100, 500, 600, 560);
+        var entrance = editor.PlaceEntrance(50, 50);
+        await harness.ElapseAsync();
+        var sent = harness.Sent.Count;
+        var before = editor.ToLayout();
+
+        editor.ReadOnly = true;
+        editor.PlaceSpace(300, 300);
+        editor.DrawZone(100, 900, 600, 1000);
+        editor.DrawAisle(1000, 1000, 1500, 1060);
+        editor.PlaceEntrance(700, 700);
+        editor.BeginMove(ElementKind.Space, space.Id, 1500, 800);
+        editor.DragTo(1700, 900);
+        editor.EndDrag();
+        editor.Select(ElementKind.Space, space.Id);
+        editor.BeginResize(1525, 850);
+        editor.DragTo(1600, 950);
+        editor.EndDrag();
+        editor.SetSpaceCode(space.Id, "Z99");
+        editor.SetSpaceType(space.Id, SpaceType.Pmr);
+        editor.SetOutOfService(space.Id, true);
+        editor.SetAisleDirection(aisle.Id, AisleDirection.OneWay);
+        editor.SetEntranceKind(entrance.Id, EntranceKind.Exit);
+        Assert.False(editor.FillZone(zone.Id, 20, 90).Succeeded);
+        editor.Select(ElementKind.Zone, zone.Id);
+        editor.DeleteSelected();
+        Assert.False(editor.CanUndo);
+        editor.Undo();
+
+        Assert.Equivalent(before, editor.ToLayout(), strict: true);
+        Assert.False(editor.HasUnsavedChanges);
+        Assert.DoesNotContain(harness.Delays, d => !d.Done.Task.IsCompleted);
+        Assert.Equal(sent, harness.Sent.Count);
+    }
+
+    [Fact]
+    public void Switching_read_only_on_and_off_keeps_the_loaded_layout_and_editing_works_again()
+    {
+        var editor = new Harness().Create();
+        editor.PlaceSpace(100, 100);
+        var loaded = editor.ToLayout();
+
+        editor.ReadOnly = true;
+        Assert.Equivalent(loaded, editor.ToLayout(), strict: true);
+        Assert.Null(editor.SelectedId); // nothing selected in the view
+
+        editor.ReadOnly = false;
+        Assert.Equivalent(loaded, editor.ToLayout(), strict: true);
+        Assert.True(editor.CanUndo); // the history is still there
+        editor.PlaceSpace(300, 100);
+        Assert.Equal(2, editor.Spaces.Count);
+    }
+
+    [Fact]
+    public void A_drag_under_way_ends_before_read_only_starts()
+    {
+        var editor = new Harness().Create();
+        var space = editor.PlaceSpace(100, 100);
+        editor.BeginMove(ElementKind.Space, space.Id, 100, 100);
+        editor.DragTo(300, 100);
+
+        editor.ReadOnly = true;
+
+        Assert.False(editor.IsDragging);
+        Assert.Equal(300, editor.Spaces[0].X); // the move is kept, as an action of its own
+    }
+
     [Fact]
     public void Footer_counts_spaces_pmr_and_electric_out_of_service_included()
     {

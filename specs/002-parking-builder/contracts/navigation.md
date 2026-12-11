@@ -9,7 +9,7 @@ role (client policy, as in 001's navigation.md). The API checks every call again
 | `/parkings/new` | New parking | App frame | Details form: name, address, map pin, opening hours (FR-001, FR-025). Saving opens the builder |
 | `/parkings/{id}/details` | Parking details | App frame | Same form for an existing parking (FR-003); also holds "Dépublier" and "Supprimer" (FR-022–FR-024) |
 | `/parkings/{id}/builder` | Builder | **Full-screen builder layout**, no side menu (mockup 5, B12) | Edits from 768 px; below that it shows the read-only view and the message (FR-018) |
-| `/parkings/{id}/view` | Read-only view | Full-screen builder layout | Same SVG, no tools; reached from "Aperçu conducteur" (FR-026) and on phones |
+| `/parkings/{id}/view` | Read-only view | Full-screen builder layout | The builder page in its read-only form (B12): same SVG and level tabs, no tools; reached from "Aperçu conducteur" (FR-026), `?level=` opens that level; back returns to the builder |
 
 ## Menu and home
 
@@ -29,6 +29,7 @@ The top bar shows, from left to right:
 - the level tabs: click to open; double-click or a menu to rename, move or delete (`ConfirmDialog`);
   "+" adds a level;
 - "Aperçu conducteur" (opens `/parkings/{id}/view`);
-- "Publier le parking", which becomes "Publié" with "Dépublier" once published.
+- "Publier le parking", which becomes "Publié" with "Dépublier" once published ("Dépublier" comes with
+  US8, T077).
 
 The "ASSISTANT" panel of mockup 5 is not shown (feature 003).

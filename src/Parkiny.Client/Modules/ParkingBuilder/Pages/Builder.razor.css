@@ -160,6 +160,36 @@
     white-space: nowrap;
 }
 
+/* T069 / T073, mockup 5: "Aperçu conducteur" (outlined) and "Publier le parking" (filled), or the
+   "Publié" pill, on the right of the top bar. */
+.builder-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+    .builder-actions ::deep .mud-button-root {
+        text-transform: none;
+        white-space: nowrap;
+    }
+
+/* US7, the read-only view: the canvas takes the whole width (no tools or details panels). */
+.builder-body.read-only {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.builder-phone-message {
+    flex: none;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--pk-border);
+    background: var(--pk-primary-light);
+    color: var(--pk-text);
+    font-size: 0.95rem;
+}
+
 /* Tablets and small laptops: the tools show only their key letters. */
 @media (max-width: 1199.98px) {
     .builder-body {
@@ -173,5 +203,37 @@
 
     .builder-status {
         font-size: 0.85rem;
+    }
+}
+
+/* Phones (US7, FR-018): the read-only view only. The top bar wraps: back, name and status on the first
+   line, the level tabs below (scrolling sideways); the footer keeps the counts and the zoom. */
+@media (max-width: 767.98px) {
+    .builder-top {
+        flex-wrap: wrap;
+        gap: 0.5rem 0.75rem;
+        min-height: 0;
+    }
+
+    .builder-title {
+        flex: 1 1 0;
+    }
+
+        .builder-title h1 {
+            font-size: 1.2rem;
+        }
+
+    .builder-top ::deep .level-tabs {
+        flex: 1 1 100%;
+    }
+
+    .builder-centre {
+        padding: 0.5rem 0.5rem 0;
+    }
+
+    .builder-footer {
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        font-size: 0.9rem;
     }
 }

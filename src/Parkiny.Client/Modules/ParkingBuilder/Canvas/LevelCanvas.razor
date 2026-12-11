@@ -6,7 +6,8 @@
    panning. It opens fitted to the panel (B5). Navigation (B5, the map convention): the mouse wheel
    or a touchpad pinch zooms around the pointer (a vertical two-finger scroll is a wheel too, so it
    zooms); Shift + wheel pans sideways; dragging the empty board with the select tool, Space + drag with
-   any tool, or a middle-button drag pans.
+   any tool, or a middle-button drag pans. On touch screens one finger pans and two fingers pinch to
+   zoom (US7: phones and tablets).
    Keyboard (canvas focused): V, P, Z,
    A, E choose the tool, Delete removes the selection (OnDelete: the builder confirms a zone with
    spaces), Ctrl+Z undoes, Ctrl+Y / Ctrl+Shift+Z redoes, Escape goes back to Select.
@@ -91,6 +92,7 @@
     private ElementReference scroller;
     private ElementReference svg;
     private IJSInProcessObjectReference? module;
+    private DotNetObjectReference<LevelCanvas>? self; // for touch pinch (Pinch)
     private (double X, double Y)? drawStart;
     private (double X, double Y)? drawEnd;
     private long? capturedPointer;
@@ -117,7 +119,8 @@
         if (firstRender)
         {
             module = await JS.InvokeAsync<IJSInProcessObjectReference>("import", "./js/builder-canvas.js");
-            module.InvokeVoid("attach", scroller);
+            self = DotNetObjectReference.Create(this);
+            module.InvokeVoid("attach", scroller, self);
             await ZoomChanged.InvokeAsync(FitZoom()); // opens with the whole board in view (B5)
         }
         else if (zoomAnchor is { } anchor && anchor.Zoom == Zoom)
@@ -375,16 +378,39 @@
             return;
         }
 
-        // Pinch steps are small: keep the exact zoom between events so they add up.
-        var exact = zoomExact is { } z && CanvasZoom.Clamp((int)Math.Round(z)) == Zoom ? z : Zoom;
-        zoomExact = CanvasZoom.WheelZoom(exact, CanvasZoom.WheelPixels(e.DeltaY, e.DeltaMode, view[3]));
+        await ZoomAroundAsync(CanvasZoom.WheelZoom(ExactZoom, CanvasZoom.WheelPixels(e.DeltaY, e.DeltaMode, view[3])), e.ClientX, e.ClientY, view);
+    }
+
+    /// <summary>
+    /// Touch pinch (US7, B5), from builder-canvas.js: the fingers spread by <paramref name="ratio"/>
+    /// around (clientX, clientY); the zoom follows, around that point, within 25–200 %.
+    /// </summary>
+    [JSInvokable]
+    public Task Pinch(double ratio, double clientX, double clientY) => InvokeAsync(async () =>
+    {
+        if (module is null || !(ratio > 0))
+        {
+            return;
+        }
+
+        var view = module.Invoke<double[]>("view", scroller);
+        await ZoomAroundAsync(ExactZoom * ratio, clientX, clientY, view);
+    });
+
+    /// <summary>Pinch and wheel steps are small: the exact zoom is kept between events so they add up.</summary>
+    private double ExactZoom => zoomExact is { } z && CanvasZoom.Clamp((int)Math.Round(z)) == Zoom ? z : Zoom;
+
+    /// <summary>Zooms to <paramref name="exact"/> % keeping the board point under (clientX, clientY) there.</summary>
+    private async Task ZoomAroundAsync(double exact, double clientX, double clientY, double[] view)
+    {
+        zoomExact = Math.Clamp(exact, Board.MinZoomPercent, Board.MaxZoomPercent);
         var next = CanvasZoom.Clamp((int)Math.Round(zoomExact.Value));
         if (next == Zoom)
         {
             return;
         }
 
-        var (px, py) = (e.ClientX - view[4], e.ClientY - view[5]);
+        var (px, py) = (clientX - view[4], clientY - view[5]);
         var (cx, cy) = CanvasZoom.CanvasPoint(view[0], view[1], px, py, Zoom, view[2]);
         var (left, top) = CanvasZoom.ScrollToKeep(cx, cy, px, py, next, view[2]);
         zoomAnchor = (next, left, top);
@@ -394,6 +420,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        self?.Dispose();
         if (module is not null)
         {
             try

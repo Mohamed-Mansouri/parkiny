@@ -1,0 +1,13 @@
+@page "/parkings/{Id:guid}/view"
+@layout BuilderLayout
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@* T072 (US7; FR-018, FR-026; contracts/navigation.md, research.md B12): the read-only view, reached from
+   "Aperçu conducteur". It is the builder page itself in its read-only form (Preview), so phones and the
+   preview show exactly the same thing: the level tabs to switch level, the canvas with pan and zoom, the
+   counts, no tools or panels to edit, and the back button to the builder (same level, ?level=). *@
+
+<Builder Id="Id" Preview="true" />
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+}

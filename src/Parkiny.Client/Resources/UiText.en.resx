@@ -294,6 +294,17 @@
   <data name="Builder_LevelDeleteTextOne" xml:space="preserve"><value>Level “{0}” and its space will be deleted, with its zones, aisles and entrances.</value></data>
   <data name="Builder_LevelDeleteTextEmpty" xml:space="preserve"><value>Level “{0}” has no spaces; it will be deleted with its zones, aisles and entrances.</value></data>
   <data name="Builder_LevelDeleteConfirm" xml:space="preserve"><value>Delete</value></data>
+  <data name="Builder_Publish" xml:space="preserve"><value>Publish the parking</value></data>
+  <data name="Builder_PublishHint" xml:space="preserve"><value>Makes the parking visible to drivers. It needs a name, an address, its place on the map, opening hours, at least one in-service space and an entrance or exit.</value></data>
+  <data name="Builder_Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Builder_PublishedHint" xml:space="preserve"><value>The parking is visible to drivers. Your changes are still saved automatically.</value></data>
+  <data name="Builder_ViewPreview" xml:space="preserve"><value>Driver preview</value></data>
+  <data name="Builder_ViewPreviewHint" xml:space="preserve"><value>See the plan read-only, as drivers will see it</value></data>
+  <data name="Builder_ViewBack" xml:space="preserve"><value>Back to the builder</value></data>
+  <data name="Builder_ViewReadOnly" xml:space="preserve"><value>read-only</value></data>
+  <data name="Builder_ViewPageTitle" xml:space="preserve"><value>{0} – Driver preview – Parkiny</value></data>
+  <data name="Builder_ViewPhoneMessage" xml:space="preserve"><value>Read-only: to edit the plan, use a tablet or a computer.</value></data>
+  <data name="Builder_ViewTouchHint" xml:space="preserve"><value>Drag to move around, pinch to zoom.</value></data>
   <data name="Builder_CanvasArea" xml:space="preserve"><value>Level plan</value></data>
   <data name="Builder_CanvasLabel" xml:space="preserve"><value>Plan of level {0}. Shortcuts: V select, P space, Z zone, A aisle, E entrance / exit, Delete to delete.</value></data>
   <data name="Builder_DismissProblem" xml:space="preserve"><value>Close the message</value></data>

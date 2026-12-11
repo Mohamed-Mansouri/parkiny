@@ -10,10 +10,17 @@ public enum ParkingOutcome
     Done,
     Invalid,
     NotFound,
+
+    /// <summary>Publishing refused: <see cref="ParkingResult.Missing"/> lists what is missing (B14).</summary>
+    Incomplete,
 }
 
 /// <summary>Result of a parking request: the parking's details, or why it was refused.</summary>
-public sealed record ParkingResult(ParkingOutcome Outcome, ParkingDetails? Parking = null, IReadOnlyDictionary<string, string[]>? Errors = null);
+public sealed record ParkingResult(
+    ParkingOutcome Outcome,
+    ParkingDetails? Parking = null,
+    IReadOnlyDictionary<string, string[]>? Errors = null,
+    IReadOnlyList<string>? Missing = null);
 
 /// <summary>
 /// A Parking Owner's parkings (US1, US2; contracts/api.md "Parkings"). Every method works on the caller's
@@ -96,6 +103,77 @@ public sealed class ParkingService(ParkingBuilderDbContext db, ParkingAccess acc
         await db.SaveChangesAsync(ct);
 
         return new ParkingResult(ParkingOutcome.Done, await DetailsAsync(parking.Id, ct));
+    }
+
+    /// <summary>
+    /// Publishes a draft (US6, FR-015): refused with every missing item unless <see cref="PublishCheck"/>
+    /// finds nothing missing; then Published and <c>EverPublished</c> for good (data-model.md "Parking
+    /// status"). An already published parking is returned unchanged (contracts/api.md).
+    /// </summary>
+    public async Task<ParkingResult> PublishAsync(Guid parkingId, CancellationToken ct = default)
+    {
+        var parking = await access.OwnedParkings()
+            .Include(p => p.OpeningPeriods)
+            .FirstOrDefaultAsync(p => p.Id == parkingId, ct);
+        if (parking is null)
+        {
+            return new ParkingResult(ParkingOutcome.NotFound);
+        }
+
+        if (parking.Status == ParkingStatus.Published)
+        {
+            return new ParkingResult(ParkingOutcome.Done, await DetailsAsync(parking.Id, ct));
+        }
+
+        var missing = PublishCheck.Missing(ToRequest(parking), await PublishLevelsAsync(parking.Id, ct));
+        if (missing.Count > 0)
+        {
+            return new ParkingResult(ParkingOutcome.Incomplete, Missing: missing);
+        }
+
+        parking.Status = ParkingStatus.Published;
+        parking.EverPublished = true;
+        parking.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
+
+        return new ParkingResult(ParkingOutcome.Done, await DetailsAsync(parking.Id, ct));
+    }
+
+    /// <summary>The stored parking as the fields the publishing check reads.</summary>
+    private static SaveParkingRequest ToRequest(Parking parking) => new(
+        parking.Name,
+        parking.Address,
+        parking.Latitude,
+        parking.Longitude,
+        parking.AlwaysOpen,
+        parking.OpeningPeriods
+            .OrderBy(o => o.DayOfWeek)
+            .Select(o => OpeningHours.ToDto(new DayPeriod(o.DayOfWeek, o.Opens, o.Closes)))
+            .ToList());
+
+    /// <summary>Every level of the parking (removed ones flagged) with its spaces and entrance kinds.</summary>
+    private async Task<List<PublishLevel>> PublishLevelsAsync(Guid parkingId, CancellationToken ct)
+    {
+        var levels = await db.Levels.AsNoTracking()
+            .Where(l => l.ParkingId == parkingId)
+            .Select(l => new { l.Id, Removed = l.RemovedAt != null })
+            .ToListAsync(ct);
+        var ids = levels.Select(l => l.Id).ToList();
+        var spaces = await db.Spaces.AsNoTracking()
+            .Where(s => ids.Contains(s.LevelId))
+            .Select(s => new { s.LevelId, s.OutOfService, Removed = s.RemovedAt != null })
+            .ToListAsync(ct);
+        var entrances = await db.Entrances.AsNoTracking()
+            .Where(e => ids.Contains(e.LevelId))
+            .Select(e => new { e.LevelId, e.Kind })
+            .ToListAsync(ct);
+
+        return levels
+            .Select(l => new PublishLevel(
+                l.Removed,
+                spaces.Where(s => s.LevelId == l.Id).Select(s => new PublishSpace(s.OutOfService, s.Removed)).ToList(),
+                entrances.Where(e => e.LevelId == l.Id).Select(e => e.Kind).ToList()))
+            .ToList();
     }
 
     /// <summary>

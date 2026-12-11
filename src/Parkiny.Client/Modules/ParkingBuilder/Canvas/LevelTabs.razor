@@ -23,11 +23,11 @@
         else
         {
             <button type="button" role="tab" class="level-tab @(current ? "current" : null)"
-                    aria-selected="@(current ? "true" : "false")" disabled="@Locked" title="@L["Builder_LevelTabHint"]"
-                    @onclick="() => OnOpen.InvokeAsync(level.Id)" @ondblclick="() => StartRename(level)">@level.Name</button>
+                    aria-selected="@(current ? "true" : "false")" disabled="@Locked" title="@(ReadOnly ? null : L["Builder_LevelTabHint"].Value)"
+                    @onclick="() => OnOpen.InvokeAsync(level.Id)" @ondblclick="() => { if (!ReadOnly) StartRename(level); }">@level.Name</button>
         }
 
-        @if (current && editingId != level.Id)
+        @if (current && editingId != level.Id && !ReadOnly)
         {
             var index = Levels.ToList().FindIndex(l => l.Id == level.Id);
             <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" Disabled="Locked"
@@ -43,8 +43,11 @@
         }
     }
 
-    <MudIconButton Class="level-add" Icon="@Icons.Material.Filled.Add" Size="Size.Small" Disabled="Locked"
-                   aria-label="@L["Builder_LevelAdd"]" title="@L["Builder_LevelAdd"]" OnClick="AddAsync" />
+    @if (!ReadOnly)
+    {
+        <MudIconButton Class="level-add" Icon="@Icons.Material.Filled.Add" Size="Size.Small" Disabled="Locked"
+                       aria-label="@L["Builder_LevelAdd"]" title="@L["Builder_LevelAdd"]" OnClick="AddAsync" />
+    }
 </div>
 
 @code {
@@ -56,6 +59,9 @@
     [Parameter] public bool Disabled { get; set; }
 
     [Parameter] public EventCallback<Guid> OnOpen { get; set; }
+
+    /// <summary>The read-only view (US7): the tabs only switch level; no rename, menu or "+".</summary>
+    [Parameter] public bool ReadOnly { get; set; }
 
     // OnAdd and OnRename return a value, so they are plain delegates, not EventCallbacks. Blazor only
     // re-renders the parent by itself after an EventCallback: the parent must call StateHasChanged

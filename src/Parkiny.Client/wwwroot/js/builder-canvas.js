@@ -7,16 +7,66 @@
 // 4. a non-passive wheel listener: every wheel event over the canvas is handled by C# (zoom around the
 //    pointer, or Shift + wheel sideways pan), so the browser must neither scroll nor zoom the page.
 //    Blazor's own wheel listener can't do this (wheel listeners at the document level are passive).
+// 5. touch pinch (phones and tablets, US7): two fingers on the canvas report how much they spread or
+//    close, and around which point, to C# (`Pinch`), which zooms like the wheel. One finger pans (3.).
 // Everything else (tools, selection, snapping, maths, when to pan or zoom) is C#.
 
 const spaceHeld = new WeakMap();
+const touches = new WeakMap(); // scroller -> Map(pointerId -> {x, y}) of the fingers on it
 
-/** Tracks the Space key on the focused canvas panel and takes over its wheel events. Call once. */
-export function attach(scroller) {
+/** True while two fingers are on the panel (a pinch): one-finger panning waits. */
+function pinching(scroller) {
+    return (touches.get(scroller)?.size ?? 0) >= 2;
+}
+
+/**
+ * Tracks the Space key on the focused canvas panel, takes over its wheel events and reports touch
+ * pinches to `canvas` (a .NET object with a `Pinch(ratio, clientX, clientY)` method). Call once.
+ */
+export function attach(scroller, canvas) {
     if (!scroller || spaceHeld.has(scroller)) {
         return;
     }
     spaceHeld.set(scroller, false);
+
+    const points = new Map();
+    touches.set(scroller, points);
+    let spread = 0;
+    const measure = () => {
+        const [a, b] = [...points.values()];
+        return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    };
+    // Capture phase: the SVG may hold the pointer capture of a panning finger.
+    scroller.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "touch") {
+            return;
+        }
+        points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (points.size === 2) {
+            spread = measure().d;
+        }
+    }, true);
+    scroller.addEventListener("pointermove", e => {
+        if (!points.has(e.pointerId)) {
+            return;
+        }
+        points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (points.size === 2 && spread > 0 && canvas) {
+            const now = measure();
+            if (now.d > 0 && Math.abs(now.d - spread) >= 2) {
+                canvas.invokeMethodAsync("Pinch", now.d / spread, now.x, now.y);
+                spread = now.d;
+            }
+        }
+    }, true);
+    const lift = e => {
+        if (points.delete(e.pointerId) && points.size < 2) {
+            spread = 0;
+        }
+    };
+    scroller.addEventListener("pointerup", lift, true);
+    scroller.addEventListener("pointercancel", lift, true);
+
     scroller.addEventListener("wheel", e => e.preventDefault(), { passive: false });
     // A middle-button drag pans (B5): no browser auto-scroll circle.
     scroller.addEventListener("mousedown", e => {
@@ -95,8 +145,10 @@ export function pan(scroller, svg, pointerId, clientX, clientY) {
         if (e.pointerId !== pointerId) {
             return;
         }
-        scroller.scrollLeft -= e.clientX - x;
-        scroller.scrollTop -= e.clientY - y;
+        if (!pinching(scroller)) {
+            scroller.scrollLeft -= e.clientX - x;
+            scroller.scrollTop -= e.clientY - y;
+        }
         x = e.clientX;
         y = e.clientY;
     };

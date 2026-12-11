@@ -1,0 +1,584 @@
+{
+  "id": "P-0071",
+  "timestamp": "2026-12-11T08:41:26",
+  "branch": "002-parking-builder",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Add-level fix checked in the browser: OK (instant tab, double click adds one, rename/move/delete refresh). PARK-105/106 can stay In Review, I'll close them.\nYes: identify the two NuGet vulnerabilities (package, version, severity, advisory) and update to the nearest patched version if it doesn't break anything; if no patch exists, explain the risk for us. Run all tests.\nThen US6 (publish) + US7 (phone view and \"Aperçu conducteur\"), in one prompt:\n- Publish: the check lists every missing item (name, address, pin, hours with at least one open day, ≥1 in-service space, ≥1 entrance/exit); a published parking shows a \"Publié\" badge in Mes parkings.\n- Phone view (< 768 px) and Aperçu conducteur: read-only, same view, pan and zoom, level tabs.\nStop after both for my browser check.",
+  "sent_prompt": "Med checked the add-level fix (3f90940) in the browser: OK (instant tab, a double click adds one level, rename/move/delete refresh). Leave PARK-105 and PARK-106 In Review; Med closes them himself.\n\nPart 1 - NuGet vulnerabilities: identify the two advisories NuGet reports (package, current version, severity, advisory id/link, which project pulls it in, directly or transitively). Update each to the nearest patched version if that doesn't break anything. If no patch exists, or the update would break something, don't force it: explain the actual risk for Parkiny (is the vulnerable code path used?). Run the full suite after.\n\nPart 2 - Build US6 (publish, PARK-107) and US7 (read-only view and \"Aperçu conducteur\", PARK-108), in tasks.md order, nothing beyond them (no US8). Follow the spec, plan, research, data-model, contracts and design.md; do not invent requirements. Med's points to respect:\n- Publish: the check lists every missing item: name, address, map pin, opening hours with at least one open day (or 24/7), at least one in-service space, at least one entrance/exit. A published parking shows a \"Publié\" badge in Mes parkings.\n- Phone view (< 768 px) and \"Aperçu conducteur\" (desktop/tablet): the same read-only view, with pan and zoom and the level tabs. On a phone, pan and zoom are touch gestures (drag, pinch); on desktop, the builder's mouse navigation.\n- All UI text from FR + EN resource keys.\nKeep the full suite green in Debug and Release (if Visual Studio or a running API locks Debug, say so). Move PARK-107 and PARK-108 to In Review with a comment and tick their checklists.\n\nMed will check in the browser after this prompt, so stop after US7.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not move tickets to Done.\nReport: the two vulnerabilities and what was done, US6/US7 tasks done, commit hash(es), test results (Debug and Release), any migration, and what Med should check in the browser (FR and EN; 1536 x 730 with a mouse, and at 360 px or on a real phone) or decide.\n",
+  "enhanced": true,
+  "parent": "P-0056",
+  "in_reply_to": "After the add-level fix (3f90940): Med to re-check add/rename/move/delete in the browser; two pre-existing NuGet advisories reported (Microsoft.Bcl.Cryptography, Microsoft.Extensions.Validation)",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/contracts/navigation.md",
+      "added": [
+        [
+          12,
+          12
+        ],
+        [
+          32,
+          33
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/002-parking-builder/research.md",
+      "added": [
+        [
+          278,
+          288
+        ],
+        [
+          324,
+          326
+        ],
+        [
+          357,
+          360
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/002-parking-builder/tasks.md",
+      "added": [
+        [
+          219,
+          222
+        ],
+        [
+          226,
+          231
+        ],
+        [
+          245,
+          245
+        ],
+        [
+          249,
+          251
+        ]
+      ],
+      "deleted_lines": 13
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          197,
+          206
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IParkingDirectory.cs",
+      "added": [
+        [
+          1,
+          51
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/ParkingDirectory.cs",
+      "added": [
+        [
+          1,
+          66
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs",
+      "added": [
+        [
+          31,
+          31
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs",
+      "added": [
+        [
+          8,
+          9
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          26,
+          31
+        ],
+        [
+          56,
+          59
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs",
+      "added": [
+        [
+          13,
+          15
+        ],
+        [
+          19,
+          23
+        ],
+        [
+          108,
+          178
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Parkiny.Api.csproj",
+      "added": [
+        [
+          11,
+          14
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/ApiErrorHandler.cs",
+      "added": [
+        [
+          83,
+          88
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs",
+      "added": [
+        [
+          65,
+          71
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs",
+      "added": [
+        [
+          166,
+          192
+        ],
+        [
+          244,
+          248
+        ],
+        [
+          261,
+          265
+        ],
+        [
+          295,
+          299
+        ],
+        [
+          310,
+          314
+        ],
+        [
+          325,
+          329
+        ],
+        [
+          416,
+          420
+        ],
+        [
+          436,
+          436
+        ],
+        [
+          445,
+          445
+        ],
+        [
+          465,
+          465
+        ],
+        [
+          504,
+          504
+        ],
+        [
+          537,
+          537
+        ],
+        [
+          540,
+          540
+        ],
+        [
+          756,
+          756
+        ],
+        [
+          808,
+          808
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor",
+      "added": [
+        [
+          9,
+          10
+        ],
+        [
+          95,
+          95
+        ],
+        [
+          122,
+          123
+        ],
+        [
+          381,
+          406
+        ],
+        [
+          413,
+          413
+        ],
+        [
+          423,
+          423
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelTabs.razor",
+      "added": [
+        [
+          26,
+          27
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          46,
+          50
+        ],
+        [
+          63,
+          65
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor",
+      "added": [
+        [
+          8,
+          9
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          17,
+          23
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          46,
+          46
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          60,
+          76
+        ],
+        [
+          80,
+          84
+        ],
+        [
+          120,
+          129
+        ],
+        [
+          154,
+          154
+        ],
+        [
+          162,
+          162
+        ],
+        [
+          176,
+          184
+        ],
+        [
+          191,
+          205
+        ],
+        [
+          216,
+          217
+        ],
+        [
+          242,
+          243
+        ],
+        [
+          512,
+          515
+        ],
+        [
+          596,
+          596
+        ],
+        [
+          604,
+          696
+        ],
+        [
+          701,
+          705
+        ]
+      ],
+      "deleted_lines": 31
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor.css",
+      "added": [
+        [
+          163,
+          192
+        ],
+        [
+          208,
+          239
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingView.razor",
+      "added": [
+        [
+          1,
+          13
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Parkiny.Client.csproj",
+      "added": [
+        [
+          13,
+          16
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          297,
+          307
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          297,
+          307
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/builder-canvas.js",
+      "added": [
+        [
+          10,
+          11
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          26
+        ],
+        [
+          31,
+          69
+        ],
+        [
+          148,
+          151
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/PublishCheck.cs",
+      "added": [
+        [
+          1,
+          62
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/ParkingBuilder/BuilderLevelTabsTests.cs",
+      "added": [
+        [
+          7,
+          7
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          64,
+          83
+        ],
+        [
+          86,
+          89
+        ],
+        [
+          92,
+          96
+        ],
+        [
+          103,
+          104
+        ],
+        [
+          112,
+          112
+        ],
+        [
+          117,
+          134
+        ],
+        [
+          143,
+          143
+        ],
+        [
+          147,
+          147
+        ],
+        [
+          157,
+          157
+        ],
+        [
+          181,
+          181
+        ],
+        [
+          185,
+          218
+        ]
+      ],
+      "deleted_lines": 11
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/BookedSpacesTests.cs",
+      "added": [
+        [
+          1,
+          130
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingDirectoryTests.cs",
+      "added": [
+        [
+          1,
+          101
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/PublishTests.cs",
+      "added": [
+        [
+          1,
+          201
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateTests.cs",
+      "added": [
+        [
+          563,
+          638
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/PublishCheckTests.cs",
+      "added": [
+        [
+          1,
+          94
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-11T09:09:04"
+}

@@ -216,18 +216,19 @@ integration test for every endpoint, including its authorization rules (research
 
 ### Tests for User Story 6
 
-- [ ] T062 [P] [US6] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/PublishCheckTests.cs`: each missing code alone (`name`, `address`, `location`, `opening_hours`, `in_service_space`, `entrance`), all at once, `AlwaysOpen` without periods passes, every day closed → `opening_hours`, only out-of-service spaces → `in_service_space`, entrance on a removed level doesn't count, any `Entrance.Kind` counts (FR-015, B14, D4, D5)
-- [ ] T063 [P] [US6] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/PublishTests.cs`: publish a complete draft → `200` Published, `Parking.EverPublished` set; already published → `200` unchanged; incomplete → `409 publish_incomplete` with every `missing` code and still a draft; editing a published parking keeps it published (FR-016); republish after unpublish checks again; access matrix as T021
-- [ ] T064 [P] [US6] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/BookedSpacesTests.cs` with `FakeFutureBookings`: removing a booked space directly, with its zone, by regenerating its zone and by deleting its level → `409 spaces_booked` listing the codes, nothing changed (SC-003, FR-017)
-- [ ] T065 [P] [US6] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingDirectoryTests.cs` (resolve `IParkingDirectory` from the factory): drafts and archived parkings never returned by `GetPublishedAsync`; `GetSpacesAsync` null for a draft and without removed spaces and levels; `FindAsync` / `FindSpaceAsync` return archived parkings and removed spaces (SC-004, contracts/services.md)
+- [X] T062 [P] [US6] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/PublishCheckTests.cs`: each missing code alone (`name`, `address`, `location`, `opening_hours`, `in_service_space`, `entrance`), all at once, `AlwaysOpen` without periods passes, every day closed → `opening_hours`, only out-of-service spaces → `in_service_space`, entrance on a removed level doesn't count, any `Entrance.Kind` counts (FR-015, B14, D4, D5)
+- [X] T063 [P] [US6] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/PublishTests.cs`: publish a complete draft → `200` Published, `Parking.EverPublished` set; already published → `200` unchanged; incomplete → `409 publish_incomplete` with every `missing` code and still a draft; editing a published parking keeps it published (FR-016); republish after unpublish checks again; access matrix as T021
+- [X] T064 [P] [US6] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/BookedSpacesTests.cs` with `FakeFutureBookings`: removing a booked space directly, with its zone, by regenerating its zone and by deleting its level → `409 spaces_booked` listing the codes, nothing changed (SC-003, FR-017)
+- [X] T065 [P] [US6] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingDirectoryTests.cs` (resolve `IParkingDirectory` from the factory): drafts and archived parkings never returned by `GetPublishedAsync`; `GetSpacesAsync` null for a draft and without removed spaces and levels; `FindAsync` / `FindSpaceAsync` return archived parkings and removed spaces (SC-004, contracts/services.md)
 
 ### Implementation for User Story 6
 
-- [ ] T066 [P] [US6] Create `PublishCheck.Missing(parking, levels)` in `src/Parkiny.Shared/ParkingBuilder/PublishCheck.cs` (data-model.md "Derived values", B14)
-- [ ] T067 [US6] Add `PublishAsync` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs` (data-model.md `Parking.Status`, `Parking.EverPublished`; "Parking status") and `POST /api/builder/parkings/{id}/publish` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs`
-- [ ] T068 [US6] Create `IParkingDirectory`, its records (`PublishedParking`, `PublishedSpace`, `ParkingReference`, `SpaceReference`) and `ParkingDirectory` in `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/` and register it in `ParkingBuilderModule` (contracts/services.md)
-- [ ] T069 [US6] Add "Publier le parking" to the top bar of `src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor`: on refusal list every missing item; once published show "Publié" and the status line "Publié · enregistré automatiquement"; `spaces_booked` refusals of the autosave name the booked codes (contracts/navigation.md)
-- [ ] T070 [US6] Add the `Builder_Publish*` keys used by T069 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T066 [P] [US6] Create `PublishCheck.Missing(parking, levels)` in `src/Parkiny.Shared/ParkingBuilder/PublishCheck.cs` (data-model.md "Derived values", B14)
+- [X] T067 [US6] Add `PublishAsync` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs` (data-model.md `Parking.Status`, `Parking.EverPublished`; "Parking status") and `POST /api/builder/parkings/{id}/publish` to `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingEndpoints.cs`
+- [X] T068 [US6] Create `IParkingDirectory`, its records (`PublishedParking`, `PublishedSpace`, `ParkingReference`, `SpaceReference`) and `ParkingDirectory` in `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/` and register it in `ParkingBuilderModule` (contracts/services.md)
+- [X] T069 [US6] Add "Publier le parking" to the top bar of `src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor`: on refusal list every missing item; once published show "Publié" and the status line "Publié · enregistré automatiquement"; `spaces_booked` refusals of the autosave name the booked codes (contracts/navigation.md)
+- [X] T070 [US6] Add the `Builder_Publish*` keys used by T069 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T070a [US6] Fix (P-0071, found by the bUnit publish test): `src/Parkiny.Client/Auth/ApiErrorHandler.cs` read the problem body twice and the second read was empty, so the refusal listed no missing items (nor booked codes); it now reads the buffered body as text each time
 
 **Checkpoint**: Complete parkings can be published and are offered to M2
 
@@ -241,13 +242,13 @@ integration test for every endpoint, including its authorization rules (research
 
 ### Tests for User Story 7
 
-- [ ] T071 [P] [US7] Add to `tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateTests.cs`: in read-only mode every edit (place, move, delete, change, generate) is ignored and nothing is saved; switching read-only ↔ edit keeps the loaded layout (FR-018, spec edge case)
+- [X] T071 [P] [US7] Add to `tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateTests.cs`: in read-only mode every edit (place, move, delete, change, generate) is ignored and nothing is saved; switching read-only ↔ edit keeps the loaded layout (FR-018, spec edge case)
 
 ### Implementation for User Story 7
 
-- [ ] T072 [US7] Create `src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingView.razor` (`/parkings/{id}/view`, `BuilderLayout`, Parking Owner policy): level tabs to switch level, `LevelCanvas` with `ReadOnly`, no tools or panels to edit, back to the builder (FR-026)
-- [ ] T073 [US7] In `src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor`: below 768 px (MudBlazor `IBrowserViewportService`) render the read-only view with the message that editing needs a tablet or a computer, switching without reloading the layout (FR-018, B12); add "Aperçu conducteur" to the top bar, opening `/parkings/{id}/view`
-- [ ] T074 [US7] Add the `Builder_View*` keys used by T072–T073 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [X] T072 [US7] Create `src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingView.razor` (`/parkings/{id}/view`, `BuilderLayout`, Parking Owner policy): level tabs to switch level, `LevelCanvas` with `ReadOnly`, no tools or panels to edit, back to the builder (FR-026)
+- [X] T073 [US7] In `src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor`: below 768 px (MudBlazor `IBrowserViewportService`) render the read-only view with the message that editing needs a tablet or a computer, switching without reloading the layout (FR-018, B12); add "Aperçu conducteur" to the top bar, opening `/parkings/{id}/view`
+- [X] T074 [US7] Add the `Builder_View*` keys used by T072–T073 to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
 
 **Checkpoint**: Layouts can be checked on a phone and previewed on desktop
 
