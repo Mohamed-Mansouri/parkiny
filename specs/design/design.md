@@ -56,6 +56,9 @@ From Google Fonts:
   - Use: `await ConfirmDialog.ShowAsync(dialogs, title, message, confirmText)` → true only when the red
     button is chosen; cancel, Escape or a click outside → false and nothing happens. All texts come
     from the resource files.
+  - Naming something (Med, P-0073): `ConfirmDialog.ShowNamedAsync(dialogs, title, message, name,
+    confirmText)`, where title and message hold `{0}`. The name is shown in bold and without quotes,
+    in the title (whose other words are then regular) and in the sentence.
 - Non-destructive actions that still need a confirmation (e.g. adding a role to oneself on the profile)
   confirm inline, in the page, without a dialog.
 
@@ -210,8 +213,11 @@ on that level. From 768 to 1023 px the builder's level tabs go on their own row 
 **Unpublish and delete (US8, P-0072).** On the parking's details page, the heading row ends with
 "Dépublier" (outlined) when the parking is published, or "Supprimer" (outlined, error color, bin icon)
 when it is a draft; below 480 px they go under the title. Both open `ConfirmDialog` naming the parking
-("Dépublier « Parking Lac 2 » ?", "Supprimer « Parking Lac 2 » ?"). For a draft that was published
-before, the delete dialog says it is archived and kept for past bookings and payments. After deleting,
+in bold, without quotes (Med, P-0073): title "Dépublier le parking **Parking Lac 2** ?" / "Unpublish
+parking **Parking Lac 2**?", or "Supprimer le parking **Parking Lac 2** ?" / "Delete parking **Parking
+Lac 2**?"; the sentence below names it in bold too. In such a title the words are regular and only the
+name is bold. For a draft that was published before, the delete dialog says it is archived and kept for
+past bookings and payments. "Supprimer" is on the details page only, not in the builder (Med, P-0073). After deleting,
 the Owner is back on "Mes parkings"; after unpublishing, a success line says it is a draft again.
 
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3

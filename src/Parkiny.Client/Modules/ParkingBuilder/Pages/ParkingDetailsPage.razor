@@ -198,11 +198,8 @@
     private async Task UnpublishAsync()
     {
         savedMessage = actionError = null;
-        if (!await ConfirmDialog.ShowAsync(
-                Dialogs,
-                string.Format(L["Parkings_UnpublishTitle"], savedName),
-                string.Format(L["Parkings_UnpublishText"], savedName),
-                L["Parkings_UnpublishConfirm"]))
+        if (!await ConfirmDialog.ShowNamedAsync(
+                Dialogs, L["Parkings_UnpublishTitle"], L["Parkings_UnpublishText"], savedName ?? "", L["Parkings_UnpublishConfirm"]))
         {
             return;
         }
@@ -238,10 +235,11 @@
     private async Task DeleteAsync()
     {
         savedMessage = actionError = null;
-        if (!await ConfirmDialog.ShowAsync(
+        if (!await ConfirmDialog.ShowNamedAsync(
                 Dialogs,
-                string.Format(L["Parkings_DeleteTitle"], savedName),
-                string.Format(L[everPublished ? "Parkings_DeleteTextArchived" : "Parkings_DeleteText"], savedName),
+                L["Parkings_DeleteTitle"],
+                L[everPublished ? "Parkings_DeleteTextArchived" : "Parkings_DeleteText"],
+                savedName ?? "",
                 L["Parkings_DeleteConfirm"]))
         {
             return;

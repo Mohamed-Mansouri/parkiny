@@ -270,15 +270,15 @@
   <data name="Parkings_Saved" xml:space="preserve"><value>Changes saved.</value></data>
   <data name="Parkings_Unpublish" xml:space="preserve"><value>Unpublish</value></data>
   <data name="Parkings_UnpublishHint" xml:space="preserve"><value>Stop offering the parking to drivers; it becomes a draft again.</value></data>
-  <data name="Parkings_UnpublishTitle" xml:space="preserve"><value>Unpublish “{0}”?</value></data>
-  <data name="Parkings_UnpublishText" xml:space="preserve"><value>Parking “{0}” will no longer be offered to drivers and becomes a draft again. You can publish it again later.</value></data>
+  <data name="Parkings_UnpublishTitle" xml:space="preserve"><value>Unpublish parking {0}?</value></data>
+  <data name="Parkings_UnpublishText" xml:space="preserve"><value>Parking {0} will no longer be offered to drivers and becomes a draft again. You can publish it again later.</value></data>
   <data name="Parkings_UnpublishConfirm" xml:space="preserve"><value>Unpublish</value></data>
   <data name="Parkings_Unpublished" xml:space="preserve"><value>Parking unpublished: it is a draft again.</value></data>
   <data name="Parkings_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Parkings_DeleteHint" xml:space="preserve"><value>Delete this draft</value></data>
-  <data name="Parkings_DeleteTitle" xml:space="preserve"><value>Delete “{0}”?</value></data>
-  <data name="Parkings_DeleteText" xml:space="preserve"><value>Parking “{0}” will be deleted for good, with its levels, zones, spaces, aisles and entrances.</value></data>
-  <data name="Parkings_DeleteTextArchived" xml:space="preserve"><value>Parking “{0}” will disappear from My parkings. As it was published before, it is archived: it stays on record for past bookings and payments.</value></data>
+  <data name="Parkings_DeleteTitle" xml:space="preserve"><value>Delete parking {0}?</value></data>
+  <data name="Parkings_DeleteText" xml:space="preserve"><value>Parking {0} will be deleted for good, with its levels, zones, spaces, aisles and entrances.</value></data>
+  <data name="Parkings_DeleteTextArchived" xml:space="preserve"><value>Parking {0} will disappear from My parkings. As it was published before, it is archived: it stays on record for past bookings and payments.</value></data>
   <data name="Parkings_DeleteConfirm" xml:space="preserve"><value>Delete</value></data>
   <data name="Builder_PageTitle" xml:space="preserve"><value>{0} – Builder – Parkiny</value></data>
   <data name="Builder_Heading" xml:space="preserve"><value>Parking builder</value></data>

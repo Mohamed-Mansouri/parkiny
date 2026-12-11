@@ -210,7 +210,13 @@ public sealed class BuilderLevelTabsTests(SqlServerFixture sql) : IAsyncDisposab
         // Cancel: nothing changes (US8 scenario 6).
         ClickWhenSettled(page, "button.builder-unpublish");
         dialogs.WaitForAssertion(() => Assert.Contains(dialogs.FindAll("button"), b => b.TextContent.Trim() == T("Parkings_UnpublishConfirm")), Wait);
-        Assert.Contains("Parking Lac 2", dialogs.Markup, StringComparison.Ordinal); // the dialog names the parking
+        // The dialog names the parking in bold, in the title and the sentence, without quotes (P-0073).
+        Assert.Equal(["Parking Lac 2", "Parking Lac 2"], dialogs.FindAll(".mud-dialog strong").Select(s => s.TextContent));
+        Assert.Equal(
+            string.Format(T("Parkings_UnpublishTitle"), "Parking Lac 2"),
+            dialogs.Find(".confirm-dialog-title.named").TextContent.Trim());
+        Assert.DoesNotContain("«", dialogs.Find(".mud-dialog").TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("“", dialogs.Find(".mud-dialog").TextContent, StringComparison.Ordinal);
         ClickWhenSettled(dialogs, "button", b => b.TextContent.Trim() == T("Common_Cancel"));
         dialogs.WaitForAssertion(() => Assert.Empty(dialogs.FindAll(".confirm-dialog")), Wait);
         Assert.NotEmpty(page.FindAll(".builder-published"));

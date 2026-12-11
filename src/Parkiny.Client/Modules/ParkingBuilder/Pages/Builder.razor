@@ -663,11 +663,8 @@ else
         }
 
         levelProblem = null;
-        if (!await ConfirmDialog.ShowAsync(
-                Dialogs,
-                string.Format(L["Parkings_UnpublishTitle"], parking.Name),
-                string.Format(L["Parkings_UnpublishText"], parking.Name),
-                L["Parkings_UnpublishConfirm"]))
+        if (!await ConfirmDialog.ShowNamedAsync(
+                Dialogs, L["Parkings_UnpublishTitle"], L["Parkings_UnpublishText"], parking.Name, L["Parkings_UnpublishConfirm"]))
         {
             return;
         }

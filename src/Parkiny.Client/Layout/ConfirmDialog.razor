@@ -1,11 +1,32 @@
 @* Confirmation of a destructive action (specs/design/design.md "Confirmations"): title, one sentence
    naming what is affected, a red confirm button and "Cancel". Callers pass localized text; open it
    with ConfirmDialog.ShowAsync, which is true only when the user confirms (cancel, Escape or a click
-   outside → false). *@
+   outside → false). With a name (P-0073), the title and the sentence hold "{0}" where the name goes,
+   and the name is shown in bold, without quotes (e.g. "Dépublier le parking **Parking Lac 2** ?").
+   The name is rendered as text, never as markup. *@
 
 <MudDialog Class="confirm-dialog" aria-describedby="confirm-dialog-message">
+    <TitleContent>
+        @if (Name is not null)
+        {
+            <span class="confirm-dialog-title named">@WithName(Title ?? "")</span>
+        }
+        else
+        {
+            @Title
+        }
+    </TitleContent>
     <DialogContent>
-        <p id="confirm-dialog-message" class="confirm-dialog-message">@Message</p>
+        <p id="confirm-dialog-message" class="confirm-dialog-message">
+            @if (Name is null)
+            {
+                @Message
+            }
+            else
+            {
+                @WithName(Message)
+            }
+        </p>
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" OnClick="Cancel">@(CancelText ?? L["Common_Cancel"])</MudButton>
@@ -17,9 +38,17 @@
     [CascadingParameter]
     private IMudDialogInstance Dialog { get; set; } = default!;
 
+    /// <summary>The title, a question (e.g. "Supprimer ce véhicule ?"); with <see cref="Name"/>, "{0}" marks where it goes.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
     /// <summary>One sentence naming what is affected, e.g. "The vehicle 123TU4567 will be removed from your list."</summary>
     [Parameter, EditorRequired]
     public string Message { get; set; } = "";
+
+    /// <summary>The name shown in bold where <see cref="Title"/> and <see cref="Message"/> say "{0}"; null for plain text.</summary>
+    [Parameter]
+    public string? Name { get; set; }
 
     /// <summary>Text of the red button, the action itself (e.g. "Supprimer", "Suspendre").</summary>
     [Parameter, EditorRequired]
@@ -33,18 +62,50 @@
 
     private void Cancel() => Dialog.Cancel();
 
+    /// <summary>The text with each "{0}" replaced by <see cref="Name"/> in bold.</summary>
+    private RenderFragment WithName(string text) => builder =>
+    {
+        var parts = text.Split("{0}");
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (i > 0)
+            {
+                builder.OpenElement(0, "strong");
+                builder.AddContent(1, Name);
+                builder.CloseElement();
+            }
+
+            builder.AddContent(2, parts[i]);
+        }
+    };
+
     /// <summary>Shows the dialog; true only when the user chose the red button.</summary>
-    public static async Task<bool> ShowAsync(
-        IDialogService dialogs, string title, string message, string confirmText, string? cancelText = null)
+    public static Task<bool> ShowAsync(
+        IDialogService dialogs, string title, string message, string confirmText, string? cancelText = null) =>
+        ShowAsync(dialogs, title, message, confirmText, cancelText, name: null);
+
+    /// <summary>
+    /// Shows the dialog with <paramref name="name"/> in bold where <paramref name="title"/> and
+    /// <paramref name="message"/> say "{0}"; true only when the user chose the red button.
+    /// </summary>
+    public static async Task<bool> ShowNamedAsync(
+        IDialogService dialogs, string title, string message, string name, string confirmText, string? cancelText = null) =>
+        await ShowAsync(dialogs, title, message, confirmText, cancelText, name);
+
+    private static async Task<bool> ShowAsync(
+        IDialogService dialogs, string title, string message, string confirmText, string? cancelText, string? name)
     {
         var parameters = new DialogParameters<ConfirmDialog>
         {
+            { d => d.Title, title },
             { d => d.Message, message },
+            { d => d.Name, name },
             { d => d.ConfirmText, confirmText },
             { d => d.CancelText, cancelText },
         };
         var options = new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true };
-        var dialog = await dialogs.ShowAsync<ConfirmDialog>(title, parameters, options);
+        var plainTitle = name is null ? title : title.Replace("{0}", name, StringComparison.Ordinal); // for screen readers
+        var dialog = await dialogs.ShowAsync<ConfirmDialog>(plainTitle, parameters, options);
         var result = await dialog.Result;
         return result is { Canceled: false, Data: true };
     }

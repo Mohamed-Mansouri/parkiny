@@ -270,15 +270,15 @@
   <data name="Parkings_Saved" xml:space="preserve"><value>Modifications enregistrées.</value></data>
   <data name="Parkings_Unpublish" xml:space="preserve"><value>Dépublier</value></data>
   <data name="Parkings_UnpublishHint" xml:space="preserve"><value>Ne plus proposer le parking aux conducteurs ; il redevient un brouillon.</value></data>
-  <data name="Parkings_UnpublishTitle" xml:space="preserve"><value>Dépublier « {0} » ?</value></data>
-  <data name="Parkings_UnpublishText" xml:space="preserve"><value>Le parking « {0} » ne sera plus proposé aux conducteurs et redeviendra un brouillon. Vous pourrez le publier de nouveau.</value></data>
+  <data name="Parkings_UnpublishTitle" xml:space="preserve"><value>Dépublier le parking {0} ?</value></data>
+  <data name="Parkings_UnpublishText" xml:space="preserve"><value>Le parking {0} ne sera plus proposé aux conducteurs et redeviendra un brouillon. Vous pourrez le publier de nouveau.</value></data>
   <data name="Parkings_UnpublishConfirm" xml:space="preserve"><value>Dépublier</value></data>
   <data name="Parkings_Unpublished" xml:space="preserve"><value>Parking dépublié : c'est de nouveau un brouillon.</value></data>
   <data name="Parkings_Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Parkings_DeleteHint" xml:space="preserve"><value>Supprimer ce brouillon</value></data>
-  <data name="Parkings_DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
-  <data name="Parkings_DeleteText" xml:space="preserve"><value>Le parking « {0} » sera supprimé définitivement, avec ses niveaux, zones, places, allées et accès.</value></data>
-  <data name="Parkings_DeleteTextArchived" xml:space="preserve"><value>Le parking « {0} » disparaîtra de Mes parkings. Comme il a déjà été publié, il est archivé : il reste enregistré pour l'historique des réservations et des paiements.</value></data>
+  <data name="Parkings_DeleteTitle" xml:space="preserve"><value>Supprimer le parking {0} ?</value></data>
+  <data name="Parkings_DeleteText" xml:space="preserve"><value>Le parking {0} sera supprimé définitivement, avec ses niveaux, zones, places, allées et accès.</value></data>
+  <data name="Parkings_DeleteTextArchived" xml:space="preserve"><value>Le parking {0} disparaîtra de Mes parkings. Comme il a déjà été publié, il est archivé : il reste enregistré pour l'historique des réservations et des paiements.</value></data>
   <data name="Parkings_DeleteConfirm" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Builder_PageTitle" xml:space="preserve"><value>{0} – Éditeur – Parkiny</value></data>
   <data name="Builder_Heading" xml:space="preserve"><value>Éditeur du parking</value></data>
