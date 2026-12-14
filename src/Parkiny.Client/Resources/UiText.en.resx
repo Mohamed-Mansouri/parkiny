@@ -406,4 +406,23 @@
   <data name="Builder_DeleteEntrance" xml:space="preserve"><value>Delete the access</value></data>
   <data name="Builder_NothingSelected" xml:space="preserve"><value>Nothing selected</value></data>
   <data name="Builder_NothingSelectedHint" xml:space="preserve"><value>Choose a tool on the left to draw, or select an element of the plan to see and change its details.</value></data>
+  <data name="Problem_detection_unavailable" xml:space="preserve"><value>Automatic detection isn't available right now. You can draw the spaces by hand over the image.</value></data>
+  <data name="Problem_detection_timeout" xml:space="preserve"><value>Detection took too long.</value></data>
+  <data name="Problem_detection_running" xml:space="preserve"><value>A detection is already running.</value></data>
+  <data name="Builder_Ai_Title" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Builder_Ai_Upload" xml:space="preserve"><value>Detect from a photo</value></data>
+  <data name="Builder_Ai_UploadHint" xml:space="preserve"><value>PNG or JPG image of at most 10 MB (aerial view, drone photo or plan). It shows behind the level's plan.</value></data>
+  <data name="Builder_Ai_ImageActions" xml:space="preserve"><value>Level image</value></data>
+  <data name="Builder_Ai_Adjust" xml:space="preserve"><value>Adjust the image</value></data>
+  <data name="Builder_Ai_AdjustHint" xml:space="preserve"><value>Drag the image to move it. Its handles resize and rotate it. The plan doesn't move.</value></data>
+  <data name="Builder_Ai_Hide" xml:space="preserve"><value>Hide the image</value></data>
+  <data name="Builder_Ai_Show" xml:space="preserve"><value>Show the image</value></data>
+  <data name="Builder_Ai_Replace" xml:space="preserve"><value>Replace the image</value></data>
+  <data name="Builder_Ai_ReplaceHint" xml:space="preserve"><value>Choose another PNG or JPG image of at most 10 MB. The current image will be deleted.</value></data>
+  <data name="Builder_Ai_Remove" xml:space="preserve"><value>Remove the image</value></data>
+  <data name="Builder_Ai_Uploading" xml:space="preserve"><value>Sending the image…</value></data>
+  <data name="Builder_Ai_ImageType" xml:space="preserve"><value>This file isn't a PNG or JPG image.</value></data>
+  <data name="Builder_Ai_ImageTooLarge" xml:space="preserve"><value>The image is larger than 10 MB.</value></data>
+  <data name="Builder_Ai_ScaleImage" xml:space="preserve"><value>Resize the image</value></data>
+  <data name="Builder_Ai_RotateImage" xml:space="preserve"><value>Rotate the image</value></data>
 </root>

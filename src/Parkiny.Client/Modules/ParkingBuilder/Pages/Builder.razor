@@ -6,6 +6,7 @@
 @inject NavigationManager Navigation
 @inject IDialogService Dialogs
 @inject IBrowserViewportService Viewport
+@inject IJSRuntime JS
 @using MudBlazor.Services
 @* T049 (US3; FR-008–FR-011, FR-019; mockup 5; contracts/navigation.md "Builder top bar"): the builder,
    full screen. Top bar: back to "Mes parkings", the parking's name and status line ("Brouillon ·
@@ -22,7 +23,11 @@
    T073 (US7): the read-only view (FR-018, FR-026, B12): below 768 px, or as "Aperçu conducteur"
    (Preview, from ParkingView), the same page shows the level read-only: no tools, details, Undo / Redo
    or level editing; tabs switch level, and pan and zoom stay (touch: drag and pinch; mouse: the
-   builder's navigation). Switching width keeps the loaded layout. The "ASSISTANT" panel is feature 003. *@
+   builder's navigation). Switching width keeps the loaded layout.
+   003 US1 (T025–T027): the "ASSISTANT" card puts an image behind the level. The page loads the level's
+   image with the level (info, then the bytes as a blob URL: every /api call needs the X-CSRF header),
+   uploads, replaces and removes it; EditorState keeps its placement and saves it. The read-only view
+   never asks for the image (FR-005). *@
 
 <PageTitle>@PageTitle</PageTitle>
 
@@ -127,7 +132,7 @@ else
             <aside class="builder-panel builder-tools">
                 @if (state is not null)
                 {
-                    <ToolPanel State="state" OnChosen="FocusCanvas" />
+                    <ToolPanel State="state" OnChosen="FocusCanvas" UploadImage="UploadImageAsync" RemoveImage="RemoveImageAsync" />
                 }
             </aside>
         }
@@ -155,7 +160,7 @@ else
             else
             {
                 <LevelCanvas @ref="canvas" State="state" LevelName="@CurrentLevel?.Name" Zoom="zoom" ZoomChanged="SetZoom"
-                             OnDelete="DeleteSelectedAsync" ReadOnly="ReadOnly" />
+                             OnDelete="DeleteSelectedAsync" ReadOnly="ReadOnly" ImageUrl="@(ReadOnly ? null : imageUrl)" />
 
                 <footer class="builder-footer">
                     <p class="builder-counts">
@@ -513,11 +518,152 @@ else
             layout,
             parking!.SpaceCodes.Where(c => !levelCodes.Contains(c)),
             parking.ZoneLetters.Where(l => !levelLetters.Contains(l)),
-            SaveAsync)
+            SaveAsync,
+            saveImagePlacement: SaveImagePlacementAsync)
         {
             ReadOnly = ReadOnly,
         };
         state.Changed += OnStateChanged;
+
+        // 003: the previous level's image goes; this level's is loaded unless the view is read-only.
+        await ShowImageAsync(null, null);
+        imageLevelId = null;
+        if (!ReadOnly)
+        {
+            await LoadImageAsync();
+        }
+    }
+
+    // ---- Level image (003 US1) ------------------------------------------------------------------------
+
+    private string? imageUrl;
+    private Guid? imageLevelId; // the level whose image was asked for
+    private IJSObjectReference? imageModule;
+
+    /// <summary>Reads the current level's image (info, then bytes); a level without one shows none.</summary>
+    private async Task LoadImageAsync()
+    {
+        if (state is null || imageLevelId == levelId)
+        {
+            return;
+        }
+
+        var level = levelId;
+        imageLevelId = level;
+        try
+        {
+            var info = await Api.GetLevelImageInfoAsync(Id, level);
+            if (level != levelId || state is null)
+            {
+                return; // another level was opened meanwhile
+            }
+
+            if (info is not { Succeeded: true, Value: { } image })
+            {
+                state.SetImage(null);
+                return;
+            }
+
+            var bytes = await Api.GetLevelImageBytesAsync(Id, level, image.Version);
+            if (level != levelId || bytes is null)
+            {
+                return;
+            }
+
+            state.SetImage(image);
+            await ShowImageAsync(bytes, image.ContentType);
+        }
+        catch (HttpRequestException)
+        {
+            imageLevelId = null; // try again on the next chance
+        }
+    }
+
+    /// <summary>Shows these bytes as the canvas image (a blob URL), or nothing; the previous URL is freed.</summary>
+    private async Task ShowImageAsync(byte[]? bytes, string? contentType)
+    {
+        if (imageUrl is null && bytes is null)
+        {
+            return;
+        }
+
+        imageModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/builder-image.js");
+        if (imageUrl is not null)
+        {
+            await (imageModule?.InvokeVoidAsync("revoke", imageUrl) ?? ValueTask.CompletedTask);
+            imageUrl = null;
+        }
+
+        if (bytes is not null && imageModule is not null)
+        {
+            imageUrl = await imageModule.InvokeAsync<string>("objectUrl", bytes, contentType);
+        }
+
+        StateHasChanged();
+    }
+
+    /// <summary>"Détecter depuis une photo" / "Remplacer": stores the file; null when done, else the message.</summary>
+    private async Task<string?> UploadImageAsync(byte[] bytes, string fileName)
+    {
+        if (state is null)
+        {
+            return null;
+        }
+
+        var level = levelId;
+        try
+        {
+            var result = await Api.UploadLevelImageAsync(Id, level, bytes, fileName);
+            if (result is not { Succeeded: true, Value: { } image })
+            {
+                return result.Message;
+            }
+
+            if (level == levelId)
+            {
+                state.SetImage(image);
+                imageLevelId = level;
+                await ShowImageAsync(bytes, image.ContentType);
+            }
+
+            return null;
+        }
+        catch (HttpRequestException)
+        {
+            return L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>"Supprimer l'image": null when done, else the message.</summary>
+    private async Task<string?> RemoveImageAsync()
+    {
+        if (state is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var result = await Api.DeleteLevelImageAsync(Id, levelId);
+            if (!result.Succeeded && result.Status != System.Net.HttpStatusCode.NotFound)
+            {
+                return result.Message;
+            }
+
+            state.SetImage(null);
+            await ShowImageAsync(null, null);
+            return null;
+        }
+        catch (HttpRequestException)
+        {
+            return L["Common_Unreachable"];
+        }
+    }
+
+    private async Task<bool> SaveImagePlacementAsync(ImagePlacementDto placement, CancellationToken cancellationToken)
+    {
+        var result = await Api.SaveImagePlacementAsync(Id, levelId, placement, cancellationToken);
+        return result.Succeeded;
     }
 
     private async Task<SaveOutcome> SaveAsync(LevelLayout layout, CancellationToken cancellationToken)
@@ -728,6 +874,10 @@ else
         }
 
         StateHasChanged();
+        if (!ReadOnly)
+        {
+            _ = LoadImageAsync(); // opened narrow, now wide enough to edit: the image comes now (003)
+        }
     });
 
     /// <summary>MudBlazor's viewport service needs an observer with its own id (the page's Id is the parking's).</summary>
@@ -755,6 +905,11 @@ else
             {
                 _ = state.SaveNowAsync(); // leaving another way (browser back): still send the last change
             }
+        }
+
+        if (imageModule is not null && imageUrl is not null)
+        {
+            _ = imageModule.InvokeVoidAsync("revoke", imageUrl).AsTask();
         }
     }
 }

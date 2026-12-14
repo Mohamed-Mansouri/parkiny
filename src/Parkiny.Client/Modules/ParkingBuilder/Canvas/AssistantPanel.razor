@@ -1,0 +1,156 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+@* 003 T027 (US1; mockup 5 "ASSISTANT", design.md AI colours; research.md R9): the level image controls.
+   "Détecter depuis une photo" opens the file picker (PNG or JPG, at most 10 MB). The file is checked here
+   with the same rules as the API (LevelImageRules: first bytes, size), so the message names the rule it
+   breaks before anything is sent (US1 scenario 2). With an image: "Ajuster l'image" (move, scale and
+   rotate handles on the canvas), "Masquer" / "Afficher", "Remplacer" and "Supprimer l'image". The page
+   does the API calls (Upload, Remove). Detection itself ("Détecter") is US2. *@
+
+<section class="assistant-panel" aria-labelledby="assistant-title">
+    <h2 id="assistant-title" class="builder-group-title">@L["Builder_Ai_Title"]</h2>
+
+    <InputFile @ref="input" class="assistant-file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" OnChange="OnFileAsync"
+               tabindex="-1" aria-hidden="true" />
+
+    @if (State.Image is not { } image)
+    {
+        <button type="button" class="assistant-button ai-primary" disabled="@busy" title="@L["Builder_Ai_UploadHint"]" @onclick="PickAsync">
+            <MudIcon Class="assistant-icon" Icon="@Icons.Material.Filled.AutoAwesome" Size="Size.Small" aria-hidden="true" />
+            <span class="assistant-label">@L["Builder_Ai_Upload"]</span>
+        </button>
+        <p class="assistant-hint">@L["Builder_Ai_UploadHint"]</p>
+    }
+    else
+    {
+        <div class="assistant-actions" role="group" aria-label="@L["Builder_Ai_ImageActions"]">
+            <button type="button" class="assistant-button @(State.ImageAdjusting ? "current" : null)" aria-pressed="@(State.ImageAdjusting ? "true" : "false")"
+                    disabled="@(busy || image.Hidden)" title="@L["Builder_Ai_AdjustHint"]" @onclick="ToggleAdjust">
+                <span class="assistant-label">@L["Builder_Ai_Adjust"]</span>
+            </button>
+            <button type="button" class="assistant-button" disabled="@busy" @onclick="ToggleHidden"
+                    title="@(image.Hidden ? L["Builder_Ai_Show"] : L["Builder_Ai_Hide"])">
+                <span class="assistant-label">@(image.Hidden ? L["Builder_Ai_Show"] : L["Builder_Ai_Hide"])</span>
+            </button>
+            <button type="button" class="assistant-button" disabled="@busy" title="@L["Builder_Ai_ReplaceHint"]" @onclick="PickAsync">
+                <span class="assistant-label">@L["Builder_Ai_Replace"]</span>
+            </button>
+            <button type="button" class="assistant-button danger" disabled="@busy" title="@L["Builder_Ai_Remove"]" @onclick="RemoveAsync">
+                <span class="assistant-label">@L["Builder_Ai_Remove"]</span>
+            </button>
+        </div>
+        @if (State.ImageAdjusting)
+        {
+            <p class="assistant-hint">@L["Builder_Ai_AdjustHint"]</p>
+        }
+    }
+
+    @if (busy)
+    {
+        <p class="assistant-hint" role="status">@L["Builder_Ai_Uploading"]</p>
+    }
+
+    @if (problem is not null)
+    {
+        <p class="assistant-problem" role="alert">@problem</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
+
+    /// <summary>Uploads or replaces the image; null when done, else the message to show.</summary>
+    [Parameter, EditorRequired] public Func<byte[], string, Task<string?>> Upload { get; set; } = default!;
+
+    /// <summary>Removes the image; null when done, else the message to show.</summary>
+    [Parameter, EditorRequired] public Func<Task<string?>> Remove { get; set; } = default!;
+
+    private InputFile? input;
+    private IJSObjectReference? module;
+    private bool busy;
+    private string? problem;
+
+    private async Task PickAsync()
+    {
+        problem = null;
+        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/builder-image.js");
+        await (module?.InvokeVoidAsync("openPicker", input?.Element) ?? ValueTask.CompletedTask);
+    }
+
+    private async Task OnFileAsync(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file.Size > LevelImageRules.MaxBytes)
+        {
+            problem = L["Builder_Ai_ImageTooLarge"];
+            return;
+        }
+
+        busy = true;
+        problem = null;
+        try
+        {
+            using var stream = file.OpenReadStream(LevelImageRules.MaxBytes);
+            using var memory = new MemoryStream((int)file.Size);
+            await stream.CopyToAsync(memory);
+            var bytes = memory.ToArray();
+            var check = LevelImageRules.Check(bytes);
+            if (!check.IsValid)
+            {
+                problem = MessageFor(check.Error);
+                return;
+            }
+
+            problem = await Upload(bytes, file.Name);
+        }
+        catch (IOException)
+        {
+            problem = L["Builder_Ai_ImageTooLarge"]; // the browser gave more bytes than announced
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void ToggleAdjust() => State.SetImageAdjusting(!State.ImageAdjusting);
+
+    private void ToggleHidden()
+    {
+        if (State.Image is { } image)
+        {
+            State.SetImageHidden(!image.Hidden);
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        busy = true;
+        problem = null;
+        try
+        {
+            problem = await Remove();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>The message of an image error code (the same rules as the API's <c>file</c> errors).</summary>
+    public string MessageFor(string? code) => code == ImageErrors.ImageTooLarge ? L["Builder_Ai_ImageTooLarge"] : L["Builder_Ai_ImageType"];
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+}

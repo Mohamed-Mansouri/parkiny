@@ -12,31 +12,32 @@ No result below is filled in until it is measured.
 
 ### Images
 
-5 aerial images of real parkings in Tunisia, chosen to differ:
+5 satellite screenshots of real parkings in Tunisia, **provided by Med** (P-0082) in
+`specs/003-ai-space-detection/eval/`:
 
-| # | Kind (planned) | Why |
-|---|---|---|
-| 1 | Large open surface lot, clear paint, 90° rows (e.g. a shopping centre) | The easy case |
-| 2 | Lot with angled spaces (45° or 60°) | Angles other than 90° |
-| 3 | Busy lot, most spaces under cars | Occupied spaces must still be found |
-| 4 | Faded or partly missing paint, or shadows from trees | A hard case |
-| 5 | A drone photo or a plan (not a satellite view), if one is available | The other image kinds of the spec |
+| # | Parking | File | Size (px) | Imagery source and date | Hand count |
+|---|---|---|---|---|---|
+| 1 | Tunisia Mall, Les Berges du Lac 2 (Tunis) | *to come* | | | |
+| 2 | Carrefour La Marsa | *to come* | | | |
+| 3 | Tunis-Carthage airport parking | *to come* | | | |
+| 4 | ESPRIT, Ghazela campus (Ariana) | *to come* | | | |
+| 5 | Mall of Sousse | *to come* | | | |
 
-- **Source**: own drone photos, Owner-supplied images, or imagery whose terms allow this use.
-  Screenshots of map services may forbid it **[unverified]**: check the provider's terms first, or
-  avoid them.
-- **Storage**: the images are **not committed** to the repo unless their licence allows it. This file
-  records each image's place, source and date, and its size in pixels.
-- **Size**: each image is resized to a common long side (e.g. 2000 px) before any run, so the options
-  see the same input.
+- **Attribution**: the imagery attribution stays **visible in each screenshot** (Med, P-0082). The
+  screenshots are not cropped or edited in a way that removes it.
+- **Use**: test images only (FR-024): they are used for this evaluation and the demo, nothing else.
+- **Size**: each image is resized to a common long side (1600 px, the detection copy's size, R10)
+  before any run, so the runs see the same input. The table records the original size.
+- The 5 places were chosen by Med. With the results, note which hard cases they cover (angled spaces,
+  most spaces under cars, faded paint or tree shadows) and which none of them covers.
 
 ### Ground truth (by hand, before any detector runs)
 
-- One person counts every marked space on each image, **occupied ones included**, and marks each one
-  on a copy of the image (a dot per space). The count and the marked copy are the ground truth.
-- A second person recounts. When the counts differ, they settle it together, and the rule used is
-  written down here, e.g. "a motorbike bay is not a space" or "a space cut by the image edge counts if
-  more than half is visible".
+- **Med counts the spaces by hand** on each image (P-0082), **occupied ones included**, and writes the
+  count in the table above ("Hand count"). He marks each counted space on a copy of the image (a dot per
+  space), so suggestions can be matched to spaces.
+- Any rule used while counting is written down here, e.g. "a motorbike bay is not a space" or "a
+  space cut by the image edge counts if more than half is visible".
 
 ### Runs
 
@@ -68,9 +69,12 @@ Each option gets its **mean precision, mean recall, mean |count error|** over th
 **slowest answer**. SC-001 (under 2 minutes for about 20 spaces) is checked on the image closest to 20
 spaces.
 
-**Reading the results**: Med has chosen C. The numbers show how well it does and how it compares with
-B's prompt. If C's mean recall is under B's, or its precision is under 0.8, that is reported to Med
-for a decision (e.g. tuning the instruction). The numbers are reported in any case.
+**Reading the results** (threshold confirmed by Med, P-0082): Med has chosen C. The numbers show how
+well it does and how it compares with B's prompt. **Action is needed if C finds fewer spaces than B
+(C's mean recall under B's), or if under 80 % of its suggestions are right (C's mean precision under
+0.8).** If either is missed, Med gets the numbers and proposed fixes (e.g. tuning the row instruction,
+a smaller detection copy, or B's prompt for some images) before anything changes. The numbers are
+reported in any case.
 
 ### Results
 
@@ -86,5 +90,9 @@ for a decision (e.g. tuning the instruction). The numbers are reported in any ca
 
 ## 2. Feature validation
 
-*Filled in when the feature is built:* quickstart scenarios 1–18 (FR and EN), the automated test run,
+*Filled in as the feature is built:* quickstart scenarios 1–18 (FR and EN), the automated test run,
 and Med's browser checks, with the prompt where each was checked (as in 002).
+
+| Step | Prompt | Automated tests | Browser check |
+|---|---|---|---|
+| Setup & Foundation + US1 (PARK-113, PARK-114) | P-0082 | 844 passed, 0 failed (Release and Debug) | Waiting for Med: quickstart 1–5 and 18 |

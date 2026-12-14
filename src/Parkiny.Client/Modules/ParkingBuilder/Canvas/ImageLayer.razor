@@ -1,0 +1,60 @@
+@* 003 T026 (US1; FR-001–FR-003, research.md R9): the level image, 50 % transparent, under the drawing.
+   It never takes the pointer (FR-002): outside "Ajuster l'image" clicks go to the drawing; in that mode
+   LevelCanvas starts a move when the press is on the image. With Handles the component draws, above the
+   drawing, the image's dashed outline with a scale handle (bottom-right corner) and a rotate handle (above
+   the top edge, 15° steps as in 002). *@
+
+@if (State.Image is { Hidden: false } image && State.ImageFrame is { } frame && !string.IsNullOrEmpty(Url))
+{
+    var transform = $"translate({N(frame.X)} {N(frame.Y)}) rotate({N(frame.Rotation)})";
+    if (!Handles)
+    {
+        <image class="level-image" href="@Url" x="@N(-frame.Width / 2)" y="@N(-frame.Length / 2)"
+               width="@N(frame.Width)" height="@N(frame.Length)" preserveAspectRatio="none"
+               opacity="0.5" pointer-events="none" transform="@transform" />
+    }
+    else if (State.ImageAdjusting)
+    {
+        var (rx, ry) = frame.ToBoard(frame.Width / 2, frame.Length / 2);
+        var (tx, ty) = frame.ToBoard(0, -frame.Length / 2);
+        var (hx, hy) = frame.ToBoard(0, -frame.Length / 2 - (28 / Scale));
+        <g class="image-handles">
+            <rect class="image-outline" x="@N(-frame.Width / 2)" y="@N(-frame.Length / 2)" width="@N(frame.Width)" height="@N(frame.Length)"
+                  transform="@transform" stroke-width="@N(2 / Scale)" stroke-dasharray="@N(8 / Scale) @N(6 / Scale)" pointer-events="none" />
+            <line class="rotate-line image-rotate-line" x1="@N(tx)" y1="@N(ty)" x2="@N(hx)" y2="@N(hy)" stroke-width="@N(1.5 / Scale)" />
+            <circle class="handle image-handle rotate" cx="@N(hx)" cy="@N(hy)" r="@N(HandleSize / 2)" stroke-width="@N(2 / Scale)"
+                    @onpointerdown="OnRotateDown" @onpointerdown:stopPropagation="true">
+                <title>@L["Builder_Ai_RotateImage"]</title>
+            </circle>
+            <rect class="handle image-handle resize" x="@N(rx - HandleSize / 2)" y="@N(ry - HandleSize / 2)"
+                  width="@N(HandleSize)" height="@N(HandleSize)" stroke-width="@N(2 / Scale)"
+                  transform="rotate(@N(frame.Rotation) @N(rx) @N(ry))"
+                  @onpointerdown="OnScaleDown" @onpointerdown:stopPropagation="true">
+                <title>@L["Builder_Ai_ScaleImage"]</title>
+            </rect>
+        </g>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
+
+    /// <summary>The image as a blob URL (the API needs the X-CSRF header, so the page fetches the bytes).</summary>
+    [Parameter] public string? Url { get; set; }
+
+    /// <summary>False: the image itself; true: its outline and handles in "Ajuster l'image".</summary>
+    [Parameter] public bool Handles { get; set; }
+
+    /// <summary>Zoom in percent, so the handles keep their size on screen.</summary>
+    [Parameter] public int Zoom { get; set; } = 100;
+
+    [Parameter] public EventCallback<PointerEventArgs> OnScaleDown { get; set; }
+
+    [Parameter] public EventCallback<PointerEventArgs> OnRotateDown { get; set; }
+
+    private double Scale => Zoom / 100.0;
+
+    private double HandleSize => 14 / Scale;
+
+    private static string N(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+}

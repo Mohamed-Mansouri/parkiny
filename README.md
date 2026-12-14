@@ -84,6 +84,12 @@ Parking Owners describe their parkings and draw them level by level
   ([contracts/api.md](specs/002-parking-builder/contracts/api.md)). Data in schema `builder`, own
   migrations (`ParkingBuilderDbContext`), applied by `dotnet run` in Development.
 - **No prices**: rates belong to M3.
+- **Level image and AI detection** (feature 003, [spec](specs/003-ai-space-detection/spec.md)): the
+  builder's "ASSISTANT" card puts a PNG/JPG (≤ 10 MB) behind a level, to trace over or to detect spaces.
+  Detection is off by default (`Detection:Provider` `None`). To turn it on with your own signed-in
+  Claude Code CLI (university project, test images only):
+  `dotnet user-secrets set "Detection:Provider" "ClaudeCli" --project src/Parkiny.Api`
+  (`Detection:ClaudePath` if `claude` isn't on PATH).
 
 ## Working on the project
 

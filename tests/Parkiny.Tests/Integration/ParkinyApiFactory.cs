@@ -13,6 +13,7 @@ using Parkiny.Api.Modules;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
+using Parkiny.Api.Modules.ParkingBuilder.Detection;
 using Parkiny.Shared.Core;
 using Parkiny.Tests.Integration.ParkingBuilder;
 
@@ -28,6 +29,9 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
 
     /// <summary>M2's future bookings as M1 sees them; empty until a test marks spaces or parkings (002 T017).</summary>
     public FakeFutureBookings FutureBookings { get; } = new();
+
+    /// <summary>003: the scripted space detector, in place of the app's (T013).</summary>
+    public FakeSpaceDetector Detector { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -48,6 +52,8 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
             services.AddSingleton<IModuleEndpoints, ProbeEndpoints>();
             services.RemoveAll<IFutureBookings>();
             services.AddSingleton<IFutureBookings>(FutureBookings);
+            services.RemoveAll<ISpaceDetector>();
+            services.AddSingleton<ISpaceDetector>(Detector);
         });
     }
 

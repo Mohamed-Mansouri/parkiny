@@ -130,6 +130,55 @@ public sealed class BuilderApi(HttpClient http, IStringLocalizer<UiText> localiz
         return await ReadAsync<object>(response, cancellationToken);
     }
 
+    // ---- Level image (003 US1, contracts/api.md "Level image") ------------------------------------------
+
+    /// <summary>Uploads or replaces the level's image (part <c>file</c>); the reply has the placement fitted to the board.</summary>
+    public async Task<BuilderResult<LevelImageInfo>> UploadLevelImageAsync(
+        Guid parkingId, Guid levelId, byte[] bytes, string fileName, CancellationToken cancellationToken = default)
+    {
+        using var file = new ByteArrayContent(bytes);
+        using var form = new MultipartFormDataContent { { file, ImageErrors.FileField, fileName } };
+        using var response = await http.PutAsync(ImageUrl(parkingId, levelId), form, cancellationToken);
+        return await ReadAsync<LevelImageInfo>(response, cancellationToken);
+    }
+
+    /// <summary>The level image's type, size and placement; <c>404</c> (no message shown) when the level has none.</summary>
+    public async Task<BuilderResult<LevelImageInfo>> GetLevelImageInfoAsync(Guid parkingId, Guid levelId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync(ImageUrl(parkingId, levelId) + "/info", cancellationToken);
+        return await ReadAsync<LevelImageInfo>(response, cancellationToken);
+    }
+
+    /// <summary>
+    /// The image bytes, or null. <paramref name="version"/> goes in the URL (<c>?v=</c>) so the browser
+    /// never shows an old image after a replace.
+    /// </summary>
+    public async Task<byte[]?> GetLevelImageBytesAsync(Guid parkingId, Guid levelId, int version, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync(ImageBytesUrl(parkingId, levelId, version), cancellationToken);
+        return response.IsSuccessStatusCode ? await response.Content.ReadAsByteArrayAsync(cancellationToken) : null;
+    }
+
+    /// <summary>Saves the image's placement and hidden flag (the builder's debounced autosave).</summary>
+    public async Task<BuilderResult<LevelImageInfo>> SaveImagePlacementAsync(
+        Guid parkingId, Guid levelId, ImagePlacementDto placement, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PutAsJsonAsync(ImageUrl(parkingId, levelId) + "/placement", placement, cancellationToken);
+        return await ReadAsync<LevelImageInfo>(response, cancellationToken);
+    }
+
+    /// <summary>Removes the level's image.</summary>
+    public async Task<BuilderResult<object>> DeleteLevelImageAsync(Guid parkingId, Guid levelId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.DeleteAsync(ImageUrl(parkingId, levelId), cancellationToken);
+        return await ReadAsync<object>(response, cancellationToken);
+    }
+
+    /// <summary>The image URL with its version, so a replaced image is never served from a cache.</summary>
+    public static string ImageBytesUrl(Guid parkingId, Guid levelId, int version) => $"{ImageUrl(parkingId, levelId)}?v={version}";
+
+    private static string ImageUrl(Guid parkingId, Guid levelId) => $"{ParkingsUrl}/{parkingId}/levels/{levelId}/image";
+
     private static string LevelsUrl(Guid parkingId) => $"{ParkingsUrl}/{parkingId}/levels";
 
     private static string LayoutUrl(Guid parkingId, Guid levelId) => $"{ParkingsUrl}/{parkingId}/levels/{levelId}/layout";

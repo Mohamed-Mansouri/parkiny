@@ -131,7 +131,8 @@ public sealed class SecurityPassTests
             .Where(e => e.RoutePattern.RawText?.StartsWith(ParkingBuilderModule.BasePath, StringComparison.Ordinal) == true)
             .ToList();
 
-        Assert.Equal(13, endpoints.Count); // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout
+        // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout; 003 contracts/api.md: 5 level image.
+        Assert.Equal(18, endpoints.Count);
         foreach (var endpoint in endpoints)
         {
             var policies = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy).ToList();

@@ -25,6 +25,9 @@ public sealed class ParkingBuilderDbContext(DbContextOptions<ParkingBuilderDbCon
 
     public DbSet<Entrance> Entrances => Set<Entrance>();
 
+    /// <summary>003: one background image per level at most.</summary>
+    public DbSet<LevelImage> LevelImages => Set<LevelImage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -101,6 +104,18 @@ public sealed class ParkingBuilderDbContext(DbContextOptions<ParkingBuilderDbCon
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+        });
+
+        // 003 data-model.md LevelImage: one per level, removed with it.
+        modelBuilder.Entity<LevelImage>(e =>
+        {
+            e.ToTable("LevelImages");
+            e.HasKey(i => i.Id);
+            e.Property(i => i.Id).ValueGeneratedNever();
+            e.Property(i => i.ContentType).HasMaxLength(20).IsRequired();
+            e.Property(i => i.Bytes).HasColumnType("varbinary(max)").IsRequired();
+            e.HasIndex(i => i.LevelId).IsUnique();
+            e.HasOne<Level>().WithOne().HasForeignKey<LevelImage>(i => i.LevelId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

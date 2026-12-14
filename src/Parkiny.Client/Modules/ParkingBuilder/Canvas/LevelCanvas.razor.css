@@ -204,6 +204,34 @@ pattern circle {
     cursor: grabbing;
 }
 
+/* 003: the level image's outline and handles in "Ajuster l'image", in the AI colour (design.md). */
+::deep .image-outline {
+    fill: none;
+    stroke: var(--pk-ai);
+}
+
+::deep .image-handle {
+    fill: var(--pk-surface);
+    stroke: var(--pk-ai);
+}
+
+::deep .image-handle.resize {
+    cursor: nwse-resize;
+}
+
+::deep .image-handle.rotate {
+    cursor: grab;
+}
+
+::deep .image-rotate-line {
+    stroke: var(--pk-ai);
+    pointer-events: none;
+}
+
+.level-canvas.adjusting-image, .level-canvas.adjusting-image ::deep .shape {
+    cursor: move;
+}
+
 /* Wheelchair marker of accessible spaces (B4): the standard symbol, same in both languages. */
 ::deep .space-marker-icon {
     fill: var(--pk-primary);

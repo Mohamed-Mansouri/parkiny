@@ -40,8 +40,10 @@ integration test for every endpoint, including its authorization rules.
   - its typical start-up and answer time on a 1600 px aerial test image.
 
   Save 3 real wrapper outputs (rows found, no rows, error) as test fixtures in `tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/`.
-- [ ] T002 [P] Create folders `src/Parkiny.Api/Modules/ParkingBuilder/{Images,Detection}/` and `tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/`
-- [ ] T003 [P] Add the `Detection` section to `src/Parkiny.Api/appsettings.json`: `Provider` `None`, `ClaudePath` `claude`, `TimeoutSeconds` 55, `MaxConcurrent` 2 (contracts/detector.md "Implementations"). Document `dotnet user-secrets set "Detection:Provider" "ClaudeCli"` in the README's Parking Builder section
+  **Open (P-0082)**: `claude` couldn't be run from the build session (approval not given). Scripted in `tools/claude-spike.ps1`
+  (cases, timings and the lock-down check Med asked for: Read only, inside the temp folder); Med runs it on the demo machine.
+- [x] T002 [P] Create folders `src/Parkiny.Api/Modules/ParkingBuilder/{Images,Detection}/` and `tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/`
+- [x] T003 [P] Add the `Detection` section to `src/Parkiny.Api/appsettings.json`: `Provider` `None`, `ClaudePath` `claude`, `TimeoutSeconds` 55, `MaxConcurrent` 2 (contracts/detector.md "Implementations"). Document `dotnet user-secrets set "Detection:Provider" "ClaudeCli"` in the README's Parking Builder section
 
 ---
 
@@ -53,30 +55,30 @@ integration test for every endpoint, including its authorization rules.
 
 ### Shared contracts
 
-- [ ] T004 [P] Create DTOs in `src/Parkiny.Shared/ParkingBuilder/AiDtos.cs`, exactly as contracts/api.md: `LevelImageInfo`, `ImagePlacementDto`, `DetectionInfo` (`available`, `sendsImageOutside`), `DetectionResult` and `PixelRectDto`
-- [ ] T005 [P] Add problem codes `detection_unavailable`, `detection_timeout`, `detection_running` and the field codes `image_type`, `image_too_large` to `src/Parkiny.Shared/ParkingBuilder/BuilderProblemTypes.cs` (contracts/api.md "Problem types added by 003")
+- [x] T004 [P] Create DTOs in `src/Parkiny.Shared/ParkingBuilder/AiDtos.cs`, exactly as contracts/api.md: `LevelImageInfo`, `ImagePlacementDto`, `DetectionInfo` (`available`, `sendsImageOutside`), `DetectionResult` and `PixelRectDto`
+- [x] T005 [P] Add problem codes `detection_unavailable`, `detection_timeout`, `detection_running` and the field codes `image_type`, `image_too_large` to `src/Parkiny.Shared/ParkingBuilder/BuilderProblemTypes.cs` (contracts/api.md "Problem types added by 003")
 
 ### Data (schema `builder`, R4)
 
-- [ ] T006 Create entity `LevelImage` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/LevelImage.cs`, with data-model.md `LevelImage.Id`, `LevelImage.LevelId`, `LevelImage.ContentType`, `LevelImage.Bytes`, `LevelImage.PixelWidth`, `LevelImage.PixelHeight`, `LevelImage.X`, `LevelImage.Y`, `LevelImage.Scale`, `LevelImage.Rotation`, `LevelImage.Hidden`, `LevelImage.Version`, `LevelImage.UploadedAt`. Map it in `src/Parkiny.Api/Modules/ParkingBuilder/Data/ParkingBuilderDbContext.cs`:
+- [x] T006 Create entity `LevelImage` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/LevelImage.cs`, with data-model.md `LevelImage.Id`, `LevelImage.LevelId`, `LevelImage.ContentType`, `LevelImage.Bytes`, `LevelImage.PixelWidth`, `LevelImage.PixelHeight`, `LevelImage.X`, `LevelImage.Y`, `LevelImage.Scale`, `LevelImage.Rotation`, `LevelImage.Hidden`, `LevelImage.Version`, `LevelImage.UploadedAt`. Map it in `src/Parkiny.Api/Modules/ParkingBuilder/Data/ParkingBuilderDbContext.cs`:
   - unique index on `LevelImage.LevelId`;
   - cascade delete from `Level`;
   - length 20 for `LevelImage.ContentType`;
   - `varbinary(max)` for `LevelImage.Bytes`.
-- [ ] T007 Add migration `LevelImages` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/` (depends on T006)
+- [x] T007 Add migration `LevelImages` in `src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/` (depends on T006)
 
 ### Detector seam (R2)
 
-- [ ] T008 [P] Create `ISpaceDetector`, `DetectionImage`, `PixelRect` and `DetectionUnavailableException` in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/ISpaceDetector.cs` (contracts/detector.md)
-- [ ] T009 [P] Create `UnavailableSpaceDetector` (`IsAvailable = false`, `SendsImageOutside = false`) in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/UnavailableSpaceDetector.cs`, and `DetectionOptions` (bound to the `Detection` section) in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionOptions.cs`
-- [ ] T010 Register the detection services in `src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs`: `DetectionOptions`, and `ISpaceDetector` → `UnavailableSpaceDetector` unless `Provider = ClaudeCli` (that branch is added in T036) (depends on T008, T009)
+- [x] T008 [P] Create `ISpaceDetector`, `DetectionImage`, `PixelRect` and `DetectionUnavailableException` in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/ISpaceDetector.cs` (contracts/detector.md)
+- [x] T009 [P] Create `UnavailableSpaceDetector` (`IsAvailable = false`, `SendsImageOutside = false`) in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/UnavailableSpaceDetector.cs`, and `DetectionOptions` (bound to the `Detection` section) in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionOptions.cs`
+- [x] T010 Register the detection services in `src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs`: `DetectionOptions`, and `ISpaceDetector` → `UnavailableSpaceDetector` unless `Provider = ClaudeCli` (that branch is added in T036) (depends on T008, T009)
 
 ### Client and tests
 
-- [ ] T011 [P] Add the 003 problem codes to `src/Parkiny.Client/Localization/ProblemMessages.cs`, with `Problem_<code>` keys in `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
-- [ ] T012 Extend `tests/Parkiny.Tests/Integration/SqlServerFixture.cs` `ResetAsync` to clear `builder.LevelImages` (depends on T007)
-- [ ] T013 [P] Create `FakeSpaceDetector` in `tests/Parkiny.Tests/Integration/ParkingBuilder/FakeSpaceDetector.cs`, and let `tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs` register it in place of `ISpaceDetector`. It can return scripted rectangles or an empty list, wait for a delay, throw `DetectionUnavailableException`, honour cancellation, and set `SendsImageOutside`
-- [ ] T014 [P] Extend `tests/Parkiny.Tests/Integration/ParkingBuilder/BuilderTestData.cs` with a seeded level image (small PNG and JPEG byte arrays), plus test image files in `tests/Parkiny.Tests/Integration/ParkingBuilder/Images/`: a PNG, a JPEG with EXIF orientation 6, a `.txt` renamed `.png`, and a file of 10 485 761 bytes generated in the test
+- [x] T011 [P] Add the 003 problem codes to `src/Parkiny.Client/Localization/ProblemMessages.cs`, with `Problem_<code>` keys in `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [x] T012 Extend `tests/Parkiny.Tests/Integration/SqlServerFixture.cs` `ResetAsync` to clear `builder.LevelImages` (depends on T007)
+- [x] T013 [P] Create `FakeSpaceDetector` in `tests/Parkiny.Tests/Integration/ParkingBuilder/FakeSpaceDetector.cs`, and let `tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs` register it in place of `ISpaceDetector`. It can return scripted rectangles or an empty list, wait for a delay, throw `DetectionUnavailableException`, honour cancellation, and set `SendsImageOutside`
+- [x] T014 [P] Extend `tests/Parkiny.Tests/Integration/ParkingBuilder/BuilderTestData.cs` with a seeded level image (small PNG and JPEG byte arrays), plus test image files in `tests/Parkiny.Tests/Integration/ParkingBuilder/Images/`: a PNG, a JPEG with EXIF orientation 6, a `.txt` renamed `.png`, and a file of 10 485 761 bytes generated in the test. *Done as code, not files (P-0082): `tests/Parkiny.Tests/TestImages.cs` builds each of these, so every byte a test relies on is visible.*
 
 **Checkpoint**: Foundation ready – user stories can start
 
@@ -90,24 +92,24 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/LevelImageRulesTests.cs`, for data-model.md `LevelImage.ContentType`, `LevelImage.Bytes`, `LevelImage.PixelWidth`, `LevelImage.PixelHeight`:
+- [x] T015 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/LevelImageRulesTests.cs`, for data-model.md `LevelImage.ContentType`, `LevelImage.Bytes`, `LevelImage.PixelWidth`, `LevelImage.PixelHeight`:
   - PNG and JPEG are told apart by magic bytes, whatever the name;
   - other files are `image_type`;
   - 10 485 760 bytes is accepted and 10 485 761 is `image_too_large`;
   - PNG and JPEG header sizes are read correctly;
   - JPEG EXIF orientations 5–8 swap width and height.
-- [ ] T016 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/ImagePlacementTests.cs`:
+- [x] T016 [P] [US1] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/ImagePlacementTests.cs`:
   - the upload fit puts the whole image inside the board, centred;
   - image pixel → board → image pixel round trips under scale and rotation;
   - a rotated rectangle in pixels maps to a board `Shape` with the rotation added (data-model.md `LevelImage.X`, `LevelImage.Y`, `LevelImage.Scale`, `LevelImage.Rotation`).
-- [ ] T017 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageEndpointsTests.cs` (contracts/api.md "Level image"):
+- [x] T017 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageEndpointsTests.cs` (contracts/api.md "Level image"):
   - `PUT image` gives `200` `LevelImageInfo`, with the placement fitted and `version` 1;
   - a second `PUT` replaces the bytes, resets the placement and gives `version` 2;
   - a wrong type → `400 validation` `file: image_type`; 10 MB + 1 byte → `image_too_large`;
   - `GET image` returns the bytes with the stored `Content-Type` and `Cache-Control: private, no-store`;
   - `GET image/info`, `PUT image/placement` (scale ≤ 0 → `validation`) and `DELETE image` → `204`;
   - a level without an image → `404`; another Owner → `404`; Driver and Administrator → `403`; anonymous → `401`.
-- [ ] T018 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageLifecycleTests.cs`:
+- [x] T018 [P] [US1] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageLifecycleTests.cs`:
   - deleting a level removes its image, also when the level is only soft-deleted on an ever-published parking;
   - deleting a never-published parking removes its images;
   - archiving keeps them;
@@ -115,32 +117,34 @@ integration test for every endpoint, including its authorization rules.
 
 ### Implementation for User Story 1
 
-- [ ] T019 [P] [US1] Implement `LevelImageRules` (magic bytes, 10 MB limit, PNG/JPEG header size, JPEG EXIF orientation) in `src/Parkiny.Shared/ParkingBuilder/LevelImageRules.cs`, for data-model.md `LevelImage.ContentType`, `LevelImage.Bytes`, `LevelImage.PixelWidth`, `LevelImage.PixelHeight` (R4)
-- [ ] T020 [P] [US1] Implement `ImagePlacement` (fit to the board on upload; pixel ↔ board; pixel rectangle → board `Shape`) in `src/Parkiny.Shared/ParkingBuilder/ImagePlacement.cs`, reusing `Shape` from `ShapeGeometry.cs`
-- [ ] T021 [US1] Implement `LevelImageService` (upload/replace, get, info, placement, delete; ownership through `ParkingAccess`) in `src/Parkiny.Api/Modules/ParkingBuilder/Images/LevelImageService.cs` (depends on T006, T019, T020)
-- [ ] T022 [US1] Map the 5 image endpoints in `src/Parkiny.Api/Modules/ParkingBuilder/Images/LevelImageEndpoints.cs` and register them in `ParkingBuilderModule.cs`:
+- [x] T019 [P] [US1] Implement `LevelImageRules` (magic bytes, 10 MB limit, PNG/JPEG header size, JPEG EXIF orientation) in `src/Parkiny.Shared/ParkingBuilder/LevelImageRules.cs`, for data-model.md `LevelImage.ContentType`, `LevelImage.Bytes`, `LevelImage.PixelWidth`, `LevelImage.PixelHeight` (R4)
+- [x] T020 [P] [US1] Implement `ImagePlacement` (fit to the board on upload; pixel ↔ board; pixel rectangle → board `Shape`) in `src/Parkiny.Shared/ParkingBuilder/ImagePlacement.cs`, reusing `Shape` from `ShapeGeometry.cs`
+- [x] T021 [US1] Implement `LevelImageService` (upload/replace, get, info, placement, delete; ownership through `ParkingAccess`) in `src/Parkiny.Api/Modules/ParkingBuilder/Images/LevelImageService.cs` (depends on T006, T019, T020)
+- [x] T022 [US1] Map the 5 image endpoints in `src/Parkiny.Api/Modules/ParkingBuilder/Images/LevelImageEndpoints.cs` and register them in `ParkingBuilderModule.cs`:
   - multipart part `file`, with an 11 MB request limit on the upload endpoint only (`image_too_large` above it);
   - `Cache-Control: private, no-store` on the image GET (contracts/api.md) (depends on T021).
-- [ ] T023 [US1] Remove level images physically:
+- [x] T023 [US1] Remove level images physically:
   - when a level is deleted or soft-deleted, in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelService.cs` `DeleteAsync`;
   - when a never-published parking is deleted, in the same transaction, in `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs` `DeleteAsync` (data-model.md "Lifecycle").
-- [ ] T024 [P] [US1] Add `UploadLevelImageAsync`, `GetLevelImageInfoAsync`, `SaveImagePlacementAsync`, `DeleteLevelImageAsync` and the image URL helper (`?v=<version>`) to `src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs`
-- [ ] T025 [US1] Extend `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs` with the level image:
+- [x] T024 [P] [US1] Add `UploadLevelImageAsync`, `GetLevelImageInfoAsync`, `SaveImagePlacementAsync`, `DeleteLevelImageAsync` and the image URL helper (`?v=<version>`) to `src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs`
+- [x] T025 [US1] Extend `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs` with the level image:
   - load it with the level, and drop it on a level switch;
   - the placement, hidden flag and "Ajuster l'image" mode;
   - a debounced placement save, like the layout autosave;
   - image changes are not undo steps (spec assumption).
-- [ ] T026 [US1] Create `ImageLayer.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/`:
+- [x] T026 [US1] Create `ImageLayer.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/`:
   - an SVG `<image>` at 50 % opacity under the layout group, with the placement transform;
   - `pointer-events: none` outside "Ajuster l'image" (FR-002);
   - move, scale and rotate handles in that mode, reusing `builder-canvas.js` (rotate in 15° steps as in 002).
 
   Render it in `LevelCanvas.razor`.
-- [ ] T027 [US1] Create `AssistantPanel.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/`, in the "ASSISTANT" card of `ToolPanel.razor` (mockup 5, design.md AI colours):
+- [x] T027 [US1] Create `AssistantPanel.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/`, in the "ASSISTANT" card of `ToolPanel.razor` (mockup 5, design.md AI colours):
   - "Détecter depuis une photo" opens upload (MudBlazor file input, PNG/JPG, with a client-side 10 MB check that gives the same messages);
   - "Ajuster l'image", "Masquer"/"Afficher", "Remplacer" and "Supprimer l'image".
-- [ ] T028 [P] [US1] Add `Builder_Ai_*` keys for US1 (card, upload, adjust, hide/show, replace, remove, type and size messages) to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
-- [ ] T029 [US1] Check that `ParkingView.razor` and "Aperçu conducteur" never request the image (FR-005), and add a bUnit test in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderImageTests.cs`: the builder shows the image layer for a level with an image; the read-only view doesn't
+
+  *Done with Blazor's `InputFile` opened by a real button (`wwwroot/js/builder-image.js`), not a MudBlazor input (P-0082). The image is shown through a blob URL: every `/api` call needs the `X-CSRF` header, so an `<image href="/api/…">` can't load it.*
+- [x] T028 [P] [US1] Add `Builder_Ai_*` keys for US1 (card, upload, adjust, hide/show, replace, remove, type and size messages) to `src/Parkiny.Client/Resources/UiText.resx` and `UiText.en.resx`
+- [x] T029 [US1] Check that `ParkingView.razor` and "Aperçu conducteur" never request the image (FR-005), and add a bUnit test in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderImageTests.cs`: the builder shows the image layer for a level with an image; the read-only view doesn't. *Placed in `tests/Parkiny.Tests/Components/ParkingBuilder/` with the other bUnit page tests; `EditorStateImageTests.cs` (unit) covers T025 (P-0082).*
 
 **Checkpoint**: US1 works alone: an Owner can trace by hand over a photo (the non-AI fallback).
 

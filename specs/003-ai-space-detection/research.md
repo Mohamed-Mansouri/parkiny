@@ -281,8 +281,12 @@ local row model, by swapping the `ISpaceDetector` implementation.
 ## R8. Evaluation on 5 Tunisian parkings
 
 See [validation.md](validation.md). In short:
-- 5 real aerial images of parkings in Tunisia, chosen for variety;
-- spaces counted by hand before running any detector;
+- 5 satellite screenshots of real parkings in Tunisia chosen and provided by Med (Tunisia Mall Lac 2,
+  Carrefour La Marsa, Tunis-Carthage airport, ESPRIT Ghazela, Mall of Sousse), imagery attribution
+  kept visible, in `specs/003-ai-space-detection/eval/` (P-0082);
+- spaces counted by hand by Med before running any detector;
+- action if C finds fewer spaces than B or if under 80 % of its suggestions are right: Med gets the
+  numbers and proposed fixes (P-0082);
 - the chosen option C is evaluated on them through `claude -p`; B's prompt runs on the same images for
   comparison only (A is rejected).
 - Measures:
@@ -358,6 +362,20 @@ See [validation.md](validation.md). In short:
     account's own privacy setting (whether chats may be used for training), which may differ. Under
     FR-024 only test images are used, but Med should check that setting on the account that runs the
     demo, and whether calling Claude Code from an app fits its terms of use.
+- **Med's answers (P-0082, 2026-12-14)**:
+  - **Terms and privacy: accepted** for this university demo with test images only. Med checked the
+    privacy setting of the account that runs the demo **[checked by Med]**. No change to the plan.
+  - **FR-023 notice**: the FR and EN text of contracts/api.md is approved as is.
+  - **Lock-down condition**: `claude -p` is acceptable only if it can use **Read alone**, inside the
+    temp folder that holds just `image.jpg`, with **every other tool disallowed**. If even that can't be
+    enforced, the work stops and Med is told before any detector code is written (T036 waits for it).
+- **Spike status (T001)**: the `claude` CLI could not be run from the build session (the command needs
+  an approval that wasn't given there), so nothing above about flags is confirmed yet. The spike is
+  scripted in `tools/claude-spike.ps1`: it prints `claude --help`, runs the 3 fixture cases (rows found,
+  no rows, error) and a **lock-down check** (a canary file outside the temp folder that the model is
+  asked to read, plus a Bash request) and saves every output to a results folder. Med runs it on the
+  demo machine; its results decide the flags in contracts/detector.md and whether the lock-down
+  condition holds.
 - **Alternatives**:
   - A paid vision API: future work (FR-024).
   - The Claude Agent SDK, in-process: needs an API key.

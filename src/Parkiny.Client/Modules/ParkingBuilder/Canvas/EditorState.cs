@@ -119,14 +119,19 @@ public sealed class EditorState
     /// <param name="otherLetters">Zone letters used on the other levels (from <c>ParkingDetails.zoneLetters</c>).</param>
     /// <param name="save">Saves the whole level (<c>PUT …/layout</c>).</param>
     /// <param name="delay">Waits before an autosave; tests replace it.</param>
+    /// <param name="saveImagePlacement">
+    /// 003: saves the level image's placement and hidden flag (<c>PUT …/image/placement</c>); true when saved.
+    /// </param>
     public EditorState(
         LevelLayout layout,
         IEnumerable<string> otherCodes,
         IEnumerable<string> otherLetters,
         Func<LevelLayout, CancellationToken, Task<SaveOutcome>> save,
-        Func<TimeSpan, CancellationToken, Task>? delay = null)
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        Func<ImagePlacementDto, CancellationToken, Task<bool>>? saveImagePlacement = null)
     {
         this.save = save;
+        this.saveImagePlacement = saveImagePlacement;
         this.delay = delay ?? Task.Delay;
         this.otherCodes = otherCodes.Select(LayoutValidation.NormalizeCode).ToHashSet(StringComparer.Ordinal);
         this.otherLetters = otherLetters.Select(LayoutValidation.NormalizeCode).ToHashSet(StringComparer.Ordinal);
@@ -160,8 +165,8 @@ public sealed class EditorState
     /// <summary>Lines under <see cref="ProblemMessage"/> (e.g. the codes of <c>duplicate_space_code</c>).</summary>
     public IReadOnlyList<string> ProblemItems { get; private set; } = [];
 
-    /// <summary>True while a drag, resize or rotation is under way.</summary>
-    public bool IsDragging => drag is not null;
+    /// <summary>True while a drag, resize or rotation is under way (of an element or of the level image).</summary>
+    public bool IsDragging => drag is not null || imageDrag is not null;
 
     private bool readOnly;
 
@@ -183,6 +188,7 @@ public sealed class EditorState
             {
                 EndDrag();
                 (SelectedKind, SelectedId) = (null, null);
+                ImageAdjusting = false;
             }
 
             readOnly = value;
@@ -211,6 +217,7 @@ public sealed class EditorState
     public void SetTool(EditorTool tool)
     {
         Tool = tool;
+        ImageAdjusting = false; // a drawing tool ends "Ajuster l'image"
         Notify();
     }
 
@@ -344,6 +351,16 @@ public sealed class EditorState
     /// </summary>
     public void DragTo(double x, double y)
     {
+        if (imageDrag is { } image)
+        {
+            if (DragImageTo(image, x, y))
+            {
+                Notify();
+            }
+
+            return;
+        }
+
         if (drag is not { } d)
         {
             return;
@@ -365,6 +382,21 @@ public sealed class EditorState
     /// <summary>Ends the drag; a change is then saved (B3). A moved space joins the zone it is dropped in, or none.</summary>
     public void EndDrag()
     {
+        if (imageDrag is { } image)
+        {
+            imageDrag = null;
+            if (Image is not null && Image.Placement != image.Before)
+            {
+                MarkImageChanged(); // saved like the layout, but not an undo step (spec assumption)
+            }
+            else
+            {
+                Notify();
+            }
+
+            return;
+        }
+
         if (drag is not { } d)
         {
             return;
@@ -577,6 +609,11 @@ public sealed class EditorState
     /// </summary>
     public async Task SaveNowAsync()
     {
+        if (ImagePending)
+        {
+            await SaveImageNowAsync().ConfigureAwait(false);
+        }
+
         debounce?.Cancel();
         if (saving)
         {
@@ -585,7 +622,7 @@ public sealed class EditorState
 
         if (version == savedVersion)
         {
-            SaveState = SaveState.Saved;
+            SaveState = ImagePending ? SaveState.NotSaved : SaveState.Saved; // a placement that failed stays to retry
             Notify();
             return;
         }
@@ -623,7 +660,7 @@ public sealed class EditorState
                 return;
             }
 
-            SaveState = SaveState.Saved;
+            SaveState = imageSaving || imageVersion != imageSavedVersion ? SaveState.Pending : SaveState.Saved;
         }
         else if (outcome.Refused)
         {
@@ -650,13 +687,245 @@ public sealed class EditorState
     public Task RetryAsync() => SaveNowAsync();
 
     /// <summary>True when a change hasn't been stored yet (before leaving the level).</summary>
-    public bool HasUnsavedChanges => version != savedVersion || saving;
+    public bool HasUnsavedChanges => version != savedVersion || saving || ImagePending || imageSaving;
 
     /// <summary>Hides the problem message.</summary>
     public void DismissProblem()
     {
         (ProblemMessage, ProblemItems) = (null, []);
         Notify();
+    }
+
+    // ---- Level image (003 US1) ------------------------------------------------------------------------
+
+    /// <summary>Smallest long side of the image on the board when scaled down, in canvas units.</summary>
+    public const double MinImageSide = 50;
+
+    /// <summary>Largest scale, as a multiple of the scale that fits the image on the board.</summary>
+    public const double MaxImageZoom = 20;
+
+    private readonly Func<ImagePlacementDto, CancellationToken, Task<bool>>? saveImagePlacement;
+    private CancellationTokenSource? imageDebounce;
+    private ImageDrag? imageDrag;
+    private bool imageSaving;
+    private int imageVersion;
+    private int imageSavedVersion;
+
+    /// <summary>
+    /// The level's background image (type, size, placement, hidden), or null. Each level has its own
+    /// <see cref="EditorState"/>, so the image is dropped on a level switch.
+    /// </summary>
+    public LevelImageInfo? Image { get; private set; }
+
+    /// <summary>"Ajuster l'image": the image can be moved, scaled and rotated; otherwise it can't be touched (FR-002).</summary>
+    public bool ImageAdjusting { get; private set; }
+
+    /// <summary>The image's outline on the board, or null without an image.</summary>
+    public Shape? ImageFrame => Image is { } i ? ImagePlacement.Frame(i.Placement, i.PixelWidth, i.PixelHeight) : null;
+
+    /// <summary>A placement change waits for its save.</summary>
+    private bool ImagePending => Image is not null && imageVersion != imageSavedVersion;
+
+    /// <summary>Sets the image as stored (after loading the level, an upload or a replace), or none (removed).</summary>
+    public void SetImage(LevelImageInfo? image)
+    {
+        imageDebounce?.Cancel();
+        imageDrag = null;
+        Image = image;
+        imageSavedVersion = imageVersion;
+        if (image is null || image.Hidden)
+        {
+            ImageAdjusting = false;
+        }
+
+        Notify();
+    }
+
+    /// <summary>Turns "Ajuster l'image" on or off; on, the select tool is chosen and the selection cleared.</summary>
+    public void SetImageAdjusting(bool on)
+    {
+        if (on && (ReadOnly || Image is null || Image.Hidden))
+        {
+            return;
+        }
+
+        if (on)
+        {
+            EndDrag();
+            Tool = EditorTool.Select;
+            (SelectedKind, SelectedId) = (null, null);
+        }
+
+        ImageAdjusting = on;
+        Notify();
+    }
+
+    /// <summary>"Masquer" / "Afficher" (FR-003): the placement is kept; saved like a placement change.</summary>
+    public void SetImageHidden(bool hidden)
+    {
+        if (ReadOnly || Image is null || Image.Hidden == hidden)
+        {
+            return;
+        }
+
+        Image = Image with { Hidden = hidden };
+        if (hidden)
+        {
+            ImageAdjusting = false;
+        }
+
+        MarkImageChanged();
+    }
+
+    /// <summary>True when the board point is on the shown image.</summary>
+    public bool ImageContains(double x, double y) => Image is { Hidden: false } && ImageFrame is { } frame && frame.Contains(x, y);
+
+    /// <summary>Starts moving the image ("Ajuster l'image").</summary>
+    public void BeginImageMove(double x, double y) => BeginImageDrag(ImageDragMode.Move, x, y);
+
+    /// <summary>Starts scaling the image from its bottom-right corner handle, around its centre.</summary>
+    public void BeginImageScale(double x, double y) => BeginImageDrag(ImageDragMode.Scale, x, y);
+
+    /// <summary>Starts rotating the image around its centre (15° steps, as the shapes).</summary>
+    public void BeginImageRotate(double x, double y) => BeginImageDrag(ImageDragMode.Rotate, x, y);
+
+    /// <summary>Saves the placement now (status Saving); a failure leaves it waiting, with status Not saved.</summary>
+    public async Task SaveImageNowAsync()
+    {
+        imageDebounce?.Cancel();
+        if (saveImagePlacement is null || Image is not { } image || imageSaving || !ImagePending)
+        {
+            return;
+        }
+
+        imageSaving = true;
+        SaveState = SaveState.Saving;
+        Notify();
+
+        var sent = imageVersion;
+        bool saved;
+        try
+        {
+            saved = await saveImagePlacement(image.Placement, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            saved = false;
+        }
+        finally
+        {
+            imageSaving = false;
+        }
+
+        if (saved)
+        {
+            imageSavedVersion = sent;
+            if (ImagePending)
+            {
+                _ = ScheduleImageSaveAsync();
+            }
+
+            SaveState = saving ? SaveState.Saving
+                : ImagePending || version != savedVersion ? SaveState.Pending
+                : SaveState.Saved;
+        }
+        else
+        {
+            SaveState = SaveState.NotSaved;
+        }
+
+        Notify();
+    }
+
+    private enum ImageDragMode
+    {
+        Move,
+        Scale,
+        Rotate,
+    }
+
+    private sealed record ImageDrag(ImageDragMode Mode, double StartX, double StartY, ImagePlacementDto Before);
+
+    private void BeginImageDrag(ImageDragMode mode, double x, double y)
+    {
+        if (!ReadOnly && ImageAdjusting && Image is { Hidden: false } image)
+        {
+            imageDrag = new ImageDrag(mode, x, y, image.Placement);
+            Notify();
+        }
+    }
+
+    private bool DragImageTo(ImageDrag d, double x, double y)
+    {
+        if (Image is not { } image)
+        {
+            return false;
+        }
+
+        var p = d.Before;
+        var next = d.Mode switch
+        {
+            // The centre stays on the board, so the image can always be found again.
+            ImageDragMode.Move => p with
+            {
+                X = Math.Clamp(p.X + x - d.StartX, 0, Board.Width),
+                Y = Math.Clamp(p.Y + y - d.StartY, 0, Board.Height),
+            },
+            ImageDragMode.Scale => p with { Scale = ScaledTo(d, image, x, y) },
+            _ => p with { Rotation = ImagePlacement.NormalizeAngle(Math.Round(((Math.Atan2(y - p.Y, x - p.X) * 180 / Math.PI) + 90) / RotationStep) * RotationStep) },
+        };
+
+        if (next == image.Placement)
+        {
+            return false;
+        }
+
+        Image = image with { X = next.X, Y = next.Y, Scale = next.Scale, Rotation = next.Rotation };
+        return true;
+    }
+
+    /// <summary>The scale after a corner drag: the pointer's distance to the centre against the start's, within limits.</summary>
+    private static double ScaledTo(ImageDrag d, LevelImageInfo image, double x, double y)
+    {
+        var p = d.Before;
+        var start = Math.Max(1, Math.Sqrt(Math.Pow(d.StartX - p.X, 2) + Math.Pow(d.StartY - p.Y, 2)));
+        var now = Math.Sqrt(Math.Pow(x - p.X, 2) + Math.Pow(y - p.Y, 2));
+        var longSide = Math.Max(image.PixelWidth, image.PixelHeight);
+        var min = MinImageSide / longSide;
+        var max = Math.Max(min, ImagePlacement.Fit(image.PixelWidth, image.PixelHeight).Scale * MaxImageZoom);
+        return Math.Clamp(p.Scale * now / start, min, max);
+    }
+
+    private void MarkImageChanged()
+    {
+        imageVersion++;
+        if (!saving && !imageSaving)
+        {
+            SaveState = SaveState.Pending;
+        }
+
+        Notify();
+        _ = ScheduleImageSaveAsync();
+    }
+
+    private async Task ScheduleImageSaveAsync()
+    {
+        imageDebounce?.Cancel();
+        var cts = new CancellationTokenSource();
+        imageDebounce = cts;
+        try
+        {
+            await delay(SaveDelay, cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (imageDebounce == cts && !imageSaving)
+        {
+            await SaveImageNowAsync().ConfigureAwait(false);
+        }
     }
 
     // ---- Internals ------------------------------------------------------------------------------------
