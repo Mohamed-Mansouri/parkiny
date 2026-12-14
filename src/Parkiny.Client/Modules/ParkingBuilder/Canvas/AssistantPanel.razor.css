@@ -78,6 +78,58 @@
     font-size: 0.85rem;
 }
 
+/* US2: the angle field, the FR-023 notice (always visible), "Détecter" and its running line. */
+.assistant-angle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+    .assistant-angle input {
+        width: 5.5rem;
+        min-height: 2rem;
+        padding: 0.2rem 0.4rem;
+        border: 1px solid var(--pk-border);
+        border-radius: var(--pk-radius-control);
+        font: inherit;
+    }
+
+.assistant-detect {
+    margin-top: 0.9rem;
+}
+
+.assistant-notice {
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-ai-light);
+    color: var(--pk-text);
+    font-size: 0.8rem;
+}
+
+.assistant-running {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.6rem;
+    color: var(--pk-ai);
+    font-size: 0.85rem;
+}
+
+.assistant-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--pk-ai);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /* Below 1200 px the tool panel shows letters only: the card keeps its buttons, smaller. */
 @media (max-width: 1199.98px) {
     .assistant-panel {

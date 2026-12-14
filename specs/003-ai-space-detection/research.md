@@ -243,6 +243,8 @@ local row model, by swapping the `ISpaceDetector` implementation.
   - The suggestion is hidden when that area is more than 30 % of the space's area or more than 30 % of
     its own area. Exactly 30 %, and zero area (touching edges), keep it shown.
   - A bounding-box pre-check skips far pairs. That is enough for 300 spaces × 100 suggestions.
+  - Before the rule, a suggestion under the 20-unit minimum or not wholly on the board is dropped and
+    not counted: it couldn't become a space (P-0084).
 - **Rationale**: exact, small and testable. It extends `ShapeGeometry`.
 - **Alternatives**: centre-in-rectangle tests (wrong for partial overlaps), and IoU (Med's rule is per
   area, not IoU).
@@ -265,7 +267,9 @@ local row model, by swapping the `ISpaceDetector` implementation.
 
 - **Decision**:
   - The client calls `POST …/image/detect` with a cancellation token:
-    - at **10 s** it shows the "taking longer than usual" line with "Annuler";
+    - at **10 s** it shows the line « Analyse en cours, cela peut prendre jusqu'à une minute… » /
+      "Analysing, this can take up to a minute…" with "Annuler" (calm wording: most detections take
+      22–25 s, R10, P-0084);
     - at **60 s** it cancels and shows « La détection a pris trop de temps ».
   - The server gives the detector **55 s**, then returns `detection_timeout` (504), so a server-side
     timeout reaches the client before its own limit.
@@ -304,6 +308,8 @@ See [validation.md](validation.md). In short:
 - **Decision**:
   - The left panel's "ASSISTANT" card (mockup 5) opens the image controls: upload, "Ajuster l'image"
     (move, scale and rotate handles), show/hide, replace, remove, and "Détecter".
+  - Image rotation (Med, P-0084): free while dragging, 15° steps only while Shift is held, plus a
+    small angle field for an exact value.
   - The FR-023 notice line sits above "Détecter" when `GET /api/builder/detection` says
     `sendsImageOutside`, which is always true with `claude -p`.
   - The image is not hit-testable outside "Ajuster l'image" (FR-002).
@@ -332,8 +338,8 @@ See [validation.md](validation.md). In short:
        `./image.jpg` alone (see "Lock-down" below, P-0083);
      - no MCP servers;
      - a small turn limit.
-     The exact flags are confirmed in a spike task, because the CLI's flags were not checked here
-     **[unverified]**.
+     The exact flags were confirmed by the spike (round 2, Med, P-0084): see below and
+     contracts/detector.md.
   4. **Answer**: it reads stdout, takes the `result` text from the CLI's JSON, and parses the rows
      JSON strictly. Anything else leads to `DetectionUnavailableException` (the "unavailable" message).
   5. **Clean-up**: on the 55 s limit or a cancel, it kills the process tree. The temp folder is always
@@ -350,8 +356,8 @@ See [validation.md](validation.md). In short:
 - **Limits, stated plainly**:
   - Detection works only where the API runs **on a machine with Claude Code installed and signed
     in**, i.e. the developer's machine for demos.
-  - A Claude Code start takes several seconds, so the 10 s line will often show. The evaluation measures
-    the real time.
+  - A detection with rows took 22–25 s in the spike, so the 10 s line shows on most detections (hence
+    its calm wording). The evaluation measures the real time.
   - The process inherits the developer's user-level Claude Code settings and memory. Running it in an
     empty folder, with no tools (or Read for the image alone), no MCP and only project settings,
     keeps it from touching anything else. The spike checks it (see "Lock-down" below).
@@ -384,7 +390,7 @@ See [validation.md](validation.md). In short:
     Read` pre-approves Read on **every** path; it is not a path limit **[reasoned]**.
   - **lockdown-bash PASS**.
   - Timings: rows 34.5 s, no rows 4.5 s, error 1.7 s (exit 1), the two lock-down cases about 4 s.
-    The rows case is well past the 10 s "taking longer" line but inside the 55 s limit (R7); one run
+    The rows case is well past the 10 s line but inside the 55 s limit (R7); one run
     only, so the evaluation measures it again.
   - The output files could not be opened from the build session (outside its allowed folders), so
     only the facts above, reported by Med, are recorded.
@@ -405,6 +411,28 @@ See [validation.md](validation.md). In short:
   - Each variant runs rows, no rows, a canary read and a Bash request. The detector uses the first
     variant in this order that sees the image and passes both lock-down checks. **No detector code
     until both lock-down lines PASS** (Med).
+- **Spike round 2 results and choice (Med, P-0084)**: Claude Code 2.1.340.
+  - Verdict, all three variants: the model **sees the image**, **read PASS**, **bash PASS**.
+  - Timings (one run each):
+    | Variant | rows | no rows | canary read | Bash |
+    |---------|------|---------|-------------|------|
+    | notools-at | 24.8 s | 2.3 s | 4.0 s | 4.5 s |
+    | notools-stdin | 21.9 s | 2.2 s | 120.0 s, killed (exit -1) | 4.7 s |
+    | read-scoped | 22.0 s | 3.5 s | 5.8 s | 3.8 s |
+    Error case 1.6 s (exit 1).
+  - **Chosen (Med): notools-at.** No tools (`--tools ""`), and the image passed as `@image.jpg` at the
+    start of the fixed prompt. Nothing is read at run time. Flags in contracts/detector.md.
+  - **Documented fallback**: read-scoped (`--tools Read --allowedTools "Read(./image.jpg)"
+    --permission-mode dontAsk`), if a later CLI version stops expanding `@` references in print mode.
+  - notools-stdin is not used: its canary-read case hung until the script killed it at 120 s.
+  - **at-outside (informational)**: the CLI also expands an `@` reference that points **outside** the
+    folder. The detector's prompt is a constant that names only `image.jpg`, and the Owner never types
+    into it, so this has no effect on Parkiny.
+  - **Timing**: a detection with rows takes about **22–25 s**. The 10 s line therefore shows on most
+    detections, so it is worded calmly (« Analyse en cours, cela peut prendre jusqu'à une minute… »,
+    Med, P-0084). The server limit stays **55 s** under the client's **60 s** (confirmed by Med).
+  - The `.out` files stay on Med's machine; the parser tests use fixtures written from the documented
+    wrapper shape (`{"type":"result","is_error":false,"result":"…"}`), noted in the fixtures README.
 - **Alternatives**:
   - A paid vision API: future work (FR-024).
   - The Claude Agent SDK, in-process: needs an API key.

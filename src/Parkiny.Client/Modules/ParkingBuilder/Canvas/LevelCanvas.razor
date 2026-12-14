@@ -50,6 +50,11 @@
             <EntranceMarker @key="entrance.Id" Element="entrance" Selected="IsSelected(entrance.Id)" Zoom="Zoom" OnPointerDown="OnElementDown" />
         }
 
+        @if (!ReadOnly)
+        {
+            <SuggestionLayer State="State" Zoom="Zoom" /> @* 003 US2: never part of the layout (FR-008) *@
+        }
+
         @if (drawStart is { } start && drawEnd is { } end)
         {
             <rect class="draw-preview" x="@N(Math.Min(start.X, end.X))" y="@N(Math.Min(start.Y, end.Y))"
@@ -325,7 +330,7 @@
         if (State.IsDragging)
         {
             var (x, y) = ToCanvas(e);
-            State.DragTo(x, y);
+            State.DragTo(x, y, snap: e.ShiftKey); // Shift: the image rotates in 15° steps (003, P-0084)
         }
         else if (drawStart is not null)
         {

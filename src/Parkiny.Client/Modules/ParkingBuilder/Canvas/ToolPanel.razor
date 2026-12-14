@@ -22,7 +22,7 @@
 
 @if (UploadImage is not null && RemoveImage is not null)
 {
-    <AssistantPanel State="State" Upload="UploadImage" Remove="RemoveImage" />
+    <AssistantPanel State="State" Upload="UploadImage" Remove="RemoveImage" Detect="Detect" CancelDetection="CancelDetection" Info="DetectionInfo" />
 }
 
 @code {
@@ -33,6 +33,15 @@
 
     /// <summary>003: removes the level image (null when done, else the message).</summary>
     [Parameter] public Func<Task<string?>>? RemoveImage { get; set; }
+
+    /// <summary>003 US2: "Détecter".</summary>
+    [Parameter] public Func<Task>? Detect { get; set; }
+
+    /// <summary>003 US2: "Annuler" while detection runs.</summary>
+    [Parameter] public Action? CancelDetection { get; set; }
+
+    /// <summary>003 US2: the detector's info (FR-023 notice).</summary>
+    [Parameter] public DetectionInfo? DetectionInfo { get; set; }
 
     /// <summary>Raised after a tool is chosen, so the page can give the canvas the keyboard focus.</summary>
     [Parameter] public EventCallback OnChosen { get; set; }

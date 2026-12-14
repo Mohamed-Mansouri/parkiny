@@ -96,3 +96,6 @@ and Med's browser checks, with the prompt where each was checked (as in 002).
 | Step | Prompt | Automated tests | Browser check |
 |---|---|---|---|
 | Setup & Foundation + US1 (PARK-113, PARK-114) | P-0082 | 844 passed, 0 failed (Release and Debug) | Waiting for Med: quickstart 1–5 and 18 |
+| T001 spike round 2 (PARK-113) | P-0084 | – | Med ran it: all 3 variants see the image, read and Bash lock-down PASS; notools-at chosen (research.md R10) |
+| US1 change: free rotation, Shift = 15°, angle field (PARK-114) | P-0084 | in the US2 run below | Waiting for Med: quickstart 3 |
+| US2 (PARK-115) | P-0084 | 936 passed, 0 failed, 1 skipped (opt-in real `claude -p` test), Release | Waiting for Med: quickstart 6–8, 13–17 |

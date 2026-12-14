@@ -54,8 +54,9 @@ archived, is `404 not_found`, and so is its level.
   - The server checks it (JPEG magic bytes, ≤ 2 MB, request limit 3 MB) and hands it to the detector.
     It never decodes or keeps it.
   - The level must have a stored image (FR-006), or the call is `not_found`.
-- The server gives the detector **55 s**. The client shows a line at **10 s** and cancels at **60 s**
-  (R7). A cancelled request stops the detector (`RequestAborted`, process killed).
+- The server gives the detector **55 s**. The client shows a line at **10 s** (« Analyse en cours,
+  cela peut prendre jusqu'à une minute… » / "Analysing, this can take up to a minute…", P-0084) and
+  cancels at **60 s** (R7). A detection with rows takes about 22–25 s (spike, research.md R10). A cancelled request stops the detector (`RequestAborted`, process killed).
 - The endpoint **stores nothing** (FR-020).
 
 `DetectionResult`: rotated rectangles in **pixels of the copy**. The client scales them to the stored
@@ -91,7 +92,7 @@ Mockup 5 prefixes the header with "Suggestion IA ·". The FR and EN text are res
 
 | Code | Status | When |
 |---|---|---|
-| `detection_unavailable` | 503 | No detector configured, the provider is unreachable, the key is missing, or the answer can't be read |
+| `detection_unavailable` | 503 | No detector configured, the provider is unreachable, the key is missing, the answer can't be read, or the global cap of running detections (`MaxConcurrent`, all Owners) is full (P-0084) |
 | `detection_timeout` | 504 | The detector did not answer within 55 s |
 | `detection_running` | 409 | The Owner already has a detection running (D4) |
 

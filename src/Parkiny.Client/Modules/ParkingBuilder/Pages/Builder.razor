@@ -8,6 +8,7 @@
 @inject IBrowserViewportService Viewport
 @inject IJSRuntime JS
 @using MudBlazor.Services
+@using Microsoft.AspNetCore.Components.Routing
 @* T049 (US3; FR-008–FR-011, FR-019; mockup 5; contracts/navigation.md "Builder top bar"): the builder,
    full screen. Top bar: back to "Mes parkings", the parking's name and status line ("Brouillon ·
    enregistré automatiquement", Saving / Saved / Not saved + retry), Undo / Redo, the level tabs,
@@ -27,7 +28,12 @@
    003 US1 (T025–T027): the "ASSISTANT" card puts an image behind the level. The page loads the level's
    image with the level (info, then the bytes as a blob URL: every /api call needs the X-CSRF header),
    uploads, replaces and removes it; EditorState keeps its placement and saves it. The read-only view
-   never asks for the image (FR-005). *@
+   never asks for the image (FR-005).
+   003 US2 (T044, T047): "Détecter" makes the detection copy in the browser, posts it and shows the
+   suggestions (SuggestionBar above the canvas, SuggestionLayer on it); a line at 10 s, a stop at 60 s,
+   "Annuler" at any time. While suggestions wait, switching level, a new detection, replacing or removing
+   the image and leaving the builder ask first (ConfirmDialog with the count, "Rester" / "Continuer",
+   FR-021), and the browser's own "leave this page?" prompt guards a reload or a closed tab (FR-022). *@
 
 <PageTitle>@PageTitle</PageTitle>
 
@@ -132,7 +138,8 @@ else
             <aside class="builder-panel builder-tools">
                 @if (state is not null)
                 {
-                    <ToolPanel State="state" OnChosen="FocusCanvas" UploadImage="UploadImageAsync" RemoveImage="RemoveImageAsync" />
+                    <ToolPanel State="state" OnChosen="FocusCanvas" UploadImage="UploadImageAsync" RemoveImage="RemoveImageAsync"
+                               Detect="DetectAsync" CancelDetection="CancelDetection" DetectionInfo="detectionInfo" />
                 }
             </aside>
         }
@@ -159,6 +166,11 @@ else
             }
             else
             {
+                @if (!ReadOnly)
+                {
+                    <SuggestionBar State="state" OnAccepted="FocusCanvas" />
+                }
+
                 <LevelCanvas @ref="canvas" State="state" LevelName="@CurrentLevel?.Name" Zoom="zoom" ZoomChanged="SetZoom"
                              OnDelete="DeleteSelectedAsync" ReadOnly="ReadOnly" ImageUrl="@(ReadOnly ? null : imageUrl)" />
 
@@ -251,6 +263,11 @@ else
                 var first = details.Levels.FirstOrDefault(l => l.Id == Level) ?? details.Levels[0];
                 await LoadLevelAsync(first.Id);
             }
+
+            if (!Preview && detectionInfo is null)
+            {
+                detectionInfo = (await Api.GetDetectionInfoAsync()).Value; // 003: the FR-023 notice
+            }
         }
         catch (HttpRequestException)
         {
@@ -264,6 +281,11 @@ else
         if (id == levelId || switching)
         {
             return;
+        }
+
+        if (!await ConfirmDropSuggestionsAsync())
+        {
+            return; // "Rester": the suggestions stay, the level too (FR-021)
         }
 
         switching = true;
@@ -513,6 +535,7 @@ else
             state.Changed -= OnStateChanged;
         }
 
+        detection?.Cancel(); // a detection of the previous level stops; its answer would be for the old image
         levelId = id;
         state = new EditorState(
             layout,
@@ -524,6 +547,7 @@ else
             ReadOnly = ReadOnly,
         };
         state.Changed += OnStateChanged;
+        await SyncLeaveGuardAsync();
 
         // 003: the previous level's image goes; this level's is loaded unless the view is read-only.
         await ShowImageAsync(null, null);
@@ -610,6 +634,11 @@ else
             return null;
         }
 
+        if (state.Image is not null && !await ConfirmDropSuggestionsAsync())
+        {
+            return null; // "Rester": the image and its suggestions stay (FR-021)
+        }
+
         var level = levelId;
         try
         {
@@ -637,7 +666,7 @@ else
     /// <summary>"Supprimer l'image": null when done, else the message.</summary>
     private async Task<string?> RemoveImageAsync()
     {
-        if (state is null)
+        if (state is null || !await ConfirmDropSuggestionsAsync())
         {
             return null;
         }
@@ -657,6 +686,159 @@ else
         catch (HttpRequestException)
         {
             return L["Common_Unreachable"];
+        }
+    }
+
+    // ---- Detection (003 US2) ---------------------------------------------------------------------------
+
+    /// <summary>The calm line shows after 10 s without an answer; the client stops at 60 s (FR-015, R7).</summary>
+    public static readonly TimeSpan DetectionSlowAfter = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan DetectionLimit = TimeSpan.FromSeconds(60);
+
+    private DetectionInfo? detectionInfo;
+    private CancellationTokenSource? detection;
+    private bool detectionCancelled;
+    private bool leaveGuard;
+    private IDisposable? locationGuard;
+
+    /// <summary>
+    /// "Détecter" (FR-006): after the warning when suggestions wait (FR-021), the browser makes the
+    /// detection copy of the shown image (JPEG, long side ≤ 1600 px, EXIF orientation applied), the API
+    /// runs the detector, and the suggestions are shown; the layout doesn't change (FR-008).
+    /// </summary>
+    private async Task DetectAsync()
+    {
+        if (state is not { Image: not null, DetectionRunning: false } current || imageUrl is null || ReadOnly)
+        {
+            return;
+        }
+
+        if (!await ConfirmDropSuggestionsAsync())
+        {
+            return;
+        }
+
+        var level = levelId;
+        var url = imageUrl;
+        using var run = new CancellationTokenSource(DetectionLimit);
+        using var slow = CancellationTokenSource.CreateLinkedTokenSource(run.Token);
+        detection = run;
+        detectionCancelled = false;
+        current.StartDetection();
+        _ = MarkSlowAsync(current, slow.Token);
+        try
+        {
+            imageModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/builder-image.js");
+            var copy = imageModule is null ? null : await imageModule.InvokeAsync<DetectionCopy?>(
+                "makeDetectionCopy", run.Token, url, LevelImageRules.CopyLongSide, LevelImageRules.MaxCopyBytes);
+            if (copy is not { Width: > 0, Height: > 0 } || copy.Bytes is not { Length: > 0 })
+            {
+                current.FailDetection(L["Problem_detection_unavailable"]);
+                return;
+            }
+
+            var result = await Api.DetectAsync(Id, level, copy.Bytes, copy.Width, copy.Height, run.Token);
+            if (result is { Succeeded: true, Value: { } found })
+            {
+                current.ShowDetection(found.Spaces, copy.Width);
+            }
+            else
+            {
+                current.FailDetection(result.Message);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // "Annuler" or a level switch: no message; the 60 s limit: « La détection a pris trop de temps ».
+            current.FailDetection(detectionCancelled || level != levelId ? null : L["Problem_detection_timeout"].Value);
+        }
+        catch (HttpRequestException)
+        {
+            current.FailDetection(L["Common_Unreachable"]);
+        }
+        catch (JSException)
+        {
+            current.FailDetection(L["Problem_detection_unavailable"]); // the copy could not be made
+        }
+        finally
+        {
+            await slow.CancelAsync();
+            if (detection == run)
+            {
+                detection = null;
+            }
+        }
+    }
+
+    private static async Task MarkSlowAsync(EditorState current, CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(DetectionSlowAfter, token);
+            current.MarkDetectionSlow();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    /// <summary>"Annuler" while detection runs: the request is aborted, which stops the detector (FR-016).</summary>
+    private void CancelDetection()
+    {
+        detectionCancelled = true;
+        detection?.Cancel();
+    }
+
+    /// <summary>
+    /// FR-021: with N suggestions waiting, ConfirmDialog says « N suggestions non traitées seront perdues »;
+    /// true for "Continuer" (or when nothing waits), false for "Rester".
+    /// </summary>
+    private async Task<bool> ConfirmDropSuggestionsAsync()
+    {
+        var count = state?.Suggestions.Count ?? 0;
+        if (count == 0)
+        {
+            return true;
+        }
+
+        return await ConfirmDialog.ShowAsync(
+            Dialogs,
+            L["Builder_Ai_LoseTitle"],
+            count == 1 ? L["Builder_Ai_LoseTextOne"] : string.Format(L["Builder_Ai_LoseText"], count),
+            L["Builder_Ai_Continue"],
+            L["Builder_Ai_Stay"]);
+    }
+
+    /// <summary>Leaving the builder inside the app (back, preview, a menu link) with suggestions waiting asks first (FR-021).</summary>
+    private async ValueTask OnLocationChangingAsync(LocationChangingContext context)
+    {
+        if (!await ConfirmDropSuggestionsAsync())
+        {
+            context.PreventNavigation();
+            return;
+        }
+
+        state?.DropSuggestions();
+    }
+
+    /// <summary>The browser's own "leave this page?" prompt, on only while suggestions wait (FR-022).</summary>
+    private async Task SyncLeaveGuardAsync()
+    {
+        var on = state is { Suggestions.Count: > 0 };
+        if (on == leaveGuard)
+        {
+            return;
+        }
+
+        leaveGuard = on;
+        try
+        {
+            imageModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/builder-image.js");
+            await (imageModule?.InvokeVoidAsync("setLeaveGuard", on) ?? ValueTask.CompletedTask);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or InvalidOperationException)
+        {
+            leaveGuard = !on; // try again on the next change
         }
     }
 
@@ -680,7 +862,11 @@ else
         return new SaveOutcome(null, refused, result.Message, result.ListItems);
     }
 
-    private void OnStateChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnStateChanged() => _ = InvokeAsync(async () =>
+    {
+        StateHasChanged();
+        await SyncLeaveGuardAsync(); // 003: suggestions came or went
+    });
 
     private Task RetryAsync() => state?.RetryAsync() ?? Task.CompletedTask;
 
@@ -853,6 +1039,7 @@ else
     {
         if (firstRender)
         {
+            locationGuard = Navigation.RegisterLocationChangingHandler(OnLocationChangingAsync); // 003 FR-021
             watcher = new WidthWatcher(OnWidthAsync);
             await Viewport.SubscribeAsync(watcher, fireImmediately: true);
         }
@@ -905,6 +1092,13 @@ else
             {
                 _ = state.SaveNowAsync(); // leaving another way (browser back): still send the last change
             }
+        }
+
+        locationGuard?.Dispose();
+        detection?.Cancel();
+        if (imageModule is not null && leaveGuard)
+        {
+            _ = imageModule.InvokeVoidAsync("setLeaveGuard", false).AsTask();
         }
 
         if (imageModule is not null && imageUrl is not null)

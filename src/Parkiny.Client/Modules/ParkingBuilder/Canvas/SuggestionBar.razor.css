@@ -1,0 +1,58 @@
+/* 003 T045: the suggestion header of mockup 5, in the AI colours (design.md: #7A5AF8, #F6F2FE). */
+
+.suggestion-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px dashed var(--pk-ai);
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-ai-light);
+}
+
+.suggestion-text {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--pk-ai);
+    font-weight: 500;
+}
+
+.suggestion-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+    .suggestion-actions button {
+        min-height: 2.25rem;
+        padding: 0.3rem 0.9rem;
+        border: 1px solid var(--pk-ai);
+        border-radius: var(--pk-radius-control);
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+.suggestion-accept {
+    background: var(--pk-ai);
+    color: #fff;
+}
+
+.suggestion-ignore {
+    background: var(--pk-surface);
+    color: var(--pk-ai);
+}
+
+    .suggestion-actions button:focus-visible {
+        outline: 2px solid var(--pk-ai);
+        outline-offset: 2px;
+    }
+
+    .suggestion-actions button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }

@@ -70,9 +70,11 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
   constraint: an outside service is allowed only if its terms say uploaded images are not kept and not
   used for training. (Superseded by Med's FR-024 rewording, below in "Plan decisions confirmed by Med".)
 - Q: When detection is slow, should it stop at a fixed limit with a "took too long" message, or keep
-  waiting while telling the Owner it is taking longer than usual? → A: Option B (Med), two steps. After
-  10 seconds a line says detection is taking longer than usual, with "Annuler"; at 60 seconds it stops
-  with « La détection a pris trop de temps » and the Owner can run it again or draw by hand.
+  waiting while telling the Owner it is taking longer than usual? → A: Option B (Med), two steps
+  (the 10 s line was reworded calmly in P-0084, see below). After
+  10 seconds a line says detection is still running and can take up to a minute (calm wording, P-0084),
+  with "Annuler"; at 60 seconds it stops with « La détection a pris trop de temps » and the Owner can
+  run it again or draw by hand.
 - Clarify closed after 5 questions (2026-12-14). Coverage: scope, roles, data, UX flow, errors and
   fallback, performance, privacy, edge cases and testability are resolved or clear; the detection
   technique is deferred to the plan (as Med asked), under FR-023 and FR-024.
@@ -86,6 +88,14 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
   Owners' images (listed as future work)." The FR-023 notice says so.
 - One detection at a time per Owner (D4). The "suggestions will be lost" warning uses the
   `ConfirmDialog` component (D5).
+
+### Decisions by Med after the detector spike (2026-12-14, P-0084)
+
+- Detection usually takes 20–25 s (spike), so the 10 s line shows on most detections: it is worded
+  calmly, « Analyse en cours, cela peut prendre jusqu'à une minute… » / "Analysing, this can take up to
+  a minute…" (replaces "taking longer than usual" in Q5, FR-015, US4 and SC-003).
+- Image rotation in "Ajuster l'image" is free (any angle) while dragging, snaps to 15° steps only while
+  Shift is held, and a small angle field sets an exact value (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -229,8 +239,9 @@ a plain field), run it: a message says no space was found.
 
 1. **Given** the detection service is unavailable, **When** the Owner runs detection, **Then** a message
    says the AI is unavailable and that spaces can be drawn by hand, and the layout is unchanged.
-2. **Given** detection has run for 10 seconds without an answer, **Then** a line says it is taking
-   longer than usual, with "Annuler"; **When** it reaches 60 seconds without an answer, **Then** it
+2. **Given** detection has run for 10 seconds without an answer, **Then** a line says « Analyse en
+   cours, cela peut prendre jusqu'à une minute… » / "Analysing, this can take up to a minute…", with
+   "Annuler"; **When** it reaches 60 seconds without an answer, **Then** it
    stops with « La détection a pris trop de temps » / "Detection took too long", the layout is
    unchanged, and the Owner can run it again or draw by hand.
 3. **Given** detection finds no space, **Then** a message says no space was detected, and no suggestion
@@ -285,7 +296,9 @@ a plain field), run it: a message says no space was found.
 - **FR-002**: The level image MUST be shown semi-transparent behind the level's drawing, and MUST never
   block selecting or editing the drawing.
 - **FR-003**: Owners MUST be able to move, scale and rotate the image to line it up with the drawing,
-  and to hide and show it. Its placement MUST be saved with the level, like other builder changes.
+  and to hide and show it. Rotation MUST be free while dragging, snap to 15° steps only while Shift is
+  held, and accept an exact angle typed in a small field. Its placement MUST be saved with the level,
+  like other builder changes.
 - **FR-004**: Owners MUST be able to replace the level image with another file and to remove it.
   Replacing or removing it MUST NOT change the drawing.
 - **FR-005**: The level image MUST belong to its level: it MUST be shown only on that level, and only
@@ -340,8 +353,9 @@ a plain field), run it: a message says no space was found.
 
 - **FR-015**: When detection is unavailable, exceeds its time limit, or finds no space, the builder MUST
   show a clear message saying which case it is, leave the layout unchanged, and let the Owner run it
-  again. Slow detection has two steps: after 10 seconds without an answer, a line MUST say it is taking
-  longer than usual, with "Annuler"; at 60 seconds it MUST stop with « La détection a pris trop de
+  again. Slow detection has two steps: after 10 seconds without an answer, a line MUST say « Analyse en
+  cours, cela peut prendre jusqu'à une minute… » / "Analysing, this can take up to a minute…", with
+  "Annuler"; at 60 seconds it MUST stop with « La détection a pris trop de
   temps » / "Detection took too long", and the Owner can run it again or draw by hand.
 - **FR-016**: While detection runs, the Owner MUST be able to keep drawing by hand and to cancel it.
   Manual drawing, zones and auto-fill MUST keep working whether or not detection is available. An
@@ -393,7 +407,7 @@ a plain field), run it: a message says no space was found.
 - **SC-007**: Running detection again on the same image after accepting all suggestions unchanged
   shows none of those spaces again as suggestions: each is counted as already drawn.
 - **SC-003**: Detection gives suggestions, or one of the fallback messages, within 60 seconds of being
-  run; when it has no answer after 10 seconds, the Owner is told it is taking longer than usual and can
+  run; when it has no answer after 10 seconds, the Owner is told it can take up to a minute and can
   cancel.
 - **SC-004**: When detection is unavailable, an Owner can still draw the level by hand over the image
   with no loss of builder features.

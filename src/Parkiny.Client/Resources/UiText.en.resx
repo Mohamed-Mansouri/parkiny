@@ -414,7 +414,7 @@
   <data name="Builder_Ai_UploadHint" xml:space="preserve"><value>PNG or JPG image of at most 10 MB (aerial view, drone photo or plan). It shows behind the level's plan.</value></data>
   <data name="Builder_Ai_ImageActions" xml:space="preserve"><value>Level image</value></data>
   <data name="Builder_Ai_Adjust" xml:space="preserve"><value>Adjust the image</value></data>
-  <data name="Builder_Ai_AdjustHint" xml:space="preserve"><value>Drag the image to move it. Its handles resize and rotate it. The plan doesn't move.</value></data>
+  <data name="Builder_Ai_AdjustHint" xml:space="preserve"><value>Drag the image to move it. Its handles resize and rotate it (hold Shift for 15° steps). The plan doesn't move.</value></data>
   <data name="Builder_Ai_Hide" xml:space="preserve"><value>Hide the image</value></data>
   <data name="Builder_Ai_Show" xml:space="preserve"><value>Show the image</value></data>
   <data name="Builder_Ai_Replace" xml:space="preserve"><value>Replace the image</value></data>
@@ -425,4 +425,29 @@
   <data name="Builder_Ai_ImageTooLarge" xml:space="preserve"><value>The image is larger than 10 MB.</value></data>
   <data name="Builder_Ai_ScaleImage" xml:space="preserve"><value>Resize the image</value></data>
   <data name="Builder_Ai_RotateImage" xml:space="preserve"><value>Rotate the image</value></data>
+  <data name="Builder_Ai_Angle" xml:space="preserve"><value>Angle (°)</value></data>
+  <data name="Builder_Ai_AngleHint" xml:space="preserve"><value>Exact rotation of the image, in degrees. When rotating with the handle, hold Shift for 15° steps.</value></data>
+  <data name="Builder_Ai_Notice" xml:space="preserve"><value>University project: the image is sent to an outside AI service for analysis. Use test images only.</value></data>
+  <data name="Builder_Ai_Detect" xml:space="preserve"><value>Detect</value></data>
+  <data name="Builder_Ai_DetectHint" xml:space="preserve"><value>Suggest the spaces seen on the image. Nothing is added to the plan without your approval.</value></data>
+  <data name="Builder_Ai_Running" xml:space="preserve"><value>Analysing the image…</value></data>
+  <data name="Builder_Ai_Slow" xml:space="preserve"><value>Analysing, this can take up to a minute…</value></data>
+  <data name="Builder_Ai_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Builder_Ai_SuggestionTitle" xml:space="preserve"><value>AI suggestion</value></data>
+  <data name="Builder_Ai_NoneFound" xml:space="preserve"><value>No space detected</value></data>
+  <data name="Builder_Ai_Found" xml:space="preserve"><value>{0} spaces detected</value></data>
+  <data name="Builder_Ai_FoundOne" xml:space="preserve"><value>1 space detected</value></data>
+  <data name="Builder_Ai_AlreadyDrawn" xml:space="preserve"><value>{0} already drawn</value></data>
+  <data name="Builder_Ai_AlreadyDrawnOne" xml:space="preserve"><value>1 already drawn</value></data>
+  <data name="Builder_Ai_AllDrawn" xml:space="preserve"><value>{0} spaces detected, all already drawn</value></data>
+  <data name="Builder_Ai_AllDrawnOne" xml:space="preserve"><value>1 space detected, already drawn</value></data>
+  <data name="Builder_Ai_Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="Builder_Ai_AcceptHint" xml:space="preserve"><value>Add every suggestion as a space, with its code (one undo removes them all).</value></data>
+  <data name="Builder_Ai_Ignore" xml:space="preserve"><value>Ignore</value></data>
+  <data name="Builder_Ai_IgnoreHint" xml:space="preserve"><value>Drop every suggestion without adding anything.</value></data>
+  <data name="Builder_Ai_LoseTitle" xml:space="preserve"><value>Unreviewed suggestions</value></data>
+  <data name="Builder_Ai_LoseText" xml:space="preserve"><value>{0} unreviewed suggestions will be lost.</value></data>
+  <data name="Builder_Ai_LoseTextOne" xml:space="preserve"><value>1 unreviewed suggestion will be lost.</value></data>
+  <data name="Builder_Ai_Stay" xml:space="preserve"><value>Stay</value></data>
+  <data name="Builder_Ai_Continue" xml:space="preserve"><value>Continue</value></data>
 </root>

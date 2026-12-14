@@ -33,7 +33,7 @@ integration test for every endpoint, including its authorization rules.
 
 **Purpose**: Check the `claude -p` route and add the folders and configuration
 
-- [ ] T001 Spike `claude -p` (research.md R10, contracts/detector.md), findings in `specs/003-ai-space-detection/research.md` R10. Confirm on the developer machine:
+- [x] T001 Spike `claude -p` (research.md R10, contracts/detector.md), findings in `specs/003-ai-space-detection/research.md` R10. Confirm on the developer machine:
   - the exact flags for print mode, JSON output, nothing readable but the image (no tools with the image in the prompt, else Read for `./image.jpg` alone; P-0083), no MCP servers, a turn limit, and user settings or memory switched off;
   - the shape of the CLI's JSON wrapper (`result`, error fields, exit codes);
   - that the model sees the JPEG (`image.jpg` in the working folder, or in the prompt);
@@ -44,8 +44,11 @@ integration test for every endpoint, including its authorization rules.
   (cases, timings and the lock-down check Med asked for: Read only, inside the temp folder); Med runs it on the demo machine.
   **Round 1 (P-0083)**: lockdown-read FAIL (`--allowedTools Read` approves Read everywhere), lockdown-bash PASS; rows 34.5 s.
   **Round 2**: the spike now tries Med's fixes in order (no tools + `@image.jpg`; no tools + image on stdin as stream-json;
-  Read for `./image.jpg` only with `--permission-mode dontAsk`) and writes a verdict per variant. Still open until a variant
-  sees the image and passes both lock-down lines; T036 waits for it.
+  Read for `./image.jpg` only with `--permission-mode dontAsk`) and writes a verdict per variant.
+  **Done (Med, P-0084)**: all three variants see the image and pass both lock-down lines; Med chose **notools-at**
+  (`--tools ""`, `@image.jpg` in the fixed prompt, claude 2.1.340); rows 22–25 s; `Read(./image.jpg)` is the documented
+  fallback (research.md R10, contracts/detector.md). The `.out` files stayed on Med's machine, so the parser fixtures are
+  written from the documented wrapper shape (fixtures README).
 - [x] T002 [P] Create folders `src/Parkiny.Api/Modules/ParkingBuilder/{Images,Detection}/` and `tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/`
 - [x] T003 [P] Add the `Detection` section to `src/Parkiny.Api/appsettings.json`: `Provider` `None`, `ClaudePath` `claude`, `TimeoutSeconds` 55, `MaxConcurrent` 2 (contracts/detector.md "Implementations"). Document `dotnet user-secrets set "Detection:Provider" "ClaudeCli"` in the README's Parking Builder section
 
@@ -139,7 +142,7 @@ integration test for every endpoint, including its authorization rules.
 - [x] T026 [US1] Create `ImageLayer.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/`:
   - an SVG `<image>` at 50 % opacity under the layout group, with the placement transform;
   - `pointer-events: none` outside "Ajuster l'image" (FR-002);
-  - move, scale and rotate handles in that mode, reusing `builder-canvas.js` (rotate in 15° steps as in 002).
+  - move, scale and rotate handles in that mode, reusing `builder-canvas.js`. *Changed by Med (P-0084): rotation is free while dragging, snaps to 15° only while Shift is held, and a small angle field in `AssistantPanel.razor` sets an exact value (`EditorState.SetImageRotation`).*
 
   Render it in `LevelCanvas.razor`.
 - [x] T027 [US1] Create `AssistantPanel.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/`, in the "ASSISTANT" card of `ToolPanel.razor` (mockup 5, design.md AI colours):
@@ -162,32 +165,32 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 2
 
-- [ ] T030 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/RowExpansionTests.cs`, for data-model.md "Row":
+- [x] T030 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/RowExpansionTests.cs`, for data-model.md "Row":
   - a row of N at 90°, 60°, 45° and 0° gives N rectangles evenly along P1→P2, on the given `side`, with the `depth` as length;
   - rows outside the 1:1.5–1:3 ratio are dropped;
   - `count` 1 and 99;
   - P1 = P2 is dropped.
-- [ ] T031 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/ClaudeAnswerParserTests.cs`:
+- [x] T031 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/ClaudeAnswerParserTests.cs`:
   - on the T001 fixtures: rows parsed; `{ "rows": [] }` is none found; error wrapper → `DetectionUnavailableException`;
   - plus crafted cases: not JSON; text around the JSON; a missing field; NaN; end points outside the image; `count` 0 or 100; `angle` 30; `side` "up". Each → `DetectionUnavailableException`.
-- [ ] T032 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/SuggestionFilterTests.cs` (FR-013, R5):
+- [x] T032 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/SuggestionFilterTests.cs` (FR-013, R5):
   - an overlap of 31 % of the space's area hides the suggestion; 31 % of the suggestion's own area hides it;
   - exactly 30 % of both shows it; touching edges show it; rotated shapes are handled;
   - suggestions under the 20-unit minimum are dropped and not counted;
   - the wording case: none found / none hidden / some hidden / all hidden;
   - `AlreadyDrawn` stays fixed while `Shown` goes down.
-- [ ] T033 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/SuggestionAcceptanceTests.cs` (FR-011, R6), for data-model.md "Accepted suggestion → Space":
+- [x] T033 [P] [US2] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/SuggestionAcceptanceTests.cs` (FR-011, R6), for data-model.md "Accepted suggestion → Space":
   - a centre inside zone A gives `ZoneId` A and the next free A code, skipping codes used on other levels;
   - a centre in no zone gives the next P code;
   - overlapping zones: the first in drawing order wins;
   - the space is Standard and in service.
-- [ ] T034 [P] [US2] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/DetectionEndpointsTests.cs` (contracts/api.md "Detection", fake detector):
+- [x] T034 [P] [US2] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/DetectionEndpointsTests.cs` (contracts/api.md "Detection", fake detector):
   - `GET /api/builder/detection` reflects the detector;
   - `POST image/detect` with a JPEG copy → `200` rectangles, and nothing is stored;
   - a PNG or over-2 MB copy → `validation`; a level without an image → `404`;
   - a second detection by the same Owner while one runs → `409 detection_running` (D4); a different Owner is not blocked;
   - another Owner → `404`; Driver → `403`; anonymous → `401`.
-- [ ] T035 [P] [US2] bUnit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderSuggestionTests.cs`:
+- [x] T035 [P] [US2] bUnit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderSuggestionTests.cs`:
   - the FR-023 notice is visible above "Détecter" without a click (FR and EN);
   - the result header wording in the 4 cases;
   - "Accepter" adds all the spaces, and one Undo removes them all; Redo restores them;
@@ -196,25 +199,25 @@ integration test for every endpoint, including its authorization rules.
 
 ### Implementation for User Story 2
 
-- [ ] T036 [US2] Implement `ClaudeCliRowDetector` in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/ClaudeCliRowDetector.cs` (contracts/detector.md "How `ClaudeCliRowDetector` runs", research.md R10):
+- [x] T036 [US2] Implement `ClaudeCliRowDetector` in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/ClaudeCliRowDetector.cs` (contracts/detector.md "How `ClaudeCliRowDetector` runs", research.md R10):
   - temp folder with `image.jpg`;
-  - `ProcessStartInfo.ArgumentList` with the flags of the T001 variant that passed both lock-down checks (P-0083; with the stdin variant, the image is written as a stream-json message), and no shell;
+  - `ProcessStartInfo.ArgumentList` with the flags of the chosen T001 variant, **notools-at** (contracts/detector.md step 2; P-0084), and no shell;
   - read stdout; kill the process tree on the token; delete the folder in `finally`.
 
   Register it when `Provider = ClaudeCli` in `ParkingBuilderModule.cs`. Add an opt-in test, skipped with a reason when `claude` isn't on PATH, in `tests/Parkiny.Tests/Integration/ParkingBuilder/ClaudeCliRowDetectorTests.cs` (depends on T001, T037, T038).
-- [ ] T037 [P] [US2] Implement `ClaudeAnswerParser` (CLI wrapper → rows, strict checks of contracts/detector.md "Reading the answer") in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/ClaudeAnswerParser.cs`, with the fixed row instruction as a constant in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/RowInstruction.cs`
-- [ ] T038 [P] [US2] Implement `RowExpansion` (rows → rotated rectangles with auto-fill's row geometry and ratio guard) in `src/Parkiny.Shared/ParkingBuilder/RowExpansion.cs`. Factor the row maths out of `AutoFill.cs`, keeping its tests green
-- [ ] T039 [P] [US2] Implement `DetectionGate` (one running detection per Owner, D4; a global cap of `MaxConcurrent`) in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionGate.cs`
-- [ ] T040 [US2] Map `GET /api/builder/detection` and `POST …/image/detect` in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionEndpoints.cs` (depends on T036, T039):
+- [x] T037 [P] [US2] Implement `ClaudeAnswerParser` (CLI wrapper → rows, strict checks of contracts/detector.md "Reading the answer") in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/ClaudeAnswerParser.cs`, with the fixed row instruction as a constant in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/RowInstruction.cs`
+- [x] T038 [P] [US2] Implement `RowExpansion` (rows → rotated rectangles with auto-fill's row geometry and ratio guard) in `src/Parkiny.Shared/ParkingBuilder/RowExpansion.cs`. Factor the row maths out of `AutoFill.cs`, keeping its tests green
+- [x] T039 [P] [US2] Implement `DetectionGate` (one running detection per Owner, D4; a global cap of `MaxConcurrent`) in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionGate.cs`
+- [x] T040 [US2] Map `GET /api/builder/detection` and `POST …/image/detect` in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionEndpoints.cs` (depends on T036, T039):
   - multipart `copy` + `width`/`height`, with a 3 MB limit; JPEG magic bytes, ≤ 2 MB;
   - the level must have an image;
   - 55 s linked to `RequestAborted`;
   - `DetectionUnavailableException` → `503 detection_unavailable`; timeout → `504 detection_timeout`; gate busy → `409 detection_running`;
   - rectangles outside the copy are dropped; nothing is stored.
-- [ ] T041 [P] [US2] Implement `SuggestionFilter` (Sutherland–Hodgman intersection and shoelace area in `ShapeGeometry.cs`, the 30 % rule, the 20-unit minimum, `Shown`/`AlreadyDrawn`, the wording case) in `src/Parkiny.Shared/ParkingBuilder/SuggestionFilter.cs`
-- [ ] T042 [P] [US2] Implement `SuggestionAcceptance` (zone by centre, next zone code or P code from the parking's used codes) in `src/Parkiny.Shared/ParkingBuilder/SuggestionAcceptance.cs`, reusing the code helpers of `AutoFill.cs`/`ZoneLetters.cs`
-- [ ] T043 [P] [US2] Add `makeDetectionCopy(imageUrl)` to `src/Parkiny.Client/wwwroot/js/builder-canvas.js`: `createImageBitmap` with EXIF orientation, a canvas whose long side is ≤ 1600 px, then a JPEG blob plus its width and height. Add `setLeaveGuard(on)` for the `beforeunload` prompt (FR-022)
-- [ ] T044 [US2] Add `GetDetectionInfoAsync` and `DetectAsync(copy, width, height, token)` to `BuilderApi.cs`, then extend `EditorState.cs` with suggestions (depends on T041, T042, T043):
+- [x] T041 [P] [US2] Implement `SuggestionFilter` (Sutherland–Hodgman intersection and shoelace area in `ShapeGeometry.cs`, the 30 % rule, the 20-unit minimum, `Shown`/`AlreadyDrawn`, the wording case) in `src/Parkiny.Shared/ParkingBuilder/SuggestionFilter.cs`
+- [x] T042 [P] [US2] Implement `SuggestionAcceptance` (zone by centre, next zone code or P code from the parking's used codes) in `src/Parkiny.Shared/ParkingBuilder/SuggestionAcceptance.cs`, reusing the code helpers of `AutoFill.cs`/`ZoneLetters.cs`
+- [x] T043 [P] [US2] Add `makeDetectionCopy(imageUrl)` to `src/Parkiny.Client/wwwroot/js/builder-canvas.js`: `createImageBitmap` with EXIF orientation, a canvas whose long side is ≤ 1600 px, then a JPEG blob plus its width and height. Add `setLeaveGuard(on)` for the `beforeunload` prompt (FR-022)
+- [x] T044 [US2] Add `GetDetectionInfoAsync` and `DetectAsync(copy, width, height, token)` to `BuilderApi.cs`, then extend `EditorState.cs` with suggestions (depends on T041, T042, T043):
   - run detection;
   - scale copy pixels to stored pixels;
   - map through `ImagePlacement`;
@@ -224,19 +227,29 @@ integration test for every endpoint, including its authorization rules.
   - "ignore all";
   - waiting suggestions follow the image placement;
   - drop them on a new detection or on an image replace or remove.
-- [ ] T045 [US2] Create `SuggestionLayer.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/` and render it in `LevelCanvas.razor`, as in mockup 5:
+- [x] T045 [US2] Create `SuggestionLayer.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/` and render it in `LevelCanvas.razor`, as in mockup 5:
   - dashed `#7A5AF8` outline and `#F6F2FE` fill;
   - a header "Suggestion IA · <wording>" with "Accepter" (filled AI colour) and "Ignorer".
-- [ ] T046 [US2] Add "Détecter" and the FR-023 notice line (always visible, from `DetectionInfo.sendsImageOutside`) to `AssistantPanel.razor`
-- [ ] T047 [US2] Unreviewed-suggestion warnings (FR-021, FR-022, D5):
+- [x] T046 [US2] Add "Détecter" and the FR-023 notice line (always visible, from `DetectionInfo.sendsImageOutside`) to `AssistantPanel.razor`
+- [x] T047 [US2] Unreviewed-suggestion warnings (FR-021, FR-022, D5):
   - `ConfirmDialog` with the real count, "Rester"/"Continuer", before a level switch (`LevelTabs`), a new detection, and an image replace or remove;
   - `NavigationManager.RegisterLocationChangingHandler` for leaving the builder, in `Builder.razor`;
   - `setLeaveGuard` on only while suggestions wait.
-- [ ] T048 [P] [US2] Add `Builder_Ai_*` keys for US2 to `UiText.resx` and `UiText.en.resx`:
+- [x] T048 [P] [US2] Add `Builder_Ai_*` keys for US2 to `UiText.resx` and `UiText.en.resx`:
   - the notice text (contracts/api.md "FR-023 notice");
   - the 4 result wordings (contracts/api.md "Result wording");
   - Détecter, Accepter, Ignorer;
   - the warning "N suggestions non traitées seront perdues" / "N unreviewed suggestions will be lost", with Rester / Continuer.
+
+*Done in P-0084, with these choices:*
+- *T031: the fixtures are written by hand from the documented wrapper shape (the spike's `.out` files stayed on Med's machine; see the fixtures README). A ```` ```json ```` fence around the rows is tolerated, any other text is not.*
+- *T035: in `tests/Parkiny.Tests/Components/ParkingBuilder/` with the other bUnit page tests; `EditorStateDetectionTests.cs` (unit) covers T044.*
+- *T036: the opt-in test runs only with `PARKINY_CLAUDE_TESTS=1` and `claude` on PATH (on the eval image), so a normal `dotnet test` never starts Claude Code.*
+- *T039: when the global cap (`MaxConcurrent`) is full, another Owner gets `503 detection_unavailable` (the detector can't be used right now); `409 detection_running` stays for the Owner's own second detection.*
+- *T041: a suggestion not wholly on the board is dropped and not counted, like one under 20 units (it couldn't become a space). After the image is moved, "Accepter" adds only the suggestions on the board; any others stay waiting.*
+- *T043: `makeDetectionCopy` and `setLeaveGuard` are in `builder-image.js` (the page's image module), not `builder-canvas.js`.*
+- *T044: the running state, the 10 s line (calm wording, P-0084), "Annuler" and the 60 s stop are already wired here with the problem messages; US4 (T055–T058) adds its tests and the injected `TimeProvider`.*
+- *T045: the header ("Suggestion IA · …", "Accepter", "Ignorer") is `SuggestionBar.razor` above the canvas; `SuggestionLayer.razor` draws the rectangles in the SVG. The wording uses the singular when a number is 1.*
 
 **Checkpoint**: US1 + US2: the AI feature works end to end with "accept all".
 
@@ -283,7 +296,7 @@ integration test for every endpoint, including its authorization rules.
   - the client aborts → the detector's token is cancelled and the gate is released;
   - none found → `200` with `spaces: []`.
 - [ ] T055 [P] [US4] bUnit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderDetectionFallbackTests.cs`, with a fake time provider:
-  - the "taking longer" line with "Annuler" appears at 10 s;
+  - the line « Analyse en cours, cela peut prendre jusqu'à une minute… » with "Annuler" appears at 10 s;
   - at 60 s it shows « La détection a pris trop de temps » and the request is cancelled;
   - "Annuler" stops it;
   - unavailable, none found and `detection_running` each show their message, with no suggestion layer;
@@ -292,9 +305,9 @@ integration test for every endpoint, including its authorization rules.
 
 ### Implementation for User Story 4
 
-- [ ] T056 [US4] Add the detection timing to `EditorState.cs` with an injected `TimeProvider`: the 10 s "taking longer" state, a 60 s cancel, "Annuler", and the outcome states (unavailable, timeout, none found, running) mapped from the problem codes; nothing in the layout changes
+- [ ] T056 [US4] Add the detection timing to `EditorState.cs` with an injected `TimeProvider`: the 10 s "can take up to a minute" state (P-0084 wording), a 60 s cancel, "Annuler", and the outcome states (unavailable, timeout, none found, running) mapped from the problem codes; nothing in the layout changes
 - [ ] T057 [US4] Show the states in `AssistantPanel.razor`: progress, the 10 s line with "Annuler", and each message with "Réessayer" (run again); "Détecter" is disabled while detection runs in this tab
-- [ ] T058 [P] [US4] Add `Builder_Ai_*` keys for US4 to `UiText.resx` and `UiText.en.resx`: taking longer, « La détection a pris trop de temps » / "Detection took too long", unavailable and draw by hand, « Aucune place détectée » / "No space detected", already running, Annuler, Réessayer
+- [ ] T058 [P] [US4] Add `Builder_Ai_*` keys for US4 to `UiText.resx` and `UiText.en.resx`: the 10 s line « Analyse en cours, cela peut prendre jusqu'à une minute… » / "Analysing, this can take up to a minute…" (added in P-0084 with US2), « La détection a pris trop de temps » / "Detection took too long", unavailable and draw by hand, « Aucune place détectée » / "No space detected", already running, Annuler, Réessayer
 
 **Checkpoint**: All four stories work; constitution IV fallback verified.
 

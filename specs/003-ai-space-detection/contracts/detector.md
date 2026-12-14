@@ -47,24 +47,28 @@ key):
 1. Create a new empty temp folder and write the copy as `image.jpg`.
 2. Start the `claude` process. The arguments go through `ArgumentList` (no shell) and the working
    directory is the temp folder:
-   - print mode (`-p`) with the **row instruction** below;
-   - JSON output (`--output-format json`);
-   - the image and nothing else readable (P-0083, research.md R10 "Lock-down"), in Med's order:
-     1. **no tools at all** (`--tools ""`), the image in the prompt: an `@image.jpg` reference, or an
-        image content block sent on stdin with `--input-format stream-json`;
-     2. otherwise only the Read tool, allowed for `./image.jpg` alone, with `--permission-mode dontAsk`
-        so Read anywhere else is refused without a prompt.
-     The first one that passes both lock-down checks of `tools/claude-spike.ps1` is used. **Not
-     `--allowedTools Read`**: it approves Read everywhere (round 1 read the canary outside the folder);
+   - **chosen variant: notools-at** (spike round 2, Med, P-0084; claude 2.1.340): print mode with the
+     prompt `@image.jpg` + a new line + the **row instruction** below, and **no tools at all**:
+     ```
+     -p "@image.jpg\n<row instruction>" --tools "" --output-format json --max-turns 3
+     --strict-mcp-config --mcp-config {"mcpServers":{}} --setting-sources project
+     --no-session-persistence
+     ```
    - no MCP servers (`--strict-mcp-config` with an empty config);
    - only project settings (`--setting-sources project`): the temp folder has none, so the user's own
      allow rules can't widen the lock-down;
-   - no saved session (`--no-session-persistence`), and a small turn limit (`--max-turns`).
+   - no saved session (`--no-session-persistence`), and a small turn limit (`--max-turns 3`).
 
-   The flag names come from `claude --help` of version 2.1.340, as Med reported it (P-0083). They are
-   confirmed only when the round 2 spike passes. The stream-json variant writes the request on stdin and
-   reads stream-json lines, taking the last `result` line.
-3. Read stdout to the end. Take the CLI's `result` text and parse it as the rows JSON, strictly.
+   Round 2 results: the model sees the image, the canary read and the Bash request both PASS. A rows
+   answer took 24.8 s (no rows 2.3 s). **Fallback** (documented, not wired): `--tools Read
+   --allowedTools "Read(./image.jpg)" --permission-mode dontAsk` with the instruction naming
+   `image.jpg`, which also passed (rows 22.0 s). **Not `--allowedTools Read`**: it approves Read
+   everywhere (round 1 read the canary outside the folder). The stdin variant is not used (its
+   canary-read case hung for 120 s). The CLI also expands `@` references outside the folder; the prompt
+   is a constant naming only `image.jpg`, so this does not matter here.
+3. Read stdout to the end. Take the CLI's `result` text (`{"type":"result","is_error":false,
+   "result":"…"}`; `is_error: true` is unavailable) and parse it as the rows JSON, strictly. A
+   ```json fence around the rows JSON is tolerated.
 4. Expand the rows with `RowExpansion`. Drop rows that fail the auto-fill guards (data-model.md "Row").
 5. On the token (55 s, or the client's cancel), kill the process tree. In `finally`, delete the temp
    folder.

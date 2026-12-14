@@ -1,0 +1,55 @@
+@using Microsoft.Extensions.Localization
+@* 003 T045 (US2; FR-007, FR-009, FR-013; mockup 5 "Suggestion IA · 8 places détectées"): the header of the
+   suggestion layer, above the canvas while suggestions wait: the counts (contracts/api.md "Result
+   wording"), "Accepter" (accept all, one undo step) and "Ignorer" (drop all). *@
+
+@if (State.Suggestions.Count > 0)
+{
+    <div class="suggestion-bar" role="region" aria-label="@L["Builder_Ai_SuggestionTitle"]">
+        <p class="suggestion-text" role="status">
+            <MudIcon Icon="@Icons.Material.Filled.AutoAwesome" Size="Size.Small" aria-hidden="true" />
+            <span>@L["Builder_Ai_SuggestionTitle"] · @Text(L, State.Wording, State.Suggestions.Count, State.AlreadyDrawn)</span>
+        </p>
+        <div class="suggestion-actions">
+            <button type="button" class="suggestion-accept" title="@L["Builder_Ai_AcceptHint"]" disabled="@State.ReadOnly" @onclick="Accept">
+                @L["Builder_Ai_Accept"]
+            </button>
+            <button type="button" class="suggestion-ignore" title="@L["Builder_Ai_IgnoreHint"]" @onclick="State.IgnoreAllSuggestions">
+                @L["Builder_Ai_Ignore"]
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
+
+    /// <summary>Raised after "Accepter", so the page can give the canvas the focus back.</summary>
+    [Parameter] public EventCallback OnAccepted { get; set; }
+
+    private Task Accept()
+    {
+        State.AcceptAllSuggestions();
+        return OnAccepted.InvokeAsync();
+    }
+
+    /// <summary>
+    /// The result line (contracts/api.md "Result wording"): « Aucune place détectée », « N places détectées »,
+    /// « S places détectées · H déjà dessinées », « H places détectées, toutes déjà dessinées », with the
+    /// singular when a number is 1.
+    /// </summary>
+    public static string Text(IStringLocalizer localizer, DetectionWording wording, int shown, int alreadyDrawn) => wording switch
+    {
+        DetectionWording.NoneFound => localizer["Builder_Ai_NoneFound"],
+        DetectionWording.NoneHidden => Found(localizer, shown),
+        DetectionWording.AllHidden => alreadyDrawn == 1
+            ? localizer["Builder_Ai_AllDrawnOne"]
+            : string.Format(localizer["Builder_Ai_AllDrawn"], alreadyDrawn),
+        _ => Found(localizer, shown) + " · " + (alreadyDrawn == 1
+            ? localizer["Builder_Ai_AlreadyDrawnOne"]
+            : string.Format(localizer["Builder_Ai_AlreadyDrawn"], alreadyDrawn)),
+    };
+
+    private static string Found(IStringLocalizer localizer, int count) =>
+        count == 1 ? localizer["Builder_Ai_FoundOne"] : string.Format(localizer["Builder_Ai_Found"], count);
+}

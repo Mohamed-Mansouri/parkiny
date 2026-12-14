@@ -5,7 +5,10 @@
    with the same rules as the API (LevelImageRules: first bytes, size), so the message names the rule it
    breaks before anything is sent (US1 scenario 2). With an image: "Ajuster l'image" (move, scale and
    rotate handles on the canvas), "Masquer" / "Afficher", "Remplacer" and "Supprimer l'image". The page
-   does the API calls (Upload, Remove). Detection itself ("Détecter") is US2. *@
+   does the API calls (Upload, Remove). In "Ajuster l'image" an angle field sets an exact rotation (Med,
+   P-0084). US2 (T046): with an image, the FR-023 notice line, always visible above "Détecter", then the
+   running line (after 10 s the calm « Analyse en cours, cela peut prendre jusqu'à une minute… ») with
+   "Annuler", and the "none found" / "all already drawn" / failure messages. *@
 
 <section class="assistant-panel" aria-labelledby="assistant-title">
     <h2 id="assistant-title" class="builder-group-title">@L["Builder_Ai_Title"]</h2>
@@ -42,6 +45,46 @@
         @if (State.ImageAdjusting)
         {
             <p class="assistant-hint">@L["Builder_Ai_AdjustHint"]</p>
+            <label class="assistant-angle">
+                <span>@L["Builder_Ai_Angle"]</span>
+                <input type="number" min="0" max="360" step="0.1" title="@L["Builder_Ai_AngleHint"]"
+                       value="@image.Rotation.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)"
+                       @onchange="OnAngleChanged" />
+            </label>
+        }
+
+        @if (Detect is not null)
+        {
+            <div class="assistant-detect">
+                @if (Info?.SendsImageOutside == true)
+                {
+                    <p class="assistant-notice" role="note">@L["Builder_Ai_Notice"]</p> @* FR-023: always visible, no click *@
+                }
+                <button type="button" class="assistant-button ai-primary" disabled="@(busy || State.DetectionRunning || image.Hidden)"
+                        title="@L["Builder_Ai_DetectHint"]" @onclick="Detect">
+                    <MudIcon Class="assistant-icon" Icon="@Icons.Material.Filled.AutoAwesome" Size="Size.Small" aria-hidden="true" />
+                    <span class="assistant-label">@L["Builder_Ai_Detect"]</span>
+                </button>
+
+                @if (State.DetectionRunning)
+                {
+                    <div class="assistant-running" role="status">
+                        <span>@(State.DetectionSlow ? L["Builder_Ai_Slow"] : L["Builder_Ai_Running"])</span>
+                        @if (CancelDetection is not null)
+                        {
+                            <button type="button" class="assistant-link" @onclick="CancelDetection">@L["Builder_Ai_Cancel"]</button>
+                        }
+                    </div>
+                }
+                else if (State.DetectionMessage is { } detectionProblem)
+                {
+                    <p class="assistant-problem" role="alert">@detectionProblem</p>
+                }
+                else if (State.Suggestions.Count == 0 && State.LastWording is DetectionWording.NoneFound or DetectionWording.AllHidden)
+                {
+                    <p class="assistant-hint" role="status">@SuggestionBar.Text(L, State.Wording, 0, State.AlreadyDrawn)</p>
+                }
+            </div>
         }
     }
 
@@ -64,6 +107,23 @@
 
     /// <summary>Removes the image; null when done, else the message to show.</summary>
     [Parameter, EditorRequired] public Func<Task<string?>> Remove { get; set; } = default!;
+
+    /// <summary>US2: "Détecter" (the page warns, makes the copy and calls the API); null hides it.</summary>
+    [Parameter] public Func<Task>? Detect { get; set; }
+
+    /// <summary>US2: "Annuler" while detection runs.</summary>
+    [Parameter] public Action? CancelDetection { get; set; }
+
+    /// <summary>US2: whether the detector sends the image outside (the FR-023 notice above "Détecter").</summary>
+    [Parameter] public DetectionInfo? Info { get; set; }
+
+    private void OnAngleChanged(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var degrees))
+        {
+            State.SetImageRotation(degrees);
+        }
+    }
 
     private InputFile? input;
     private IJSObjectReference? module;

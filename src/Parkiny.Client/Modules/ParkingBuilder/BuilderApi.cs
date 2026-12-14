@@ -23,6 +23,9 @@ public sealed record BuilderResult<T>(
     public bool Succeeded => Message is null;
 }
 
+/// <summary>The browser's detection copy of the level image (003 research.md R10): JPEG bytes and its size in pixels.</summary>
+public sealed record DetectionCopy(byte[] Bytes, int Width, int Height);
+
 /// <summary>
 /// Typed client for M1's API (contracts/api.md). It uses the app's <see cref="HttpClient"/>, which already
 /// sends the CSRF header and handles 401/403 (<see cref="ApiErrorHandler"/>). Server text is never shown:
@@ -172,6 +175,35 @@ public sealed class BuilderApi(HttpClient http, IStringLocalizer<UiText> localiz
     {
         using var response = await http.DeleteAsync(ImageUrl(parkingId, levelId), cancellationToken);
         return await ReadAsync<object>(response, cancellationToken);
+    }
+
+    // ---- Detection (003 US2, contracts/api.md "Detection") ------------------------------------------------
+
+    /// <summary>Whether detection is configured and whether it sends the image outside (FR-023 notice).</summary>
+    public async Task<BuilderResult<DetectionInfo>> GetDetectionInfoAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync(BaseUrl + "/detection", cancellationToken);
+        return await ReadAsync<DetectionInfo>(response, cancellationToken);
+    }
+
+    /// <summary>
+    /// Runs detection on the browser's copy of the level image (a JPEG of <paramref name="width"/> ×
+    /// <paramref name="height"/> pixels). The reply's rectangles are in the copy's pixels. Cancelling the
+    /// token stops the detection on the server too.
+    /// </summary>
+    public async Task<BuilderResult<DetectionResult>> DetectAsync(
+        Guid parkingId, Guid levelId, byte[] copy, int width, int height, CancellationToken cancellationToken = default)
+    {
+        using var file = new ByteArrayContent(copy);
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(LevelImageRules.Jpeg);
+        using var form = new MultipartFormDataContent
+        {
+            { file, ImageErrors.CopyField, "copy.jpg" },
+            { new StringContent(width.ToString(System.Globalization.CultureInfo.InvariantCulture)), "width" },
+            { new StringContent(height.ToString(System.Globalization.CultureInfo.InvariantCulture)), "height" },
+        };
+        using var response = await http.PostAsync(ImageUrl(parkingId, levelId) + "/detect", form, cancellationToken);
+        return await ReadAsync<DetectionResult>(response, cancellationToken);
     }
 
     /// <summary>The image URL with its version, so a replaced image is never served from a cache.</summary>

@@ -96,17 +96,61 @@ public sealed class EditorStateImageTests
     }
 
     [Fact]
-    public void The_rotate_handle_turns_in_15_degree_steps()
+    public void The_rotate_handle_turns_freely()
     {
         var editor = Editor();
         editor.SetImageAdjusting(true);
 
         editor.BeginImageRotate(1200, 500);
-        editor.DragTo(1400, 690); // a little above the centre's right: about 87°
+        editor.DragTo(1400, 690); // a little above the centre's right: 87.14°
+        editor.EndDrag();
+
+        Assert.Equal(87.1, editor.Image!.Rotation, 6); // to 0.1° (Med, P-0084)
+        Assert.Equal((1200d, 700d, 1d), (editor.Image.X, editor.Image.Y, editor.Image.Scale));
+    }
+
+    [Fact]
+    public void With_Shift_held_the_rotate_handle_turns_in_15_degree_steps()
+    {
+        var editor = Editor();
+        editor.SetImageAdjusting(true);
+
+        editor.BeginImageRotate(1200, 500);
+        editor.DragTo(1400, 690, snap: true);
         editor.EndDrag();
 
         Assert.Equal(90, editor.Image!.Rotation);
-        Assert.Equal((1200d, 700d, 1d), (editor.Image.X, editor.Image.Y, editor.Image.Scale));
+    }
+
+    [Theory]
+    [InlineData(12.34, 12.3)]
+    [InlineData(-10, 350)]
+    [InlineData(359.96, 0)] // rounds to 360, kept as 0: the image was already at 0, so nothing changes
+    [InlineData(725, 5)]
+    public async Task The_angle_field_sets_an_exact_rotation_which_is_saved(double typed, double expected)
+    {
+        var editor = Editor();
+        editor.SetImageAdjusting(true);
+
+        editor.SetImageRotation(typed);
+
+        Assert.Equal(expected, editor.Image!.Rotation, 6);
+        Assert.False(editor.CanUndo); // not an undo step (spec assumption)
+        await editor.SaveNowAsync();
+        Assert.Equal(expected, saved.Count == 0 ? Image.Rotation : saved[^1].Rotation, 6);
+    }
+
+    [Fact]
+    public void The_angle_field_does_nothing_in_the_read_only_view_or_for_a_value_that_isnt_a_number()
+    {
+        var editor = Editor();
+
+        editor.SetImageRotation(double.NaN);
+        editor.ReadOnly = true;
+        editor.SetImageRotation(45);
+
+        Assert.Equal(0, editor.Image!.Rotation);
+        Assert.False(editor.HasUnsavedChanges);
     }
 
     [Fact]

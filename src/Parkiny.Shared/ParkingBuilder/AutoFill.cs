@@ -100,23 +100,33 @@ public static class AutoFill
     private static AutoFillProblem Check(ZoneDto zone, int count, int angle)
     {
         var row = Row.Of(zone, count, angle);
-        if (!(row.Width > 0) || !(row.Length > 0))
+        var problem = CheckRatio(row.Width, row.Length);
+        if (problem != AutoFillProblem.None)
+        {
+            return problem;
+        }
+
+        return Math.Min(row.Width, row.Length) < MinSide ? AutoFillProblem.TooSmall : AutoFillProblem.None;
+    }
+
+    /// <summary>
+    /// The width:length guard alone (1:1.5–1:3), which doesn't depend on the unit: also used for detected rows
+    /// in image pixels (003 <see cref="RowExpansion"/>). Not positive sides are <see cref="AutoFillProblem.TooSmall"/>.
+    /// </summary>
+    public static AutoFillProblem CheckRatio(double width, double length)
+    {
+        if (!(width > 0) || !(length > 0))
         {
             return AutoFillProblem.TooSmall;
         }
 
-        var ratio = row.Length / row.Width;
+        var ratio = length / width;
         if (ratio > MaxRatio + 1e-9)
         {
             return AutoFillProblem.TooNarrow;
         }
 
-        if (ratio < MinRatio - 1e-9)
-        {
-            return AutoFillProblem.TooWide;
-        }
-
-        return Math.Min(row.Width, row.Length) < MinSide ? AutoFillProblem.TooSmall : AutoFillProblem.None;
+        return ratio < MinRatio - 1e-9 ? AutoFillProblem.TooWide : AutoFillProblem.None;
     }
 
     /// <summary>The first <paramref name="count"/> free codes of a letter (A01, A02…), skipping used ones.</summary>
@@ -155,21 +165,32 @@ public static class AutoFill
             var alongWidth = zone.Width >= zone.Length;
             var (longSide, depth) = alongWidth ? (zone.Width, zone.Length) : (zone.Length, zone.Width);
             var baseTurn = alongWidth ? 0 : 90; // the spaces' own y axis points across the row
-            switch (angle)
-            {
-                case 90:
-                    return new Row(longSide / count, longSide / count, depth, baseTurn, alongWidth);
-                case 0:
-                    return new Row(longSide / count, depth, longSide / count, baseTurn + 90, alongWidth);
-                default:
-                    var theta = angle * Math.PI / 180;
-                    var (sin, cos) = Math.SinCos(theta);
-                    var divisor = count - 1 - Math.Cos(2 * theta);
-                    var pitch = divisor > 1e-9 ? (longSide - (depth * cos / sin)) / divisor : longSide / count;
-                    var width = pitch * sin;
-                    var length = (depth - (width * cos)) / sin;
-                    return new Row(pitch, width, length, baseTurn + (90 - angle), alongWidth);
-            }
+            var row = RowOf(longSide, depth, count, angle);
+            return new Row(row.Pitch, row.Width, row.Length, baseTurn + row.Turn, alongWidth);
+        }
+    }
+
+    /// <summary>
+    /// One row's geometry along its own x axis (see <see cref="Row"/>): <paramref name="longSide"/> along the
+    /// row, <paramref name="depth"/> across it. <c>Turn</c> is the spaces' rotation relative to the row's
+    /// axis. Shared by auto-fill and 003's detected rows (<see cref="RowExpansion"/>).
+    /// </summary>
+    public static (double Pitch, double Width, double Length, double Turn) RowOf(double longSide, double depth, int count, int angle)
+    {
+        switch (angle)
+        {
+            case 90:
+                return (longSide / count, longSide / count, depth, 0);
+            case 0:
+                return (longSide / count, depth, longSide / count, 90);
+            default:
+                var theta = angle * Math.PI / 180;
+                var (sin, cos) = Math.SinCos(theta);
+                var divisor = count - 1 - Math.Cos(2 * theta);
+                var pitch = divisor > 1e-9 ? (longSide - (depth * cos / sin)) / divisor : longSide / count;
+                var width = pitch * sin;
+                var length = (depth - (width * cos)) / sin;
+                return (pitch, width, length, 90 - angle);
         }
     }
 }

@@ -87,8 +87,8 @@ The vision model's output, before expansion (contracts/detector.md):
 
 `RowExpansion` turns a row into `Count` rotated rectangles with 002's auto-fill row geometry. A row
 that fails the auto-fill ratio guard (1:1.5–1:3) is dropped and not shown. The 20-unit minimum is a
-board size, so the client checks it after placement: suggestions under it are dropped and not
-counted.
+board size, so the client checks it after placement: suggestions under it, or not wholly on the board
+(they couldn't become spaces), are dropped and not counted (P-0084).
 
 ## Detection copy (transient, never stored)
 

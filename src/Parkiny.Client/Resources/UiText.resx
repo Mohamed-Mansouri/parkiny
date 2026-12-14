@@ -414,7 +414,7 @@
   <data name="Builder_Ai_UploadHint" xml:space="preserve"><value>Image PNG ou JPG de 10 Mo au plus (vue aérienne, photo de drone ou plan). Elle s'affiche derrière le plan du niveau.</value></data>
   <data name="Builder_Ai_ImageActions" xml:space="preserve"><value>Image du niveau</value></data>
   <data name="Builder_Ai_Adjust" xml:space="preserve"><value>Ajuster l'image</value></data>
-  <data name="Builder_Ai_AdjustHint" xml:space="preserve"><value>Faites glisser l'image pour la déplacer. Les poignées la redimensionnent et la font pivoter. Le plan ne bouge pas.</value></data>
+  <data name="Builder_Ai_AdjustHint" xml:space="preserve"><value>Faites glisser l'image pour la déplacer. Les poignées la redimensionnent et la font pivoter (Maj pour des pas de 15°). Le plan ne bouge pas.</value></data>
   <data name="Builder_Ai_Hide" xml:space="preserve"><value>Masquer l'image</value></data>
   <data name="Builder_Ai_Show" xml:space="preserve"><value>Afficher l'image</value></data>
   <data name="Builder_Ai_Replace" xml:space="preserve"><value>Remplacer l'image</value></data>
@@ -425,4 +425,29 @@
   <data name="Builder_Ai_ImageTooLarge" xml:space="preserve"><value>L'image dépasse 10 Mo.</value></data>
   <data name="Builder_Ai_ScaleImage" xml:space="preserve"><value>Redimensionner l'image</value></data>
   <data name="Builder_Ai_RotateImage" xml:space="preserve"><value>Faire pivoter l'image</value></data>
+  <data name="Builder_Ai_Angle" xml:space="preserve"><value>Angle (°)</value></data>
+  <data name="Builder_Ai_AngleHint" xml:space="preserve"><value>Rotation exacte de l'image, en degrés. En faisant pivoter avec la poignée, maintenez Maj pour des pas de 15°.</value></data>
+  <data name="Builder_Ai_Notice" xml:space="preserve"><value>Projet universitaire : l'image est envoyée à un service d'IA externe pour l'analyse. N'utilisez que des images de test.</value></data>
+  <data name="Builder_Ai_Detect" xml:space="preserve"><value>Détecter</value></data>
+  <data name="Builder_Ai_DetectHint" xml:space="preserve"><value>Proposer les places visibles sur l'image. Rien n'est ajouté au plan sans votre accord.</value></data>
+  <data name="Builder_Ai_Running" xml:space="preserve"><value>Analyse de l'image…</value></data>
+  <data name="Builder_Ai_Slow" xml:space="preserve"><value>Analyse en cours, cela peut prendre jusqu'à une minute…</value></data>
+  <data name="Builder_Ai_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Builder_Ai_SuggestionTitle" xml:space="preserve"><value>Suggestion IA</value></data>
+  <data name="Builder_Ai_NoneFound" xml:space="preserve"><value>Aucune place détectée</value></data>
+  <data name="Builder_Ai_Found" xml:space="preserve"><value>{0} places détectées</value></data>
+  <data name="Builder_Ai_FoundOne" xml:space="preserve"><value>1 place détectée</value></data>
+  <data name="Builder_Ai_AlreadyDrawn" xml:space="preserve"><value>{0} déjà dessinées</value></data>
+  <data name="Builder_Ai_AlreadyDrawnOne" xml:space="preserve"><value>1 déjà dessinée</value></data>
+  <data name="Builder_Ai_AllDrawn" xml:space="preserve"><value>{0} places détectées, toutes déjà dessinées</value></data>
+  <data name="Builder_Ai_AllDrawnOne" xml:space="preserve"><value>1 place détectée, déjà dessinée</value></data>
+  <data name="Builder_Ai_Accept" xml:space="preserve"><value>Accepter</value></data>
+  <data name="Builder_Ai_AcceptHint" xml:space="preserve"><value>Ajouter toutes les suggestions comme places, avec leurs codes (une seule annulation les retire).</value></data>
+  <data name="Builder_Ai_Ignore" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="Builder_Ai_IgnoreHint" xml:space="preserve"><value>Retirer toutes les suggestions sans rien ajouter.</value></data>
+  <data name="Builder_Ai_LoseTitle" xml:space="preserve"><value>Suggestions non traitées</value></data>
+  <data name="Builder_Ai_LoseText" xml:space="preserve"><value>{0} suggestions non traitées seront perdues.</value></data>
+  <data name="Builder_Ai_LoseTextOne" xml:space="preserve"><value>1 suggestion non traitée sera perdue.</value></data>
+  <data name="Builder_Ai_Stay" xml:space="preserve"><value>Rester</value></data>
+  <data name="Builder_Ai_Continue" xml:space="preserve"><value>Continuer</value></data>
 </root>

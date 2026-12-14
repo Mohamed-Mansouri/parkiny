@@ -228,6 +228,13 @@ pattern circle {
     pointer-events: none;
 }
 
+/* 003 US2: AI suggestions (design.md: dashed #7A5AF8 outline, #F6F2FE fill), above the layout. */
+::deep .suggestion {
+    fill: var(--pk-ai-light);
+    fill-opacity: 0.85;
+    stroke: var(--pk-ai);
+}
+
 .level-canvas.adjusting-image, .level-canvas.adjusting-image ::deep .shape {
     cursor: move;
 }
