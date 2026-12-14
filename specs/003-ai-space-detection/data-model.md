@@ -76,15 +76,22 @@ For a suggestion S and each existing space E of the level:
   `AlreadyDrawn`;
 - zero area (touching edges), or ≤ 30 % of both, leaves S shown.
 
-## Row (only if D1 = C, server side, transient)
+## Row (option C, chosen by Med; server side, transient)
 
-The vision model's output, before expansion:
-- `P1`, `P2`: the ends of the row's front edge, in image px;
-- `Depth`: the space length, in px;
+The vision model's output, before expansion (contracts/detector.md):
+- `P1`, `P2`: the ends of the row's front edge, in pixels of the detection copy;
+- `Depth`: the space length, in the same pixels;
 - `Count`: ≥ 1;
 - `Angle`: 90, 60, 45 or 0;
 - `Side`: which side of P1→P2 the spaces lie on.
 
 `RowExpansion` turns a row into `Count` rotated rectangles with 002's auto-fill row geometry. A row
-that fails the auto-fill guards (ratio 1:1.5–1:3, 20-unit minimum after placement) is dropped and not
-shown.
+that fails the auto-fill ratio guard (1:1.5–1:3) is dropped and not shown. The 20-unit minimum is a
+board size, so the client checks it after placement: suggestions under it are dropped and not
+counted.
+
+## Detection copy (transient, never stored)
+
+A JPEG made by the browser from the level image for each detection: long side ≤ 1600 px, ≤ 2 MB, EXIF
+orientation applied (research.md R10). It is sent with the detect request, written to a temp folder
+for `claude -p`, and deleted when the call ends.

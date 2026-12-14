@@ -8,11 +8,13 @@ Run and validation guide. Details are in [contracts/api.md](contracts/api.md),
 - 002's quickstart works: the app runs, and an Owner account has a draft parking with a level.
 - Test images: a PNG and a JPG (≤ 10 MB) of a parking seen from above, a file over 10 MB, a `.txt`
   renamed `.png`, and an image with no parking (e.g. a field).
-- Detection configured per D1. Secrets go only in user secrets, never in `appsettings*.json`:
-  - B/C: `dotnet user-secrets set "Detection:Provider" "RowVision"` (or `Vision`), plus the
-    provider's endpoint, model and key.
-  - A: `Detection:Provider = Onnx` and the model file path.
-  - Without any setting, detection is "unavailable" (scenario 9).
+- Detection runs through the developer's Claude Code (research.md R10):
+  - Claude Code is installed and signed in on the machine running the API (`claude --version` works
+    in the same user session).
+  - `dotnet user-secrets set "Detection:Provider" "ClaudeCli"` (and `Detection:ClaudePath` if `claude`
+    isn't on PATH). There is no API key.
+  - Without the setting, detection is "unavailable" (scenario 9).
+- **Only test images** are used (FR-024).
 
 ## Run
 
@@ -31,7 +33,7 @@ dotnet test Parkiny.sln
 | 3 | "Ajuster l'image": move, scale, rotate; hide, show; reload | Drawing doesn't move; same placement after reload; image only on level 0 (FR-003) |
 | 4 | Replace with the JPG; then remove | New image shown; then gone; drawing unchanged (FR-004) |
 | 5 | Open "Aperçu conducteur", the read-only view and a phone width; as a driver, call the image URL | No image anywhere; direct call `401/403/404` (FR-005, SC-005) |
-| 6 | With an outside detector: look above "Détecter" | Notice line visible without a click (FR-023); with option A, no notice |
+| 6 | Look above "Détecter" | Notice « Projet universitaire : l'image est envoyée à un service d'IA externe pour l'analyse. N'utilisez que des images de test. » visible without a click (EN in English) (FR-023) |
 | 7 | Detect on an empty level | Violet dashed suggestions, « N places détectées »; footer counts unchanged (FR-006–FR-008) |
 | 8 | "Accepter"; Undo; Redo | All become spaces with codes (in a zone: next zone code; else P01…); one Undo removes all; Redo adds all (FR-011, FR-012, SC-006) |
 | 9 | Remove the detector setting, restart, detect | « unavailable » message; drawing by hand works (FR-015, FR-016) |
@@ -51,7 +53,8 @@ dotnet test Parkiny.sln
   - `ImagePlacement` round trips;
   - `SuggestionFilter`: 30 % of either area, exactly 30 %, touching, rotated cases;
   - `SuggestionAcceptance`: zone by centre, next codes, P codes, codes used on other levels;
-  - `RowExpansion` (if C);
+  - `RowExpansion`;
+  - parsing the CLI answer (rows JSON, wrapper errors, out-of-range values);
   - `LevelImageRules`: magic bytes, 10 MB edge.
 - **Integration** (test fake detector):
   - every endpoint × anonymous / non-Owner / other Owner / Owner;

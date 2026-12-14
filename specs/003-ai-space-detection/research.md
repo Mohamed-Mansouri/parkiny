@@ -1,8 +1,8 @@
 # Research: AI Space Detection (M1)
 
 Decisions behind [plan.md](plan.md). Each item gives the decision, the reason and the alternatives.
-**R1 (the detection technique) is open: Med chooses** (plan.md D1). The other items are written so
-they hold whatever technique is chosen.
+**R1 decided by Med (2026-12-14, P-0081): option C (hybrid rows), run through the developer's
+logged-in Claude Code (`claude -p`, R10).** The comparison below is kept as the record of the choice.
 
 ## How the sources were checked (2026-12-14)
 
@@ -14,22 +14,28 @@ checked:
 | Microsoft Learn, Azure OpenAI / Foundry data privacy: https://learn.microsoft.com/en-us/azure/ai-foundry/responsible-ai/openai/data-privacy | **Read** (page updated 2026-06-05) |
 | Microsoft Learn, Foundry abuse monitoring: https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/abuse-monitoring | **Read** (page updated 2026-06-05) |
 | NuGet, `Microsoft.ML.OnnxRuntime` versions (via `dotnet package search`) | **Read**: latest 1.32.0 |
-| Anthropic privacy centre and commercial terms | **Not reachable** |
-| Google Gemini API terms | **Not reachable** |
-| OpenAI API data controls | **Not reachable** |
-| Ultralytics docs (OBB models, DOTA, licence) | **Not reachable** |
+| Anthropic privacy centre and commercial terms | Not reachable here; **checked by Med** (P-0081) |
+| Google Gemini API terms | Not reachable here; **checked by Med** (P-0081): retention only |
+| OpenAI API data controls | Not reachable here; **checked by Med** (P-0081): retention only |
+| Ultralytics docs (OBB models, DOTA, licence) | Not reachable here; **checked by Med** (P-0081): licence and no ready model |
 | Datasets of aerial parking spaces (Roboflow Universe, papers) | **Not reachable** |
 
 Every claim below is tagged:
-- **[verified]**: read today at the URL given;
-- **[unverified]**: from general knowledge (training data up to mid-2026). It is **not** a fact for
-  this decision until someone opens the URL given and confirms it. The URLs of unverified claims are
-  where to check; they were not opened.
+- **[verified]**: read on 2026-12-14 at the URL given;
+- **[checked by Med]**: Med checked the providers' terms himself and gave the result (P-0081). No
+  source URL came with those checks, so none is cited for them; the URLs next to them are where they
+  can be re-read;
+- **[unverified]**: from general knowledge (training data up to mid-2026). It is **not** a fact until
+  someone opens the URL given and confirms it. The URLs were not opened.
 
-Before Med decides, the [unverified] rows that matter for his choice (R1 table, FR-024 rows) should be
-checked by a person with web access. Each one names its page.
+Med's checks (P-0081), recorded as background:
+- Claude API: data deleted after 30 days, not used for training.
+- Gemini paid tier: abuse-monitoring logs kept 55 days.
+- OpenAI API: abuse-monitoring logs kept 30 days.
+- YOLO (Ultralytics): AGPL-3.0; no ready model for empty parking spaces. Option A is rejected for this
+  deadline.
 
-## R1. Detection technique (open: plan.md D1)
+## R1. Detection technique (decided: C, plan.md D1)
 
 ### Option A: on-device model (YOLO oriented boxes, ONNX, run in the API)
 
@@ -48,8 +54,7 @@ parking spaces. It is exported to ONNX and run inside `Parkiny.Api` with ONNX Ru
   polygons). Community datasets on Roboflow Universe also exist, but their licences and quality vary.
   **[unverified]** Check: search "APKLOT aerial parking lot dataset" and
   https://universe.roboflow.com/search?q=parking%20space%20aerial
-- **I found no pretrained, openly licensed model for empty parking spaces from aerial views that I
-  could confirm.** Unless the check above finds one, option A means training our own.
+- **No ready model for empty parking spaces [checked by Med].** Option A means training our own.
 
 **What training would need** (estimates, to check during a spike):
 - **Images**: about 300–500 aerial tiles (about 1024 × 1024 px), with Tunisian parkings among them.
@@ -72,10 +77,11 @@ parking spaces. It is exported to ONNX and run inside `Parkiny.Api` with ONNX Ru
 - **Runtime**: `Microsoft.ML.OnnxRuntime` **1.32.0** is the latest on NuGet **[verified, dotnet package
   search]**. Its target frameworks were not read. A CPU inference of a small model at 1024 px is
   probably under 1–2 s on a laptop **[unverified estimate]**.
-- **Licence**: Ultralytics code and weights are AGPL-3.0 unless an enterprise licence is bought. Serving
-  an AGPL model from a web service may oblige publishing the service's source under AGPL
-  **[unverified]**. Check: https://www.ultralytics.com/license. Other OBB implementations with
-  permissive licences may avoid this (e.g. MMRotate, Apache-2.0 **[unverified]**).
+- **Licence**: Ultralytics is AGPL-3.0 **[checked by Med]**. That serving it from a web service may
+  oblige publishing the service's source under AGPL is **[unverified]** (https://www.ultralytics.com/license).
+  Other OBB implementations with permissive licences may avoid this (e.g. MMRotate, Apache-2.0
+  **[unverified]**).
+- **Med's decision**: option A is rejected for this deadline (labelling and training time).
 
 ### Option B: vision API returning JSON spaces
 
@@ -101,21 +107,21 @@ days). Needs an API key kept server-side (user secrets / environment variable, n
 **Offline demo risk**: high. It needs internet, a valid key, quota, and the provider being up. If any
 is missing, the demo shows only the fallback message (FR-015), which is correct behaviour but no AI.
 
-**Fit with FR-024** ("terms say uploaded images are not kept and not used for training"):
+**Providers' terms** (background for FR-024 and its future work: images not kept, not used for
+training):
 
-| Provider | Not used for training? | Not kept? | Source |
+| Provider | Not used for training? | Kept? | Source |
 |---|---|---|---|
-| **Azure OpenAI (Foundry)** | **Yes**: "prompts and completions are not used to train, retrain, or improve the base models" | **Not by default**: flagged content may be sampled and stored for review, by automated means or authorised Microsoft employees. Storage can be turned off only by applying for **modified abuse monitoring** (Limited Access eligibility criteria, form). For models available on or after 1 Nov 2026, modified abuse monitoring "will no longer be available, beginning on a future date to be announced". No retention period in days is given on either page. | **[verified]** data-privacy and abuse-monitoring pages above |
-| **Anthropic (Claude API)** | Yes by default for API (commercial) customers **[unverified]** | Not by default: API inputs and outputs are kept for a limited period, about 30 days, longer if flagged by trust & safety; zero data retention needs an agreement **[unverified]** | https://privacy.anthropic.com (articles "Is my data used for model training?", "How long do you store my organization's data?"), https://www.anthropic.com/legal/commercial-terms |
-| **Google (Gemini API)** | Paid tier: yes. **Free tier: no**, content may be used to improve Google products **[unverified]** | Not by default: kept for a limited period for abuse monitoring (about 55 days) **[unverified]** | https://ai.google.dev/gemini-api/terms |
-| **OpenAI API** | Yes by default since 2023 **[unverified]** | Not by default: kept up to about 30 days for abuse monitoring; zero data retention on approval for eligible customers **[unverified]** | https://platform.openai.com/docs/guides/your-data |
+| **Azure OpenAI (Foundry)** | **Yes**: "prompts and completions are not used to train, retrain, or improve the base models" | Flagged content may be sampled and stored for review, by automated means or authorised Microsoft employees. Storage can be turned off only by applying for **modified abuse monitoring** (Limited Access eligibility criteria, form). For models available on or after 1 Nov 2026, modified abuse monitoring "will no longer be available, beginning on a future date to be announced". No retention period in days is given on either page. | **[verified]** data-privacy and abuse-monitoring pages above |
+| **Anthropic (Claude API)** | **Yes [checked by Med]** | **Deleted after 30 days [checked by Med]** | Med (P-0081); re-read at https://privacy.anthropic.com |
+| **Google (Gemini API)** | Paid tier: yes; free tier: content may be used to improve Google products **[unverified]** | Paid tier: **abuse logs kept 55 days [checked by Med]** | Med (P-0081); re-read at https://ai.google.dev/gemini-api/terms |
+| **OpenAI API** | Yes by default since 2023 **[unverified]** | **Abuse logs kept 30 days [checked by Med]** | Med (P-0081); re-read at https://platform.openai.com/docs/guides/your-data |
 
-**Reading**: on these sources, **no provider meets "not kept" with its default terms**. Each keeps
-inputs for a limited time for abuse monitoring. Zero retention needs an agreement or an approval that
-a student project may not get. "Not used for training" is met by the paid tiers (Azure verified; the
-others unverified). Hence plan.md **D2**: Med decides whether a short, abuse-monitoring-only retention
-counts as "kept". If it does, B and C need a zero-retention agreement or are out, and A is the only
-option that meets FR-024.
+**Reading**: no provider deletes images at once by default; each keeps them for a limited time. Med
+therefore reworded FR-024 (P-0081): this university project uses detection **only with test images**,
+and a production version would use a paid service that doesn't train on or keep Owners' images
+(future work). Note that the Claude API terms above are for the **API**. The `claude -p` route chosen in
+R10 runs on the developer's Claude Code sign-in, whose terms may differ (R10).
 
 ### Option C: hybrid, where the AI finds rows and our geometry makes the spaces
 
@@ -138,16 +144,17 @@ suggestions are then regular and aligned, and the count per row is easy to corre
   adjusts them, or ignores and draws them by hand.
 
 **Cost**: the same call as B, with a smaller output (a few rows instead of every space): about **$0.01
-per detection** **[unverified]**.
+per detection** with a paid API **[unverified]**. With `claude -p` (R10) there is no API bill; it uses
+the developer's Claude Code plan and its usage limits.
 
-**Setup effort**: low to medium. B's HTTP client and prompt, plus a row-to-spaces expansion that reuses
+**Setup effort**: low to medium. B's call and prompt, plus a row-to-spaces expansion that reuses
 002's auto-fill maths and its size guards (ratio 1:1.5–1:3, 20-unit minimum, B6), all in pure,
 unit-tested C# (about 2–3 days).
 
 **Offline demo risk**: the same as B.
 
-**Fit with FR-024**: the same as B (same providers). Option C could later run on a local row model
-instead, if one is trained.
+**Providers' terms**: the same as B. Option C could later run on a paid service (FR-024 future work) or a
+local row model, by swapping the `ISpaceDetector` implementation.
 
 ### Comparison
 
@@ -157,42 +164,37 @@ instead, if one is trained.
 | Cost | €0 per detection; training on free/cheap GPU | ~$0.01–0.05 per detection **[unverified]** | ~$0.01 per detection **[unverified]** |
 | Setup effort | **High**: 10–40 h labelling, ~1 day of GPU runs, ~300–500 lines of C# pre/post-processing, AGPL question | **Low**: ~1–2 days | **Low to medium**: ~2–3 days, reuses 002 auto-fill |
 | Offline demo risk | **Lowest**: runs in the API, no network | High: needs internet, key, quota | High: same as B |
-| FR-024 | **Met**: the image never leaves Parkiny; no FR-023 notice | Training: met on paid tiers. "Not kept": **not met by default terms** (D2) | Same as B |
+| Images kept by a provider | No: the image never leaves Parkiny | Yes, for a limited time (table above) | Same as B |
 | New dependencies | ONNX Runtime, image library (resize), model file (~10–30 MB) | None (HttpClient) | None (HttpClient) |
 
-### Recommendation (Med decides)
+### Decision (Med, 2026-12-14, P-0081)
 
-**Option C, behind a technique-neutral `ISpaceDetector` (R2)**, provided Med reads FR-024 as
-allowing short abuse-monitoring retention (D2).
+**Option C**, behind the technique-neutral `ISpaceDetector` (R2), run through `claude -p` (R10).
 - It gives the most usable suggestions for the least work: regular, aligned spaces that the Owner
   fixes per row.
 - It reuses tested 002 code.
-- It costs cents.
-- Its demo risk is covered by the fallback (FR-015) and by the evaluation (R8), which shows real
-  results recorded beforehand.
-- The evaluation runs B's prompt on the same 5 images at almost no extra cost, so the choice between B
-  and C rests on measured numbers.
-
-If Med reads FR-024 strictly (no retention at all), C and B need a zero-retention agreement. Without
-one, **option A is the only compliant option**: budget the labelling and training (about 2 person-weeks
-in all) and settle the AGPL question first.
-
-The provider for B or C is a second choice (D3). Choose it once the [unverified] terms above are
-checked. Gemini's free tier is excluded, because it may use content for training.
+- Its demo risk is covered by the fallback (FR-015) and by the evaluation (R8).
+- Option A is rejected for this deadline. B stays available as a second prompt in the evaluation, for
+  comparison only.
+- FR-024 (reworded): test images only; a paid service that doesn't train on or keep Owners' images is
+  future work.
 
 ## R2. One detector interface, whatever the technique
 
 - **Decision**:
-  - The API depends on `ISpaceDetector` (contracts/detector.md). It takes the stored image and returns
-    rotated rectangles in **image pixels**, or `Unavailable`. It also says whether it sends images
-    outside (`SendsImageOutside`, for FR-023).
+  - The API depends on `ISpaceDetector` (contracts/detector.md). It takes the detection copy of the
+    level image (R10) and returns rotated rectangles in **that copy's pixels**, or `Unavailable`. It
+    also says whether it sends images outside (`SendsImageOutside`, for FR-023).
   - Implementations:
     - `UnavailableSpaceDetector`, the default when nothing is configured, so the fallback always
       works;
-    - the chosen one (`OnnxSpaceDetector`, `VisionSpaceDetector` or `RowVisionSpaceDetector`);
+    - **`ClaudeCliRowDetector`**, the chosen one (D1 = C, R10): it runs `claude -p` for rows, then
+      `RowExpansion`;
     - a test fake, registered only in the test host and never in the app.
+  - A production detector (paid service, FR-024 future work) is another implementation of the same
+    interface.
 - **Rationale**: the spec is technology-neutral. Everything else (storage, endpoints, overlap filter,
-  acceptance, UI) stays the same whatever D1 is. Tests run without network or model.
+  acceptance, UI) stays the same whatever detector is used. Tests run without network, CLI or model.
 - **Alternatives**: a client-side detector in the browser (WASM/WebGPU model). Rejected: a big download
   for every Owner, and it cannot hold an API key.
 
@@ -219,7 +221,9 @@ checked. Gemini's free tier is excluded, because it may use content for training
   - Opacity is fixed at 50 %, not stored.
   - Uploads are checked by magic bytes (PNG `89 50 4E 47`, JPEG `FF D8 FF`) and by size, not only by
     the file name or content type. The pixel size is read from the header.
-  - JPEG EXIF orientation is applied when the image is read for detection.
+  - JPEG EXIF orientation: the pixel size is stored as displayed (after orientation). The browser
+    applies the orientation when it shows the image and when it makes the detection copy (R10), so the
+    server never decodes images.
 - **Rationale**:
   - The stack has SQL Server only (constitution): no new storage service.
   - Images are read only by their Owner (FR-005), are rare, and are at most 10 MB each.
@@ -265,9 +269,10 @@ checked. Gemini's free tier is excluded, because it may use content for training
     - at **60 s** it cancels and shows « La détection a pris trop de temps ».
   - The server gives the detector **55 s**, then returns `detection_timeout` (504), so a server-side
     timeout reaches the client before its own limit.
-  - Cancelling aborts the request. ASP.NET's `RequestAborted` cancels the outgoing call.
-  - At most one detection per Owner runs at a time: a second one while one runs is `409
-    detection_running`.
+  - Cancelling aborts the request. ASP.NET's `RequestAborted` cancels the detector, which kills the
+    `claude` process tree (R10).
+  - At most one detection per Owner runs at a time (D4, confirmed by Med): a second one while one runs
+    is `409 detection_running`.
   - Drawing stays usable because the call is asynchronous (FR-016).
 - **Rationale**: Med's Q5 answer, with a server margin so the message is the right one.
 - **Alternatives**: background jobs with polling. Rejected: more moving parts for one call of under a
@@ -278,8 +283,8 @@ checked. Gemini's free tier is excluded, because it may use content for training
 See [validation.md](validation.md). In short:
 - 5 real aerial images of parkings in Tunisia, chosen for variety;
 - spaces counted by hand before running any detector;
-- every option that can run is evaluated on them: B and C with the same provider, and A only if it
-  is trained.
+- the chosen option C is evaluated on them through `claude -p`; B's prompt runs on the same images for
+  comparison only (A is rejected).
 - Measures:
   - spaces found correctly (true positives, judged by eye with a fixed rule);
   - wrong suggestions;
@@ -296,12 +301,65 @@ See [validation.md](validation.md). In short:
   - The left panel's "ASSISTANT" card (mockup 5) opens the image controls: upload, "Ajuster l'image"
     (move, scale and rotate handles), show/hide, replace, remove, and "Détecter".
   - The FR-023 notice line sits above "Détecter" when `GET /api/builder/detection` says
-    `sendsImageOutside`.
+    `sendsImageOutside`, which is always true with `claude -p`.
   - The image is not hit-testable outside "Ajuster l'image" (FR-002).
   - Suggestions are an SVG layer above the layout, in the AI colours. The header shows the counts and
     "Accepter" / "Ignorer". Selecting one suggestion shows its own accept/ignore and the
     move/resize/rotate handles (FR-010).
-  - The warnings of FR-021 use `ConfirmDialog` (design.md "Confirmations"). The browser prompt of
-    FR-022 is a `beforeunload` handler, set only while suggestions wait.
+  - The warnings of FR-021 use `ConfirmDialog` (design.md "Confirmations"; D5, confirmed by Med). The
+    browser prompt of FR-022 is a `beforeunload` handler, set only while suggestions wait.
   - Leaving the builder through the app is caught with `NavigationManager.RegisterLocationChangingHandler`.
 - **Rationale**: it reuses 002's canvas, handles, dialog and JS module. No new client library.
+
+## R10. Running detection through `claude -p` (Med, P-0081)
+
+- **Decision**: `ClaudeCliRowDetector` runs the developer's logged-in Claude Code CLI in print mode.
+  There is no API key in Parkiny.
+  1. **Detection copy**: the browser makes a JPEG copy of the level image, at most 1600 px on its long
+     side, with EXIF orientation applied (a few lines in `builder-canvas.js`, using `createImageBitmap`
+     and a canvas). It posts the copy with the detect request. The server checks the copy (JPEG magic
+     bytes, ≤ 2 MB) but never decodes or keeps it. The client scales the answer back to stored-image
+     pixels (stored width / copy width).
+  2. **Sandbox folder**: the server writes the copy as `image.jpg` into a new, empty temp folder.
+  3. **Process**: it starts `claude` with `ProcessStartInfo.ArgumentList` (no shell), in that folder:
+     - `-p`, with the fixed row instruction of contracts/detector.md, which refers to `image.jpg`;
+     - `--output-format json`;
+     - Read as the only allowed tool;
+     - no MCP servers;
+     - a small turn limit.
+     The exact flags are confirmed in a spike task, because the CLI's flags were not checked here
+     **[unverified]**.
+  4. **Answer**: it reads stdout, takes the `result` text from the CLI's JSON, and parses the rows
+     JSON strictly. Anything else leads to `DetectionUnavailableException` (the "unavailable" message).
+  5. **Clean-up**: on the 55 s limit or a cancel, it kills the process tree. The temp folder is always
+     deleted (`finally`).
+  6. **Expansion**: the rows go through `RowExpansion` into rotated rectangles in copy pixels.
+- **Configuration**:
+  - `Detection:Provider = ClaudeCli` turns it on, and `Detection:ClaudePath` is the CLI path ("claude"
+    on PATH by default).
+  - Without them, the `UnavailableSpaceDetector` default applies.
+  - A global cap of 2 running processes protects the developer's machine, in addition to one per Owner
+    (D4).
+- **Rationale**: Med's choice, with no paid key for a university project. Detection uses test images
+  only (FR-024). The detector interface keeps a production service as a later swap.
+- **Limits, stated plainly**:
+  - Detection works only where the API runs **on a machine with Claude Code installed and signed
+    in**, i.e. the developer's machine for demos.
+  - A Claude Code start takes several seconds, so the 10 s line will often show. The evaluation measures
+    the real time.
+  - The process inherits the developer's user-level Claude Code settings and memory. Running it in an
+    empty folder, with Read only and no MCP, keeps it from touching anything else. The spike checks
+    which settings can be switched off.
+  - **Prompt injection**: text in an image could try to steer the model. It can only read `image.jpg`,
+    and its answer is parsed as numbers only, so the worst case is wrong suggestions, which the Owner
+    reviews anyway (constitution IV).
+  - **Terms [unverified]**: the 30-day deletion and no-training that Med checked are the **Claude
+    API's** terms. A Claude Code sign-in on a personal plan follows the consumer terms and the
+    account's own privacy setting (whether chats may be used for training), which may differ. Under
+    FR-024 only test images are used, but Med should check that setting on the account that runs the
+    demo, and whether calling Claude Code from an app fits its terms of use.
+- **Alternatives**:
+  - A paid vision API: future work (FR-024).
+  - The Claude Agent SDK, in-process: needs an API key.
+  - Sending the full stored image: up to 10 MB, likely above the model's image limits
+    **[unverified]**. It would also need a server-side image library to resize.

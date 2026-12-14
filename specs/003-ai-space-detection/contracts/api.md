@@ -43,23 +43,35 @@ archived, is `404 not_found`, and so is its level.
 | Method & path | Body | Success | Errors |
 |---|---|---|---|
 | `GET /api/builder/detection` | – | `200` `{ "available": true, "sendsImageOutside": true }` | |
-| `POST /api/builder/parkings/{id}/levels/{levelId}/image/detect` | – | `200` `DetectionResult` | `not_found` (no parking, level or image), `detection_unavailable` (503), `detection_timeout` (504), `detection_running` (409, D4) |
+| `POST /api/builder/parkings/{id}/levels/{levelId}/image/detect` | `multipart/form-data`: part `copy` (JPEG made by the browser, long side ≤ 1600 px, ≤ 2 MB), fields `width`, `height` | `200` `DetectionResult` | `validation` (`copy`: `image_type`, `image_too_large`), `not_found` (no parking, level or image), `detection_unavailable` (503), `detection_timeout` (504), `detection_running` (409, D4) |
 
 - `available` is false when no detector is configured (`UnavailableSpaceDetector`). The client still
   shows "Détecter", and running it gives the "unavailable" message (FR-015).
-- `sendsImageOutside` drives the FR-023 notice above "Détecter".
+- `sendsImageOutside` drives the FR-023 notice above "Détecter". It is always true with
+  `ClaudeCliRowDetector`.
+- **Detection copy** (research.md R10):
+  - The browser makes the copy from the level image, with EXIF orientation applied.
+  - The server checks it (JPEG magic bytes, ≤ 2 MB, request limit 3 MB) and hands it to the detector.
+    It never decodes or keeps it.
+  - The level must have a stored image (FR-006), or the call is `not_found`.
 - The server gives the detector **55 s**. The client shows a line at **10 s** and cancels at **60 s**
-  (R7). A cancelled request stops the detector (`RequestAborted`).
+  (R7). A cancelled request stops the detector (`RequestAborted`, process killed).
 - The endpoint **stores nothing** (FR-020).
 
-`DetectionResult`: rotated rectangles in **image pixels** of the stored image. The client maps them to
-the board and filters them (research.md R3, R5).
+`DetectionResult`: rotated rectangles in **pixels of the copy**. The client scales them to the stored
+image (stored width / copy width), maps them to the board, and filters them (research.md R3, R5).
 ```json
 { "spaces": [ { "x": 812.5, "y": 410.0, "width": 95.0, "length": 190.0, "rotation": 90.0 } ] }
 ```
 - `spaces: []` means none found. The client shows "no space detected" (FR-015).
-- Rectangles that fall wholly outside the image, or have a non-positive side, are dropped by the
+- Rectangles that fall wholly outside the copy, or have a non-positive side, are dropped by the
   server.
+
+## FR-023 notice (client, always above "Détecter")
+
+| FR (`UiText`) | EN |
+|---|---|
+| « Projet universitaire : l'image est envoyée à un service d'IA externe pour l'analyse. N'utilisez que des images de test. » | "University project: the image is sent to an outside AI service for analysis. Use test images only." |
 
 ## Result wording (client, FR-013, Q3 follow-up)
 

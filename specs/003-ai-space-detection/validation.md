@@ -40,11 +40,12 @@ No result below is filled in until it is measured.
 
 ### Runs
 
-- Every option that can run is run on all 5 images, at least 3 times each: vision models vary between
-  calls, and the spread is reported.
-  - B and C, with the same provider and model (D3 candidates), through the detector classes or a small
-    script using the same prompts as contracts/detector.md.
-  - A only if a model is trained.
+- Option C (chosen by Med) is run on all 5 images, at least 3 times each, through `claude -p` with
+  the row instruction of contracts/detector.md: vision models vary between calls, and the spread is
+  reported.
+- B's "every space" prompt runs once per image through `claude -p`, for comparison only. A is rejected
+  (Med, P-0081).
+- Only test images are used (FR-024).
 - Each run is on an empty level with the image placed at a fixed placement, so the overlap filter
   hides nothing.
 
@@ -67,8 +68,9 @@ Each option gets its **mean precision, mean recall, mean |count error|** over th
 **slowest answer**. SC-001 (under 2 minutes for about 20 spaces) is checked on the image closest to 20
 spaces.
 
-**Decision rule** (proposed for Med): keep the option with the higher recall at a precision of at least
-0.8. If none reaches 0.8, the one with the lower Owner time. Report the numbers anyway.
+**Reading the results**: Med has chosen C. The numbers show how well it does and how it compares with
+B's prompt. If C's mean recall is under B's, or its precision is under 0.8, that is reported to Med
+for a decision (e.g. tuning the instruction). The numbers are reported in any case.
 
 ### Results
 

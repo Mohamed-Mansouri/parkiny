@@ -1,7 +1,9 @@
 # Contract: ISpaceDetector (M1, server side)
 
-The one seam between the builder and the detection technique (research.md R2). The endpoints, storage,
-geometry and UI depend only on this interface, so D1 changes only which implementation is registered.
+This is the only seam between the builder and the detection technique (research.md R2). The endpoints,
+storage, geometry and UI depend only on this interface. **The chosen implementation is
+`ClaudeCliRowDetector`**: option C, rows, run through `claude -p` (Med, P-0081; research.md R10). A
+production detector (a paid service, FR-024 future work) would be another implementation.
 
 ```csharp
 public interface ISpaceDetector
@@ -12,70 +14,80 @@ public interface ISpaceDetector
     /// False when nothing is configured: the endpoint answers detection_unavailable without calling it.
     bool IsAvailable { get; }
 
-    /// Rotated rectangles in pixels of the given image (after EXIF orientation).
-    /// Throws DetectionUnavailableException when the service can't be used or its answer can't be read;
-    /// honours the token (the endpoint's 55 s limit and the client's cancel).
+    /// Rotated rectangles in pixels of the given detection copy (EXIF orientation already applied by the
+    /// browser). Throws DetectionUnavailableException when the detector can't be used or its answer
+    /// can't be read; honours the token (the endpoint's 55 s limit and the client's cancel).
     Task<IReadOnlyList<PixelRect>> DetectAsync(DetectionImage image, CancellationToken cancellationToken);
 }
 
-public sealed record DetectionImage(ReadOnlyMemory<byte> Bytes, string ContentType, int PixelWidth, int PixelHeight);
+public sealed record DetectionImage(ReadOnlyMemory<byte> Bytes, int PixelWidth, int PixelHeight);   // JPEG
 
 public sealed record PixelRect(double X, double Y, double Width, double Length, double Rotation);
 ```
 
-Signatures are indicative; tasks set the exact code.
+The signatures are indicative; the tasks set the exact code.
 
 ## Implementations
 
 | Class | When | `SendsImageOutside` |
 |---|---|---|
-| `UnavailableSpaceDetector` | Default: nothing configured. `IsAvailable = false` | false |
-| `OnnxSpaceDetector` | D1 = A | false |
-| `VisionSpaceDetector` | D1 = B | true |
-| `RowVisionSpaceDetector` | D1 = C: calls the vision model for rows, then `RowExpansion` (shared, data-model.md "Row") | true |
+| `UnavailableSpaceDetector` | Default, when nothing is configured. `IsAvailable = false` | false |
+| **`ClaudeCliRowDetector`** | `Detection:Provider = ClaudeCli`: runs `claude -p` for rows, then `RowExpansion` (shared, data-model.md "Row") | true |
 | Test fake | Test host only: returns a scripted list, waits, throws, or honours cancellation. **Never registered by the app** | configurable |
 
-Configuration (`Detection` section; secrets in user secrets or environment variables only):
-- `Provider`: `None` (default), `Onnx`, `Vision` or `RowVision`;
+Configuration (section `Detection`, in `appsettings.Development.json` or user secrets; there is no
+key):
+- `Provider`: `None` (the default) or `ClaudeCli`;
+- `ClaudePath`: `claude` by default (on PATH);
 - `TimeoutSeconds`: 55;
-- the provider endpoint and model name;
-- the key.
+- `MaxConcurrent`: 2 (a global cap on running processes; one per Owner, D4).
 
-## Prompt and JSON shape (B and C)
+## How `ClaudeCliRowDetector` runs (research.md R10)
 
-Both send the image (resized to at most ~1500 px on its long side, to reduce tokens) with
-instructions, and ask for JSON only, matching a schema. Coordinates are in pixels of the image as sent.
-The server scales them back to the stored image.
+1. Create a new empty temp folder and write the copy as `image.jpg`.
+2. Start the `claude` process. The arguments go through `ArgumentList` (no shell) and the working
+   directory is the temp folder:
+   - print mode (`-p`) with the **row instruction** below;
+   - JSON output (`--output-format json`);
+   - only the Read tool allowed;
+   - no MCP servers;
+   - a small turn limit.
 
-**B, spaces**:
-```json
-{ "spaces": [ { "cx": 0, "cy": 0, "width": 0, "length": 0, "angle": 0 } ] }
-```
-The instructions say:
-- every marked parking space counts, **including those under a car**;
-- no aisles, entrances or zones (FR-019);
-- `angle` is the long side's direction in degrees.
+   The exact flag names are confirmed in the spike task (they were not checked online).
+3. Read stdout to the end. Take the CLI's `result` text and parse it as the rows JSON, strictly.
+4. Expand the rows with `RowExpansion`. Drop rows that fail the auto-fill guards (data-model.md "Row").
+5. On the token (55 s, or the client's cancel), kill the process tree. In `finally`, delete the temp
+   folder.
 
-**C, rows**:
+A missing CLI, a non-zero exit code, an error result, or JSON that can't be read all throw
+`DetectionUnavailableException`. An empty `rows` list is a valid "none found".
+
+## Row instruction and JSON shape (option C)
+
+The instruction is fixed and kept in the code as a constant (no user text is added to it). It asks the
+model to read `image.jpg` and answer with **JSON only**:
+
 ```json
 { "rows": [ { "x1": 0, "y1": 0, "x2": 0, "y2": 0, "depth": 0, "count": 0, "angle": 90, "side": "left" } ] }
 ```
-The instructions say:
-- a row is a straight run of same-size spaces side by side;
-- (x1, y1)–(x2, y2) is the row's front edge along the aisle;
+
+It says:
+- coordinates are pixels of `image.jpg`, with the origin at the top left;
+- a row is a straight run of same-size parking spaces side by side;
+- (x1, y1)–(x2, y2) is the row's front edge, along the aisle;
 - `depth` is how far the spaces reach from that edge;
-- `count` includes spaces under cars;
-- `angle` is one of 90, 60, 45 or 0;
-- `side` says which side of the edge the spaces lie on.
+- `count` counts every space in the row, **including those under a car**;
+- `angle` is one of 90, 60, 45 or 0, the spaces' angle to the edge, as in the builder's auto-fill;
+- `side` is `left` or `right` of the direction x1→x2;
+- only parking spaces count: no aisles, entrances or zones (FR-019); return `{ "rows": [] }` if there are
+  none.
 
-**Reading the answer**: invalid JSON, a missing field, or numbers out of range lead to
-`DetectionUnavailableException` (the "unavailable" message), never to a partial guess. An empty list is
-a valid "none found".
+**Reading the answer**: numbers must be finite. The end points must be inside the image. `count` must be
+1–99 and `depth` greater than 0. `angle` must be one of the four values and `side` one of the two. Any
+violation throws `DetectionUnavailableException`, never a partial guess.
 
-## Option A notes
+## Comparison prompt (option B, evaluation only)
 
-- Input: the image letterboxed to the model's size (e.g. 1024 px).
-- Output: OBB rows, decoded, then confidence ≥ threshold (set in the spike), then rotated NMS, then
-  mapped back to image pixels.
-- The model file lives outside the repo or in Git LFS (decided in tasks if A is chosen). Its licence
-  is recorded in research.md.
+validation.md runs the "every space" prompt once per image for comparison:
+`{ "spaces": [ { "cx", "cy", "width", "length", "angle" } ] }`, with the same rules about cars and
+FR-019. It is not wired into the app.

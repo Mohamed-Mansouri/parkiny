@@ -68,7 +68,7 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
   notice: a short line above the "Détecter" button, always visible there (no extra click, no dialog);
   the Owner decides whether to run detection, and the image is used only for that analysis. Plan
   constraint: an outside service is allowed only if its terms say uploaded images are not kept and not
-  used for training.
+  used for training. (Superseded by Med's FR-024 rewording, below in "Plan decisions confirmed by Med".)
 - Q: When detection is slow, should it stop at a fixed limit with a "took too long" message, or keep
   waiting while telling the Owner it is taking longer than usual? → A: Option B (Med), two steps. After
   10 seconds a line says detection is taking longer than usual, with "Annuler"; at 60 seconds it stops
@@ -76,6 +76,16 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
 - Clarify closed after 5 questions (2026-12-14). Coverage: scope, roles, data, UX flow, errors and
   fallback, performance, privacy, edge cases and testability are resolved or clear; the detection
   technique is deferred to the plan (as Med asked), under FR-023 and FR-024.
+
+### Plan decisions confirmed by Med (2026-12-14, P-0081)
+
+- Technique (plan.md D1): hybrid. The AI finds parking rows; the builder's auto-fill geometry draws the
+  exact spaces. Detection runs on an outside AI service (details in plan.md and research.md).
+- FR-024 reworded (replaces the Q4 plan constraint above): "University project: detection is used only
+  with test images. A production version would use a paid service that doesn't train on or keep
+  Owners' images (listed as future work)." The FR-023 notice says so.
+- One detection at a time per Owner (D4). The "suggestions will be lost" warning uses the
+  `ConfirmDialog` component (D5).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -166,9 +176,9 @@ layout is unchanged.
 10. **Given** detection hides all of its suggestions (none shown), **Then** the result says « 3 places
    détectées, toutes déjà dessinées » / "3 spaces detected, all already drawn", not the "no space
    detected" message, and there is nothing to accept.
-11. **Given** detection sends the image to an outside service, **Then** a short line above the
-   "Détecter" button, always visible there, says so before the Owner runs detection (no extra click,
-   no dialog).
+11. **Given** a level with an image, **Then** a short line above the "Détecter" button, always visible
+   there, says the image is sent to an outside AI service and that only test images should be used
+   (FR-023), before the Owner runs detection (no extra click, no dialog).
 
 ---
 
@@ -247,8 +257,8 @@ a plain field), run it: a message says no space was found.
 - Manual drawing is not affected: spaces drawn by hand may still overlap, as in 002.
 - Detection hides all its suggestions: the result says « N places détectées, toutes déjà dessinées »,
   which is not the "no space detected" fallback message.
-- The plan chooses a technique that keeps the image in Parkiny (its server or the Owner's browser): the
-  outside-service notice of FR-023 does not apply.
+- The Owner starts a second detection (e.g. from another tab) while one is running: it is refused with
+  a message that a detection is already running; the first one goes on (FR-016).
 - Some suggestions are accepted, then the Owner moves, scales or rotates the image: spaces already
   accepted stay where they are (they are normal spaces); waiting suggestions follow the image.
 - The image is uploaded on a published parking: allowed, since a published parking stays editable;
@@ -334,7 +344,9 @@ a plain field), run it: a message says no space was found.
   longer than usual, with "Annuler"; at 60 seconds it MUST stop with « La détection a pris trop de
   temps » / "Detection took too long", and the Owner can run it again or draw by hand.
 - **FR-016**: While detection runs, the Owner MUST be able to keep drawing by hand and to cancel it.
-  Manual drawing, zones and auto-fill MUST keep working whether or not detection is available.
+  Manual drawing, zones and auto-fill MUST keep working whether or not detection is available. An
+  Owner MUST have at most one detection running at a time; a second one MUST be refused with a message
+  while the first goes on.
 
 **Access and screens**
 
@@ -347,12 +359,14 @@ a plain field), run it: a message says no space was found.
 
 **Image privacy**
 
-- **FR-023**: When detection sends the image to an outside service, the builder MUST show a short notice
-  saying so on a line above the "Détecter" button, always visible there (no extra click, no dialog), so
-  the Owner decides whether to run detection. The image MUST be used only for that analysis.
-- **FR-024** (constraint for the plan): an outside detection service MAY be chosen only if its terms
-  say uploaded images are not kept and not used for training. `/speckit-plan` MUST record the chosen
-  technique and, for an outside service, show how it meets this constraint.
+- **FR-023**: Detection sends the image to an outside AI service, so the builder MUST show a short
+  notice on a line above the "Détecter" button, always visible there (no extra click, no dialog):
+  « Projet universitaire : l'image est envoyée à un service d'IA externe pour l'analyse. N'utilisez que
+  des images de test. » / "University project: the image is sent to an outside AI service for analysis.
+  Use test images only." The Owner decides whether to run detection; the image MUST be used only for
+  that analysis.
+- **FR-024**: University project: detection is used only with test images. A production version would
+  use a paid service that doesn't train on or keep Owners' images (listed as future work).
 
 **Out of scope**
 
@@ -403,5 +417,5 @@ Defaults chosen where Med's description is silent (to confirm in `/speckit-clari
   Owner.
 - A level image follows its level: deleted with it, removed with a never-published parking, kept with an
   archived one.
-- The detection technique (on-device model or vision service) is decided in the plan. An outside
-  service is allowed only under FR-023 (notice) and FR-024 (images not kept, not used for training).
+- The detection technique was decided in the plan (Med, P-0081): an outside AI service finds rows,
+  the builder's geometry draws the spaces; it is used with test images only (FR-023, FR-024).
