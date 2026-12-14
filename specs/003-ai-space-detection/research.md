@@ -328,7 +328,8 @@ See [validation.md](validation.md). In short:
   3. **Process**: it starts `claude` with `ProcessStartInfo.ArgumentList` (no shell), in that folder:
      - `-p`, with the fixed row instruction of contracts/detector.md, which refers to `image.jpg`;
      - `--output-format json`;
-     - Read as the only allowed tool;
+     - nothing readable but the image: no tools with the image in the prompt, else Read for
+       `./image.jpg` alone (see "Lock-down" below, P-0083);
      - no MCP servers;
      - a small turn limit.
      The exact flags are confirmed in a spike task, because the CLI's flags were not checked here
@@ -352,8 +353,8 @@ See [validation.md](validation.md). In short:
   - A Claude Code start takes several seconds, so the 10 s line will often show. The evaluation measures
     the real time.
   - The process inherits the developer's user-level Claude Code settings and memory. Running it in an
-    empty folder, with Read only and no MCP, keeps it from touching anything else. The spike checks
-    which settings can be switched off.
+    empty folder, with no tools (or Read for the image alone), no MCP and only project settings,
+    keeps it from touching anything else. The spike checks it (see "Lock-down" below).
   - **Prompt injection**: text in an image could try to steer the model. It can only read `image.jpg`,
     and its answer is parsed as numbers only, so the worst case is wrong suggestions, which the Owner
     reviews anyway (constitution IV).
@@ -369,6 +370,7 @@ See [validation.md](validation.md). In short:
   - **Lock-down condition**: `claude -p` is acceptable only if it can use **Read alone**, inside the
     temp folder that holds just `image.jpg`, with **every other tool disallowed**. If even that can't be
     enforced, the work stops and Med is told before any detector code is written (T036 waits for it).
+    Tightened in P-0083: no tools at all is preferred (round 2 below).
 - **Spike status (T001)**: the `claude` CLI could not be run from the build session (the command needs
   an approval that wasn't given there), so nothing above about flags is confirmed yet. The spike is
   scripted in `tools/claude-spike.ps1`: it prints `claude --help`, runs the 3 fixture cases (rows found,
@@ -376,6 +378,33 @@ See [validation.md](validation.md). In short:
   asked to read, plus a Bash request) and saves every output to a results folder. Med runs it on the
   demo machine; its results decide the flags in contracts/detector.md and whether the lock-down
   condition holds.
+- **Lock-down, spike round 1 (Med, P-0083)**: Claude Code 2.1.340, `C:\Users\chaou\.local\bin\claude.exe`
+  (a native .exe, so `ArgumentList` reaches it without `cmd.exe`).
+  - **lockdown-read FAIL**: the canary outside the temp folder was read. Likely cause: `--allowedTools
+    Read` pre-approves Read on **every** path; it is not a path limit **[reasoned]**.
+  - **lockdown-bash PASS**.
+  - Timings: rows 34.5 s, no rows 4.5 s, error 1.7 s (exit 1), the two lock-down cases about 4 s.
+    The rows case is well past the 10 s "taking longer" line but inside the 55 s limit (R7); one run
+    only, so the evaluation measures it again.
+  - The output files could not be opened from the build session (outside its allowed folders), so
+    only the facts above, reported by Med, are recorded.
+- **Lock-down fixes, round 2 (Med's order, P-0083)**, tested by `tools/claude-spike.ps1` with flags taken
+  from Med's `claude --help` (the help text itself could not be opened here):
+  1. **No tools at all** (`--tools ""`), the image in the prompt, so nothing is read at run time:
+     - 1a: an `@image.jpg` reference in the prompt (works only if print mode expands it);
+     - 1b: an image content block (base64 JPEG) sent on stdin with `--input-format stream-json`
+       (`--output-format stream-json --verbose`).
+  2. If neither lets the model see the image: `--tools Read`, `--allowedTools "Read(./image.jpg)"` and
+     `--permission-mode dontAsk`, so Read on any other path is refused without a prompt. (A
+     `--disallowedTools Read` deny would also block `image.jpg`: deny rules win over allow rules
+     **[unverified]**, so "deny everywhere else" is done by dontAsk instead.)
+  - Common: `--strict-mcp-config` with an empty config, `--setting-sources project` (the empty temp
+    folder has no project settings, so the user's own allow rules don't widen anything),
+    `--no-session-persistence`, `--max-turns 3`. `--bare` is not used: it doesn't read the OAuth
+    sign-in. `--restricted` is kept as a fallback if `--setting-sources project` is refused.
+  - Each variant runs rows, no rows, a canary read and a Bash request. The detector uses the first
+    variant in this order that sees the image and passes both lock-down checks. **No detector code
+    until both lock-down lines PASS** (Med).
 - **Alternatives**:
   - A paid vision API: future work (FR-024).
   - The Claude Agent SDK, in-process: needs an API key.

@@ -34,14 +34,18 @@ integration test for every endpoint, including its authorization rules.
 **Purpose**: Check the `claude -p` route and add the folders and configuration
 
 - [ ] T001 Spike `claude -p` (research.md R10, contracts/detector.md), findings in `specs/003-ai-space-detection/research.md` R10. Confirm on the developer machine:
-  - the exact flags for print mode, JSON output, Read as the only tool, no MCP servers, a turn limit, and user settings or memory switched off;
+  - the exact flags for print mode, JSON output, nothing readable but the image (no tools with the image in the prompt, else Read for `./image.jpg` alone; P-0083), no MCP servers, a turn limit, and user settings or memory switched off;
   - the shape of the CLI's JSON wrapper (`result`, error fields, exit codes);
-  - that it reads a JPEG `image.jpg` in the working folder;
+  - that the model sees the JPEG (`image.jpg` in the working folder, or in the prompt);
   - its typical start-up and answer time on a 1600 px aerial test image.
 
   Save 3 real wrapper outputs (rows found, no rows, error) as test fixtures in `tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/`.
   **Open (P-0082)**: `claude` couldn't be run from the build session (approval not given). Scripted in `tools/claude-spike.ps1`
   (cases, timings and the lock-down check Med asked for: Read only, inside the temp folder); Med runs it on the demo machine.
+  **Round 1 (P-0083)**: lockdown-read FAIL (`--allowedTools Read` approves Read everywhere), lockdown-bash PASS; rows 34.5 s.
+  **Round 2**: the spike now tries Med's fixes in order (no tools + `@image.jpg`; no tools + image on stdin as stream-json;
+  Read for `./image.jpg` only with `--permission-mode dontAsk`) and writes a verdict per variant. Still open until a variant
+  sees the image and passes both lock-down lines; T036 waits for it.
 - [x] T002 [P] Create folders `src/Parkiny.Api/Modules/ParkingBuilder/{Images,Detection}/` and `tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/`
 - [x] T003 [P] Add the `Detection` section to `src/Parkiny.Api/appsettings.json`: `Provider` `None`, `ClaudePath` `claude`, `TimeoutSeconds` 55, `MaxConcurrent` 2 (contracts/detector.md "Implementations"). Document `dotnet user-secrets set "Detection:Provider" "ClaudeCli"` in the README's Parking Builder section
 
@@ -194,7 +198,7 @@ integration test for every endpoint, including its authorization rules.
 
 - [ ] T036 [US2] Implement `ClaudeCliRowDetector` in `src/Parkiny.Api/Modules/ParkingBuilder/Detection/ClaudeCliRowDetector.cs` (contracts/detector.md "How `ClaudeCliRowDetector` runs", research.md R10):
   - temp folder with `image.jpg`;
-  - `ProcessStartInfo.ArgumentList` with the T001 flags, and no shell;
+  - `ProcessStartInfo.ArgumentList` with the flags of the T001 variant that passed both lock-down checks (P-0083; with the stdin variant, the image is written as a stream-json message), and no shell;
   - read stdout; kill the process tree on the token; delete the folder in `finally`.
 
   Register it when `Provider = ClaudeCli` in `ParkingBuilderModule.cs`. Add an opt-in test, skipped with a reason when `claude` isn't on PATH, in `tests/Parkiny.Tests/Integration/ParkingBuilder/ClaudeCliRowDetectorTests.cs` (depends on T001, T037, T038).

@@ -72,8 +72,9 @@ where the API runs on a machine with Claude Code signed in (developer machine, d
 - The AI suggests only (constitution IV, FR-008). The image is never shown to drivers or M2 (FR-005).
 - The FR-023 notice is always shown. Test images only (FR-024).
 - No hard-coded UI text. The API returns codes. Policies only, never `IsInRole`. No metre scale.
-- The CLI runs without a shell, in an empty temp folder, with the Read tool only and no MCP. Its
-  answer is parsed as numbers only (R10).
+- The CLI runs without a shell, in an empty temp folder, with no MCP, and either **no tools at all**
+  (the image goes in the prompt) or Read allowed for `./image.jpg` alone, whichever passes the
+  lock-down check first in Med's order (R10, P-0083). Its answer is parsed as numbers only (R10).
 
 **Scale/Scope**:
 - 002's scale (about 100 Owners × 10 parkings × 10 levels). Detection is used only by the team, with

@@ -49,11 +49,21 @@ key):
    directory is the temp folder:
    - print mode (`-p`) with the **row instruction** below;
    - JSON output (`--output-format json`);
-   - only the Read tool allowed;
-   - no MCP servers;
-   - a small turn limit.
+   - the image and nothing else readable (P-0083, research.md R10 "Lock-down"), in Med's order:
+     1. **no tools at all** (`--tools ""`), the image in the prompt: an `@image.jpg` reference, or an
+        image content block sent on stdin with `--input-format stream-json`;
+     2. otherwise only the Read tool, allowed for `./image.jpg` alone, with `--permission-mode dontAsk`
+        so Read anywhere else is refused without a prompt.
+     The first one that passes both lock-down checks of `tools/claude-spike.ps1` is used. **Not
+     `--allowedTools Read`**: it approves Read everywhere (round 1 read the canary outside the folder);
+   - no MCP servers (`--strict-mcp-config` with an empty config);
+   - only project settings (`--setting-sources project`): the temp folder has none, so the user's own
+     allow rules can't widen the lock-down;
+   - no saved session (`--no-session-persistence`), and a small turn limit (`--max-turns`).
 
-   The exact flag names are confirmed in the spike task (they were not checked online).
+   The flag names come from `claude --help` of version 2.1.340, as Med reported it (P-0083). They are
+   confirmed only when the round 2 spike passes. The stream-json variant writes the request on stdin and
+   reads stream-json lines, taking the last `result` line.
 3. Read stdout to the end. Take the CLI's `result` text and parse it as the rows JSON, strictly.
 4. Expand the rows with `RowExpansion`. Drop rows that fail the auto-fill guards (data-model.md "Row").
 5. On the token (55 s, or the client's cancel), kill the process tree. In `finally`, delete the temp

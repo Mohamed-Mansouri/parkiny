@@ -1,0 +1,160 @@
+{
+  "id": "P-0083",
+  "timestamp": "2026-12-14T13:51:20",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Spike result: lockdown-read FAIL (canary outside the folder was read), lockdown-bash PASS.\nHere are lockdown.txt, timings.txt and the case outputs: [C:\\Users\\chaou\\AppData\\Local\\Temp\\parkiny-claude-spike-20261214-134505]\nFix the lock-down, in this order, and update the spike to test each:\n1. Give Claude NO tools at all and attach the image directly in the prompt (an @-reference to the image file, or the CLI's own image/stdin input if it has one), so nothing can be read at run time.\n2. If the CLI can't take the image without the Read tool, scope the permission to the temp folder only (a path-limited Read rule) and explicitly deny Read everywhere else.\nTell me which works with the installed claude version (check claude --help), then I'll run the spike again. Don't build the detector until both lines PASS.",
+  "sent_prompt": "Feature 003, T001 (PARK-113): Med ran tools/claude-spike.ps1. Result: lockdown-read FAIL (the canary outside the temp folder was read), lockdown-bash PASS.\nAll outputs are in C:\\Users\\chaou\\AppData\\Local\\Temp\\parkiny-claude-spike-20261214-134505 (lockdown.txt, timings.txt, rows/norows/error/lockdown-read/lockdown-bash .json/.err/.exit, help.txt, version.txt). Read them.\nTimings: rows 34.5 s, norows 4.5 s, error 1.7 s (exit 1), lockdown-read 4.3 s, lockdown-bash 4.0 s.\n\nInstalled claude: version 2.1.340 (Claude Code), C:\\Users\\chaou\\.local\\bin\\claude.exe (a native .exe, not an npm claude.cmd). Its full --help output is in help.txt in that folder. Options there that look relevant (check them yourself in help.txt):\n- --tools <tools...>: built-in tools to make available, \"\" for none.\n- --input-format stream-json (only with --print): streaming input on stdin, which may let the prompt carry the image itself as a content block.\n- --allowedTools / --disallowedTools with rules like \"Bash(git *)\".\n- --restricted: removes code-running tools and WebFetch, ignores user/project/local settings, confines the file tools to the working directories.\n- --permission-prompts none, --permission-mode dontAsk, --strict-mcp-config, --setting-sources, --settings, --no-session-persistence, --json-schema, --bare (note: --bare does not read OAuth, so it cannot use Med's logged-in account).\n\nMed's instructions: fix the lock-down, in this order, and update the spike to test each:\n1. Give Claude NO tools at all and attach the image directly in the prompt (an @-reference to the image file, or the CLI's own image/stdin input if it has one), so nothing can be read at run time.\n2. If the CLI can't take the image without the Read tool, scope the permission to the temp folder only (a path-limited Read rule) and explicitly deny Read everywhere else.\nTell Med which one works with the installed claude version (based on help.txt), then Med will run the spike again. Don't build the detector until both lockdown lines PASS.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "Run tools/claude-spike.ps1 on the demo machine (T001) and send the results: lockdown-read and lockdown-bash PASS/FAIL, timings, the 3 case outputs.",
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/contracts/detector.md",
+      "added": [
+        [
+          52,
+          66
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/003-ai-space-detection/plan.md",
+      "added": [
+        [
+          75,
+          77
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/003-ai-space-detection/research.md",
+      "added": [
+        [
+          331,
+          332
+        ],
+        [
+          356,
+          357
+        ],
+        [
+          373,
+          373
+        ],
+        [
+          381,
+          407
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/003-ai-space-detection/tasks.md",
+      "added": [
+        [
+          37,
+          37
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          45,
+          48
+        ],
+        [
+          201,
+          201
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "tools/claude-spike.ps1",
+      "added": [
+        [
+          3,
+          5
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          12,
+          41
+        ],
+        [
+          46,
+          47
+        ],
+        [
+          53,
+          53
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          60,
+          62
+        ],
+        [
+          65,
+          70
+        ],
+        [
+          74,
+          74
+        ],
+        [
+          89,
+          108
+        ],
+        [
+          114,
+          114
+        ],
+        [
+          116,
+          120
+        ],
+        [
+          125,
+          130
+        ],
+        [
+          132,
+          132
+        ],
+        [
+          134,
+          136
+        ],
+        [
+          156,
+          156
+        ],
+        [
+          158,
+          187
+        ],
+        [
+          189,
+          189
+        ],
+        [
+          192,
+          192
+        ]
+      ],
+      "deleted_lines": 73
+    }
+  ],
+  "completed": "2026-12-14T13:53:33"
+}
