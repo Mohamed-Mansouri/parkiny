@@ -1,0 +1,116 @@
+{
+  "id": "P-0080",
+  "timestamp": "2026-12-14T10:45:13",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Q5: B. Clarify is done.\nNow /speckit.plan. The key decision is the detection technique; compare in research.md, then bring it to me before writing tasks:\n1. On-device model: a YOLO oriented-box model exported to ONNX, run in the .NET API with Microsoft.ML.OnnxRuntime. Check honestly whether a pretrained model for empty parking SPACES (not cars) from aerial views exists, or what training it would need (dataset, GPU time).\n2. Vision API (e.g. Claude, Gemini or another) returning JSON. Check each provider's terms against FR-024 (images not kept, not used for training) with sources.\n3. Hybrid: the vision model only finds parking ROWS (two end points, number of spaces, angle), and our existing auto-fill geometry from 002 generates the exact spaces. Precise shapes from our own code, the AI does the \"seeing\".\nFor each: expected accuracy, cost, setup effort, offline demo risk, and fit with FR-024. Also plan a small evaluation: 5 real aerial images of Tunisian parkings with hand-counted spaces, results recorded in validation.md.",
+  "sent_prompt": "Feature 003-ai-space-detection: record clarify answer Q5, close clarify, then run /speckit.plan.\n\n1. Clarify Q5 (slow detection). Med chose B: two steps. After 10 s a line says detection is taking longer than usual, with \"Annuler\". At 60 s it stops with the \"took too long\" message (\"La détection a pris trop de temps\"); the Owner can run it again or draw by hand. Record it in the spec the way /speckit.clarify does (Clarifications session, FR-015, SC-003). Clarify is now done: add the coverage summary.\n\n2. Run /speckit.plan. The key decision is the detection technique. Compare these three options in research.md:\n   a. On-device model: a YOLO oriented-box (OBB) model exported to ONNX, run in the .NET API with Microsoft.ML.OnnxRuntime. Check honestly whether a pretrained model exists for empty parking SPACES (not cars) seen from aerial views. If none exists, say what training it would need: dataset, labelling effort and GPU time.\n   b. Vision API (e.g. Claude, Gemini or another provider) returning JSON. Check each provider's terms against FR-024: images are not kept and not used for training. Give sources (URLs) for every claim.\n   c. Hybrid: the vision model finds only parking ROWS (two end points, number of spaces, angle), and the existing auto-fill geometry from 002 generates the exact spaces. Our own code makes the precise shapes; the AI does the \"seeing\".\n   For each option give: expected accuracy, cost, setup effort, offline demo risk, and fit with FR-024. Give a recommendation, but the choice is Med's.\n   If you cannot reach the web to check a model or a provider's terms, say so plainly and mark that claim as unverified. Do not present it as fact.\n\n3. Plan a small evaluation: 5 real aerial images of Tunisian parkings, with the spaces counted by hand. Results are recorded in validation.md. Describe the method and the measures; do not invent results.\n\nStop after the plan. Do not run /speckit.tasks. Med wants to make the technique decision before tasks are written. In your answer, give the comparison in short form and your recommendation.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "Clarify Q5: when detection is slow, hard stop or keep waiting? A: hard 30 s limit; B: after 10 s a 'taking longer' line with Annuler, stop at 60 s; C: no limit, progress line with Annuler; Short: other",
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/checklists/requirements.md",
+      "added": [
+        [
+          37,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/contracts/api.md",
+      "added": [
+        [
+          1,
+          87
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/contracts/detector.md",
+      "added": [
+        [
+          1,
+          81
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/data-model.md",
+      "added": [
+        [
+          1,
+          90
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/plan.md",
+      "added": [
+        [
+          1,
+          167
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/quickstart.md",
+      "added": [
+        [
+          1,
+          63
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/research.md",
+      "added": [
+        [
+          1,
+          307
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          72,
+          78
+        ],
+        [
+          222,
+          225
+        ],
+        [
+          333,
+          335
+        ],
+        [
+          381,
+          383
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/003-ai-space-detection/validation.md",
+      "added": [
+        [
+          1,
+          88
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-14T10:51:42"
+}

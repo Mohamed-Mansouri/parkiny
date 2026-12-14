@@ -34,3 +34,4 @@
 - Validated in one pass (2026-12-14). The detection technique is left to the plan, as Med asked.
 - Defaults chosen where Med's description is silent are listed under Assumptions. `/speckit-clarify`
   asks Med about them one question at a time.
+- Clarify closed after 5 questions (P-0075 to P-0080); re-checked after each answer: 16/16 → 16/16.

@@ -69,6 +69,13 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
   the Owner decides whether to run detection, and the image is used only for that analysis. Plan
   constraint: an outside service is allowed only if its terms say uploaded images are not kept and not
   used for training.
+- Q: When detection is slow, should it stop at a fixed limit with a "took too long" message, or keep
+  waiting while telling the Owner it is taking longer than usual? → A: Option B (Med), two steps. After
+  10 seconds a line says detection is taking longer than usual, with "Annuler"; at 60 seconds it stops
+  with « La détection a pris trop de temps » and the Owner can run it again or draw by hand.
+- Clarify closed after 5 questions (2026-12-14). Coverage: scope, roles, data, UX flow, errors and
+  fallback, performance, privacy, edge cases and testability are resolved or clear; the detection
+  technique is deferred to the plan (as Med asked), under FR-023 and FR-024.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -212,8 +219,10 @@ a plain field), run it: a message says no space was found.
 
 1. **Given** the detection service is unavailable, **When** the Owner runs detection, **Then** a message
    says the AI is unavailable and that spaces can be drawn by hand, and the layout is unchanged.
-2. **Given** detection does not answer within the time limit, **When** the limit is reached, **Then**
-   it stops with a message saying it took too long, and the layout is unchanged.
+2. **Given** detection has run for 10 seconds without an answer, **Then** a line says it is taking
+   longer than usual, with "Annuler"; **When** it reaches 60 seconds without an answer, **Then** it
+   stops with « La détection a pris trop de temps » / "Detection took too long", the layout is
+   unchanged, and the Owner can run it again or draw by hand.
 3. **Given** detection finds no space, **Then** a message says no space was detected, and no suggestion
    layer is shown.
 4. **Given** detection is running, **Then** the Owner can still draw, select and edit by hand, and can
@@ -321,7 +330,9 @@ a plain field), run it: a message says no space was found.
 
 - **FR-015**: When detection is unavailable, exceeds its time limit, or finds no space, the builder MUST
   show a clear message saying which case it is, leave the layout unchanged, and let the Owner run it
-  again.
+  again. Slow detection has two steps: after 10 seconds without an answer, a line MUST say it is taking
+  longer than usual, with "Annuler"; at 60 seconds it MUST stop with « La détection a pris trop de
+  temps » / "Detection took too long", and the Owner can run it again or draw by hand.
 - **FR-016**: While detection runs, the Owner MUST be able to keep drawing by hand and to cancel it.
   Manual drawing, zones and auto-fill MUST keep working whether or not detection is available.
 
@@ -367,8 +378,9 @@ a plain field), run it: a message says no space was found.
   ignoring or leaving never changes the saved level.
 - **SC-007**: Running detection again on the same image after accepting all suggestions unchanged
   shows none of those spaces again as suggestions: each is counted as already drawn.
-- **SC-003**: Detection gives suggestions, or one of the fallback messages, within 30 seconds of being
-  run.
+- **SC-003**: Detection gives suggestions, or one of the fallback messages, within 60 seconds of being
+  run; when it has no answer after 10 seconds, the Owner is told it is taking longer than usual and can
+  cancel.
 - **SC-004**: When detection is unavailable, an Owner can still draw the level by hand over the image
   with no loss of builder features.
 - **SC-005**: 100% of attempts to see a level image as a driver, or to read, change or run detection on
@@ -387,7 +399,6 @@ Defaults chosen where Med's description is silent (to confirm in `/speckit-clari
   layout).
 - An accepted space is Standard and in service (its zone and code were confirmed by Med, see
   Clarifications and FR-011).
-- Detection's time limit is 30 seconds (SC-003); the Owner can cancel before.
 - There is no metre scale (as in 002): suggestions take their size from the image as lined up by the
   Owner.
 - A level image follows its level: deleted with it, removed with a never-published parking, kept with an
