@@ -59,6 +59,16 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
   threshold the suggestion is shown normally. The result shows the hidden count: « 8 places détectées
   · 3 déjà dessinées » (8 = suggestions shown; 3 = suggestions hidden as already drawn). Suggestions
   only: manual drawing keeps allowing overlaps.
+- Q3 follow-up points (Med): when nothing is hidden the result says only « 8 places détectées » (no
+  "· 0 déjà dessinées"); when everything is hidden (0 shown) it says « 3 places détectées, toutes déjà
+  dessinées », not the "no space detected" message; the "déjà dessinées" number stays as it was at
+  detection while the Owner accepts or ignores suggestions.
+- Q: If the plan chooses an outside AI service to detect spaces, may the Owner's uploaded image be sent
+  to that service, and must the Owner be told before it is? → A: Option A (Med). Allowed, with a
+  notice: a short line above the "Détecter" button, always visible there (no extra click, no dialog);
+  the Owner decides whether to run detection, and the image is used only for that analysis. Plan
+  constraint: an outside service is allowed only if its terms say uploaded images are not kept and not
+  used for training.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -144,6 +154,14 @@ layout is unchanged.
    "8 spaces detected · 3 already drawn" (8 = suggestions shown, 3 = suggestions hidden as already
    drawn). A suggestion that only touches an existing space, or overlaps it by 30 % or less of both
    areas, is shown normally.
+9. **Given** detection hides none of its suggestions, **Then** the result says only « 8 places
+   détectées » / "8 spaces detected", with no "already drawn" part.
+10. **Given** detection hides all of its suggestions (none shown), **Then** the result says « 3 places
+   détectées, toutes déjà dessinées » / "3 spaces detected, all already drawn", not the "no space
+   detected" message, and there is nothing to accept.
+11. **Given** detection sends the image to an outside service, **Then** a short line above the
+   "Détecter" button, always visible there, says so before the Owner runs detection (no extra click,
+   no dialog).
 
 ---
 
@@ -164,7 +182,7 @@ each time; each acceptance is undone on its own.
 
 1. **Given** shown suggestions, **When** the Owner accepts one, **Then** only that one becomes a space
    (with a code, loose or inside a zone) and the others stay as suggestions; the count shows how many
-   are left.
+   are left, and the "déjà dessinées" / "already drawn" number stays as it was at detection.
 2. **Given** shown suggestions, **When** the Owner ignores one, **Then** only that one disappears and
    nothing is added.
 3. **Given** a suggestion, **When** the Owner moves, resizes or rotates it and then accepts it,
@@ -218,6 +236,10 @@ a plain field), run it: a message says no space was found.
   only what is missing. Exactly 30 %, a smaller overlap, or touching edges: shown normally (accepting
   it can then give a small overlap, as manual drawing allows).
 - Manual drawing is not affected: spaces drawn by hand may still overlap, as in 002.
+- Detection hides all its suggestions: the result says « N places détectées, toutes déjà dessinées »,
+  which is not the "no space detected" fallback message.
+- The plan chooses a technique that keeps the image in Parkiny (its server or the Owner's browser): the
+  outside-service notice of FR-023 does not apply.
 - Some suggestions are accepted, then the Owner moves, scales or rotates the image: spaces already
   accepted stay where they are (they are normal spaces); waiting suggestions follow the image.
 - The image is uploaded on a published parking: allowed, since a published parking stays editable;
@@ -275,8 +297,11 @@ a plain field), run it: a message says no space was found.
   more than 30 % of that space's area or more than 30 % of the suggestion's own area; touching edges
   (zero overlap area) don't count, and any smaller overlap leaves the suggestion shown normally. The
   result MUST show both numbers: suggestions shown and suggestions hidden as already drawn
-  (« 8 places détectées · 3 déjà dessinées » / "8 spaces detected · 3 already drawn"). This rule
-  applies to suggestions only; manual drawing keeps allowing overlaps.
+  (« 8 places détectées · 3 déjà dessinées » / "8 spaces detected · 3 already drawn"). When none is
+  hidden it MUST say only « 8 places détectées » / "8 spaces detected"; when all are hidden it MUST say
+  « 3 places détectées, toutes déjà dessinées » / "3 spaces detected, all already drawn" (not the "no
+  space detected" message). The hidden number MUST stay as it was at detection while the Owner accepts
+  or ignores suggestions. This rule applies to suggestions only; manual drawing keeps allowing overlaps.
 - **FR-014**: Running detection again, or replacing or removing the image, MUST drop the waiting
   suggestions.
 - **FR-020**: Waiting suggestions MUST NOT be saved: they exist on screen only, and a reload, closing
@@ -308,6 +333,15 @@ a plain field), run it: a message says no space was found.
 - **FR-018**: The upload, image controls and suggestion layer MUST follow design.md and mockup 5, in
   French and English, with all text from the resource files; they are available where the builder
   allows editing (desktop and tablet).
+
+**Image privacy**
+
+- **FR-023**: When detection sends the image to an outside service, the builder MUST show a short notice
+  saying so on a line above the "Détecter" button, always visible there (no extra click, no dialog), so
+  the Owner decides whether to run detection. The image MUST be used only for that analysis.
+- **FR-024** (constraint for the plan): an outside detection service MAY be chosen only if its terms
+  say uploaded images are not kept and not used for training. `/speckit-plan` MUST record the chosen
+  technique and, for an outside service, show how it meets this constraint.
 
 **Out of scope**
 
@@ -358,5 +392,5 @@ Defaults chosen where Med's description is silent (to confirm in `/speckit-clari
   Owner.
 - A level image follows its level: deleted with it, removed with a never-published parking, kept with an
   archived one.
-- The detection technique (on-device model or vision service) is decided in the plan; if it sends the
-  image to an outside service, the plan states it.
+- The detection technique (on-device model or vision service) is decided in the plan. An outside
+  service is allowed only under FR-023 (notice) and FR-024 (images not kept, not used for training).
