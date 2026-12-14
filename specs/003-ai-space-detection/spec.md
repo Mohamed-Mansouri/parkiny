@@ -42,7 +42,16 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
   switching level drops them, and the Owner runs detection again. Plus: when leaving the builder or
   switching level would drop suggestions not yet reviewed, a small warning first gives their real count
   ("3 suggestions non traitées seront perdues" / "3 unreviewed suggestions will be lost") and lets the
-  Owner stay or continue. Only these two triggers have the warning.
+  Owner stay or continue. (Extended to more triggers with the next answer, below.)
+- Q: When the Owner accepts a suggestion that lies inside a zone already drawn on the level, should the
+  new space join that zone (and take the zone's next code), or always be added as a loose space? → A:
+  Option A (Med). It joins the zone that contains its centre and takes that zone's next code; outside
+  any zone it becomes a loose space (P01, P02…). Regenerating the zone later replaces it like the
+  zone's other spaces.
+- Warnings, extended by Med with the Q2 answer: the same warning (real count, stay or continue) is also
+  shown before a new detection and before replacing or removing the image, when unreviewed suggestions
+  exist. For a reload or closing the tab, the browser's standard "leave this page?" prompt is used, only
+  while unreviewed suggestions exist; the browser shows its own text, not Parkiny's.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -110,12 +119,18 @@ layout is unchanged.
    spaces they created are removed in one step; Redo adds them back in one step.
 4. **Given** shown suggestions, **When** the Owner clicks "Ignorer", **Then** all of them disappear and
    nothing is added.
-5. **Given** N suggestions not yet reviewed, **When** the Owner leaves the builder or switches level,
-   **Then** a warning first says the N suggestions will be lost ("N suggestions non traitées seront
-   perdues" / "N unreviewed suggestions will be lost"): staying keeps them on screen; continuing drops
-   them, and nothing is added to the layout.
-6. **Given** shown suggestions, **When** the Owner reloads the page, **Then** the suggestions are gone
-   and nothing was added to the layout; the Owner can run detection again.
+5. **Given** N suggestions not yet reviewed, **When** the Owner leaves the builder, switches level,
+   runs a new detection, or replaces or removes the image, **Then** a warning first says the N
+   suggestions will be lost ("N suggestions non traitées seront perdues" / "N unreviewed suggestions
+   will be lost"): staying keeps them on screen and cancels the action; continuing drops them and goes
+   on, and nothing is added to the layout.
+6. **Given** suggestions not yet reviewed, **When** the Owner reloads the page or closes the tab,
+   **Then** the browser's standard "leave this page?" prompt appears (with the browser's own text);
+   leaving drops the suggestions and nothing was added to the layout, and the Owner can run detection
+   again. With no suggestion waiting, no prompt appears.
+7. **Given** a suggestion whose centre lies inside a zone, **When** the Owner accepts it, **Then** it
+   joins that zone with the zone's next code (e.g. A11) and the zone's count goes up by one; a
+   suggestion whose centre lies in no zone becomes a loose space (P01, P02…).
 
 ---
 
@@ -179,10 +194,12 @@ a plain field), run it: a message says no space was found.
 
 ### Edge Cases
 
-- The Owner runs detection again while suggestions are still waiting: the new suggestions replace the
-  waiting ones.
-- The Owner replaces or removes the image while suggestions are waiting: the waiting suggestions are
-  dropped, since they belong to the old image.
+- The Owner runs detection again while suggestions are still waiting: after the warning, the new
+  suggestions replace the waiting ones.
+- The Owner replaces or removes the image while suggestions are waiting: after the warning, the waiting
+  suggestions are dropped, since they belong to the old image.
+- A suggestion accepted into an auto-filled zone is later wiped by regenerating that zone, like the
+  zone's other spaces (after 002's regeneration confirmation).
 - A suggestion overlaps a space already drawn on the level: it is not proposed, so accepting never
   creates two spaces on top of each other.
 - Some suggestions are accepted, then the Owner moves, scales or rotates the image: spaces already
@@ -233,20 +250,26 @@ a plain field), run it: a message says no space was found.
 - **FR-010**: Owners MUST be able to accept or ignore a single suggestion, and to move, resize or rotate
   a single suggestion before accepting it.
 - **FR-011**: An accepted suggestion MUST become a normal space at its (possibly adjusted) position,
-  size and angle, of type Standard and in service, with a code given by the builder's code rules. It
-  MUST join the zone it lies in, or be a loose space when it lies in none; it is then editable like any
-  other space.
+  size and angle, of type Standard and in service. When its centre lies inside a zone of the level, it
+  MUST join that zone and take the zone's next code; otherwise it MUST be a loose space with the next
+  loose code (P01, P02…). It is then editable like any other space, and regenerating its zone replaces
+  it like the zone's other spaces (002 FR-014).
 - **FR-012**: Each acceptance (one suggestion, or all at once) MUST be a single Undo / Redo step.
 - **FR-013**: A suggestion overlapping an existing space of the level MUST NOT be proposed.
 - **FR-014**: Running detection again, or replacing or removing the image, MUST drop the waiting
   suggestions.
-- **FR-020**: Waiting suggestions MUST NOT be saved: they exist on screen only, and a reload, leaving
-  the builder or switching level drops them (the Owner runs detection again).
-- **FR-021**: When leaving the builder or switching level would drop suggestions not yet reviewed, the
-  builder MUST first show a small warning with their real count ("N suggestions non traitées seront
-  perdues" / "N unreviewed suggestions will be lost") and let the Owner stay (suggestions kept) or
-  continue (suggestions dropped). Other ways of dropping suggestions (reload, new detection, replacing
-  or removing the image) have no warning.
+- **FR-020**: Waiting suggestions MUST NOT be saved: they exist on screen only, and a reload, closing
+  the tab, leaving the builder, switching level, a new detection, or replacing or removing the image
+  drops them (the Owner runs detection again).
+- **FR-021**: When leaving the builder, switching level, running a new detection, or replacing or
+  removing the image would drop suggestions not yet reviewed, the builder MUST first show a small
+  warning with their real count ("N suggestions non traitées seront perdues" / "N unreviewed
+  suggestions will be lost") and let the Owner stay (action cancelled, suggestions kept) or continue
+  (suggestions dropped, action done).
+- **FR-022**: While suggestions not yet reviewed exist, reloading the page or closing the tab MUST
+  trigger the browser's standard "leave this page?" prompt; the browser shows its own text, not
+  Parkiny's, so this prompt has no count and no resource-file text. With no suggestion waiting, no
+  prompt MUST appear.
 
 **Fallback**
 
@@ -305,8 +328,8 @@ Defaults chosen where Med's description is silent (to confirm in `/speckit-clari
 - The image's placement and hidden state are saved with the level by the builder's autosave; moving,
   scaling, rotating, hiding, replacing and removing the image are not Undo steps (Undo covers the
   layout).
-- An accepted space is Standard and in service; it joins the zone that contains its centre, otherwise it
-  is loose (code P01, P02… as in 002); codes follow 002's rules.
+- An accepted space is Standard and in service (its zone and code were confirmed by Med, see
+  Clarifications and FR-011).
 - Suggestions overlapping an existing space are left out.
 - Detection's time limit is 30 seconds (SC-003); the Owner can cancel before.
 - There is no metre scale (as in 002): suggestions take their size from the image as lined up by the
