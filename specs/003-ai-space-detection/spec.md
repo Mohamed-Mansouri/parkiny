@@ -52,6 +52,13 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
   shown before a new detection and before replacing or removing the image, when unreviewed suggestions
   exist. For a reload or closing the tab, the browser's standard "leave this page?" prompt is used, only
   while unreviewed suggestions exist; the browser shows its own text, not Parkiny's.
+- Q: When the AI proposes a space that overlaps a space already drawn on the level, should that
+  suggestion be shown at all, and can the Owner accept it? → A: Option A (Med), with a threshold. A
+  suggestion is hidden when the overlap area is more than 30 % of the existing space's area, or more
+  than 30 % of the suggestion's own area; touching edges (zero overlap area) don't count, and below the
+  threshold the suggestion is shown normally. The result shows the hidden count: « 8 places détectées
+  · 3 déjà dessinées » (8 = suggestions shown; 3 = suggestions hidden as already drawn). Suggestions
+  only: manual drawing keeps allowing overlaps.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -131,6 +138,12 @@ layout is unchanged.
 7. **Given** a suggestion whose centre lies inside a zone, **When** the Owner accepts it, **Then** it
    joins that zone with the zone's next code (e.g. A11) and the zone's count goes up by one; a
    suggestion whose centre lies in no zone becomes a loose space (P01, P02…).
+8. **Given** a level where some spaces are already drawn, **When** the Owner runs detection, **Then**
+   a suggestion overlapping an existing space by more than 30 % of that space's area, or of its own
+   area, is not shown, and the result gives both numbers: « 8 places détectées · 3 déjà dessinées » /
+   "8 spaces detected · 3 already drawn" (8 = suggestions shown, 3 = suggestions hidden as already
+   drawn). A suggestion that only touches an existing space, or overlaps it by 30 % or less of both
+   areas, is shown normally.
 
 ---
 
@@ -200,8 +213,11 @@ a plain field), run it: a message says no space was found.
   suggestions are dropped, since they belong to the old image.
 - A suggestion accepted into an auto-filled zone is later wiped by regenerating that zone, like the
   zone's other spaces (after 002's regeneration confirmation).
-- A suggestion overlaps a space already drawn on the level: it is not proposed, so accepting never
-  creates two spaces on top of each other.
+- A suggestion overlaps a space already drawn on the level by more than 30 % of either area: it is
+  hidden and counted as "déjà dessinée" / "already drawn", so detection on a partly drawn level proposes
+  only what is missing. Exactly 30 %, a smaller overlap, or touching edges: shown normally (accepting
+  it can then give a small overlap, as manual drawing allows).
+- Manual drawing is not affected: spaces drawn by hand may still overlap, as in 002.
 - Some suggestions are accepted, then the Owner moves, scales or rotates the image: spaces already
   accepted stay where they are (they are normal spaces); waiting suggestions follow the image.
 - The image is uploaded on a published parking: allowed, since a published parking stays editable;
@@ -255,7 +271,12 @@ a plain field), run it: a message says no space was found.
   loose code (P01, P02…). It is then editable like any other space, and regenerating its zone replaces
   it like the zone's other spaces (002 FR-014).
 - **FR-012**: Each acceptance (one suggestion, or all at once) MUST be a single Undo / Redo step.
-- **FR-013**: A suggestion overlapping an existing space of the level MUST NOT be proposed.
+- **FR-013**: A suggestion MUST NOT be shown when its overlap with an existing space of the level is
+  more than 30 % of that space's area or more than 30 % of the suggestion's own area; touching edges
+  (zero overlap area) don't count, and any smaller overlap leaves the suggestion shown normally. The
+  result MUST show both numbers: suggestions shown and suggestions hidden as already drawn
+  (« 8 places détectées · 3 déjà dessinées » / "8 spaces detected · 3 already drawn"). This rule
+  applies to suggestions only; manual drawing keeps allowing overlaps.
 - **FR-014**: Running detection again, or replacing or removing the image, MUST drop the waiting
   suggestions.
 - **FR-020**: Waiting suggestions MUST NOT be saved: they exist on screen only, and a reload, closing
@@ -310,6 +331,8 @@ a plain field), run it: a message says no space was found.
   (detect, review, accept) in under 2 minutes.
 - **SC-002**: 100% of suggestions stay out of the layout until accepted: running detection and then
   ignoring or leaving never changes the saved level.
+- **SC-007**: Running detection again on the same image after accepting all suggestions unchanged
+  shows none of those spaces again as suggestions: each is counted as already drawn.
 - **SC-003**: Detection gives suggestions, or one of the fallback messages, within 30 seconds of being
   run.
 - **SC-004**: When detection is unavailable, an Owner can still draw the level by hand over the image
@@ -330,7 +353,6 @@ Defaults chosen where Med's description is silent (to confirm in `/speckit-clari
   layout).
 - An accepted space is Standard and in service (its zone and code were confirmed by Med, see
   Clarifications and FR-011).
-- Suggestions overlapping an existing space are left out.
 - Detection's time limit is 30 seconds (SC-003); the Owner can cancel before.
 - There is no metre scale (as in 002): suggestions take their size from the image as lined up by the
   Owner.
