@@ -36,6 +36,51 @@ public sealed class ClaudeAnswerParserTests
             rows);
     }
 
+    // The real answer from the T001 spike round 2 (claude 2.1.340, variant notools-at) on
+    // eval/1-tunis-city-geant.jpg, 955 × 575 pixels: copied unchanged (P-0085).
+    private const int SpikeWidth = 955;
+    private const int SpikeHeight = 575;
+
+    [Fact]
+    public void The_real_spike_answer_gives_its_28_rows()
+    {
+        var rows = ClaudeAnswerParser.Parse(Fixture("spike-rows.json"), SpikeWidth, SpikeHeight);
+
+        Assert.Equal(28, rows.Count);
+        Assert.Equal(new DetectedRow(130, 50, 130, 352, 35, 14, 90, RowSide.Left), rows[0]);
+        Assert.Equal(new DetectedRow(875, 315, 875, 526, 35, 10, 90, RowSide.Right), rows[^1]);
+        Assert.Equal(294, rows.Sum(r => r.Count));
+        // Double rows: each left row is followed by its right partner, 70 px further along x.
+        for (var i = 0; i < rows.Count; i += 2)
+        {
+            Assert.Equal(RowSide.Left, rows[i].Side);
+            Assert.Equal(RowSide.Right, rows[i + 1].Side);
+            Assert.Equal(70, rows[i + 1].X1 - rows[i].X1);
+        }
+    }
+
+    [Fact]
+    public void Every_real_spike_row_expands_to_its_spaces_inside_the_image()
+    {
+        var rows = ClaudeAnswerParser.Parse(Fixture("spike-rows.json"), SpikeWidth, SpikeHeight);
+
+        foreach (var row in rows)
+        {
+            var spaces = RowExpansion.Expand(row);
+            Assert.Equal(row.Count, spaces.Count);
+            Assert.All(spaces, s =>
+            {
+                Assert.InRange(s.X, 0, SpikeWidth);
+                Assert.InRange(s.Y, 0, SpikeHeight);
+            });
+        }
+    }
+
+    [Fact]
+    public void The_real_spike_answer_is_unavailable_on_a_smaller_copy() =>
+        // x2 = 875 is outside a 800-pixel-wide copy: the whole answer is refused, never cut.
+        Assert.Throws<DetectionUnavailableException>(() => ClaudeAnswerParser.Parse(Fixture("spike-rows.json"), 800, SpikeHeight));
+
     [Fact]
     public void The_no_rows_fixture_is_none_found() =>
         Assert.Empty(ClaudeAnswerParser.Parse(Fixture("norows.json"), Width, Height));

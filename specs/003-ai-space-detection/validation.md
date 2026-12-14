@@ -95,7 +95,25 @@ and Med's browser checks, with the prompt where each was checked (as in 002).
 
 | Step | Prompt | Automated tests | Browser check |
 |---|---|---|---|
-| Setup & Foundation + US1 (PARK-113, PARK-114) | P-0082 | 844 passed, 0 failed (Release and Debug) | Waiting for Med: quickstart 1–5 and 18 |
+| Setup & Foundation + US1 (PARK-113, PARK-114) | P-0082 | 844 passed, 0 failed (Release and Debug) | **OK** (Med, P-0085) |
 | T001 spike round 2 (PARK-113) | P-0084 | – | Med ran it: all 3 variants see the image, read and Bash lock-down PASS; notools-at chosen (research.md R10) |
-| US1 change: free rotation, Shift = 15°, angle field (PARK-114) | P-0084 | in the US2 run below | Waiting for Med: quickstart 3 |
-| US2 (PARK-115) | P-0084 | 936 passed, 0 failed, 1 skipped (opt-in real `claude -p` test), Release | Waiting for Med: quickstart 6–8, 13–17 |
+| US1 change: free rotation, Shift = 15°, angle field (PARK-114) | P-0084 | in the US2 run below | **OK** (Med, P-0085) |
+| US2 (PARK-115) | P-0084 | 936 passed, 0 failed, 1 skipped (opt-in real `claude -p` test), Release | **OK** on `eval/1-tunis-city-geant.jpg` (Med, P-0085; screenshot saved by Med, see below) |
+| US3 + US4 (PARK-116, PARK-117) | P-0085 | 968 passed, 0 failed, 1 skipped (opt-in real `claude -p` test), Release | Waiting for Med: quickstart 9–12 |
+
+### US2 browser check on `eval/1-tunis-city-geant.jpg` (Med, P-0085)
+
+- Detection works: **all the double rows and both edge rows are found**, and the spaces sit on the
+  painted lines.
+- Med saved a screenshot of the result for this file; it is kept by Med (not in the repo).
+- The 2 rules decided in P-0084 stay (Med, P-0085): at most 2 detections at once, all Owners together
+  (a full cap gives `503 detection_unavailable`), and a suggestion not wholly on the board is dropped and
+  not counted.
+
+**Observations for the evaluation** (part 1; recorded, not fixed now):
+- in some double rows the two halves are slightly offset from each other;
+- at the top left, a few rows overlap their neighbours;
+- all the spaces are loose (codes P1–P308): no zone was drawn, so none gets a zone letter.
+
+The spike's real answer on this image (T001 round 2, 28 rows, 294 spaces, 955 × 575 px) is the parser
+test fixture `tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/spike-rows.json` (P-0085).

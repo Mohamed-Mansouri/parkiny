@@ -450,4 +450,11 @@
   <data name="Builder_Ai_LoseTextOne" xml:space="preserve"><value>1 suggestion non traitée sera perdue.</value></data>
   <data name="Builder_Ai_Stay" xml:space="preserve"><value>Rester</value></data>
   <data name="Builder_Ai_Continue" xml:space="preserve"><value>Continuer</value></data>
+  <data name="Builder_Ai_OneLabel" xml:space="preserve"><value>Suggestion sélectionnée</value></data>
+  <data name="Builder_Ai_AcceptOne" xml:space="preserve"><value>Accepter</value></data>
+  <data name="Builder_Ai_AcceptOneHint" xml:space="preserve"><value>Ajouter cette suggestion comme place, avec son code. Elle doit être entièrement sur le plan.</value></data>
+  <data name="Builder_Ai_IgnoreOne" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="Builder_Ai_IgnoreOneHint" xml:space="preserve"><value>Retirer cette suggestion sans rien ajouter.</value></data>
+  <data name="Builder_Ai_Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Builder_Ai_RetryHint" xml:space="preserve"><value>Relancer la détection sur l'image.</value></data>
 </root>

@@ -431,7 +431,9 @@ See [validation.md](validation.md). In short:
   - **Timing**: a detection with rows takes about **22–25 s**. The 10 s line therefore shows on most
     detections, so it is worded calmly (« Analyse en cours, cela peut prendre jusqu'à une minute… »,
     Med, P-0084). The server limit stays **55 s** under the client's **60 s** (confirmed by Med).
-  - The `.out` files stay on Med's machine; the parser tests use fixtures written from the documented
+  - The real "rows" answer on `eval/1-tunis-city-geant.jpg` (run 20261214-134505: exit 0, empty stderr,
+    a single wrapper object, the rows as plain JSON with no fence, 28 rows) is the parser fixture
+    `spike-rows.json` (P-0085). The no-rows and error fixtures are still written by hand from the same
     wrapper shape (`{"type":"result","is_error":false,"result":"…"}`), noted in the fixtures README.
 - **Alternatives**:
   - A paid vision API: future work (FR-024).

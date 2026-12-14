@@ -1,0 +1,460 @@
+{
+  "id": "P-0085",
+  "timestamp": "2026-12-14T15:07:29",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "US1 browser check: OK. US2 browser check: it works on 1-tunis-city-geant.jpg: all double rows and both edge rows found, spaces on the painted lines (screenshot saved for validation.md).\nObservations for the evaluation: in some double rows the two halves are slightly offset; at the top left a few rows overlap their neighbours; all spaces are loose (P1–P308).\nKeep both rules (max 2 detections at once, drop suggestions not wholly on the board).\nParser tests: copy the real \"rows\" outputs from my spike folder C:\\Users\\chaou\\AppData\\Local\\Temp\\parkiny-claude-spike-20261214-134505 into the test fixtures and add tests that parse them.\nThen build US3 + US4 together and stop for my check.",
+  "sent_prompt": "Feature 003: Med's browser checks and next steps.\n\n1. US1 browser check: OK. Record it in validation.md.\n2. US2 browser check: it works on 1-tunis-city-geant.jpg. All double rows and both edge rows were found, and the spaces sit on the painted lines. Med saved a screenshot for validation.md. Record the check.\n   Observations for the evaluation (record them in validation.md, do not fix them now):\n   - in some double rows the two halves are slightly offset;\n   - at the top left a few rows overlap their neighbours;\n   - all spaces are loose (P1–P308).\n3. Keep both rules you decided: at most 2 detections at once, and suggestions not wholly on the board are dropped.\n4. Parser tests: Med asked to use the real \"rows\" output from his spike folder C:\\Users\\chaou\\AppData\\Local\\Temp\\parkiny-claude-spike-20261214-134505. You can't read %TEMP%, so I (the orchestrator) copied rows.json, rows.err and rows.exit from that folder, unchanged, into specs/003-ai-space-detection/spike-results/20261214-134505/ (not committed). Put the real output into the test fixtures and add tests that parse it. Decide whether the staging folder stays in the repo or is removed after the copy.\n5. Then build US3 (PARK-116) and US4 (PARK-117) together and stop for Med's check. In your answer, say what Med should check in the browser.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "US2 is built; what did Med see in the browser for US1 (quickstart 1-5, 18) and US2 (quickstart 6-8, 13-17), and what next?",
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/research.md",
+      "added": [
+        [
+          434,
+          436
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/003-ai-space-detection/tasks.md",
+      "added": [
+        [
+          50,
+          51
+        ],
+        [
+          245,
+          245
+        ],
+        [
+          266,
+          266
+        ],
+        [
+          272,
+          272
+        ],
+        [
+          276,
+          283
+        ],
+        [
+          297,
+          297
+        ],
+        [
+          303,
+          303
+        ],
+        [
+          313,
+          322
+        ]
+      ],
+      "deleted_lines": 13
+    },
+    {
+      "file": "specs/003-ai-space-detection/validation.md",
+      "added": [
+        [
+          98,
+          98
+        ],
+        [
+          100,
+          119
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/AssistantPanel.razor",
+      "added": [
+        [
+          11,
+          12
+        ],
+        [
+          83,
+          84
+        ],
+        [
+          89,
+          90
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs",
+      "added": [
+        [
+          61,
+          73
+        ],
+        [
+          143,
+          143
+        ],
+        [
+          150,
+          151
+        ],
+        [
+          156,
+          156
+        ],
+        [
+          190,
+          190
+        ],
+        [
+          211,
+          211
+        ],
+        [
+          247,
+          247
+        ],
+        [
+          253,
+          253
+        ],
+        [
+          358,
+          358
+        ],
+        [
+          386,
+          395
+        ],
+        [
+          432,
+          438
+        ],
+        [
+          776,
+          776
+        ],
+        [
+          801,
+          801
+        ],
+        [
+          997,
+          997
+        ],
+        [
+          999,
+          1003
+        ],
+        [
+          1006,
+          1008
+        ],
+        [
+          1013,
+          1013
+        ],
+        [
+          1017,
+          1021
+        ],
+        [
+          1044,
+          1097
+        ],
+        [
+          1101,
+          1102
+        ],
+        [
+          1133,
+          1133
+        ],
+        [
+          1162,
+          1162
+        ],
+        [
+          1177,
+          1177
+        ],
+        [
+          1201,
+          1226
+        ],
+        [
+          1230,
+          1324
+        ],
+        [
+          1353,
+          1353
+        ],
+        [
+          1471,
+          1477
+        ],
+        [
+          1539,
+          1545
+        ],
+        [
+          1550,
+          1557
+        ],
+        [
+          1568,
+          1569
+        ]
+      ],
+      "deleted_lines": 28
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor",
+      "added": [
+        [
+          55,
+          55
+        ],
+        [
+          75,
+          75
+        ],
+        [
+          88,
+          107
+        ],
+        [
+          150,
+          153
+        ],
+        [
+          155,
+          156
+        ],
+        [
+          308,
+          333
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor.css",
+      "added": [
+        [
+          238,
+          296
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ShapeComponent.cs",
+      "added": [
+        [
+          10,
+          12
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/SuggestionLayer.razor",
+      "added": [
+        [
+          3,
+          7
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          16,
+          18
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          34,
+          36
+        ],
+        [
+          39,
+          40
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor",
+      "added": [
+        [
+          10,
+          10
+        ],
+        [
+          539,
+          539
+        ],
+        [
+          546,
+          547
+        ],
+        [
+          694,
+          694
+        ],
+        [
+          701,
+          704
+        ],
+        [
+          720,
+          721
+        ],
+        [
+          723,
+          747
+        ],
+        [
+          751,
+          751
+        ],
+        [
+          1059,
+          1059
+        ]
+      ],
+      "deleted_lines": 77
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          453,
+          459
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          453,
+          459
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/ParkingBuilder/BuilderDetectionFallbackTests.cs",
+      "added": [
+        [
+          1,
+          241
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/ParkingBuilder/BuilderSuggestionTests.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          214,
+          305
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/DetectionFallbackTests.cs",
+      "added": [
+        [
+          1,
+          165
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/ClaudeAnswerParserTests.cs",
+      "added": [
+        [
+          39,
+          83
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateSuggestionTests.cs",
+      "added": [
+        [
+          1,
+          308
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/README.md",
+      "added": [
+        [
+          6,
+          13
+        ],
+        [
+          15,
+          17
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/spike-rows.json",
+      "added": [
+        [
+          1,
+          2
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/ManualTimeProvider.cs",
+      "added": [
+        [
+          1,
+          94
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/SuggestionFilterTests.cs",
+      "added": [
+        [
+          45,
+          45
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-14T17:42:30"
+}

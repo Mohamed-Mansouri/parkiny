@@ -47,8 +47,8 @@ integration test for every endpoint, including its authorization rules.
   Read for `./image.jpg` only with `--permission-mode dontAsk`) and writes a verdict per variant.
   **Done (Med, P-0084)**: all three variants see the image and pass both lock-down lines; Med chose **notools-at**
   (`--tools ""`, `@image.jpg` in the fixed prompt, claude 2.1.340); rows 22–25 s; `Read(./image.jpg)` is the documented
-  fallback (research.md R10, contracts/detector.md). The `.out` files stayed on Med's machine, so the parser fixtures are
-  written from the documented wrapper shape (fixtures README).
+  fallback (research.md R10, contracts/detector.md). The real "rows" output is the fixture `spike-rows.json` (P-0085);
+  the no-rows and error fixtures are written from the same wrapper shape (fixtures README).
 - [x] T002 [P] Create folders `src/Parkiny.Api/Modules/ParkingBuilder/{Images,Detection}/` and `tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/`
 - [x] T003 [P] Add the `Detection` section to `src/Parkiny.Api/appsettings.json`: `Provider` `None`, `ClaudePath` `claude`, `TimeoutSeconds` 55, `MaxConcurrent` 2 (contracts/detector.md "Implementations"). Document `dotnet user-secrets set "Detection:Provider" "ClaudeCli"` in the README's Parking Builder section
 
@@ -242,7 +242,7 @@ integration test for every endpoint, including its authorization rules.
   - the warning "N suggestions non traitées seront perdues" / "N unreviewed suggestions will be lost", with Rester / Continuer.
 
 *Done in P-0084, with these choices:*
-- *T031: the fixtures are written by hand from the documented wrapper shape (the spike's `.out` files stayed on Med's machine; see the fixtures README). A ```` ```json ```` fence around the rows is tolerated, any other text is not.*
+- *T031 (updated in P-0085): `spike-rows.json` is Med's real spike output on the eval image (28 rows, 294 spaces), parsed and expanded by the tests; `rows.json`, `norows.json` and `error.json` are written by hand from the same wrapper shape (see the fixtures README). A ```` ```json ```` fence around the rows is tolerated, any other text is not.*
 - *T035: in `tests/Parkiny.Tests/Components/ParkingBuilder/` with the other bUnit page tests; `EditorStateDetectionTests.cs` (unit) covers T044.*
 - *T036: the opt-in test runs only with `PARKINY_CLAUDE_TESTS=1` and `claude` on PATH (on the eval image), so a normal `dotnet test` never starts Claude Code.*
 - *T039: when the global cap (`MaxConcurrent`) is full, another Owner gets `503 detection_unavailable` (the detector can't be used right now); `409 detection_running` stays for the Owner's own second detection.*
@@ -263,19 +263,24 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 3
 
-- [ ] T049 [P] [US3] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateSuggestionTests.cs`:
+- [x] T049 [P] [US3] Unit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateSuggestionTests.cs`:
   - accepting one adds one space and gives one undo entry;
   - ignoring one adds nothing;
   - an adjusted suggestion is accepted with its adjusted geometry and keeps the AI style until then;
   - `Shown` goes down by one each time and `AlreadyDrawn` doesn't change;
   - the last one accepted or ignored clears the layer and its header.
-- [ ] T050 [P] [US3] bUnit test in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderSuggestionTests.cs`: selecting a suggestion shows its own "Accepter"/"Ignorer" and the handles; drawing tools still work while suggestions wait
+- [x] T050 [P] [US3] bUnit test in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderSuggestionTests.cs`: selecting a suggestion shows its own "Accepter"/"Ignorer" and the handles; drawing tools still work while suggestions wait
 
 ### Implementation for User Story 3
 
-- [ ] T051 [US3] Extend `EditorState.cs` with single-suggestion selection, accept one (one undo entry), ignore one, and move/resize/rotate of a suggestion through the existing drag code; mark it `Adjusted` (data-model.md `SpaceSuggestion.Adjusted`)
-- [ ] T052 [US3] Extend `SuggestionLayer.razor`: a click selects a suggestion; it shows the handles and a small accept/ignore bar next to it (AI colours); the header count updates
-- [ ] T053 [P] [US3] Add `Builder_Ai_*` keys for the single accept/ignore labels and tooltips to `UiText.resx` and `UiText.en.resx`
+- [x] T051 [US3] Extend `EditorState.cs` with single-suggestion selection, accept one (one undo entry), ignore one, and move/resize/rotate of a suggestion through the existing drag code; mark it `Adjusted` (data-model.md `SpaceSuggestion.Adjusted`)
+- [x] T052 [US3] Extend `SuggestionLayer.razor`: a click selects a suggestion; it shows the handles and a small accept/ignore bar next to it (AI colours); the header count updates
+- [x] T053 [P] [US3] Add `Builder_Ai_*` keys for the single accept/ignore labels and tooltips to `UiText.resx` and `UiText.en.resx`
+
+*Done in P-0085, with these choices:*
+- *T050: in `tests/Parkiny.Tests/Components/ParkingBuilder/BuilderSuggestionTests.cs` with the US2 page tests.*
+- *T051: a suggestion is selected on its own (selecting it clears the element selection and back). Move, resize and rotate use the same steps as a space (10 units, 15°; `Resized`/`Rotated` are shared with the element drag) and keep it on the board. The adjusted rectangle is stored back in image pixels, so it still follows the image. Adjusting is not an undo step (a suggestion isn't part of the layout); accepting is. A suggestion not wholly on the board can't be accepted alone ("Accepter" is disabled in its bar).*
+- *T052: a press on a suggestion with the select tool selects it and starts moving it; with a drawing tool, or in "Ajuster l'image", the layer lets the pointer through. The small bar is drawn next to the suggestion's top-right corner at a fixed screen size. The last suggestion accepted or ignored clears the header.*
 
 **Checkpoint**: The full review flow works.
 
@@ -289,13 +294,13 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 4
 
-- [ ] T054 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/DetectionFallbackTests.cs` (fake detector):
+- [x] T054 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/ParkingBuilder/DetectionFallbackTests.cs` (fake detector):
   - nothing configured (`UnavailableSpaceDetector`) → `503 detection_unavailable` and `available: false`;
   - the detector throws → `503`;
   - the detector is slower than the limit (set to 2 s in the test) → `504 detection_timeout`;
   - the client aborts → the detector's token is cancelled and the gate is released;
   - none found → `200` with `spaces: []`.
-- [ ] T055 [P] [US4] bUnit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderDetectionFallbackTests.cs`, with a fake time provider:
+- [x] T055 [P] [US4] bUnit tests in `tests/Parkiny.Tests/Unit/ParkingBuilder/BuilderDetectionFallbackTests.cs`, with a fake time provider:
   - the line « Analyse en cours, cela peut prendre jusqu'à une minute… » with "Annuler" appears at 10 s;
   - at 60 s it shows « La détection a pris trop de temps » and the request is cancelled;
   - "Annuler" stops it;
@@ -305,9 +310,16 @@ integration test for every endpoint, including its authorization rules.
 
 ### Implementation for User Story 4
 
-- [ ] T056 [US4] Add the detection timing to `EditorState.cs` with an injected `TimeProvider`: the 10 s "can take up to a minute" state (P-0084 wording), a 60 s cancel, "Annuler", and the outcome states (unavailable, timeout, none found, running) mapped from the problem codes; nothing in the layout changes
-- [ ] T057 [US4] Show the states in `AssistantPanel.razor`: progress, the 10 s line with "Annuler", and each message with "Réessayer" (run again); "Détecter" is disabled while detection runs in this tab
-- [ ] T058 [P] [US4] Add `Builder_Ai_*` keys for US4 to `UiText.resx` and `UiText.en.resx`: the 10 s line « Analyse en cours, cela peut prendre jusqu'à une minute… » / "Analysing, this can take up to a minute…" (added in P-0084 with US2), « La détection a pris trop de temps » / "Detection took too long", unavailable and draw by hand, « Aucune place détectée » / "No space detected", already running, Annuler, Réessayer
+- [x] T056 [US4] Add the detection timing to `EditorState.cs` with an injected `TimeProvider`: the 10 s "can take up to a minute" state (P-0084 wording), a 60 s cancel, "Annuler", and the outcome states (unavailable, timeout, none found, running) mapped from the problem codes; nothing in the layout changes
+- [x] T057 [US4] Show the states in `AssistantPanel.razor`: progress, the 10 s line with "Annuler", and each message with "Réessayer" (run again); "Détecter" is disabled while detection runs in this tab
+- [x] T058 [P] [US4] Add `Builder_Ai_*` keys for US4 to `UiText.resx` and `UiText.en.resx`: the 10 s line « Analyse en cours, cela peut prendre jusqu'à une minute… » / "Analysing, this can take up to a minute…" (added in P-0084 with US2), « La détection a pris trop de temps » / "Detection took too long", unavailable and draw by hand, « Aucune place détectée » / "No space detected", already running, Annuler, Réessayer
+
+*Done in P-0085, with these choices:*
+- *T054: the timeout test sets `Detection:TimeoutSeconds` to 2 on a copy of the test API (`WithWebHostBuilder`); the client-abort test checks the detector's token is cancelled and the Owner can detect again (not `409`).*
+- *T055: in `tests/Parkiny.Tests/Components/ParkingBuilder/BuilderDetectionFallbackTests.cs`, with `ManualTimeProvider` (a test clock in `Unit/ParkingBuilder/`) given to the page through DI. `detection_running` is produced by a real second request of the same Owner.*
+- *T056: `EditorState.RunDetectionAsync` owns the clock (10 s line, 60 s stop, "Annuler"); the page only makes the copy and calls the API. The problem codes are mapped to messages by the existing `Problem_*` keys; none found stays a result wording, not a message.*
+- *T057: "Réessayer" follows every message (failure, none found, all already drawn) and runs "Détecter" again.*
+- *T058: only `Builder_Ai_Retry`/`RetryHint` were new; the other US4 texts already existed (US2).*
 
 **Checkpoint**: All four stories work; constitution IV fallback verified.
 

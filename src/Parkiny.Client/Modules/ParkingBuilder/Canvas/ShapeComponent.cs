@@ -7,6 +7,9 @@ namespace Parkiny.Client.Modules.ParkingBuilder.Canvas;
 /// <summary>A pointer going down on a layout element, for <see cref="LevelCanvas"/>.</summary>
 public readonly record struct ElementPointer(ElementKind Kind, Guid Id, PointerEventArgs Args);
 
+/// <summary>003 US3: a pointer pressed on the waiting suggestion <paramref name="Id"/>.</summary>
+public readonly record struct SuggestionPointer(int Id, PointerEventArgs Args);
+
 /// <summary>
 /// Base of the SVG shapes (research.md B4): one component per element, re-rendered only when its element
 /// (an immutable record: a change is a new instance), its selection or the zoom changes.

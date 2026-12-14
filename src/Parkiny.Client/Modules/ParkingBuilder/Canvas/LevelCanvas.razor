@@ -52,7 +52,7 @@
 
         @if (!ReadOnly)
         {
-            <SuggestionLayer State="State" Zoom="Zoom" /> @* 003 US2: never part of the layout (FR-008) *@
+            <SuggestionLayer State="State" Zoom="Zoom" OnPointerDown="OnSuggestionDown" /> @* 003 US2: never part of the layout (FR-008) *@
         }
 
         @if (drawStart is { } start && drawEnd is { } end)
@@ -72,7 +72,7 @@
             var (rx, ry) = shape.ToBoard(shape.Width / 2, shape.Length / 2);
             var (tx, ty) = shape.ToBoard(0, -shape.Length / 2);
             var (hx, hy) = shape.ToBoard(0, -shape.Length / 2 - (28 / Scale));
-            <g class="handles">
+            <g class="handles @(State.SelectedSuggestion is not null ? "suggestion-handles" : null)">
                 <line class="rotate-line" x1="@N(tx)" y1="@N(ty)" x2="@N(hx)" y2="@N(hy)" stroke-width="@N(1.5 / Scale)" />
                 <circle class="handle rotate" cx="@N(hx)" cy="@N(hy)" r="@N(HandleSize / 2)" stroke-width="@N(2 / Scale)"
                         @onpointerdown="OnRotateDown" @onpointerdown:stopPropagation="true">
@@ -85,6 +85,26 @@
                     <title>@L["Builder_ResizeHandle"]</title>
                 </rect>
             </g>
+
+            @if (State.SelectedSuggestion is { } suggestion && !State.IsDragging)
+            {
+                @* 003 T052 (US3): the selected suggestion's own "Accepter" / "Ignorer", next to it, at a fixed screen size. *@
+                var (_, minY, maxX, _) = shape.Bounds();
+                <foreignObject class="suggestion-own" x="@N(maxX + (10 / Scale))" y="@N(minY)" width="@N(SuggestionBarWidth / Scale)" height="@N(SuggestionBarHeight / Scale)">
+                    <div class="suggestion-own-bar" role="group" aria-label="@L["Builder_Ai_OneLabel"]"
+                         style="width: @(N(SuggestionBarWidth))px; transform: scale(@N(1 / Scale)); transform-origin: 0 0;"
+                         @onpointerdown:stopPropagation="true">
+                        <button type="button" class="suggestion-own-accept" title="@L["Builder_Ai_AcceptOneHint"]"
+                                disabled="@(!shape.IsInsideBoard())" @onclick="() => AcceptSuggestion(suggestion.Id)">
+                            @L["Builder_Ai_AcceptOne"]
+                        </button>
+                        <button type="button" class="suggestion-own-ignore" title="@L["Builder_Ai_IgnoreOneHint"]"
+                                @onclick="() => State.IgnoreSuggestion(suggestion.Id)">
+                            @L["Builder_Ai_IgnoreOne"]
+                        </button>
+                    </div>
+                </foreignObject>
+            }
         }
     </svg>
 </div>
@@ -127,8 +147,13 @@
 
     private bool IsSelected(Guid id) => State.SelectedId == id;
 
+    /// <summary>003 US3: the selected suggestion's own bar, in screen pixels.</summary>
+    private const double SuggestionBarWidth = 190;
+    private const double SuggestionBarHeight = 36;
+
     private Shape? SelectedShape =>
-        State.SelectedZone is { } z ? EditorState.ShapeOf(z)
+        State.SelectedSuggestion is { } suggestion ? State.SuggestionShape(suggestion)
+        : State.SelectedZone is { } z ? EditorState.ShapeOf(z)
         : State.SelectedSpace is { } s ? EditorState.ShapeOf(s)
         : State.SelectedAisle is { } a ? EditorState.ShapeOf(a)
         : null;
@@ -278,6 +303,32 @@
         var (x, y) = ToCanvas(pointer.Args);
         State.BeginMove(pointer.Kind, pointer.Id, x, y);
         Capture(pointer.Args);
+    }
+
+    /// <summary>003 US3: a press on a suggestion with the select tool selects it and starts moving it.</summary>
+    private void OnSuggestionDown(SuggestionPointer pointer)
+    {
+        if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld || pointer.Args.Button == MiddleButton || State.ImageAdjusting)
+        {
+            OnBoardDown(pointer.Args);
+            return;
+        }
+
+        Focus();
+        if (pointer.Args.Button != 0 || module is null)
+        {
+            return;
+        }
+
+        var (x, y) = ToCanvas(pointer.Args);
+        State.BeginSuggestionMove(pointer.Id, x, y);
+        Capture(pointer.Args);
+    }
+
+    private void AcceptSuggestion(int id)
+    {
+        State.AcceptSuggestion(id);
+        Focus();
     }
 
     private void OnResizeDown(PointerEventArgs e) => BeginTransform(e, rotate: false);

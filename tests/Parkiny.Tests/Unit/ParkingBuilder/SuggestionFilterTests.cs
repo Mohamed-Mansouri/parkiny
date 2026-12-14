@@ -42,7 +42,7 @@ public sealed class SuggestionFilterTests
 
         Assert.Empty(result.Shown);
         Assert.Equal(1, result.AlreadyDrawn);
-        Assert.Equal(1, SuggestionFilter.Apply([small with { X = 210 }], [big]).Shown.Count); // 15 × 100: exactly 30 %
+        Assert.Single(SuggestionFilter.Apply([small with { X = 210 }], [big]).Shown); // 15 × 100: exactly 30 %
     }
 
     [Fact]

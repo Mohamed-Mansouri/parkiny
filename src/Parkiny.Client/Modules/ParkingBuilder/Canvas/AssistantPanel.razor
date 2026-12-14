@@ -8,7 +8,8 @@
    does the API calls (Upload, Remove). In "Ajuster l'image" an angle field sets an exact rotation (Med,
    P-0084). US2 (T046): with an image, the FR-023 notice line, always visible above "Détecter", then the
    running line (after 10 s the calm « Analyse en cours, cela peut prendre jusqu'à une minute… ») with
-   "Annuler", and the "none found" / "all already drawn" / failure messages. *@
+   "Annuler", and the "none found" / "all already drawn" / failure messages. US4 (T057): each message comes
+   with "Réessayer" (runs detection again); "Détecter" is disabled while detection runs in this tab. *@
 
 <section class="assistant-panel" aria-labelledby="assistant-title">
     <h2 id="assistant-title" class="builder-group-title">@L["Builder_Ai_Title"]</h2>
@@ -79,10 +80,14 @@
                 else if (State.DetectionMessage is { } detectionProblem)
                 {
                     <p class="assistant-problem" role="alert">@detectionProblem</p>
+                    <button type="button" class="assistant-link assistant-retry" title="@L["Builder_Ai_RetryHint"]"
+                            disabled="@(busy || image.Hidden)" @onclick="Detect">@L["Builder_Ai_Retry"]</button>
                 }
                 else if (State.Suggestions.Count == 0 && State.LastWording is DetectionWording.NoneFound or DetectionWording.AllHidden)
                 {
                     <p class="assistant-hint" role="status">@SuggestionBar.Text(L, State.Wording, 0, State.AlreadyDrawn)</p>
+                    <button type="button" class="assistant-link assistant-retry" title="@L["Builder_Ai_RetryHint"]"
+                            disabled="@(busy || image.Hidden)" @onclick="Detect">@L["Builder_Ai_Retry"]</button>
                 }
             </div>
         }

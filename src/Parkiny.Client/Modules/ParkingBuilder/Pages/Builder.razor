@@ -7,6 +7,7 @@
 @inject IDialogService Dialogs
 @inject IBrowserViewportService Viewport
 @inject IJSRuntime JS
+@inject IServiceProvider Services
 @using MudBlazor.Services
 @using Microsoft.AspNetCore.Components.Routing
 @* T049 (US3; FR-008–FR-011, FR-019; mockup 5; contracts/navigation.md "Builder top bar"): the builder,
@@ -535,14 +536,15 @@ else
             state.Changed -= OnStateChanged;
         }
 
-        detection?.Cancel(); // a detection of the previous level stops; its answer would be for the old image
+        state?.CancelDetection(); // a detection of the previous level stops; its answer would be for the old image
         levelId = id;
         state = new EditorState(
             layout,
             parking!.SpaceCodes.Where(c => !levelCodes.Contains(c)),
             parking.ZoneLetters.Where(l => !levelLetters.Contains(l)),
             SaveAsync,
-            saveImagePlacement: SaveImagePlacementAsync)
+            saveImagePlacement: SaveImagePlacementAsync,
+            time: Services.GetService(typeof(TimeProvider)) as TimeProvider) // tests give a fake clock (003 US4)
         {
             ReadOnly = ReadOnly,
         };
@@ -689,22 +691,17 @@ else
         }
     }
 
-    // ---- Detection (003 US2) ---------------------------------------------------------------------------
-
-    /// <summary>The calm line shows after 10 s without an answer; the client stops at 60 s (FR-015, R7).</summary>
-    public static readonly TimeSpan DetectionSlowAfter = TimeSpan.FromSeconds(10);
-    public static readonly TimeSpan DetectionLimit = TimeSpan.FromSeconds(60);
+    // ---- Detection (003 US2, US4) ----------------------------------------------------------------------
 
     private DetectionInfo? detectionInfo;
-    private CancellationTokenSource? detection;
-    private bool detectionCancelled;
     private bool leaveGuard;
     private IDisposable? locationGuard;
 
     /// <summary>
-    /// "Détecter" (FR-006): after the warning when suggestions wait (FR-021), the browser makes the
-    /// detection copy of the shown image (JPEG, long side ≤ 1600 px, EXIF orientation applied), the API
-    /// runs the detector, and the suggestions are shown; the layout doesn't change (FR-008).
+    /// "Détecter" / "Réessayer" (FR-006): after the warning when suggestions wait (FR-021), the browser makes
+    /// the detection copy of the shown image (JPEG, long side ≤ 1600 px, EXIF orientation applied), the API
+    /// runs the detector, and the suggestions are shown; the layout doesn't change (FR-008). EditorState runs
+    /// the clock: the calm line at 10 s, the stop at 60 s, "Annuler" (FR-015, FR-016).
     /// </summary>
     private async Task DetectAsync()
     {
@@ -720,74 +717,38 @@ else
 
         var level = levelId;
         var url = imageUrl;
-        using var run = new CancellationTokenSource(DetectionLimit);
-        using var slow = CancellationTokenSource.CreateLinkedTokenSource(run.Token);
-        detection = run;
-        detectionCancelled = false;
-        current.StartDetection();
-        _ = MarkSlowAsync(current, slow.Token);
-        try
-        {
-            imageModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/builder-image.js");
-            var copy = imageModule is null ? null : await imageModule.InvokeAsync<DetectionCopy?>(
-                "makeDetectionCopy", run.Token, url, LevelImageRules.CopyLongSide, LevelImageRules.MaxCopyBytes);
-            if (copy is not { Width: > 0, Height: > 0 } || copy.Bytes is not { Length: > 0 })
+        await current.RunDetectionAsync(
+            async token =>
             {
-                current.FailDetection(L["Problem_detection_unavailable"]);
-                return;
-            }
+                try
+                {
+                    imageModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/builder-image.js");
+                    var copy = imageModule is null ? null : await imageModule.InvokeAsync<DetectionCopy?>(
+                        "makeDetectionCopy", token, url, LevelImageRules.CopyLongSide, LevelImageRules.MaxCopyBytes);
+                    if (copy is not { Width: > 0, Height: > 0 } || copy.Bytes is not { Length: > 0 })
+                    {
+                        return DetectionAnswer.Failed(L["Problem_detection_unavailable"]);
+                    }
 
-            var result = await Api.DetectAsync(Id, level, copy.Bytes, copy.Width, copy.Height, run.Token);
-            if (result is { Succeeded: true, Value: { } found })
-            {
-                current.ShowDetection(found.Spaces, copy.Width);
-            }
-            else
-            {
-                current.FailDetection(result.Message);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            // "Annuler" or a level switch: no message; the 60 s limit: « La détection a pris trop de temps ».
-            current.FailDetection(detectionCancelled || level != levelId ? null : L["Problem_detection_timeout"].Value);
-        }
-        catch (HttpRequestException)
-        {
-            current.FailDetection(L["Common_Unreachable"]);
-        }
-        catch (JSException)
-        {
-            current.FailDetection(L["Problem_detection_unavailable"]); // the copy could not be made
-        }
-        finally
-        {
-            await slow.CancelAsync();
-            if (detection == run)
-            {
-                detection = null;
-            }
-        }
-    }
-
-    private static async Task MarkSlowAsync(EditorState current, CancellationToken token)
-    {
-        try
-        {
-            await Task.Delay(DetectionSlowAfter, token);
-            current.MarkDetectionSlow();
-        }
-        catch (OperationCanceledException)
-        {
-        }
+                    var result = await Api.DetectAsync(Id, level, copy.Bytes, copy.Width, copy.Height, token);
+                    return result is { Succeeded: true, Value: { } found }
+                        ? DetectionAnswer.Found(found.Spaces, copy.Width)
+                        : DetectionAnswer.Failed(result.Message); // unavailable, timeout, already running…
+                }
+                catch (HttpRequestException)
+                {
+                    return DetectionAnswer.Failed(L["Common_Unreachable"]);
+                }
+                catch (JSException)
+                {
+                    return DetectionAnswer.Failed(L["Problem_detection_unavailable"]); // the copy could not be made
+                }
+            },
+            L["Problem_detection_timeout"]);
     }
 
     /// <summary>"Annuler" while detection runs: the request is aborted, which stops the detector (FR-016).</summary>
-    private void CancelDetection()
-    {
-        detectionCancelled = true;
-        detection?.Cancel();
-    }
+    private void CancelDetection() => state?.CancelDetection();
 
     /// <summary>
     /// FR-021: with N suggestions waiting, ConfirmDialog says « N suggestions non traitées seront perdues »;
@@ -1095,7 +1056,7 @@ else
         }
 
         locationGuard?.Dispose();
-        detection?.Cancel();
+        state?.CancelDetection();
         if (imageModule is not null && leaveGuard)
         {
             _ = imageModule.InvokeVoidAsync("setLeaveGuard", false).AsTask();

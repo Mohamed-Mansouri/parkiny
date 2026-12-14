@@ -2,6 +2,7 @@ extern alias client;
 
 using System.Globalization;
 using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
@@ -208,6 +209,98 @@ public sealed class BuilderSuggestionTests(SqlServerFixture sql) : IAsyncDisposa
         Click(dialogs, "button", T("Builder_Ai_Continue"));
         page.WaitForAssertion(() => Assert.Equal("Niveau 1", page.Find("button.level-tab.current").TextContent.Trim()), Wait);
         Assert.Empty(page.FindAll("rect.suggestion"));
+    }
+
+    // ---- US3 (T050): one by one ---------------------------------------------------------------------------
+
+    /// <summary>A press and release on the first suggestion with the select tool: it gets selected.</summary>
+    private static void SelectFirstSuggestion(IRenderedComponent<Builder> page)
+    {
+        Press(page, () => page.Find("rect.suggestion").PointerDown(new PointerEventArgs { Button = 0, PointerId = 1 }));
+        Press(page, () => page.Find("svg.level-canvas").PointerUp(new PointerEventArgs { Button = 0, PointerId = 1 }));
+        page.WaitForAssertion(() => Assert.Single(page.FindAll("rect.suggestion.selected")), Wait);
+    }
+
+    /// <summary>Fires a pointer or key event, again if a render replaced the element in between.</summary>
+    private static void Press(IRenderedComponent<Builder> page, Action fire) =>
+        page.WaitForAssertion(
+            () =>
+            {
+                try
+                {
+                    fire();
+                }
+                catch (Bunit.Rendering.UnknownEventHandlerIdException e)
+                {
+                    Assert.Fail(e.Message);
+                }
+            },
+            Wait);
+
+    [Fact]
+    public async Task Selecting_a_suggestion_shows_its_handles_and_its_own_Accepter_and_Ignorer()
+    {
+        var (page, _) = await OpenBuilderAsync();
+        Detect(page);
+
+        SelectFirstSuggestion(page);
+
+        Assert.Single(page.FindAll("g.handles.suggestion-handles .handle.resize"));
+        Assert.Single(page.FindAll("g.handles.suggestion-handles .handle.rotate"));
+        var bar = page.Find(".suggestion-own-bar");
+        Assert.Equal(T("Builder_Ai_AcceptOne"), bar.QuerySelector(".suggestion-own-accept")!.TextContent.Trim());
+        Assert.Equal(T("Builder_Ai_IgnoreOne"), bar.QuerySelector(".suggestion-own-ignore")!.TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task Accepting_one_adds_one_space_and_the_header_count_follows()
+    {
+        var (page, _) = await OpenBuilderAsync();
+        Detect(page);
+
+        SelectFirstSuggestion(page);
+        Click(page, ".suggestion-own-accept");
+
+        page.WaitForAssertion(() => Assert.Equal(2, Spaces(page)), Wait);
+        Assert.Equal(2, page.FindAll("rect.suggestion").Count);
+        Assert.Empty(page.FindAll(".suggestion-own-bar"));
+        Assert.Equal(
+            $"{T("Builder_Ai_SuggestionTitle")} · {string.Format(T("Builder_Ai_Found"), 2)} · {T("Builder_Ai_AlreadyDrawnOne")}",
+            page.Find(".suggestion-text").TextContent.Trim());
+
+        Click(page, $"button[aria-label='{T("Builder_Undo")}']"); // one undo step
+        page.WaitForAssertion(() => Assert.Equal(1, Spaces(page)), Wait);
+    }
+
+    [Fact]
+    public async Task Ignoring_them_one_by_one_adds_nothing_and_the_last_one_clears_the_header()
+    {
+        var (page, _) = await OpenBuilderAsync();
+        Detect(page);
+
+        for (var left = 2; left >= 0; left--)
+        {
+            SelectFirstSuggestion(page);
+            Click(page, ".suggestion-own-ignore");
+            page.WaitForAssertion(() => Assert.Equal(left, page.FindAll("rect.suggestion").Count), Wait);
+        }
+
+        Assert.Empty(page.FindAll(".suggestion-bar"));
+        Assert.Equal(1, Spaces(page));
+    }
+
+    [Fact]
+    public async Task Drawing_tools_still_work_on_top_of_waiting_suggestions()
+    {
+        var (page, _) = await OpenBuilderAsync();
+        Detect(page);
+
+        Press(page, () => page.Find(".canvas-scroll").KeyDown(new KeyboardEventArgs { Key = "p" })); // "Place" tool
+        Press(page, () => page.Find("rect.suggestion").PointerDown(new PointerEventArgs { Button = 0, PointerId = 1 }));
+
+        page.WaitForAssertion(() => Assert.Equal(2, Spaces(page)), Wait); // a space is placed, the suggestion isn't picked
+        Assert.Empty(page.FindAll("rect.suggestion.selected"));
+        Assert.Equal(3, page.FindAll("rect.suggestion").Count);
     }
 
     [Fact]

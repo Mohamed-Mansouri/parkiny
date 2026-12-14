@@ -450,4 +450,11 @@
   <data name="Builder_Ai_LoseTextOne" xml:space="preserve"><value>1 unreviewed suggestion will be lost.</value></data>
   <data name="Builder_Ai_Stay" xml:space="preserve"><value>Stay</value></data>
   <data name="Builder_Ai_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Builder_Ai_OneLabel" xml:space="preserve"><value>Selected suggestion</value></data>
+  <data name="Builder_Ai_AcceptOne" xml:space="preserve"><value>Accept</value></data>
+  <data name="Builder_Ai_AcceptOneHint" xml:space="preserve"><value>Add this suggestion as a space, with its code. It must be wholly on the plan.</value></data>
+  <data name="Builder_Ai_IgnoreOne" xml:space="preserve"><value>Ignore</value></data>
+  <data name="Builder_Ai_IgnoreOneHint" xml:space="preserve"><value>Drop this suggestion without adding anything.</value></data>
+  <data name="Builder_Ai_Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Builder_Ai_RetryHint" xml:space="preserve"><value>Run detection on the image again.</value></data>
 </root>
