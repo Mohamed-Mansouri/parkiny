@@ -1,0 +1,32 @@
+{
+  "id": "P-0074",
+  "timestamp": "2026-12-14T08:26:03",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "M1 (002) is validated, merged and closed. Start feature 003-ai-space-detection: new branch from main.\nRun /speckit.specify:\n- In the builder, the Owner clicks \"Détecter depuis une photo\" and uploads an image of the current level: an aerial/satellite screenshot, a drone photo, or a plan (PNG/JPG, max 10 MB).\n- The image appears as a semi-transparent background on the board; the Owner can move, scale and rotate it to line it up with the drawing, and hide or remove it.\n- The AI proposes parking spaces (rotated rectangles) on the image, shown as a violet dashed suggestion layer as in mockup 5, with a count (\"8 places détectées\").\n- The Owner accepts all, accepts one by one, adjusts a suggestion before accepting, or ignores; nothing is added to the layout without the Owner's action (constitution: the AI proposes, the human validates). Accepted suggestions become normal spaces (loose or inside a zone), with codes, and are one undo step.\n- If the AI is unavailable, slow or finds nothing, a clear message says so and manual drawing keeps working (non-AI fallback).\n- The uploaded image belongs to the parking level and can be replaced; it is never shown to drivers.\n- Out of scope: detecting aisles, entrances or zones; detecting occupied/free spaces from live cameras.\nThen run /speckit.clarify and bring me the questions one at a time. The detection technique (on-device model vs vision API) is a plan decision; don't fix it in the spec.",
+  "sent_prompt": "Start feature 003-ai-space-detection. (M1 / 002 is validated, merged and closed.)\n\n1. Create a new branch 003-ai-space-detection from main (local only; do not push).\n2. Run /speckit.specify for this feature. Use specs/design/5-builder.png (the violet dashed AI suggestion layer) and specs/design/design.md (AI suggestion colours) as the UI reference. Med's description (keep it; don't add requirements beyond it):\n   - In the builder, the Owner clicks \"Détecter depuis une photo\" and uploads an image of the current level: an aerial/satellite screenshot, a drone photo, or a plan (PNG/JPG, max 10 MB).\n   - The image appears as a semi-transparent background on the board; the Owner can move, scale and rotate it to line it up with the drawing, and hide or remove it.\n   - The AI proposes parking spaces (rotated rectangles) on the image, shown as a violet dashed suggestion layer as in mockup 5, with a count (\"8 places détectées\").\n   - The Owner accepts all, accepts one by one, adjusts a suggestion before accepting, or ignores. Nothing is added to the layout without the Owner's action (constitution: the AI proposes, the human validates). Accepted suggestions become normal spaces (loose or inside a zone), with codes, and are one undo step.\n   - If the AI is unavailable, slow or finds nothing, a clear message says so and manual drawing keeps working (non-AI fallback).\n   - The uploaded image belongs to the parking level and can be replaced; it is never shown to drivers.\n   - Out of scope: detecting aisles, entrances or zones; detecting occupied/free spaces from live cameras.\n   - The detection technique (on-device model vs vision API) is a plan decision: keep the spec technology-neutral and don't fix it there.\n3. Then run /speckit.clarify. Med answers clarification questions himself, so ask them ONE AT A TIME: output only the first question (with your options and recommendation) and stop. Do not answer it yourself or write an answer into the spec.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira statuses.\nReport: branch name, spec file path, a short summary of the spec (user stories and any defaults you assumed), commit hash, and clarification question 1.\n",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/checklists/requirements.md",
+      "added": [
+        [
+          1,
+          36
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          1,
+          296
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-14T08:28:39"
+}
