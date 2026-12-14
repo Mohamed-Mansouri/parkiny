@@ -32,6 +32,18 @@ violet dashed "Suggestion IA · 8 places détectées" layer with "Accepter" / "I
 This feature extends the Parking Builder of `specs/002-parking-builder/spec.md`; its rules (codes,
 zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unless stated here.
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: When the Owner has AI suggestions on screen that they haven't accepted or ignored yet, should those
+  suggestions still be there after they reload the page or come back to the builder later? → A: Option
+  A (Med). Suggestions waiting for a decision are on screen only; a reload, leaving the builder or
+  switching level drops them, and the Owner runs detection again. Plus: when leaving the builder or
+  switching level would drop suggestions not yet reviewed, a small warning first gives their real count
+  ("3 suggestions non traitées seront perdues" / "3 unreviewed suggestions will be lost") and lets the
+  Owner stay or continue. Only these two triggers have the warning.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Put a photo or plan behind a level (Priority: P1)
@@ -98,8 +110,12 @@ layout is unchanged.
    spaces they created are removed in one step; Redo adds them back in one step.
 4. **Given** shown suggestions, **When** the Owner clicks "Ignorer", **Then** all of them disappear and
    nothing is added.
-5. **Given** shown suggestions, **When** the Owner leaves the builder or switches level without
-   accepting, **Then** nothing is added to the layout.
+5. **Given** N suggestions not yet reviewed, **When** the Owner leaves the builder or switches level,
+   **Then** a warning first says the N suggestions will be lost ("N suggestions non traitées seront
+   perdues" / "N unreviewed suggestions will be lost"): staying keeps them on screen; continuing drops
+   them, and nothing is added to the layout.
+6. **Given** shown suggestions, **When** the Owner reloads the page, **Then** the suggestions are gone
+   and nothing was added to the layout; the Owner can run detection again.
 
 ---
 
@@ -224,6 +240,13 @@ a plain field), run it: a message says no space was found.
 - **FR-013**: A suggestion overlapping an existing space of the level MUST NOT be proposed.
 - **FR-014**: Running detection again, or replacing or removing the image, MUST drop the waiting
   suggestions.
+- **FR-020**: Waiting suggestions MUST NOT be saved: they exist on screen only, and a reload, leaving
+  the builder or switching level drops them (the Owner runs detection again).
+- **FR-021**: When leaving the builder or switching level would drop suggestions not yet reviewed, the
+  builder MUST first show a small warning with their real count ("N suggestions non traitées seront
+  perdues" / "N unreviewed suggestions will be lost") and let the Owner stay (suggestions kept) or
+  continue (suggestions dropped). Other ways of dropping suggestions (reload, new detection, replacing
+  or removing the image) have no warning.
 
 **Fallback**
 
@@ -253,8 +276,8 @@ a plain field), run it: a message says no space was found.
   10 MB) and its placement on the board (position, scale, rotation) and whether it is hidden. Visible
   only to the parking's Owner in the builder.
 - **Space suggestion**: a proposed space from detection: a rotated rectangle (position, size, angle)
-  on the board. Temporary: it is not part of the layout and becomes a **Space** (002) only when the
-  Owner accepts it.
+  on the board. On screen only, never saved: it is not part of the layout and becomes a **Space** (002)
+  only when the Owner accepts it.
 
 ## Success Criteria *(mandatory)*
 
@@ -282,8 +305,6 @@ Defaults chosen where Med's description is silent (to confirm in `/speckit-clari
 - The image's placement and hidden state are saved with the level by the builder's autosave; moving,
   scaling, rotating, hiding, replacing and removing the image are not Undo steps (Undo covers the
   layout).
-- Waiting suggestions are not saved: reloading, leaving the builder or switching level drops them, and
-  the Owner can run detection again.
 - An accepted space is Standard and in service; it joins the zone that contains its centre, otherwise it
   is loose (code P01, P02… as in 002); codes follow 002's rules.
 - Suggestions overlapping an existing space are left out.
