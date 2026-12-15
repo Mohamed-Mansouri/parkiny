@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Localization;
 using Parkiny.Client.Auth;
 using Parkiny.Client.Resources;
+using Parkiny.Shared.Bookings;
 
 namespace Parkiny.Client.Modules.Bookings;
 
@@ -29,6 +31,55 @@ public sealed class BookingsApi(HttpClient http, IStringLocalizer<UiText> locali
     public const string BaseUrl = "api/bookings";
 
     public const string OwnerUrl = BaseUrl + "/owner";
+
+    public const string MineUrl = BaseUrl + "/mine";
+
+    /// <summary>US1: published parkings open for the slot, near the place when there is one (else by name).</summary>
+    public Task<BookingsResult<SearchResponse>> SearchAsync(
+        SlotDto slot, double? lat, double? lng, int radiusKm, CancellationToken cancellationToken = default)
+    {
+        var url = $"{BaseUrl}/search?{SlotQuery(slot)}&radiusKm={radiusKm.ToString(CultureInfo.InvariantCulture)}";
+        if (lat is { } la && lng is { } lo)
+        {
+            url += $"&lat={la.ToString(CultureInfo.InvariantCulture)}&lng={lo.ToString(CultureInfo.InvariantCulture)}";
+        }
+
+        return GetAsync<SearchResponse>(url, cancellationToken);
+    }
+
+    /// <summary>US2: a parking's levels with each space's state for the slot.</summary>
+    public Task<BookingsResult<ParkingAvailability>> GetAvailabilityAsync(Guid parkingId, SlotDto slot, CancellationToken cancellationToken = default) =>
+        GetAsync<ParkingAvailability>($"{BaseUrl}/parkings/{parkingId}?{SlotQuery(slot)}", cancellationToken);
+
+    /// <summary>US2: books a space (201 with the booking).</summary>
+    public async Task<BookingsResult<BookingDto>> CreateAsync(CreateBookingRequest request, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync(BaseUrl, request, cancellationToken);
+        return await ReadAsync<BookingDto>(response, cancellationToken);
+    }
+
+    /// <summary>US3: the Driver's bookings, grouped.</summary>
+    public Task<BookingsResult<MyBookings>> GetMineAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<MyBookings>(MineUrl, cancellationToken);
+
+    /// <summary>US3: one of the Driver's bookings.</summary>
+    public Task<BookingsResult<BookingDto>> GetBookingAsync(Guid id, CancellationToken cancellationToken = default) =>
+        GetAsync<BookingDto>($"{BaseUrl}/{id}", cancellationToken);
+
+    /// <summary>US3: cancels an upcoming booking (the reply is the cancelled booking).</summary>
+    public async Task<BookingsResult<BookingDto>> CancelAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{BaseUrl}/{id}/cancel", content: null, cancellationToken);
+        return await ReadAsync<BookingDto>(response, cancellationToken);
+    }
+
+    /// <summary>The booking's QR code image (SVG, not cached).</summary>
+    public static string QrUrl(Guid id) => $"{BaseUrl}/{id}/qr.svg";
+
+    /// <summary>The slot as query string parameters (also used in the app's own URLs).</summary>
+    public static string SlotQuery(SlotDto slot) =>
+        $"startDate={Uri.EscapeDataString(slot.StartDate)}&start={Uri.EscapeDataString(slot.Start)}"
+        + $"&endDate={Uri.EscapeDataString(slot.EndDate)}&end={Uri.EscapeDataString(slot.End)}";
 
     /// <summary>GET of an M2 URL, read as <typeparamref name="T"/> or as the localized problem.</summary>
     internal async Task<BookingsResult<T>> GetAsync<T>(string url, CancellationToken cancellationToken = default)

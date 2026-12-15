@@ -11,7 +11,9 @@
    Keyboard (canvas focused): V, P, Z,
    A, E choose the tool, Delete removes the selection (OnDelete: the builder confirms a zone with
    spaces), Ctrl+Z undoes, Ctrl+Y / Ctrl+Shift+Z redoes, Escape goes back to Select.
-   With ReadOnly nothing can be edited (read-only view, US7). *@
+   With ReadOnly nothing can be edited (read-only view, US7). 004 (M2 booking page, D5): SpaceClasses
+   colours each space (free / taken / unavailable / chosen) and OnSpaceTap reports a tap on a space in
+   the read-only view: a press and release within a few pixels, so dragging to pan never chooses one. *@
 
 <div class="canvas-scroll" @ref="scroller" tabindex="0" role="application"
      aria-label="@string.Format(L["Builder_CanvasLabel"], LevelName)"
@@ -43,7 +45,8 @@
         }
         @foreach (var space in State.Spaces)
         {
-            <SpaceShape @key="space.Id" Element="space" Selected="IsSelected(space.Id)" Zoom="Zoom" OnPointerDown="OnElementDown" />
+            <SpaceShape @key="space.Id" Element="space" Selected="IsSelected(space.Id)" Zoom="Zoom" OnPointerDown="OnElementDown"
+                        StateClass="@SpaceClasses?.GetValueOrDefault(space.Id)" />
         }
         @foreach (var entrance in State.Entrances)
         {
@@ -127,6 +130,17 @@
 
     /// <summary>003: the level image as a blob URL, or null; never shown in the read-only view (FR-005).</summary>
     [Parameter] public string? ImageUrl { get; set; }
+
+    /// <summary>004: a CSS class per space id (M2's free / taken / unavailable / chosen), or null.</summary>
+    [Parameter] public IReadOnlyDictionary<Guid, string>? SpaceClasses { get; set; }
+
+    /// <summary>004: a space tapped in the read-only view (M2's booking page chooses it).</summary>
+    [Parameter] public EventCallback<Guid> OnSpaceTap { get; set; }
+
+    /// <summary>Largest move, in screen pixels, between press and release that still counts as a tap.</summary>
+    private const double TapSlop = 8;
+
+    private (Guid Id, long PointerId, double X, double Y)? tap;
 
     private ElementReference scroller;
     private ElementReference svg;
@@ -287,6 +301,9 @@
 
     private void OnElementDown(ElementPointer pointer)
     {
+        tap = ReadOnly && pointer.Kind == ElementKind.Space && OnSpaceTap.HasDelegate && pointer.Args.Button == 0
+            ? (pointer.Id, pointer.Args.PointerId, pointer.Args.ClientX, pointer.Args.ClientY)
+            : null;
         if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld || pointer.Args.Button == MiddleButton || State.ImageAdjusting)
         {
             // Drawing tools work on top of other elements too; while adjusting the image, the drawing can't be touched.
@@ -393,8 +410,17 @@
         }
     }
 
-    private void OnPointerUp(PointerEventArgs e)
+    private async Task OnPointerUp(PointerEventArgs e)
     {
+        if (tap is { } t)
+        {
+            tap = null;
+            if (t.PointerId == e.PointerId && Math.Abs(e.ClientX - t.X) <= TapSlop && Math.Abs(e.ClientY - t.Y) <= TapSlop)
+            {
+                await OnSpaceTap.InvokeAsync(t.Id);
+            }
+        }
+
         Release();
         if (State.IsDragging)
         {

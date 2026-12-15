@@ -1,0 +1,303 @@
+@page "/search"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@* T031–T034 (US1, FR-001–FR-005, FR-009, research.md R4, R5): « Trouver une place ». The slot (date, start
+   and end times on 15-minute steps, end date set to the next day when the end time is earlier), the place
+   (a click on the map or « Ma position ») and the radius (2, 5 or 10 km). Results on the map and in a
+   list sorted by distance (by name without a place), « Complet » last, at most 20. The search is kept in
+   the URL so the booking page's « Retour » comes back to it. *@
+@inject BookingsApi Api
+@inject NavigationManager Nav
+@inject IServiceProvider Services
+
+<PageTitle>@L["Search_PageTitle"]</PageTitle>
+
+<div class="page search-page">
+    <h1 class="page-title">@L["Search_Heading"]</h1>
+    <p class="page-intro">@L["Search_Intro"]</p>
+
+    <div class="search-layout">
+        <section class="panel search-form" aria-labelledby="search-form-title">
+            <h2 id="search-form-title" class="panel-title">@L["Search_SlotTitle"]</h2>
+            <form @onsubmit="SearchAsync" novalidate>
+                <div class="slot-fields">
+                    <label class="field">
+                        <span>@L["Search_Date"]</span>
+                        <input id="slot-start-date" type="date" value="@slot.StartDateText" @onchange="e => slot.SetStartDate(e.Value as string)" />
+                    </label>
+                    <label class="field">
+                        <span>@L["Search_Start"]</span>
+                        <select id="slot-start" value="@slot.StartText" @onchange="e => slot.SetStart(e.Value as string)">
+                            @foreach (var time in SlotChoice.Times)
+                            {
+                                <option value="@time">@time</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>@L["Search_End"]</span>
+                        <select id="slot-end" value="@slot.EndText" @onchange="e => slot.SetEnd(e.Value as string)">
+                            @foreach (var time in SlotChoice.Times)
+                            {
+                                <option value="@time">@time</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>@L["Search_EndDate"]</span>
+                        <input id="slot-end-date" type="date" value="@slot.EndDateText" @onchange="e => slot.SetEndDate(e.Value as string)" />
+                    </label>
+                </div>
+                @if (slot.EndDate != slot.StartDate)
+                {
+                    <p class="slot-hint" id="slot-next-day">@L["Search_EndsNextDay"]</p>
+                }
+
+                <div class="place-fields">
+                    <label class="field">
+                        <span>@L["Search_Radius"]</span>
+                        <select id="search-radius" value="@radiusKm" @onchange="ChangeRadius">
+                            @foreach (var radius in Radii)
+                            {
+                                <option value="@radius">@string.Format(L["Search_RadiusOption"], radius)</option>
+                            }
+                        </select>
+                    </label>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.MyLocation" OnClick="LocateAsync" Disabled="searching">
+                        @L["Search_MyPosition"]
+                    </MudButton>
+                </div>
+                <p class="place-status" aria-live="polite">
+                    @if (lat is not null)
+                    {
+                        @L["Search_PlaceChosen"]
+                    }
+                    else
+                    {
+                        @L["Search_NoPlace"]
+                    }
+                </p>
+                @if (placeMessage is not null)
+                {
+                    <p class="alert-error" role="alert">@placeMessage</p>
+                }
+
+                @if (formError is not null)
+                {
+                    <p class="alert-error" role="alert" id="search-error">@formError</p>
+                }
+
+                <div class="panel-actions">
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Search" Disabled="searching">
+                        @(searching ? L["Search_Searching"] : L["Search_Submit"])
+                    </MudButton>
+                </div>
+            </form>
+        </section>
+
+        <SearchMap @ref="map" Lat="lat" Lng="lng" RadiusKm="radiusKm" Results="mapResults"
+                   OnPlaceChosen="PlaceChosen" OnResultChosen="OpenParking" OnLocateFailed="LocateFailed" />
+    </div>
+
+    @if (results is not null)
+    {
+        <section class="search-results" aria-labelledby="results-title">
+            <h2 id="results-title" class="panel-title">
+                @string.Format(L["Search_ResultsTitle"], BookingText.Slot(searched!))
+            </h2>
+            @if (lat is null)
+            {
+                <p class="slot-hint">@L["Search_SortedByName"]</p>
+            }
+
+            @if (results.Results.Count == 0)
+            {
+                <p class="panel search-empty">@L["Search_Empty"]</p>
+            }
+            else
+            {
+                <ul class="result-list">
+                    @foreach (var result in results.Results)
+                    {
+                        <li class="card result-card @(result.Full ? "full" : null)">
+                            <div class="result-head">
+                                <h3 class="result-name">@result.Name</h3>
+                                @if (result.Full)
+                                {
+                                    <span class="badge badge-full">@L["Search_Full"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-free">@string.Format(L["Search_FreeSpaces"], result.FreeSpaces)</span>
+                                }
+                            </div>
+                            <p class="result-address">@result.Address</p>
+                            <p class="result-meta">
+                                @if (result.DistanceKm is { } km)
+                                {
+                                    <span class="result-distance">@string.Format(L["Search_Distance"], BookingText.Distance(km))</span>
+                                }
+                                <span class="result-price">@L["Booking_PriceNote"]</span>
+                            </p>
+                            <p class="result-hours">
+                                @if (result.AlwaysOpen)
+                                {
+                                    @L["Search_AlwaysOpen"]
+                                }
+                                else
+                                {
+                                    @string.Join(" · ", BookingText.Hours(result.OpeningHours, d => L[$"Day_{d}"]))
+                                }
+                            </p>
+                            <div class="result-actions">
+                                @if (result.Full)
+                                {
+                                    <span class="result-full-note">@L["Search_FullNote"]</span>
+                                }
+                                else
+                                {
+                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@ParkingHref(result.Id)"
+                                               aria-label="@string.Format(L["Search_OpenAria"], result.Name)">
+                                        @L["Search_Open"]
+                                    </MudButton>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+                @if (results.More)
+                {
+                    <p class="slot-hint" id="search-more">@L["Search_More"]</p>
+                }
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private static readonly int[] Radii = [2, 5, 10];
+
+    [SupplyParameterFromQuery(Name = "startDate")] public string? QStartDate { get; set; }
+    [SupplyParameterFromQuery(Name = "start")] public string? QStart { get; set; }
+    [SupplyParameterFromQuery(Name = "endDate")] public string? QEndDate { get; set; }
+    [SupplyParameterFromQuery(Name = "end")] public string? QEnd { get; set; }
+    [SupplyParameterFromQuery(Name = "lat")] public double? QLat { get; set; }
+    [SupplyParameterFromQuery(Name = "lng")] public double? QLng { get; set; }
+    [SupplyParameterFromQuery(Name = "radiusKm")] public int? QRadius { get; set; }
+
+    private SearchMap? map;
+    private SlotChoice slot = default!;
+    private SlotChoice? searched;
+    private double? lat;
+    private double? lng;
+    private int radiusKm = 5;
+    private SearchResponse? results;
+    private IReadOnlyList<ParkingResult> mapResults = [];
+    private string? formError;
+    private string? placeMessage;
+    private bool searching;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var now = (Services.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System).GetLocalNow().DateTime;
+        var fromQuery = SlotChoice.FromQuery(QStartDate, QStart, QEndDate, QEnd);
+        slot = fromQuery ?? SlotChoice.Default(now);
+        if (QLat is { } la && QLng is { } lo)
+        {
+            (lat, lng) = (la, lo);
+        }
+
+        if (QRadius is { } r && Radii.Contains(r))
+        {
+            radiusKm = r;
+        }
+
+        if (fromQuery is not null)
+        {
+            await SearchAsync(); // back from a parking: the same search again
+        }
+    }
+
+    private void ChangeRadius(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value as string, out var value) && Radii.Contains(value))
+        {
+            radiusKm = value;
+        }
+    }
+
+    private void PlaceChosen((double Lat, double Lng) place)
+    {
+        (lat, lng) = place;
+        placeMessage = null;
+    }
+
+    private async Task LocateAsync()
+    {
+        placeMessage = null;
+        if (map is not null)
+        {
+            await map.LocateAsync();
+        }
+    }
+
+    private void LocateFailed() => placeMessage = L["Search_PositionRefused"];
+
+    private void OpenParking(Guid id)
+    {
+        if (results?.Results.FirstOrDefault(r => r.Id == id) is { Full: false })
+        {
+            Nav.NavigateTo(ParkingHref(id));
+        }
+    }
+
+    private string ParkingHref(Guid id) => $"/search/parkings/{id}?{BookingsApi.SlotQuery(searched!.ToDto())}";
+
+    private async Task SearchAsync()
+    {
+        formError = null;
+        if (!slot.EndsAfterStart)
+        {
+            formError = L["Search_EndAfterStart"];
+            return;
+        }
+
+        searching = true;
+        try
+        {
+            var asked = SlotChoice.FromQuery(slot.StartDateText, slot.StartText, slot.EndDateText, slot.EndText)!;
+            var reply = await Api.SearchAsync(asked.ToDto(), lat, lng, radiusKm);
+            if (reply.Succeeded && reply.Value is { } value)
+            {
+                searched = asked;
+                results = value;
+                mapResults = value.Results;
+                KeepInUrl();
+            }
+            else
+            {
+                formError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            formError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            searching = false;
+        }
+    }
+
+    /// <summary>The search in the URL (replace, no new history entry), so « Retour » from a parking finds it.</summary>
+    private void KeepInUrl()
+    {
+        var url = $"/search?{BookingsApi.SlotQuery(searched!.ToDto())}&radiusKm={radiusKm}";
+        if (lat is { } la && lng is { } lo)
+        {
+            url += $"&lat={la.ToString(System.Globalization.CultureInfo.InvariantCulture)}&lng={lo.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+        }
+
+        Nav.NavigateTo(url, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+}

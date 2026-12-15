@@ -53,11 +53,20 @@ on the server; the QR holds a random code `PARKINY:<code>` with a unique index; 
 | `qr-scanner` | MIT | "Copyright (c) 2017 Nimiq, danimoh" | https://github.com/nimiq/qr-scanner/blob/master/LICENSE | The repo has no GitHub releases: the files come from a **pinned npm package version**; the exact version and the SHA-256 of each vendored file are recorded below when T002 vendors them |
 | `QRCoder` | MIT | "Copyright (c) 2013-2025 Raffael Herrmann" and "Copyright (c) 2024-2025 Shane Krueger" | https://github.com/Shane32/QRCoder (moved from codebude/QRCoder); https://www.nuget.org/packages/QRCoder | **1.9.0** (latest on NuGet) |
 
-**`qr-scanner` vendored files** (T002): *pending*. The build session could not run `npm` (approval not
-given, P-0099). To vendor: `npm pack qr-scanner@<version>` in a scratch folder, take
-`package/qr-scanner.umd.min.js`, `package/qr-scanner-worker.min.js` and `package/LICENSE` into
-`src/Parkiny.Client/wwwroot/lib/qr-scanner/`, and record here the version and each file's SHA-256
-(`Get-FileHash -Algorithm SHA256`).
+**`qr-scanner` vendored files** (T002, P-0100): version **1.4.2** (latest on npm), from
+`npm pack qr-scanner@1.4.2` run by the orchestrator. The package matches the registry, checked again
+when copying: `dist.shasum` (SHA-1) `bc4fb88022a8c9be95c49527a1c8fb8724b47dc4`, `dist.integrity`
+`sha512-kV1yQUe2FENvn59tMZW6mOVfpq9mGxGf8l6+EGaXUOd4RBOLg7tRC83OrirM5AtDvZRpdjdlXURsHreAOSPOUw==`.
+Files in `src/Parkiny.Client/wwwroot/lib/qr-scanner/`, unchanged from `package/`:
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `qr-scanner.umd.min.js` | 16 082 | `40AA3FE4E1083073D7898C0895E98D5AA4D469A5C1AAB6F357C0284EF75B413D` |
+| `qr-scanner-worker.min.js` | 43 994 | `F4D8445F5A15C4E5F71A8C8C062C6443F09DB370B8D3FE1FBDC7FE7889630D14` |
+| `LICENSE` | 1 071 | `F9E6B44D80D0EB44442C7E66AF8A756709A61E4D9ADF0A54B8951A92ECE734E2` |
+
+The `.map` files are not vendored: the two scripts still end with `sourceMappingURL`, so browser dev
+tools may log a missing source map; the app is not affected.
 
 Two separate needs: **showing** a QR code to the Driver, and **reading** it with the Owner's camera.
 

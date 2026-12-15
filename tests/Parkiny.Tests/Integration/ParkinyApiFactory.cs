@@ -37,10 +37,17 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>004: the clock of M2's rules; the real time until a test sets it (T019).</summary>
     public TestClock Clock { get; } = new();
 
+    /// <summary>004: overrides M2's 10 bookings per minute per user (the concurrency tests send 20 at once); null keeps 10.</summary>
+    public int? BookingPermitsPerMinute { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Parkiny", sql.ConnectionString);
+        if (BookingPermitsPerMinute is { } permits)
+        {
+            builder.UseSetting(Parkiny.Api.Modules.Bookings.BookingsModule.PermitsSetting, permits.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
         builder.ConfigureTestServices(services =>
         {
             services.AddAuthentication()

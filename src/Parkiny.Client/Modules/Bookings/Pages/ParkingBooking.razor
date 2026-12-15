@@ -1,0 +1,458 @@
+@page "/search/parkings/{Id:guid}"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@* T035–T039 (US2, FR-006–FR-013, FR-007a, research.md R6, D5): the booking page of a parking for the
+   searched slot. The M1 read-only view (pan, zoom, pinch) with each space coloured free / taken /
+   unavailable; a tap (or the accessible list) chooses a free space. « Choisir pour moi » picks one in
+   R6's order (level, then code; PMR only with the « Place PMR » toggle). The summary names the space;
+   a PMR space needs the permit box ticked before confirming. When the space was just taken, the page says
+   so and reloads; with « Choisir pour moi » the server books the next one and the detail page names it. *@
+@inject BookingsApi Api
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<PageTitle>@(parking?.Name ?? L["Booking_PageTitle"].Value)</PageTitle>
+
+<div class="page booking-page">
+    <a class="back-link" href="@BackHref">← @L["Booking_BackToSearch"]</a>
+
+    @if (loadError is not null)
+    {
+        <p class="alert-error" role="alert">@loadError</p>
+    }
+    else if (parking is null || slot is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else
+    {
+        <header class="booking-head">
+            <h1 class="page-title">@parking.Name</h1>
+            <p class="page-intro">@parking.Address</p>
+            <p class="booking-slot"><strong>@BookingText.Slot(slot)</strong></p>
+        </header>
+
+        @if (!parking.OpenForSlot)
+        {
+            <p class="alert-error" role="alert" id="booking-closed">@L["Booking_ClosedForSlot"]</p>
+        }
+        else if (FreeCount == 0)
+        {
+            <p class="alert-error" role="alert" id="booking-full">@L["Booking_Full"]</p>
+        }
+
+        @if (status is not null)
+        {
+            <p class="alert-error" role="alert" id="booking-problem">@status</p>
+        }
+
+        <div class="booking-layout">
+            <section class="booking-view" aria-label="@L["Booking_ViewLabel"]">
+                @if (parking.Levels.Count > 1)
+                {
+                    <div class="booking-levels" role="tablist" aria-label="@L["Booking_Levels"]">
+                        @foreach (var level in parking.Levels)
+                        {
+                            <button type="button" role="tab" class="level-tab @(level.Id == levelId ? "active" : null)"
+                                    aria-selected="@(level.Id == levelId ? "true" : "false")" @onclick="() => OpenLevel(level.Id)">
+                                @level.Name
+                            </button>
+                        }
+                    </div>
+                }
+
+                @if (state is not null && CurrentLevel is { } current)
+                {
+                    <div class="booking-canvas">
+                        <LevelCanvas @ref="canvas" @key="current.Id" State="state" LevelName="@current.Name" Zoom="zoom" ZoomChanged="SetZoom"
+                                     ReadOnly="true" SpaceClasses="classes" OnSpaceTap="TapSpace" />
+                    </div>
+                    <footer class="booking-footer">
+                        <ul class="booking-legend" aria-label="@L["Booking_Legend"]">
+                            <li><span class="swatch free"></span>@L["Booking_LegendFree"]</li>
+                            <li><span class="swatch taken"></span>@L["Booking_LegendTaken"]</li>
+                            <li><span class="swatch unavailable"></span>@L["Booking_LegendUnavailable"]</li>
+                            <li><span class="swatch chosen"></span>@L["Booking_LegendChosen"]</li>
+                        </ul>
+                        <div class="builder-zoom">
+                            <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" aria-label="@L["Builder_ZoomOut"]"
+                                           Disabled="zoom <= Board.MinZoomPercent" OnClick="() => SetZoom(CanvasZoom.Step(zoom, -1))" />
+                            <span>@string.Format(L["Builder_Zoom"], zoom)</span>
+                            <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" aria-label="@L["Builder_ZoomIn"]"
+                                           Disabled="zoom >= Board.MaxZoomPercent" OnClick="() => SetZoom(CanvasZoom.Step(zoom, 1))" />
+                            <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.FitScreen" OnClick="Fit">@L["Builder_ZoomFit"]</MudButton>
+                        </div>
+                    </footer>
+                }
+            </section>
+
+            <aside class="panel booking-side" aria-labelledby="booking-side-title">
+                <h2 id="booking-side-title" class="panel-title">@L["Booking_ChooseTitle"]</h2>
+
+                @if (vehicles is { Count: 0 })
+                {
+                    <p class="alert-error" role="alert" id="booking-no-vehicle">
+                        @L["Booking_NoVehicle"] <a href="/vehicles">@L["Booking_NoVehicleLink"]</a>
+                    </p>
+                }
+                else if (vehicles is not null)
+                {
+                    <label class="field">
+                        <span>@L["Booking_Vehicle"]</span>
+                        <select id="booking-vehicle" value="@vehicleId" @onchange="ChangeVehicle">
+                            @foreach (var vehicle in vehicles)
+                            {
+                                <option value="@vehicle.Id">@vehicle.Plate</option>
+                            }
+                        </select>
+                    </label>
+                }
+
+                @if (CanBook)
+                {
+                    <label class="field">
+                        <span>@L["Booking_SpaceList"]</span>
+                        <select id="booking-space" value="@(chosen?.Id.ToString() ?? "")" @onchange="ChooseFromList">
+                            <option value="">@L["Booking_SpaceListNone"]</option>
+                            @foreach (var space in FreeSpaces)
+                            {
+                                <option value="@space.Space.Id">@SpaceLabel(space.Level, space.Space)</option>
+                            }
+                        </select>
+                    </label>
+
+                    <div class="pick-row">
+                        <MudButton id="pick-for-me" Variant="Variant.Outlined" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.AutoAwesome" OnClick="PickForMe">@L["Booking_PickForMe"]</MudButton>
+                        <label class="pmr-toggle @(pmrWanted ? "on" : null)">
+                            <input id="pmr-toggle" type="checkbox" checked="@pmrWanted" @onchange="TogglePmr" />
+                            <MudIcon Icon="@Icons.Material.Filled.Accessible" Size="Size.Small" />
+                            <span>@L["Booking_PmrToggle"]</span>
+                        </label>
+                    </div>
+                    @if (pickMessage is not null)
+                    {
+                        <p class="alert-error" role="alert" id="pick-message">@pickMessage</p>
+                    }
+                }
+
+                @if (chosen is not null && CurrentChosenLevel is { } chosenLevel)
+                {
+                    <section class="booking-summary" aria-labelledby="summary-title" id="booking-summary">
+                        <h3 id="summary-title">@L["Booking_SummaryTitle"]</h3>
+                        <dl>
+                            <dt>@L["Booking_SummaryParking"]</dt><dd>@parking.Name</dd>
+                            <dt>@L["Booking_SummaryLevel"]</dt><dd>@chosenLevel.Name</dd>
+                            <dt>@L["Booking_SummarySpace"]</dt>
+                            <dd id="summary-space">@chosen.Code @(chosen.Type != SpaceType.Standard ? $"({L[$"SpaceType_{chosen.Type}"]})" : null)</dd>
+                            <dt>@L["Booking_SummaryVehicle"]</dt><dd>@(vehicles?.FirstOrDefault(v => v.Id == vehicleId)?.Plate)</dd>
+                            <dt>@L["Booking_SummarySlot"]</dt><dd>@BookingText.Slot(slot)</dd>
+                            <dt>@L["Booking_SummaryPrice"]</dt><dd>@L["Booking_PriceNote"]</dd>
+                        </dl>
+                        @if (picked)
+                        {
+                            <p class="slot-hint">@L["Booking_PickedNote"]</p>
+                        }
+                        @if (chosen.Type == SpaceType.Pmr)
+                        {
+                            <label class="pmr-card">
+                                <input id="pmr-card" type="checkbox" checked="@pmrCard" @onchange="e => pmrCard = e.Value is true" />
+                                <span>@L["Booking_PmrCard"]</span>
+                            </label>
+                        }
+                        <div class="panel-actions">
+                            <MudButton Variant="Variant.Outlined" OnClick="ClearChoice" Disabled="booking">@L["Booking_ChangeSpace"]</MudButton>
+                            <MudButton id="booking-confirm" Variant="Variant.Filled" Color="Color.Primary" OnClick="ConfirmAsync"
+                                       Disabled="!CanConfirm">
+                                @(booking ? L["Booking_Confirming"] : L["Booking_Confirm"])
+                            </MudButton>
+                        </div>
+                    </section>
+                }
+                else if (CanBook)
+                {
+                    <p class="slot-hint">@L["Booking_TapHint"]</p>
+                }
+            </aside>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "startDate")] public string? QStartDate { get; set; }
+    [SupplyParameterFromQuery(Name = "start")] public string? QStart { get; set; }
+    [SupplyParameterFromQuery(Name = "endDate")] public string? QEndDate { get; set; }
+    [SupplyParameterFromQuery(Name = "end")] public string? QEnd { get; set; }
+
+    private SlotChoice? slot;
+    private ParkingAvailability? parking;
+    private List<VehicleDto>? vehicles;
+    private Guid? vehicleId;
+    private Guid levelId;
+    private EditorState? state;
+    private LevelCanvas? canvas;
+    private int zoom = 100;
+    private Dictionary<Guid, string> classes = [];
+    private SpaceDto? chosen;
+    private Guid chosenLevelId;
+    private bool picked;
+    private bool pmrWanted;
+    private bool pmrCard;
+    private bool booking;
+    private string? loadError;
+    private string? status;
+    private string? pickMessage;
+
+    private AvailabilityLevel? CurrentLevel => parking?.Levels.FirstOrDefault(l => l.Id == levelId);
+
+    private AvailabilityLevel? CurrentChosenLevel => parking?.Levels.FirstOrDefault(l => l.Id == chosenLevelId);
+
+    private string BackHref => slot is null ? "/search" : $"/search?{BookingsApi.SlotQuery(slot.ToDto())}";
+
+    private IEnumerable<(AvailabilityLevel Level, SpaceDto Space)> FreeSpaces =>
+        parking is null ? [] :
+        parking.Levels.SelectMany(l => l.Layout.Spaces
+                .Where(s => l.Spaces.GetValueOrDefault(s.Id) == SpaceAvailability.Free)
+                .OrderBy(s => s.Code, StringComparer.Ordinal)
+                .Select(s => (l, s)));
+
+    private int FreeCount => FreeSpaces.Count();
+
+    private bool CanBook => parking is { OpenForSlot: true } && vehicles is { Count: > 0 } && FreeCount > 0;
+
+    private bool CanConfirm =>
+        !booking && chosen is not null && vehicleId is not null && (chosen.Type != SpaceType.Pmr || pmrCard);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        slot = SlotChoice.FromQuery(QStartDate, QStart, QEndDate, QEnd);
+        if (slot is null)
+        {
+            loadError = L["Booking_NoSlot"];
+            return;
+        }
+
+        try
+        {
+            using var response = await Http.GetAsync("api/core/me/vehicles");
+            vehicles = response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<List<VehicleDto>>() ?? [] : [];
+            vehicleId ??= vehicles.FirstOrDefault()?.Id;
+            await LoadAsync();
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>Loads (or reloads) the spaces' states for the slot; keeps the level shown.</summary>
+    private async Task LoadAsync()
+    {
+        var reply = await Api.GetAvailabilityAsync(Id, slot!.ToDto());
+        if (!reply.Succeeded || reply.Value is null)
+        {
+            loadError = reply.Message;
+            return;
+        }
+
+        parking = reply.Value;
+        var keep = parking.Levels.Any(l => l.Id == levelId) ? levelId : parking.Levels.FirstOrDefault()?.Id ?? Guid.Empty;
+        OpenLevel(keep, force: true);
+    }
+
+    private void OpenLevel(Guid id) => OpenLevel(id, force: false);
+
+    private void OpenLevel(Guid id, bool force)
+    {
+        if (!force && id == levelId)
+        {
+            return;
+        }
+
+        levelId = id;
+        if (CurrentLevel is not { } level)
+        {
+            state = null;
+            return;
+        }
+
+        state = new EditorState(level.Layout, [], [], (_, _) => Task.FromResult(new SaveOutcome(null)))
+        {
+            ReadOnly = true,
+        };
+        UpdateClasses();
+    }
+
+    private void UpdateClasses()
+    {
+        if (CurrentLevel is not { } level)
+        {
+            return;
+        }
+
+        classes = level.Layout.Spaces.ToDictionary(
+            s => s.Id,
+            s => s.Id == chosen?.Id ? "avail-chosen" : level.Spaces.GetValueOrDefault(s.Id, SpaceAvailability.Unavailable) switch
+            {
+                SpaceAvailability.Free => "avail-free",
+                SpaceAvailability.Taken => "avail-taken",
+                _ => "avail-unavailable",
+            });
+    }
+
+    private void SetZoom(int value) => zoom = CanvasZoom.Clamp(value);
+
+    private void Fit()
+    {
+        if (canvas is not null)
+        {
+            SetZoom(canvas.FitZoom());
+        }
+    }
+
+    private void ChangeVehicle(ChangeEventArgs e) =>
+        vehicleId = Guid.TryParse(e.Value as string, out var id) ? id : null;
+
+    private void TapSpace(Guid spaceId)
+    {
+        if (CurrentLevel is not { } level || !CanBook)
+        {
+            return;
+        }
+
+        var space = level.Layout.Spaces.FirstOrDefault(s => s.Id == spaceId);
+        if (space is null)
+        {
+            return;
+        }
+
+        if (level.Spaces.GetValueOrDefault(spaceId) != SpaceAvailability.Free)
+        {
+            pickMessage = string.Format(L["Booking_SpaceNotFree"], space.Code);
+            return;
+        }
+
+        Choose(level.Id, space, byPick: false);
+    }
+
+    private void ChooseFromList(ChangeEventArgs e)
+    {
+        if (!Guid.TryParse(e.Value as string, out var id))
+        {
+            ClearChoice();
+            return;
+        }
+
+        if (FreeSpaces.FirstOrDefault(f => f.Space.Id == id) is { Space: not null } found)
+        {
+            Choose(found.Level.Id, found.Space, byPick: false);
+        }
+    }
+
+    /// <summary>« Choisir pour moi »: R6's order (level, then code), PMR only with the toggle on.</summary>
+    private void PickForMe()
+    {
+        if (parking is null)
+        {
+            return;
+        }
+
+        var candidates = parking.Levels.Select((level, index) => (level, index))
+            .SelectMany(x => x.level.Layout.Spaces.Select(s => new PickCandidate(s.Id, x.index, s.Code ?? "", s.Type, s.OutOfService)));
+        var notFree = parking.Levels.SelectMany(l => l.Spaces.Where(kv => kv.Value != SpaceAvailability.Free).Select(kv => kv.Key)).ToHashSet();
+        var order = BookingRules.PickOrder(candidates, notFree, pmrWanted);
+        if (order.Count == 0)
+        {
+            ClearChoice();
+            pickMessage = !pmrWanted && FreeSpaces.Any(f => f.Space.Type == SpaceType.Pmr)
+                ? L["Booking_OnlyPmrFree"]
+                : L["Problem_no_space_fits"];
+            return;
+        }
+
+        var first = order[0];
+        var level = parking.Levels.First(l => l.Layout.Spaces.Any(s => s.Id == first.Id));
+        Choose(level.Id, level.Layout.Spaces.First(s => s.Id == first.Id), byPick: true);
+        if (level.Id != levelId)
+        {
+            OpenLevel(level.Id);
+        }
+    }
+
+    private void TogglePmr(ChangeEventArgs e)
+    {
+        pmrWanted = e.Value is true;
+        if (picked)
+        {
+            PickForMe(); // the toggle changes what « Choisir pour moi » picks
+        }
+    }
+
+    private void Choose(Guid level, SpaceDto space, bool byPick)
+    {
+        chosen = space;
+        chosenLevelId = level;
+        picked = byPick;
+        pmrCard = false;
+        pickMessage = null;
+        status = null;
+        UpdateClasses();
+    }
+
+    private void ClearChoice()
+    {
+        chosen = null;
+        picked = false;
+        pmrCard = false;
+        UpdateClasses();
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (!CanConfirm || slot is null || parking is null)
+        {
+            return;
+        }
+
+        booking = true;
+        status = null;
+        var wanted = chosen!;
+        try
+        {
+            var dto = slot.ToDto();
+            var reply = await Api.CreateAsync(new CreateBookingRequest(
+                parking.Id, wanted.Id, picked, picked && pmrWanted, vehicleId!.Value,
+                dto.StartDate, dto.Start, dto.EndDate, dto.End, wanted.Type == SpaceType.Pmr && pmrCard));
+            if (reply.Succeeded && reply.Value is { } created)
+            {
+                var note = picked && created.SpaceCode != wanted.Code ? "&changed=1" : "";
+                Nav.NavigateTo($"/bookings/{created.Id}?new=1{note}");
+                return;
+            }
+
+            status = reply.Message;
+            if (reply.Status == System.Net.HttpStatusCode.Conflict)
+            {
+                ClearChoice(); // e.g. space_taken: the space was just taken, the page shows the new states
+                await LoadAsync();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            status = L["Common_Unreachable"];
+        }
+        finally
+        {
+            booking = false;
+        }
+    }
+
+    private string SpaceLabel(AvailabilityLevel level, SpaceDto space)
+    {
+        var type = space.Type == SpaceType.Standard ? "" : $" ({L[$"SpaceType_{space.Type}"]})";
+        return parking!.Levels.Count > 1 ? $"{level.Name} · {space.Code}{type}" : $"{space.Code}{type}";
+    }
+
+}

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Parkiny.Api.Modules.Bookings.Data;
+using Parkiny.Api.Modules.Bookings.Flow;
+using Parkiny.Api.Modules.Bookings.Search;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Shared.Bookings;
 
@@ -24,6 +26,9 @@ public static class BookingsModule
 
     public const int PermitsPerMinute = 10;
 
+    /// <summary>Setting that overrides <see cref="PermitsPerMinute"/> (the concurrency tests send more than 10 at once).</summary>
+    public const string PermitsSetting = "Bookings:PermitsPerMinute";
+
     public static IServiceCollection AddBookings(this IServiceCollection services, IConfiguration config)
     {
         var connection = config.GetConnectionString("Parkiny")
@@ -37,11 +42,17 @@ public static class BookingsModule
 
         // "Now" for every booking rule (R4, R7); tests register their own clock first.
         services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<SearchService>();
+        services.AddScoped<AvailabilityService>();
+        services.AddScoped<BookingService>();
+        services.AddScoped<MyBookingsService>();
+
+        var permits = config.GetValue(PermitsSetting, PermitsPerMinute);
 
         services.AddRateLimiter(o =>
         {
-            o.AddPolicy(CreateLimit, PerUser);
-            o.AddPolicy(CheckInLimit, PerUser);
+            o.AddPolicy(CreateLimit, context => PerUser(context, permits));
+            o.AddPolicy(CheckInLimit, context => PerUser(context, permits));
             o.OnRejected = (context, ct) => new ValueTask(Results.Problem(
                     statusCode: StatusCodes.Status429TooManyRequests,
                     type: BookingProblemTypes.TooManyRequests)
@@ -61,12 +72,12 @@ public static class BookingsModule
         endpoints.MapGroup(BasePath + "/owner").RequireAuthorization(Policies.ParkingOwner);
 
     /// <summary>One fixed one-minute window per signed-in user (the policies above always give a user id).</summary>
-    private static RateLimitPartition<string> PerUser(HttpContext context) =>
+    private static RateLimitPartition<string> PerUser(HttpContext context, int permits) =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirst(CoreClaims.UserId)?.Value ?? string.Empty,
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = PermitsPerMinute,
+                PermitLimit = permits,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             });
@@ -76,7 +87,9 @@ public static class BookingsModule
     {
         public void Map(IEndpointRouteBuilder endpoints)
         {
-            endpoints.MapDriverBookingsGroup();
+            endpoints.MapDriverBookingsGroup()
+                .MapSearchEndpoints() // US1
+                .MapBookingEndpoints(); // US2, US3
             endpoints.MapOwnerBookingsGroup();
         }
     }

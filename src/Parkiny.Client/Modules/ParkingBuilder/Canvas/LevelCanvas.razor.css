@@ -138,6 +138,37 @@ pattern circle {
     fill: var(--pk-text-muted);
 }
 
+/* 004 M2 booking page: free green, taken grey, chosen in the primary colour (spec Context, 1-Landing.png). */
+::deep .space.avail-free rect {
+    fill: var(--pk-success-light);
+    stroke: var(--pk-success);
+    stroke-width: 2;
+    cursor: pointer;
+}
+
+::deep .space.avail-taken rect {
+    fill: #EAECF0;
+    stroke: #98A2B3;
+}
+
+::deep .space.avail-taken .space-code {
+    fill: var(--pk-text-muted);
+}
+
+::deep .space.avail-chosen rect {
+    fill: var(--pk-primary);
+    stroke: var(--pk-primary-hover);
+    stroke-width: 3;
+}
+
+::deep .space.avail-chosen .space-code, ::deep .space.avail-chosen .space-marker {
+    fill: #FFFFFF;
+}
+
+::deep .space.avail-chosen .space-marker-icon {
+    fill: #FFFFFF;
+}
+
 ::deep .space-cross {
     stroke: #D0D5DD;
     stroke-width: 1.5;
@@ -302,4 +333,18 @@ pattern circle {
 ::deep .space-marker-icon {
     fill: var(--pk-primary);
     pointer-events: none;
+}
+
+::deep .space.avail-unavailable rect {
+    fill: #FFFFFF;
+    stroke: #98A2B3;
+    stroke-dasharray: 6 4;
+}
+
+::deep .space.avail-unavailable .space-code {
+    fill: var(--pk-text-muted);
+}
+
+::deep .read-only .space.avail-free, ::deep .read-only .space.avail-chosen {
+    cursor: pointer;
 }

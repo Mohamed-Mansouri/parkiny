@@ -1,0 +1,150 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@* T032 (US1, FR-001, FR-002, research.md R5): the search map (wwwroot/js/search-map.js, Leaflet, OSM
+   tiles, no geocoding). A click picks the place; « Ma position » asks the browser. One pin per result
+   (primary, grey when « Complet »); a pin opens the parking. If the map can't load, a message says so and
+   the list still works (spec US1 scenario 8); « Ma position » still works without the map. *@
+
+<div class="search-map">
+    <div class="search-map-map @(unavailable ? "unavailable" : null)" @ref="mapElement"
+         role="application" aria-label="@L["Search_MapLabel"]"></div>
+    @if (unavailable)
+    {
+        <p class="alert-error" role="alert">@L["Search_MapUnavailable"]</p>
+    }
+</div>
+
+@code {
+    [Parameter] public double? Lat { get; set; }
+
+    [Parameter] public double? Lng { get; set; }
+
+    [Parameter] public int RadiusKm { get; set; } = 5;
+
+    [Parameter] public IReadOnlyList<ParkingResult> Results { get; set; } = [];
+
+    [Parameter] public EventCallback<(double Lat, double Lng)> OnPlaceChosen { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnResultChosen { get; set; }
+
+    [Parameter] public EventCallback OnLocateFailed { get; set; }
+
+    private ElementReference mapElement;
+    private IJSObjectReference? module;
+    private IJSObjectReference? map;
+    private DotNetObjectReference<SearchMap>? self;
+    private (double? Lat, double? Lng, int Radius) shownPlace;
+    private IReadOnlyList<ParkingResult>? shownResults;
+    private bool unavailable;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            self = DotNetObjectReference.Create(this);
+            try
+            {
+                module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/search-map.js");
+                map = module is null ? null : await module.InvokeAsync<IJSObjectReference?>(
+                    "create", mapElement, self, Lat, Lng, RadiusKm, L["Parkings_MapAttribution"].Value);
+            }
+            catch (JSException)
+            {
+                map = null;
+            }
+
+            shownPlace = (Lat, Lng, RadiusKm);
+            unavailable = map is null;
+            if (unavailable)
+            {
+                StateHasChanged();
+                return;
+            }
+        }
+
+        if (map is null)
+        {
+            return;
+        }
+
+        if (shownPlace != (Lat, Lng, RadiusKm))
+        {
+            shownPlace = (Lat, Lng, RadiusKm);
+            await map.InvokeVoidAsync("setPlace", Lat, Lng, RadiusKm);
+        }
+
+        if (!ReferenceEquals(shownResults, Results))
+        {
+            shownResults = Results;
+            await map.InvokeVoidAsync("setResults", Results.Select(r => new
+            {
+                id = r.Id,
+                lat = r.Lat,
+                lng = r.Lng,
+                full = r.Full,
+                label = r.Full ? $"{r.Name} – {L["Search_Full"]}" : $"{r.Name} – {string.Format(L["Search_FreeSpaces"], r.FreeSpaces)}",
+            }));
+        }
+    }
+
+    /// <summary>« Ma position »: the browser's position, through the map or without it.</summary>
+    public async Task LocateAsync()
+    {
+        try
+        {
+            if (map is not null)
+            {
+                await map.InvokeVoidAsync("locate");
+            }
+            else if (module is not null && self is not null)
+            {
+                await module.InvokeVoidAsync("locateOnly", self);
+            }
+            else
+            {
+                await OnLocateFailed.InvokeAsync();
+            }
+        }
+        catch (JSException)
+        {
+            await OnLocateFailed.InvokeAsync();
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnPlaceChosenJs(double lat, double lng)
+    {
+        shownPlace = (lat, lng, RadiusKm);
+        await OnPlaceChosen.InvokeAsync((lat, lng));
+    }
+
+    [JSInvokable]
+    public Task OnResultChosenJs(string id) =>
+        Guid.TryParse(id, out var parsed) ? OnResultChosen.InvokeAsync(parsed) : Task.CompletedTask;
+
+    [JSInvokable]
+    public Task OnLocateFailedJs() => OnLocateFailed.InvokeAsync();
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (map is not null)
+            {
+                await map.InvokeVoidAsync("dispose");
+                await map.DisposeAsync();
+            }
+
+            if (module is not null)
+            {
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is being unloaded: nothing left to clean up.
+        }
+
+        self?.Dispose();
+    }
+}

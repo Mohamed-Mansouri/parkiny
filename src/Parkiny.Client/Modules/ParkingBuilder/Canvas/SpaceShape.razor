@@ -2,7 +2,7 @@
 @* T047: a space (mockup 5): its code at the top, the wheelchair symbol (accessible / PMR) or the EV
    marker at the bottom, crossed out and greyed when out of service. *@
 
-<g class="shape space @TypeClass @(Element.OutOfService ? "out-of-service" : null) @(Selected ? "selected" : null)"
+<g class="shape space @TypeClass @(Element.OutOfService ? "out-of-service" : null) @(Selected ? "selected" : null) @StateClass"
    transform="@Place(Element.X, Element.Y, Element.Rotation)"
    @onpointerdown="Down" @onpointerdown:stopPropagation="true">
     <title>@Title</title>
@@ -30,6 +30,18 @@
 </g>
 
 @code {
+    /// <summary>004: M2's state of the space for a slot (CSS class), or null in the builder.</summary>
+    [Parameter] public string? StateClass { get; set; }
+
+    private string? renderedState;
+
+    protected override bool ShouldRender()
+    {
+        var changed = renderedState != StateClass;
+        renderedState = StateClass;
+        return base.ShouldRender() || changed;
+    }
+
     /// <summary>
     /// The international wheelchair symbol on a 24-unit grid (Material "accessible" icon, Apache 2.0): the
     /// same marker in French and English (B4).

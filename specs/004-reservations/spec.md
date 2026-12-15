@@ -48,7 +48,7 @@ recommend the best parking/slot from predicted availability."
 - Q: Are the spec's defaults right (Tunisia time with the server clock, 15-minute steps, no address
   search, straight-line distance, any vehicle on any space, free cancelling)? → A: Yes (Med, P-0093),
   except for accessible spaces: booking a PMR space asks the Driver to tick « J'ai une carte de
-  stationnement PMR » / "I have a disabled parking card", recorded on the booking; « Choisir pour moi »
+  stationnement PMR » / "I have an accessible parking permit", recorded on the booking; « Choisir pour moi »
   never picks a PMR space unless the Driver asked for one. Electric spaces stay open to all vehicles.
 - Q: Who is allowed to mark a driver's arrival? (FR-018) → A: Option A (Med, P-0094): only the parking's
   Owner, signed in, from a « Scanner » page in their menu, by camera or typed code. The camera scan uses a
@@ -358,7 +358,7 @@ ended) each is allowed.
 - **FR-007**: Drivers MUST be able to book one free space for the slot with one of their own vehicles,
   either by choosing the space or with « Choisir pour moi », after a summary they confirm.
 - **FR-007a**: Booking a PMR space MUST require the Driver to tick « J'ai une carte de stationnement PMR »
-  / "I have a disabled parking card" in the summary; the booking records it, and the server refuses a PMR
+  / "I have an accessible parking permit" in the summary; the booking records it, and the server refuses a PMR
   booking without it. Electric spaces MUST be bookable by any vehicle with no extra step.
 - **FR-008**: « Choisir pour moi » MUST pick a free, in-service space for the slot, and name it in the
   summary before confirmation. It MUST NOT pick a PMR space unless the Driver asked for one (the

@@ -1,0 +1,140 @@
+@page "/bookings/{Id:guid}"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@* T040, T042 (US2 scenario 1, US3, FR-012, FR-015, FR-016): a booking with its QR code and code (shown
+   while it is upcoming or current), reached after booking (?new=1: the confirmation; &changed=1: the
+   picked space was just taken and the next one was booked) and from « Mes réservations ». An upcoming
+   booking can be cancelled after ConfirmDialog « Annuler la réservation de la place A12 ? ». *@
+@inject BookingsApi Api
+@inject IDialogService Dialogs
+
+<PageTitle>@L["BookingDetail_PageTitle"]</PageTitle>
+
+<div class="page page-narrow booking-detail">
+    <a class="back-link" href="/bookings">← @L["BookingDetail_Back"]</a>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert">@error</p>
+    }
+    else if (booking is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else
+    {
+        <h1 class="page-title">@L["BookingDetail_Heading"]</h1>
+
+        @if (IsNew)
+        {
+            <p class="alert-success" role="status" id="booking-created">@L["BookingDetail_Created"]</p>
+        }
+        @if (Changed == 1)
+        {
+            <p class="alert-success" role="status" id="booking-changed">@string.Format(L["BookingDetail_SpaceChanged"], booking.SpaceCode)</p>
+        }
+        @if (status is not null)
+        {
+            <p class="alert-success" role="status" id="booking-status">@status</p>
+        }
+        @if (actionError is not null)
+        {
+            <p class="alert-error" role="alert">@actionError</p>
+        }
+
+        <section class="panel booking-detail-card">
+            <BookingCard Booking="booking" />
+
+            @if (booking.Status is BookingStatus.Upcoming or BookingStatus.Current)
+            {
+                <div class="qr-view" id="booking-qr">
+                    <img src="@BookingsApi.QrUrl(booking.Id)" alt="@string.Format(L["BookingDetail_QrAlt"], booking.Code)" width="220" height="220" />
+                    <p class="qr-code-text">@L["BookingDetail_Code"] <strong>@booking.Code</strong></p>
+                    <p class="slot-hint">@L["BookingDetail_QrHint"]</p>
+                </div>
+            }
+
+            @if (BookingRules.CanCancel(booking.Status))
+            {
+                <div class="panel-actions">
+                    <MudButton id="booking-cancel" Variant="Variant.Outlined" Color="Color.Error" Disabled="cancelling" OnClick="CancelAsync">
+                        @L["BookingDetail_Cancel"]
+                    </MudButton>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "new")] public int? New { get; set; }
+
+    [SupplyParameterFromQuery(Name = "changed")] public int? Changed { get; set; }
+
+    private BookingDto? booking;
+    private string? error;
+    private string? actionError;
+    private string? status;
+    private bool cancelling;
+
+    private bool IsNew => New == 1 && status is null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            var reply = await Api.GetBookingAsync(Id);
+            if (reply.Succeeded)
+            {
+                booking = reply.Value;
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private async Task CancelAsync()
+    {
+        actionError = null;
+        if (booking is null || !await ConfirmDialog.ShowNamedAsync(
+                Dialogs,
+                L["BookingDetail_CancelTitle"],
+                string.Format(L["BookingDetail_CancelText"], booking.Parking.Name, BookingText.Slot(booking.StartLocal, booking.EndLocal)),
+                booking.SpaceCode,
+                L["BookingDetail_Cancel"],
+                L["BookingDetail_CancelBack"]))
+        {
+            return;
+        }
+
+        cancelling = true;
+        try
+        {
+            var reply = await Api.CancelAsync(booking.Id);
+            if (reply.Succeeded && reply.Value is { } cancelled)
+            {
+                booking = cancelled;
+                status = L["BookingDetail_Cancelled"];
+            }
+            else
+            {
+                actionError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            actionError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            cancelling = false;
+        }
+    }
+}

@@ -44,14 +44,17 @@ public static class PriceNote
 /// <summary>A slot as the API takes it: Tunisia dates (<c>yyyy-MM-dd</c>) and times (<c>HH:mm</c>), both explicit (D6).</summary>
 public sealed record SlotDto(string StartDate, string Start, string EndDate, string End);
 
-/// <summary>One parking of a search (contracts/api.md <c>ParkingResult</c>).</summary>
+/// <summary>
+/// One parking of a search (contracts/api.md <c>ParkingResult</c>). <see cref="DistanceKm"/> is null when
+/// the search had no place (the list is then sorted by name, spec US1 scenario 8).
+/// </summary>
 public sealed record ParkingResult(
     Guid Id,
     string Name,
     string Address,
     decimal Lat,
     decimal Lng,
-    double DistanceKm,
+    double? DistanceKm,
     int FreeSpaces,
     bool Full,
     bool AlwaysOpen,
@@ -73,10 +76,25 @@ public enum SpaceAvailability
 /// <summary>One level of the booking page: the read-only drawing and each space's state for the slot.</summary>
 public sealed record AvailabilityLevel(Guid Id, string Name, LevelLayout Layout, IReadOnlyDictionary<Guid, SpaceAvailability> Spaces);
 
-/// <summary>The booking page of a parking for a slot.</summary>
-public sealed record ParkingAvailability(Guid Id, string Name, string Address, IReadOnlyList<AvailabilityLevel> Levels, string PriceNote);
+/// <summary>
+/// The booking page of a parking for a slot. <see cref="OpenForSlot"/> is false when the opening hours
+/// don't cover the whole slot (the page then can't book, FR-013).
+/// </summary>
+public sealed record ParkingAvailability(
+    Guid Id,
+    string Name,
+    string Address,
+    bool AlwaysOpen,
+    IReadOnlyList<OpeningPeriodDto> OpeningHours,
+    bool OpenForSlot,
+    IReadOnlyList<AvailabilityLevel> Levels,
+    string PriceNote);
 
-/// <summary>A booking request (contracts/api.md <c>POST /api/bookings</c>).</summary>
+/// <summary>
+/// A booking request (contracts/api.md <c>POST /api/bookings</c>). With <see cref="PickForMe"/>,
+/// <see cref="SpaceId"/> is optional: the space the page named in the summary, tried first; when it was
+/// just taken the server picks the next one in the same order (R6) and the reply names it.
+/// </summary>
 public sealed record CreateBookingRequest(
     Guid ParkingId,
     Guid? SpaceId,

@@ -1,0 +1,697 @@
+{
+  "id": "P-0100",
+  "timestamp": "2026-12-15T20:22:43",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "Yes: npm pack the latest qr-scanner into a folder in the repo; the worker copies it to wwwroot/lib/qr-scanner/ and records version + hashes (T002).\nCode review: OK. EN wording: use \"I have an accessible parking permit\" instead of \"disabled parking card\"; the rest is fine.\nFlaky upload test (10 MB + 1 byte): make it deterministic (no dependence on timing/load) or run it in its own non-parallel collection.\nDeadline is Saturday: from now on, no stops between stories. Run 1 now: US1 (search) + US2 (booking) + US3 (Mes réservations) in one go, deciding everything yourself with the recommended options; list your decisions at the end. Stop only for a real blocker. Then I do one browser check.",
+  "sent_prompt": "004 M2 Réservations, Run 1. Med's review is OK. Deadline is Saturday.\n\n1. T002 (qr-scanner files). The orchestrator ran `npm pack qr-scanner@1.4.2` (latest) into vendor-staging/qr-scanner-1.4.2/ at the repo root (not committed): the .tgz plus its unpacked package/ folder. The .tgz SHA-1 matches the registry (dist.shasum bc4fb88022a8c9be95c49527a1c8fb8724b47dc4; dist.integrity sha512-kV1yQUe2FENvn59tMZW6mOVfpq9mGxGf8l6+EGaXUOd4RBOLg7tRC83OrirM5AtDvZRpdjdlXURsHreAOSPOUw==). LICENSE is MIT, \"Copyright (c) 2017 Nimiq, danimoh\".\n   Copy the files you need (qr-scanner.umd.min.js, qr-scanner-worker.min.js, LICENSE) into src/Parkiny.Client/wwwroot/lib/qr-scanner/, record version 1.4.2, the registry checksums and each file's SHA-256 in research.md R2, tick T002, and delete vendor-staging/.\n2. Wording: the EN text for the PMR checkbox and the pmr_card_required message uses \"I have an accessible parking permit\" instead of \"disabled parking card\". The rest of the wording is OK.\n3. Flaky M1 test LevelImageEndpointsTests \"Ten_megabytes_plus_one_byte…\": make it deterministic (no dependence on timing or load), or, if that isn't possible, run it in its own non-parallel collection.\n4. From now on, no stops between stories. Build US1 (search, PARK-121) + US2 (booking, PARK-122) + US3 (Mes réservations, PARK-123) in one go. Decide everything yourself with the recommended options, and list your decisions at the end. Stop only for a real blocker. Run the tests. After this run Med does one browser check, so end your answer with what to check in the browser.",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "Setup & Foundation (PARK-120) done, stopped for Med's check: what Med should check, then US1 (PARK-121) next once OK",
+  "changes": [
+    {
+      "file": ".gitattributes",
+      "added": [
+        [
+          1,
+          2
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/research.md",
+      "added": [
+        [
+          56,
+          69
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          51,
+          51
+        ],
+        [
+          361,
+          361
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/004-reservations/tasks.md",
+      "added": [
+        [
+          40,
+          40
+        ],
+        [
+          81,
+          82
+        ],
+        [
+          86,
+          91
+        ],
+        [
+          105,
+          107
+        ],
+        [
+          111,
+          116
+        ],
+        [
+          130,
+          131
+        ],
+        [
+          135,
+          138
+        ]
+      ],
+      "deleted_lines": 24
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/BookingProblems.cs",
+      "added": [
+        [
+          1,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/BookingsModule.cs",
+      "added": [
+        [
+          6,
+          7
+        ],
+        [
+          29,
+          31
+        ],
+        [
+          45,
+          50
+        ],
+        [
+          54,
+          55
+        ],
+        [
+          75,
+          75
+        ],
+        [
+          80,
+          80
+        ],
+        [
+          90,
+          92
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/BookingQueries.cs",
+      "added": [
+        [
+          1,
+          34
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/AvailabilityService.cs",
+      "added": [
+        [
+          1,
+          46
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/BookingEndpoints.cs",
+      "added": [
+        [
+          1,
+          89
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/BookingService.cs",
+      "added": [
+        [
+          1,
+          223
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/MyBookingsService.cs",
+      "added": [
+        [
+          1,
+          112
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Qr/QrImage.cs",
+      "added": [
+        [
+          1,
+          21
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Search/SearchEndpoints.cs",
+      "added": [
+        [
+          1,
+          62
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Search/SearchRules.cs",
+      "added": [
+        [
+          1,
+          68
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Search/SearchService.cs",
+      "added": [
+        [
+          1,
+          62
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/BookingsApi.cs",
+      "added": [
+        [
+          1,
+          1
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          35,
+          83
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/BookingCard.razor",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/SearchMap.razor",
+      "added": [
+        [
+          1,
+          150
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/BookingDetail.razor",
+      "added": [
+        [
+          1,
+          140
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/MyBookingsPage.razor",
+      "added": [
+        [
+          1,
+          98
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/ParkingBooking.razor",
+      "added": [
+        [
+          1,
+          458
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/Search.razor",
+      "added": [
+        [
+          1,
+          303
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/SlotChoice.cs",
+      "added": [
+        [
+          1,
+          145
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/_Imports.razor",
+      "added": [
+        [
+          1,
+          5
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Shortcuts.cs",
+      "added": [
+        [
+          12,
+          13
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          40,
+          42
+        ],
+        [
+          49,
+          49
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor",
+      "added": [
+        [
+          14,
+          16
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          134,
+          144
+        ],
+        [
+          304,
+          306
+        ],
+        [
+          413,
+          413
+        ],
+        [
+          415,
+          423
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor.css",
+      "added": [
+        [
+          141,
+          171
+        ],
+        [
+          337,
+          350
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/SpaceShape.razor",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          33,
+          44
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          472,
+          472
+        ],
+        [
+          481,
+          587
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          481,
+          587
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          478,
+          864
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/search-map.js",
+      "added": [
+        [
+          1,
+          134
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/lib/qr-scanner/LICENSE",
+      "added": [
+        [
+          1,
+          21
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/lib/qr-scanner/qr-scanner-worker.min.js",
+      "added": [
+        [
+          1,
+          98
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/lib/qr-scanner/qr-scanner.umd.min.js",
+      "added": [
+        [
+          1,
+          31
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingDtos.cs",
+      "added": [
+        [
+          47,
+          50
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          79,
+          91
+        ],
+        [
+          93,
+          97
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingRules.cs",
+      "added": [
+        [
+          1,
+          63
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          33,
+          34
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/BookingPagesTests.cs",
+      "added": [
+        [
+          1,
+          307
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          309
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingTestData.cs",
+      "added": [
+        [
+          18,
+          18
+        ],
+        [
+          33,
+          78
+        ],
+        [
+          96,
+          106
+        ],
+        [
+          120,
+          120
+        ],
+        [
+          178,
+          178
+        ],
+        [
+          187,
+          187
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingsAuthorizationTests.cs",
+      "added": [
+        [
+          1,
+          127
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/ConcurrentBookingTests.cs",
+      "added": [
+        [
+          1,
+          120
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/MyBookingsEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          154
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/SearchEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          183
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageEndpointsTests.cs",
+      "added": [
+        [
+          84,
+          84
+        ]
+      ],
+      "deleted_lines": 12
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageSizeLimitTests.cs",
+      "added": [
+        [
+          1,
+          60
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          40,
+          42
+        ],
+        [
+          47,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/BookingRulesTests.cs",
+      "added": [
+        [
+          1,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/BookingStatusTests.cs",
+      "added": [
+        [
+          1,
+          39
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/SearchRulesTests.cs",
+      "added": [
+        [
+          1,
+          76
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          33,
+          33
+        ],
+        [
+          38,
+          38
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs",
+      "added": [
+        [
+          109,
+          109
+        ],
+        [
+          111,
+          111
+        ],
+        [
+          113,
+          115
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-15T20:59:30"
+}
