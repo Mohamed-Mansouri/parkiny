@@ -1,0 +1,101 @@
+{
+  "id": "P-0097",
+  "timestamp": "2026-12-15T19:35:38",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "Q5: A, with a radius selector (2 / 5 / 10 km, default 5). Clarify is done.\nNow /speckit.plan for 004. Bring me the decisions it leaves open, especially:\n- how double bookings are prevented at the database level when two Drivers confirm the same space at the same moment (constraint, locking or transaction isolation, with the reason);\n- which QR library (local files, licence) and how the QR content is protected (signed or random token, not the booking id);\n- how M2 exposes the future-bookings check to M1 without M1 reading M2's tables;\n- how local Tunisia time is stored and compared (UTC in the database, conversion at the edges).",
+  "sent_prompt": "004 M2 Réservations. Med's answer and the next step:\n\nQ5 (search results): A, with a radius selector (2 / 5 / 10 km, default 5). So: parkings within the chosen radius of the chosen place, nearest first, at most 20. The map shows the same set and the list says when there are more. Record it the way /speckit.clarify does. Clarify is done: add the coverage summary.\n\nThen run /speckit.plan for 004 (on this branch, in specs/004-reservations/). Stop after the plan and bring Med the decisions it leaves open, especially:\n- How double bookings are prevented at the database level when two Drivers confirm the same space at the same moment (constraint, locking or transaction isolation), with the reason for the choice.\n- Which QR library (served as local files, and its licence), and how the QR content is protected (a signed or random token, not the booking id).\n- How M2 exposes the future-bookings check to M1 without M1 reading M2's tables.\n- How local Tunisia time is stored and compared (UTC in the database, conversion at the edges).\nDo not run /speckit.tasks yet.",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "Clarify Q5: which parkings does a search return? A: within 10 km, nearest first, at most 20 (recommended); B: inside the visible map area with Rechercher dans cette zone; C: no limit, 50 nearest; or short answer",
+  "changes": [
+    {
+      "file": "specs/004-reservations/contracts/api.md",
+      "added": [
+        [
+          1,
+          61
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/contracts/services.md",
+      "added": [
+        [
+          1,
+          61
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/data-model.md",
+      "added": [
+        [
+          1,
+          72
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/plan.md",
+      "added": [
+        [
+          1,
+          151
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/quickstart.md",
+      "added": [
+        [
+          1,
+          38
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/research.md",
+      "added": [
+        [
+          1,
+          167
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          68,
+          89
+        ],
+        [
+          108,
+          110
+        ],
+        [
+          320,
+          322
+        ],
+        [
+          336,
+          338
+        ],
+        [
+          340,
+          341
+        ]
+      ],
+      "deleted_lines": 8
+    }
+  ],
+  "completed": "2026-12-15T19:39:37"
+}

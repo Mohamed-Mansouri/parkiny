@@ -1,0 +1,167 @@
+# Research: M2 Réservations
+
+Phase 0 of the plan for [spec.md](spec.md). Each item gives the options, a recommendation and why.
+Items marked **open (Med)** wait for Med's choice; the plan uses the recommendation until then.
+Claims about outside libraries are tagged [verified in repo], [from memory, to check] or [unverified].
+
+## R1. Preventing double bookings at the same moment — **open (Med)**
+
+The spec needs three rules to hold even when requests arrive at the same moment: no overlap on a space
+(FR-010), no overlap for a vehicle (FR-011), at most 3 upcoming or current bookings per Driver (FR-009a);
+SC-003 tests 20 parallel requests.
+
+SQL Server has **no range exclusion constraint** (PostgreSQL's `EXCLUDE USING gist` has no equivalent), so
+"two time ranges must not overlap" can't be a plain unique index on the booking row.
+
+| Option | How | For | Against |
+|---|---|---|---|
+| **A. Application locks** (recommended) | In one transaction: `sp_getapplock` (exclusive, transaction-owned) on `space:{id}`, `vehicle:{id}` and `driver:{id}`, always in that sorted order; then check the overlaps and the count; insert; commit (locks released). | Covers all three rules the same way, including the count of 3, which no constraint can express. Only bookings touching the same space, vehicle or Driver wait for each other. Sorted order means no deadlock between bookings. Plain SQL in EF Core's transaction. | The guarantee lives in M2's booking code: every write path must take the locks (there is one: `BookingService.CreateAsync`). Needs a unit-level review and the SC-003 test. |
+| B. Serializable isolation with `UPDLOCK, HOLDLOCK` on the overlap queries | The overlap `SELECT`s take key-range locks on indexes `(SpaceId, StartUtc)` etc. until commit. | Standard SQL Server pattern; no named locks. | Range locks cover more than the slot (neighbouring keys), so unrelated bookings wait or deadlock; deadlocks must be retried (error 1205). The count of 3 needs a third range lock. Harder to reason about and to test. |
+| C. Slot rows with unique indexes | One row per 15-minute step per booking in `BookingSlots(SpaceId, SlotStart)` unique, and `(VehicleId, SlotStart)` unique. | The database itself refuses any overlap, even from a buggy path. | Up to 96 rows per booking (24 h), deleted on cancel; still needs a lock for the count of 3. More data and code for the same result. |
+
+**Recommendation: A.** It is the only option that covers the count rule without extra machinery, it
+blocks only the requests that really compete, and it can't deadlock between bookings because the lock
+order is fixed. The guarantee is checked by an integration test that fires 20 parallel requests for one
+space (exactly one `201`), 20 for one vehicle on 20 spaces (exactly one), and 4 for one Driver on 4
+vehicles (exactly 3) (SC-003).
+
+**M1's side of the same race**: M1 checks future bookings, then removes a space or sets it out of
+service (002 `LayoutService`), in two steps. A booking confirmed between the two would slip through. The
+window is a few milliseconds; closing it needs M1 to take the same `space:{id}` locks during its save
+(R3, proposed follow-up). Until then it is listed as a known limit.
+
+## R2. QR code: library and content — **open (Med)**
+
+Two separate needs: **showing** a QR code to the Driver, and **reading** it with the Owner's camera.
+
+### Reading (Owner's « Scanner » page) — Med: a small library served locally from `wwwroot/lib`, no CDN
+
+| Library | Licence | Size (min) | Notes |
+|---|---|---|---|
+| **nimiq `qr-scanner` 1.4.x** (recommended) | MIT [from memory, to check] | ≈ 16 kB + ≈ 45 kB worker [unverified] | Camera handling and decoding in a Web Worker; uses the browser's `BarcodeDetector` when present. Two files to vendor. |
+| `jsQR` 1.4 | Apache-2.0 [from memory, to check] | ≈ 130 kB [unverified] | Decoder only: we write the camera loop (`getUserMedia`, canvas) ourselves. No release since 2021. |
+| `@zxing/library` / `html5-qrcode` | Apache-2.0 [from memory, to check] | 300 kB+ [unverified] | Many formats we don't need; `html5-qrcode` brings its own UI, which would clash with design.md. |
+| Browser `BarcodeDetector` only | none | 0 | Not available in Firefox or in desktop Chrome on Windows [unverified]: not enough on its own. |
+
+**Recommendation: `qr-scanner`**, vendored in `src/Parkiny.Client/wwwroot/lib/qr-scanner/` with its
+`LICENSE`, like Leaflet (002 B11). A small `js/qr-scan.js` module starts and stops the camera and passes
+each decoded text to Blazor. If the camera is missing, refused or the code can't be read, the typed code
+field is always on the page (FR-018).
+
+### Showing (Driver's booking)
+
+| Option | Licence | Notes |
+|---|---|---|
+| **`QRCoder` (NuGet) on the server** (recommended) | MIT [from memory, to check] | Pure C#, renders an SVG string; one endpoint returns it for the Driver's own booking. Unit-testable; no JS. |
+| `qrcode-generator` (JS, Kazuhiko Arase), vendored | MIT [from memory, to check] | Draws in the browser; adds a second JS file and interop. |
+
+**Recommendation: `QRCoder`** on the server (`GET /api/bookings/{id}/qr.svg`, Driver's own booking
+only). It is a new package; it is justified in the plan's Complexity Tracking.
+
+### What the QR code holds
+
+- **Not the booking id.** A random **check-in code** per booking: 10 characters from Crockford Base32
+  (no I, L, O, U; 50 bits), from `RandomNumberGenerator`, unique index, shown to people as `ABCDE-FGHJK`.
+- The QR text is `PARKINY:` + the code, so the scanner ignores other QR codes; typing the code gives the
+  same result.
+- **Random rather than signed**: a signed token (HMAC of the booking id) needs a key to keep and rotate,
+  and still needs a lookup; a random code is simply looked up. 50 bits can't be guessed in practice, and
+  the lookup is limited anyway: only the Owner of **that booking's parking** gets an answer (`404`
+  otherwise, the same as an unknown code), and the check-in endpoint is rate-limited per Owner
+  (10 per minute).
+- The code is stored as is (the Driver must see it again); it grants nothing on its own, because check-in
+  also needs the parking's Owner signed in.
+
+## R3. The future-bookings check for M1 (FR-022, FR-022a)
+
+M1 already defines the port `IFutureBookings` and registers `NoFutureBookings` (002 contracts/services.md,
+`src/Parkiny.Api/Modules/ParkingBuilder/Contracts/`) [verified in repo]. M1 calls it from `LayoutService`,
+`LevelService` and `ParkingService`.
+
+**Decision (recommended, not open unless Med objects):**
+- M2 implements `IFutureBookings` in `Modules/Bookings/Contracts/FutureBookings.cs`, reading **M2's own**
+  table, and `BookingsModule` **replaces** M1's registration (`services.Replace(...)`, so the order of
+  module registration doesn't matter). M1's code is unchanged for FR-022.
+- "Future" = not cancelled and `EndUtc > now` (spec FR-022), so current bookings count and no-shows stop
+  counting once they end.
+- **FR-022a needs one addition to the port**: the out-of-service refusal must list the bookings
+  (« 2 réservations à venir… », with dates and times). New method
+  `ListForSpacesAsync(spaceIds) → (SpaceId, StartUtc, EndUtc)` — no Driver data crosses to M1. M1's
+  `LayoutService` calls it for spaces whose `OutOfService` goes from false to true and returns a new
+  outcome `SpacesBookedOutOfService` with the list; the builder shows it in its error banner.
+- **Race window (R1)**: the port's methods are read-only; closing the window fully means M1 calling a
+  `LockSpacesAsync` before its own save. Proposed as a small follow-up, not required by the spec.
+- M1 is never given M2's DbContext; M2 never reads M1's tables. M2 reads parkings and spaces only through
+  `IParkingDirectory`.
+
+### What M2 needs added to M1's `IParkingDirectory`
+
+- **Owner of a parking**: check-in, the day view and Owner cancellation must know whether the signed-in
+  Owner owns the booking's parking. `IParkingDirectory` has no owner today [verified in repo]. Addition:
+  `OwnerId` on `ParkingReference`, and `GetOwnedAsync(ownerId)` (the Owner's non-archived parkings, for the
+  day view's filter).
+- **Space shapes for the booking page**: the driver view (002 US7) already draws a level read-only from
+  the builder's layout endpoints, which are Owner-only. M2 needs the same drawing for Drivers of a
+  published parking: `GetLevelsAsync(parkingId)` returning levels with their spaces, aisles and entrances
+  (no images), reused by the read-only canvas component.
+
+These are additions to M1's contract, owned by M1 (Med): listed in [contracts/services.md](contracts/services.md)
+for Med's approval.
+
+## R4. Tunisia local time — **open (Med), recommendation below**
+
+- **Stored**: `StartUtc` and `EndUtc` as `datetime2` in **UTC** (a `DateTime` with `Kind = Utc`). Event
+  times (`CreatedAt`, `CancelledAt`, `CheckedInAt`) are `DateTimeOffset` like the rest of the app.
+- **Zone**: `TimeZoneInfo.FindSystemTimeZoneById("Africa/Tunis")` (IANA ids work on Windows with ICU in
+  .NET 6+ [from memory, to check]). Tunisia is UTC+1 with no daylight saving today; going through the
+  zone keeps the code right if that changes.
+- **At the edges**:
+  - The API takes a slot as a **local date and local times** (`date: "2026-12-20"`, `start: "23:00"`,
+    `end: "01:30"`); an end not after the start means the next day, an end equal to the start means 24 h.
+    The server converts to UTC once (`TunisTime.ToUtc`).
+  - Responses carry local wall times as strings (`"2026-12-20T23:00"`) plus the UTC instants; the client
+    shows the strings and never converts with the browser's zone (a Driver abroad still sees Tunisia
+    times).
+  - Opening hours are local: the slot is checked with M1's `OpeningHours.IsOpen` on local times, every
+    15 minutes from start to end (a slot is inside one opening period when every step is open and the
+    end is at most the period's close) — `OpeningHours` already handles after-midnight periods [verified
+    in repo].
+  - Day view: "a day" is local midnight to midnight, converted to UTC for the query.
+  - "Now" comes from `TimeProvider` (injected; tests use a fake clock, as 003 did) [verified in repo].
+- **Rejected**: storing local times (comparisons break if an offset ever changes, and every query must
+  know the zone); `datetimeoffset` with +01:00 for slots (works, but equality and indexes compare
+  instants anyway, and the API still needs the local strings).
+
+## R5. Search
+
+- `IParkingDirectory.GetPublishedAsync()` returns every published parking [verified in repo]; at the
+  project's scale (≈ 1 000 parkings) M2 filters in memory: straight-line distance (haversine) ≤ radius
+  (2 / 5 / 10 km), open for the whole slot (R4), sort by distance, take 20, report `more: true` when
+  more matched (FR-002).
+- Free counts: one query on M2's table for active bookings overlapping the slot, grouped by parking,
+  subtracted from the in-service space count of `GetSpacesAsync` (one call per listed parking, at most
+  20). "Complet" parkings go last (FR-003).
+- The map reuses M1's vendored Leaflet (`wwwroot/lib/leaflet`) with a new `js/search-map.js` (pins, the
+  chosen place, the radius circle, "my position" through `navigator.geolocation`).
+
+## R6. Choosing for the Driver (« Choisir pour moi »)
+
+Free, in-service spaces for the slot, excluding PMR unless « Place PMR » is on (then PMR only); pick the
+first by level order then code order (stable, testable). Picked inside the booking transaction (R1), so
+the picked space is still free when saved. No space → `409 no_space_fits`.
+
+## R7. Statuses
+
+Stored: `Confirmed`, `CheckedIn`, `Cancelled` (+ `CancelledBy`: `Driver` / `Owner`, `CancelReason`).
+Derived at read time from `now`: upcoming (`Confirmed`, start > now), current (start ≤ now < end),
+ended (end ≤ now, checked in), no-show (end ≤ now, never checked in). No background job is needed.
+
+## R8. Rate limits
+
+ASP.NET Core's built-in rate limiter (in the framework, not a package): booking creation 10 per minute
+per user, check-in lookups 10 per minute per Owner (R2). Refusals are `429` with code `too_many_requests`.
+
+## R9. M2's AI feature
+
+Not in this feature (spec Context). Constitution IV is met by the later feature; this feature's search
+and booking are its non-AI fallback. Noted in the plan's Constitution Check.

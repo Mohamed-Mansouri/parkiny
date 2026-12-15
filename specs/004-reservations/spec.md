@@ -65,6 +65,28 @@ recommend the best parking/slot from predicted availability."
   réservations ». Also, in the M1 builder, marking a space « Hors service » while it has future bookings
   is refused, with a message listing them (« 2 réservations à venir : annulez-les d'abord depuis la vue du
   jour »), using the same future-bookings check M2 provides.
+- Q: Which parkings does a search return? → A: Option A with a radius selector (Med, P-0097): parkings
+  within the chosen radius (2, 5 or 10 km; default 5 km) of the chosen place, nearest first, at most 20.
+  The map shows the same set, and the list says when there are more.
+
+### Coverage summary (clarify done, Med, P-0097)
+
+| Category | Status |
+|---|---|
+| Functional scope and behavior | Resolved (Q2 check-in actors, Q4 Owner cancel, Q5 search results) |
+| Domain and data model | Resolved (Q1 no-show, Q4 cancel reason, PMR card box) |
+| Interaction and UX flow | Resolved (« Place PMR » toggle, radius selector, refusal messages) |
+| Non-functional: performance | Clear (SC-001, SC-002) |
+| Non-functional: security and privacy | Resolved (Q2: Owner only, signed in; QR reader served locally) |
+| Integration and dependencies | Clear (M1 `IParkingDirectory` / `IFutureBookings`, shared core vehicles) |
+| Edge cases and failure handling | Resolved (Q1 no-show, Q3 limits, Q4 out of service) |
+| Constraints and tradeoffs | Resolved (Q3: 30 days, 3 bookings, 24 h) |
+| Terminology | Clear (upcoming / current / past, no-show, future booking) |
+| Completion signals | Clear (SC-001–SC-008) |
+| Misc / placeholders | Clear (no marker left) |
+
+Deferred to the plan: how double bookings are prevented in the database, the QR library and token, how
+M1 calls the future-bookings check, and how Tunisia time is stored.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -83,9 +105,9 @@ right free-space count and distance.
 
 **Acceptance Scenarios**:
 
-1. **Given** a signed-in Driver, **When** they choose a date, start and end time and a place and search,
-   **Then** they see every published, non-archived parking open for the whole slot, on the map and in a
-   list sorted by distance, each with its free spaces for the slot, distance and opening hours, and the
+1. **Given** a signed-in Driver, **When** they choose a date, start and end time, a place and a radius
+   (2, 5 or 10 km, default 5) and search, **Then** they see the published, non-archived parkings within
+   that radius that are open for the whole slot, at most 20, on the map and in a list sorted by distance, each with its free spaces for the slot, distance and opening hours, and the
    price placeholder.
 2. **Given** a parking with 10 in-service spaces of which 3 are booked for an overlapping slot, **When**
    the Driver searches that slot, **Then** the parking shows 7 free spaces.
@@ -295,8 +317,9 @@ ended) each is allowed.
   a Driver sending a 4th booking at the same time as a 3rd gets at most 3 (FR-009a).
 - **Stay longer than 24 hours** (e.g. a weekend): the Driver makes back-to-back bookings, each at most 24 h,
   within the limit of 3; nothing links them.
-- **Search with many parkings**: the list is paged or limited to the nearest results, the map shows the
-  same set.
+- **Search with many parkings**: only the 20 nearest within the radius are shown, on the map and in the
+  list, and the list says there are more (choose a smaller radius or another place).
+- **No parking in the radius**: the list says so and suggests a larger radius or another place.
 - **Only PMR spaces left**: « Choisir pour moi » without « Place PMR » finds no space and says so; the
   Driver can still choose a PMR space by hand with the card box.
 - **No-show**: a booking without check-in shows « Non présenté » once it ends; it still counted as taken
@@ -310,10 +333,12 @@ ended) each is allowed.
 
 **Search (US1)**
 
-- **FR-001**: Drivers MUST be able to search parkings by date, start time, end time and a place (their
-  current position, if the browser allows it, or a point picked on the map).
+- **FR-001**: Drivers MUST be able to search parkings by date, start time, end time, a place (their
+  current position, if the browser allows it, or a point picked on the map) and a radius of 2, 5 or
+  10 km (default 5 km).
 - **FR-002**: Search results MUST contain only published, non-archived parkings whose opening hours
-  cover the whole slot (FR-013), shown both as map pins and as a list sorted by distance from the place.
+  cover the whole slot (FR-013), within the radius of the place, nearest first and at most 20, shown both
+  as map pins and as a list (the same set). When more parkings match, the list MUST say so.
 - **FR-003**: Each result MUST show the parking's name, address, number of free spaces for the slot,
   distance from the place, opening hours and the M3 price placeholder. Parkings with no free space MUST
   be shown as « Complet » after the others and MUST NOT be bookable.
