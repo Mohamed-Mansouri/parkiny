@@ -16,15 +16,17 @@ upcoming ones with a reason. M2 replaces M1's placeholder future-bookings check 
 
 - **New module** `Modules/Bookings` with its own schema `bookings`, one table `Bookings`
   ([data-model.md](data-model.md)).
-- **Double bookings**: one transaction per booking with SQL Server application locks on the space, the
-  vehicle and the Driver, in a fixed order, then the checks, then the insert (research.md R1, **open**).
+- **Double bookings**: one transaction per booking with SQL Server application locks on the space, then
+  the vehicle, then the Driver, then the overlap checks and the limit of 3, then the insert (research.md
+  R1, D1). M1's layout and level saves take the same space locks and re-check (D7).
 - **QR**: `qr-scanner` (MIT) vendored in `wwwroot/lib` for the camera; `QRCoder` (MIT) on the server
-  for the image; the QR holds a random 10-character code, not the booking id (R2, **open**).
+  for the image; the QR holds a random 10-character code `PARKINY:<code>`, not the booking id (R2,
+  D2–D4). Licences confirmed before the files are added (T001).
 - **M1 link**: M2 implements M1's `IFutureBookings` and replaces `NoFutureBookings`; M1 gets one new
   port method and a refusal for « Hors service » (FR-022a); M2 asks M1 for the Owner and the levels of a
   parking through `IParkingDirectory` (R3, [contracts/services.md](contracts/services.md)).
-- **Time**: UTC in the database, Tunisia local time at the API edges, `TimeProvider` for "now" (R4,
-  **open**).
+- **Time**: UTC in the database, Tunisia local time at the API edges with explicit start and end dates,
+  an end equal to the start refused, `TimeProvider` for "now" (R4, D6).
 
 ## Technical Context
 
@@ -83,7 +85,7 @@ specs/004-reservations/
 ├── OWNER.md
 ├── spec.md
 ├── plan.md              # This file
-├── research.md          # R1–R9 (R1, R2, R4 open for Med)
+├── research.md          # R1–R9, decided by Med (P-0098)
 ├── data-model.md        # bookings.Bookings
 ├── quickstart.md        # run + 17 checks
 ├── contracts/
@@ -102,14 +104,17 @@ src/
 │   ├── Data/Booking.cs, BookingsDbContext.cs, Migrations/
 │   ├── Search/SearchService.cs + endpoints
 │   ├── Booking/BookingService.cs         # create (locks R1), pick for me (R6), cancel
-│   ├── Booking/BookingLocks.cs           # sp_getapplock helper, sorted keys
+│   ├── Booking/BookingLocks.cs           # vehicle and Driver locks (space lock: core SpaceLocks)
 │   ├── Owner/OwnerBookingService.cs      # day view, check-in, Owner cancel
 │   ├── Qr/QrImage.cs                     # QRCoder → SVG
 │   └── Contracts/FutureBookings.cs       # M1's IFutureBookings
-├── Parkiny.Api/Modules/ParkingBuilder/   # M1 additions (contracts/services.md, Med's approval)
+├── Parkiny.Api/Modules/Core/Locks/SpaceLocks.cs   # shared space:{id} app locks (D1, D7)
+├── Parkiny.Api/Modules/Core/Users/CoreUserService.cs  # + GetDisplayNamesAsync(ids) (D5)
+├── Parkiny.Api/Modules/ParkingBuilder/   # M1 additions (contracts/services.md, approved by Med, P-0098)
 │   ├── Contracts/IParkingDirectory.cs, ParkingDirectory.cs   # OwnerId, GetOwnedAsync, GetLevelsAsync
 │   ├── Contracts/IFutureBookings.cs, NoFutureBookings.cs      # ListForSpacesAsync
-│   └── Layouts/LayoutService.cs                               # FR-022a refusal
+│   ├── Layouts/LayoutService.cs                               # FR-022a refusal; space locks + re-check (D7)
+│   └── Parkings/LevelService.cs                               # space locks + re-check on level delete (D7)
 ├── Parkiny.Client/Modules/Bookings/
 │   ├── Pages/Search.razor, ParkingBooking.razor, MyBookings.razor, BookingDetail.razor,
 │   │   Scanner.razor, OwnerDay.razor
@@ -130,17 +135,17 @@ tests/Parkiny.Tests/
 une place », « Mes réservations », « Réservations », « Scanner ») and the authorization matrix get the new
 entries; M1 gets the additions above.
 
-## Decisions for Med (open)
+## Decisions confirmed by Med (2026-12-15, P-0098)
 
-| # | Decision | Options | Recommended |
-|---|---|---|---|
-| D1 | Preventing double bookings (R1) | A. app locks on space, vehicle, Driver in a fixed order · B. serializable + `UPDLOCK, HOLDLOCK` · C. 15-minute slot rows with unique indexes | **A** |
-| D2 | QR reader (R2) | `qr-scanner` (MIT) · `jsQR` (Apache-2.0) · ZXing / `html5-qrcode` (Apache-2.0) | **`qr-scanner`**, vendored |
-| D3 | QR image (R2) | `QRCoder` on the server (MIT, SVG) · `qrcode-generator` in the browser (MIT) | **`QRCoder`** |
-| D4 | QR content (R2) | random 10-character code, looked up · HMAC-signed booking id | **random code** |
-| D5 | M1 contract additions (R3) | `OwnerId` + `GetOwnedAsync` + `GetLevelsAsync` on `IParkingDirectory`; `ListForSpacesAsync` on `IFutureBookings`; M1's FR-022a refusal | **approve** (M1 is Med's) |
-| D6 | Time (R4) | UTC `datetime2` + local strings at the edges · local times stored · `datetimeoffset` +01:00 | **UTC + local at the edges** |
-| D7 | Race between M1's check and its save (R1, R3) | known limit for now · M1 takes the same locks (follow-up) | **known limit now**, follow-up later |
+| # | Decision | Chosen |
+|---|---|---|
+| D1 | Preventing double bookings (R1) | **A**: one transaction per booking; lock the space, then the vehicle, then the Driver (fixed order); check overlaps and the limit of 3; save |
+| D2 | QR reader (R2) | **`qr-scanner` (MIT)**, served from `wwwroot/lib/qr-scanner` with its LICENSE; licence confirmed before adding (T001) |
+| D3 | QR image (R2) | **`QRCoder` (MIT)** on the server, SVG; licence confirmed before adding (T001) |
+| D4 | QR content (R2) | **Random code** `PARKINY:<code>`, unique index; 10 lookups per minute per Owner |
+| D5 | M1 and core additions (R3) | **Approved**: `ListForSpacesAsync`, the `409 spaces_booked_out_of_service` refusal on layout save, `OwnerId` / `GetOwnedAsync` / `GetLevelsAsync` on `IParkingDirectory`, and a user display-name lookup by ids in the shared core |
+| D6 | Time (R4) | **UTC in the database, local at the edges**, except: an end equal to the start is refused (validation), like M1's opening hours; a 24-hour booking is entered with an explicit end date |
+| D7 | Race between M1's check and its save (R1) | **Closed now** (4 files: shared `SpaceLocks`, M2 booking, M1 `LayoutService` and `LevelService` take the space locks and re-check). Unpublish vs a new booking stays a documented known limit (R1) |
 
 ## Complexity Tracking
 

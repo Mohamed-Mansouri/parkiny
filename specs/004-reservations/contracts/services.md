@@ -2,8 +2,8 @@
 
 Modules talk through services, never through each other's tables (constitution I). 002
 [contracts/services.md](../../002-parking-builder/contracts/services.md) defines the two M1 ports; this
-file lists what 004 implements and what it asks M1 to add. **The additions to M1 need Med's approval
-(M1 owner).**
+file lists what 004 implements and what it adds to M1. **The additions to M1 were approved by Med (M1
+owner), P-0098 (plan.md D5).**
 
 ## M2 implements M1's port: `IFutureBookings`
 
@@ -52,8 +52,24 @@ Task<IReadOnlyList<PublishedLevel>?> GetLevelsAsync(Guid parkingId, Cancellation
 
 - `IVehicleService.GetForDriverAsync(userId)` — the Driver's vehicles (already offered "for other
   modules" [verified in repo]).
-- `ICoreUserService` — Driver display names for the Owner's day view. If it has no lookup by ids today, a
-  read-only `GetDisplayNamesAsync(ids)` is added (shared core, Med).
+- `ICoreUserService` — Driver display names for the Owner's day view: new read-only
+  `GetDisplayNamesAsync(ids) → IReadOnlyDictionary<Guid, string>` (shared core; approved by Med, P-0098).
+
+## Shared space locks (D7)
+
+```csharp
+// src/Parkiny.Api/Modules/Core/Locks/SpaceLocks.cs — shared core, used by M1 and M2.
+public static class SpaceLocks
+{
+    // Takes exclusive app locks "space:{id}" owned by the current transaction, sorted by id.
+    // Throws when no transaction is open. Released at commit or rollback.
+    public static Task AcquireAsync(DatabaseFacade db, IEnumerable<Guid> spaceIds, CancellationToken ct = default);
+}
+```
+
+- M2 `BookingService.CreateAsync`: space lock, then vehicle and Driver locks, then checks, then insert.
+- M1 `LayoutService.SaveAsync` and `LevelService` (level delete): inside their transaction, lock the
+  spaces being deleted or set out of service, re-check `IFutureBookings`, then write.
 
 ## Tests
 

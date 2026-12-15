@@ -20,7 +20,7 @@ through the owners' services (research.md R3).
 | SpaceCode, LevelName | `nvarchar(10)`, `nvarchar(40)` | Copies at booking time, for history and lists without calling M1 per row |
 | SpaceType | `nvarchar(10)` | `Standard`, `Pmr`, `Electric` at booking time |
 | PmrCardConfirmed | `bit` | True when the Driver ticked « J'ai une carte de stationnement PMR »; required true when `SpaceType = Pmr` (FR-007a) |
-| StartUtc, EndUtc | `datetime2` (UTC) | Start in the future, at most 30 days ahead; End > Start; End − Start ≤ 24 h; both on 15-minute steps in Tunisia time (FR-009, research.md R4) |
+| StartUtc, EndUtc | `datetime2` (UTC) | Start in the future, at most 30 days ahead; End > Start (an end equal to the start is refused); End − Start ≤ 24 h; both on 15-minute steps in Tunisia time; entered as explicit local start and end dates and times (FR-009, research.md R4, D6) |
 | Status | `nvarchar(10)` | `Confirmed`, `CheckedIn`, `Cancelled` (research.md R7) |
 | CreatedAt | `datetimeoffset` | |
 | CheckedInAt, CheckedInBy | `datetimeoffset?`, `uniqueidentifier?` | Set once, by the parking's Owner, from 15 min before start until end (FR-019, FR-020) |
@@ -64,8 +64,9 @@ Derived for display (research.md R7): upcoming, current, ended, no-show (Confirm
 ## Shared code (`Parkiny.Shared/Bookings`)
 
 - `BookingDtos.cs`: requests and responses of [contracts/api.md](contracts/api.md).
-- `SlotRules.cs`: local slot → validation (15-minute steps, end-next-day, 24 h, 30 days), used by the
-  search form and the server.
+- `SlotRules.cs`: local slot (start date and time, end date and time) → validation (15-minute steps,
+  end after start, 24 h, 30 days), used by the search form and the server; plus the form's helper that
+  moves the end date to the next day when the end time is earlier than the start time.
 - `TunisTime.cs`: local ↔ UTC with the `Africa/Tunis` zone (research.md R4). The client uses only its
   formatting; conversions happen on the server.
 - `CheckInCode.cs`: format `ABCDE-FGHJK`, parsing of typed codes (case, spaces and dashes ignored, `0`/`O`

@@ -1,10 +1,10 @@
 # Research: M2 Réservations
 
 Phase 0 of the plan for [spec.md](spec.md). Each item gives the options, a recommendation and why.
-Items marked **open (Med)** wait for Med's choice; the plan uses the recommendation until then.
+Med decided D1–D7 on 2026-12-15 (P-0098); each item says what was chosen.
 Claims about outside libraries are tagged [verified in repo], [from memory, to check] or [unverified].
 
-## R1. Preventing double bookings at the same moment — **open (Med)**
+## R1. Preventing double bookings at the same moment — **decided: A (Med, P-0098)**
 
 The spec needs three rules to hold even when requests arrive at the same moment: no overlap on a space
 (FR-010), no overlap for a vehicle (FR-011), at most 3 upcoming or current bookings per Driver (FR-009a);
@@ -15,22 +15,40 @@ SQL Server has **no range exclusion constraint** (PostgreSQL's `EXCLUDE USING gi
 
 | Option | How | For | Against |
 |---|---|---|---|
-| **A. Application locks** (recommended) | In one transaction: `sp_getapplock` (exclusive, transaction-owned) on `space:{id}`, `vehicle:{id}` and `driver:{id}`, always in that sorted order; then check the overlaps and the count; insert; commit (locks released). | Covers all three rules the same way, including the count of 3, which no constraint can express. Only bookings touching the same space, vehicle or Driver wait for each other. Sorted order means no deadlock between bookings. Plain SQL in EF Core's transaction. | The guarantee lives in M2's booking code: every write path must take the locks (there is one: `BookingService.CreateAsync`). Needs a unit-level review and the SC-003 test. |
+| **A. Application locks** (recommended) | In one transaction: `sp_getapplock` (exclusive, transaction-owned) on `space:{id}`, then `vehicle:{id}`, then `driver:{id}` (fixed order); then check the overlaps and the count; insert; commit (locks released). | Covers all three rules the same way, including the count of 3, which no constraint can express. Only bookings touching the same space, vehicle or Driver wait for each other. Sorted order means no deadlock between bookings. Plain SQL in EF Core's transaction. | The guarantee lives in M2's booking code: every write path must take the locks (there is one: `BookingService.CreateAsync`). Needs a unit-level review and the SC-003 test. |
 | B. Serializable isolation with `UPDLOCK, HOLDLOCK` on the overlap queries | The overlap `SELECT`s take key-range locks on indexes `(SpaceId, StartUtc)` etc. until commit. | Standard SQL Server pattern; no named locks. | Range locks cover more than the slot (neighbouring keys), so unrelated bookings wait or deadlock; deadlocks must be retried (error 1205). The count of 3 needs a third range lock. Harder to reason about and to test. |
 | C. Slot rows with unique indexes | One row per 15-minute step per booking in `BookingSlots(SpaceId, SlotStart)` unique, and `(VehicleId, SlotStart)` unique. | The database itself refuses any overlap, even from a buggy path. | Up to 96 rows per booking (24 h), deleted on cancel; still needs a lock for the count of 3. More data and code for the same result. |
 
-**Recommendation: A.** It is the only option that covers the count rule without extra machinery, it
+**Decision: A (Med, P-0098).** It is the only option that covers the count rule without extra machinery, it
 blocks only the requests that really compete, and it can't deadlock between bookings because the lock
 order is fixed. The guarantee is checked by an integration test that fires 20 parallel requests for one
 space (exactly one `201`), 20 for one vehicle on 20 spaces (exactly one), and 4 for one Driver on 4
 vehicles (exactly 3) (SC-003).
 
-**M1's side of the same race**: M1 checks future bookings, then removes a space or sets it out of
-service (002 `LayoutService`), in two steps. A booking confirmed between the two would slip through. The
-window is a few milliseconds; closing it needs M1 to take the same `space:{id}` locks during its save
-(R3, proposed follow-up). Until then it is listed as a known limit.
+**M1's side of the same race (D7, closed now)**: M1 checks future bookings, then removes a space or
+sets it out of service (002 `LayoutService`, `LevelService`), in two steps; a booking confirmed between
+the two would slip through. Med asked to close it if small (P-0098), and it is: 4 files.
+- The lock is a **shared-core helper**, `src/Parkiny.Api/Modules/Core/Locks/SpaceLocks.cs`:
+  `AcquireAsync(DatabaseFacade db, IEnumerable<Guid> spaceIds)` takes `space:{id}` app locks
+  (exclusive, owned by the current transaction), sorted by id, so M1 and M2 use the same names.
+- **M2** `BookingService.CreateAsync` takes the space lock through it, then the vehicle and Driver locks.
+- **M1** `LayoutService.SaveAsync` (spaces deleted, directly, by zone or by regeneration, and spaces set
+  out of service) and `LevelService` (a level's spaces on delete) take the locks inside their existing
+  transaction, then **re-check** `IFutureBookings` before writing; the early check stays for the
+  normal case.
+- Why it is safe: a booking holds `space:{id}` from its check to its commit, and M1 holds the same lock
+  from its re-check to its commit, so one of them always sees the other's result. M1 locks only spaces,
+  M2 takes one space lock first, so no cycle (no deadlock).
+- Still a known limit: **unpublishing** races with a booking on any space of the parking (the parking
+  check is not under a lock). It is a parking-wide lock for a rare case; left for later, recorded here.
 
-## R2. QR code: library and content — **open (Med)**
+## R2. QR code: library and content — **decided (Med, P-0098)**
+
+Med: `qr-scanner` (MIT) for the camera scan, served from `wwwroot/lib` with its LICENSE; `QRCoder` (MIT)
+on the server; the QR holds a random code `PARKINY:<code>` with a unique index; 10 lookups per minute.
+**Both licences must be confirmed before the files are added**: the plan session had no web access
+(fetch denied), so this is the first implementation task (tasks.md T001), which records the licence
+text, version and source URL in research.md.
 
 Two separate needs: **showing** a QR code to the Driver, and **reading** it with the Owner's camera.
 
@@ -108,7 +126,7 @@ M1 already defines the port `IFutureBookings` and registers `NoFutureBookings` (
 These are additions to M1's contract, owned by M1 (Med): listed in [contracts/services.md](contracts/services.md)
 for Med's approval.
 
-## R4. Tunisia local time — **open (Med), recommendation below**
+## R4. Tunisia local time — **decided (Med, P-0098), with one change: no implicit 24 h**
 
 - **Stored**: `StartUtc` and `EndUtc` as `datetime2` in **UTC** (a `DateTime` with `Kind = Utc`). Event
   times (`CreatedAt`, `CancelledAt`, `CheckedInAt`) are `DateTimeOffset` like the rest of the app.
@@ -116,9 +134,12 @@ for Med's approval.
   .NET 6+ [from memory, to check]). Tunisia is UTC+1 with no daylight saving today; going through the
   zone keeps the code right if that changes.
 - **At the edges**:
-  - The API takes a slot as a **local date and local times** (`date: "2026-12-20"`, `start: "23:00"`,
-    `end: "01:30"`); an end not after the start means the next day, an end equal to the start means 24 h.
-    The server converts to UTC once (`TunisTime.ToUtc`).
+  - The API takes a slot as **local dates and times, both explicit**: `startDate`, `start`, `endDate`,
+    `end` (`"2026-12-20"`, `"23:00"`, `"2026-12-21"`, `"01:30"`). The end must be after the start: **an
+    end equal to the start is refused** (`validation`), like M1's opening hours (Med, P-0098). A 24-hour
+    booking is entered with the next day as end date. The form sets the end date to the start date and
+    moves it to the next day when the chosen end time is earlier than the start time, showing it. The
+    server converts to UTC once (`TunisTime.ToUtc`).
   - Responses carry local wall times as strings (`"2026-12-20T23:00"`) plus the UTC instants; the client
     shows the strings and never converts with the browser's zone (a Driver abroad still sees Tunisia
     times).

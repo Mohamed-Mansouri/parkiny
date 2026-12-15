@@ -1,0 +1,157 @@
+{
+  "id": "P-0098",
+  "timestamp": "2026-12-15T19:42:11",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "D1: A.\nD2–D4: OK (qr-scanner MIT + QRCoder MIT, random code PARKINY:<code> with a unique index, 10 lookups/min). Confirm both licences before adding the files.\nD5: OK, including the M1 additions and the user-name lookup in the shared core.\nD6: OK, except an end equal to the start is refused (validation error), like M1's opening hours; a 24-hour booking is entered with an explicit end date.\nD7: close it now if it's small: put the D1 space lock in a shared helper, and have M1's layout save take the same \"space\" locks for spaces it sets out of service or deletes, then re-check. If that touches more than a few files, keep it as a documented known limit instead.\nThen /speckit.tasks, /speckit.analyze, and /jira-push (one Story per user story, assigned to Baha if he has Jira access, otherwise unassigned with label owner-baha).",
+  "sent_prompt": "004 M2 Réservations, Med's plan decisions. Record them in the plan files, then tasks, analyze and Jira.\n\nD1: A. One transaction per booking: lock space, then vehicle, then Driver (fixed order), check overlaps and the limit of 3, then save.\nD2–D4: OK. qr-scanner (MIT) for the camera scan, served from wwwroot/lib with its LICENSE; QRCoder (MIT) on the server; the QR holds a random code PARKINY:<code>, with a unique index on the code; 10 lookups per minute. Confirm both licences before adding the files.\nD5: OK, including the M1 additions (ListForSpacesAsync, the 409 refusal on layout save, OwnerId / GetOwnedAsync / GetLevelsAsync on IParkingDirectory) and the user-name lookup by ids in the shared core.\nD6: OK, except: an end equal to the start is refused (validation error), like M1's opening hours. A 24-hour booking is entered with an explicit end date. Update the spec/plan/contracts where \"same time = 24 hours\" is written.\nD7: close it now if it's small: put the D1 space lock in a shared helper, and have M1's layout save take the same \"space\" locks for the spaces it sets out of service or deletes, then re-check future bookings. If that touches more than a few files, keep it as a documented known limit instead, and say which you chose and why.\n\nThen run /speckit.tasks, then /speckit.analyze, then /jira-push: one Story per user story. Assign the Stories to Baha Eddine Trabelsi if he has Jira access; otherwise leave them unassigned with the label owner-baha.\nIn your answer, report the analyze findings and anything left for Med to decide.",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "Plan decisions D1-D7 for 004: D1 double bookings (A app locks / B serializable / C slot rows), D2-D4 QR libraries and content, D5 M1 contract additions, D6 time storage, D7 race between M1 check and save",
+  "changes": [
+    {
+      "file": "specs/004-reservations/contracts/api.md",
+      "added": [
+        [
+          5,
+          6
+        ],
+        [
+          22,
+          24
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/004-reservations/contracts/services.md",
+      "added": [
+        [
+          5,
+          6
+        ],
+        [
+          55,
+          72
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/004-reservations/data-model.md",
+      "added": [
+        [
+          23,
+          23
+        ],
+        [
+          67,
+          69
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/004-reservations/plan.md",
+      "added": [
+        [
+          19,
+          21
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          88,
+          88
+        ],
+        [
+          107,
+          107
+        ],
+        [
+          111,
+          113
+        ],
+        [
+          116,
+          117
+        ],
+        [
+          138,
+          148
+        ]
+      ],
+      "deleted_lines": 20
+    },
+    {
+      "file": "specs/004-reservations/research.md",
+      "added": [
+        [
+          4,
+          4
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          28,
+          51
+        ],
+        [
+          129,
+          129
+        ],
+        [
+          137,
+          142
+        ]
+      ],
+      "deleted_lines": 14
+    },
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          89,
+          91
+        ],
+        [
+          338,
+          340
+        ],
+        [
+          368,
+          369
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/004-reservations/tasks.md",
+      "added": [
+        [
+          1,
+          248
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-15T19:46:26"
+}

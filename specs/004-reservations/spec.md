@@ -86,7 +86,9 @@ recommend the best parking/slot from predicted availability."
 | Misc / placeholders | Clear (no marker left) |
 
 Deferred to the plan: how double bookings are prevented in the database, the QR library and token, how
-M1 calls the future-bookings check, and how Tunisia time is stored.
+M1 calls the future-bookings check, and how Tunisia time is stored. Decided by Med in the plan (P-0098,
+plan.md D1–D7). One of them changes this spec: a slot has an explicit end date, and an end equal to the
+start is refused (D6).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -333,7 +335,9 @@ ended) each is allowed.
 
 **Search (US1)**
 
-- **FR-001**: Drivers MUST be able to search parkings by date, start time, end time, a place (their
+- **FR-001**: Drivers MUST be able to search parkings by start date and time, end date and time (the
+  end date follows the start date and moves to the next day when the end time is earlier; an end equal
+  to the start is refused), a place (their
   current position, if the browser allows it, or a point picked on the map) and a radius of 2, 5 or
   10 km (default 5 km).
 - **FR-002**: Search results MUST contain only published, non-archived parkings whose opening hours
@@ -361,7 +365,8 @@ ended) each is allowed.
   « Place PMR » toggle with the wheelchair symbol, next to « Choisir pour moi »); then it picks a PMR
   space and FR-007a applies.
 - **FR-009**: A booking MUST start in the future (server time), at most 30 days from now, end after it
-  starts, and last at most 24 hours. Search MUST apply the same limits to the slot.
+  starts (an end equal to the start is refused), and last at most 24 hours; a 24-hour booking is entered
+  with an explicit end date (Med, P-0098). Search MUST apply the same limits to the slot.
 - **FR-009a**: A Driver MUST NOT hold more than 3 upcoming or current bookings (not cancelled, not ended)
   at once, across all parkings and vehicles, even when requested at the same time. A stay longer than
   24 hours needs several bookings, each counting toward this limit.

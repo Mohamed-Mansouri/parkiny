@@ -2,7 +2,8 @@
 
 Same conventions as 001 and 002: JSON, cookie session (BFF), problem details with a `type` code and never
 UI text (`Problem_<code>` keys in `UiText`). Times follow research.md R4: requests carry **Tunisia local**
-date and times; responses carry local strings (`"2026-12-20T23:00"`) and the UTC instants.
+dates and times, start and end both explicit (`startDate`, `start`, `endDate`, `end`); an end equal to or
+before the start is `validation`. Responses carry local strings (`"2026-12-20T23:00"`) and the UTC instants.
 
 ## Access
 
@@ -18,9 +19,9 @@ Policies only, never `IsInRole` (suspended users are refused by the policy). Eve
 
 | Method and path | Request | Success | Problems |
 |---|---|---|---|
-| `GET /api/bookings/search` | `date`, `start`, `end`, `lat`, `lng`, `radiusKm` (2, 5, 10) | `200 { results: [ParkingResult], more }` | `validation`, `slot_past`, `slot_too_far`, `slot_too_long` |
-| `GET /api/bookings/parkings/{id}` | `date`, `start`, `end` | `200 ParkingAvailability` (levels with spaces, aisles, entrances, each space `free` / `taken` / `unavailable`) | `not_found` (draft, archived, unknown), slot codes |
-| `POST /api/bookings` | `{ parkingId, spaceId?, pickForMe, pmr, vehicleId, date, start, end, pmrCardConfirmed }` | `201 Booking` | `validation`, `slot_past`, `slot_too_far`, `slot_too_long`, `outside_opening_hours`, `parking_unavailable`, `space_taken`, `space_unavailable`, `vehicle_busy`, `booking_limit`, `no_space_fits`, `pmr_card_required`, `too_many_requests` (429) |
+| `GET /api/bookings/search` | `startDate`, `start`, `endDate`, `end`, `lat`, `lng`, `radiusKm` (2, 5, 10) | `200 { results: [ParkingResult], more }` | `validation`, `slot_past`, `slot_too_far`, `slot_too_long` |
+| `GET /api/bookings/parkings/{id}` | `startDate`, `start`, `endDate`, `end` | `200 ParkingAvailability` (levels with spaces, aisles, entrances, each space `free` / `taken` / `unavailable`) | `not_found` (draft, archived, unknown), slot codes |
+| `POST /api/bookings` | `{ parkingId, spaceId?, pickForMe, pmr, vehicleId, startDate, start, endDate, end, pmrCardConfirmed }` | `201 Booking` | `validation`, `slot_past`, `slot_too_far`, `slot_too_long`, `outside_opening_hours`, `parking_unavailable`, `space_taken`, `space_unavailable`, `vehicle_busy`, `booking_limit`, `no_space_fits`, `pmr_card_required`, `too_many_requests` (429) |
 | `GET /api/bookings/mine` | — | `200 { upcoming, current, past }` of `Booking` | — |
 | `GET /api/bookings/{id}` | — | `200 Booking` (own) | `not_found` |
 | `GET /api/bookings/{id}/qr.svg` | — | `200 image/svg+xml`, `Cache-Control: private, no-store` | `not_found` |
