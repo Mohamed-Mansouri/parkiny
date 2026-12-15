@@ -56,6 +56,9 @@ recommend the best parking/slot from predicted availability."
   not allowed, the typed code always works.
 - Q: How does the Driver ask « Choisir pour moi » for a PMR space? → A: A « Place PMR » toggle with the
   wheelchair symbol next to « Choisir pour moi » (Med, P-0094).
+- Q: How far ahead can a Driver book, and how many bookings can they hold at the same time? → A: Option A
+  (Med, P-0095): up to 30 days ahead, and at most 3 upcoming or current bookings per Driver. Also a
+  booking lasts at most 24 hours; a longer stay needs several bookings, which count toward the limit of 3.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -139,6 +142,11 @@ free space fewer and that space taken, and can't book it.
     « Place PMR » toggle, with the wheelchair symbol, next to « Choisir pour moi »), **Then** a PMR space is picked and the card box is
     shown as in scenario 11.
 13. **Given** a free electric space, **Then** any vehicle can book it, with no extra step.
+14. **Given** a slot starting more than 30 days from now, or lasting more than 24 hours, **When** the
+    Driver searches or books, **Then** it is refused with a message naming the limit.
+15. **Given** a Driver with 3 upcoming or current bookings, **When** they try to book again, **Then** it is
+    refused with a message that they already hold 3 bookings; once one ends or is cancelled they can book
+    again. Cancelled, ended and no-show bookings don't count.
 
 ---
 
@@ -264,7 +272,10 @@ ended) each is allowed.
   visible to the Owner.
 - **Booking ends while the page is open**: groups in "Mes réservations" update on reload; an action on a
   booking that changed state (e.g. cancel after it started) is refused by the server.
-- **Concurrent bookings** of the same space or with the same vehicle: exactly one wins (FR-010, FR-011).
+- **Concurrent bookings** of the same space or with the same vehicle: exactly one wins (FR-010, FR-011);
+  a Driver sending a 4th booking at the same time as a 3rd gets at most 3 (FR-009a).
+- **Stay longer than 24 hours** (e.g. a weekend): the Driver makes back-to-back bookings, each at most 24 h,
+  within the limit of 3; nothing links them.
 - **Search with many parkings**: the list is paged or limited to the nearest results, the map shows the
   same set.
 - **Only PMR spaces left**: « Choisir pour moi » without « Place PMR » finds no space and says so; the
@@ -305,7 +316,11 @@ ended) each is allowed.
   summary before confirmation. It MUST NOT pick a PMR space unless the Driver asked for one (the
   « Place PMR » toggle with the wheelchair symbol, next to « Choisir pour moi »); then it picks a PMR
   space and FR-007a applies.
-- **FR-009**: A booking MUST start in the future (server time) and end after it starts.
+- **FR-009**: A booking MUST start in the future (server time), at most 30 days from now, end after it
+  starts, and last at most 24 hours. Search MUST apply the same limits to the slot.
+- **FR-009a**: A Driver MUST NOT hold more than 3 upcoming or current bookings (not cancelled, not ended)
+  at once, across all parkings and vehicles, even when requested at the same time. A stay longer than
+  24 hours needs several bookings, each counting toward this limit.
 - **FR-010**: Two active bookings MUST NOT overlap on the same space, even when requested at the same time.
 - **FR-011**: A vehicle MUST NOT have two overlapping active bookings, in any parking.
 - **FR-012**: Bookings MUST be accepted only on published, non-archived parkings.
@@ -314,7 +329,7 @@ ended) each is allowed.
 - **FR-014**: Each booking MUST get a unique, non-guessable code, shown as a QR code and as a short
   typed code.
 - **FR-015**: A refused booking MUST say why (space taken, vehicle already booked, outside opening hours,
-  start in the past, parking no longer available), using a code from the API and localized text.
+  start in the past, too far ahead, too long, 3 bookings already held, parking no longer available), using a code from the API and localized text.
 
 **Mes réservations (US3)**
 
@@ -376,8 +391,9 @@ ended) each is allowed.
 - **SC-002**: Search results for a slot appear within 2 seconds with 50 published parkings.
 - **SC-003**: In a test of 20 simultaneous requests for the same space and slot, exactly one booking is
   saved; the same for one vehicle on different spaces.
-- **SC-004**: 100% of booking attempts that break a rule (outside opening hours, past start, draft or
-  archived parking, overlapping space, overlapping vehicle) are refused with the matching message.
+- **SC-004**: 100% of booking attempts that break a rule (outside opening hours, past start, more than
+  30 days ahead, longer than 24 hours, a 4th booking held, draft or archived parking, overlapping space,
+  overlapping vehicle) are refused with the matching message.
 - **SC-005**: The Owner checks a Driver in within 10 seconds of the QR code being shown.
 - **SC-006**: 100% of M1 attempts to delete a booked space or unpublish a parking with future bookings are
   refused, and allowed again once those bookings are cancelled or ended.
@@ -389,11 +405,13 @@ ended) each is allowed.
 ## Assumptions
 
 - Times are in Tunisia local time; the server's clock decides "now".
-- Slot times use 15-minute steps; there is no minimum or maximum duration beyond the opening hours.
+- Slot times use 15-minute steps; a booking lasts at most 24 hours and starts at most 30 days ahead
+  (Med, P-0095); there is no minimum duration beyond one 15-minute step.
 - "Place" means the Driver's position or a point picked on the map; there is no address search
   (no geocoding), as in M1.
 - Distance is the straight-line distance from the place.
-- A Driver may hold several bookings at the same time with different vehicles.
+- A Driver may hold several bookings at the same time with different vehicles, up to 3 upcoming or
+  current bookings in all (Med, P-0095).
 - Any vehicle type (Car, Motorcycle, Van) may book any in-service space; spaces have no size in M1.
   PMR spaces need the card box (FR-007a); electric spaces are open to all (Med, P-0093). The card itself
   is not checked by Parkiny.

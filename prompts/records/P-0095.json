@@ -1,0 +1,53 @@
+{
+  "id": "P-0095",
+  "timestamp": "2026-12-15T19:27:16",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "Q3: A. Also a maximum booking length of 24 hours (a longer stay needs several bookings, which count toward the limit of 3).",
+  "sent_prompt": "004 M2 Réservations, clarify. Med's answer:\n\nQ3 (booking horizon and limit): A. Up to 30 days ahead, and at most 3 upcoming or current bookings per Driver.\nAlso: a maximum booking length of 24 hours. A longer stay needs several bookings, which count toward the limit of 3.\n\nRecord this the way /speckit.clarify does, then give me the next question (options and your recommendation).",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "Clarify Q3: how far ahead can a Driver book and how many bookings can they hold? A: 30 days, max 3 upcoming or current (recommended); B: 30 days, no count limit; C: 7 days, max 3; D: no limits; or short answer",
+  "changes": [
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          59,
+          61
+        ],
+        [
+          145,
+          149
+        ],
+        [
+          275,
+          278
+        ],
+        [
+          319,
+          323
+        ],
+        [
+          332,
+          332
+        ],
+        [
+          394,
+          396
+        ],
+        [
+          408,
+          409
+        ],
+        [
+          413,
+          414
+        ]
+      ],
+      "deleted_lines": 7
+    }
+  ],
+  "completed": "2026-12-15T19:27:44"
+}
