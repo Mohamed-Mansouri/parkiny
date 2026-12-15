@@ -1,0 +1,30 @@
+{
+  "id": "P-0091",
+  "timestamp": "2026-12-15T15:24:51",
+  "branch": "main",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "commit it on main one last time  [context: fix the parkiny CLAUDE.md attribution rules after Med decided \"yes, make the owner the committer too and fix that commit\"]",
+  "sent_prompt": "Fix the team attribution rules in the parkiny repo's CLAUDE.md, in one commit on main (you are on main now; Med approved this as the very last direct commit to main).\n\nWhat changed: on a module branch (004 / 005 / 006), worker.ps1 now sets the module owner as BOTH author and committer (GIT_AUTHOR_NAME/EMAIL and GIT_COMMITTER_NAME/EMAIL). On any other branch all four variables are removed, so git config (Mohamed Mansouri) is author and committer.\n\nUpdate CLAUDE.md to match:\n1. Remove \"the committer is always git config\"; say the committer follows the same rule as the author.\n2. Prompt records: \"author\" = $env:GIT_AUTHOR_NAME if set, otherwise git config user.name. When the author differs from git config user.name (i.e. on a module branch), also add \"operator\": \"Mohamed Mansouri\". Records contain names only, never emails. Apply this rule to this commit's record too.\n3. Keep the rest (never --author, never -c user.name/-c user.email, never change git config; branch rules).\n\nDon't push.\n",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "CLAUDE.md",
+      "added": [
+        [
+          24,
+          24
+        ],
+        [
+          66,
+          67
+        ],
+        [
+          76,
+          77
+        ]
+      ],
+      "deleted_lines": 4
+    }
+  ],
+  "completed": "2026-12-15T15:25:06"
+}

@@ -21,7 +21,7 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
      "changes": []
    }
    ```
-   - When `author` differs from the committer (`git config user.name`), also add
+   - When `author` differs from `git config user.name` (i.e. on a module branch), also add
      `"operator": "Mohamed Mansouri"` right after `author`.
    - Records contain **names only, never email addresses** (not from `GIT_AUTHOR_EMAIL`, git config or the prompt).
    - Copy the prompt **verbatim** (typos included). Pasted blocks are part of it.
@@ -63,7 +63,8 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
 
 ## Team attribution
 
-Modules M2–M4 have their own owners. The worker sets `GIT_AUTHOR_NAME` / `GIT_AUTHOR_EMAIL` from the branch's
+Modules M2–M4 have their own owners. The worker sets the module owner as **both author and committer**
+(`GIT_AUTHOR_NAME` / `GIT_AUTHOR_EMAIL` and `GIT_COMMITTER_NAME` / `GIT_COMMITTER_EMAIL`) from the branch's
 feature number:
 
 | Branch starts with | Module | Owner (author) |
@@ -72,8 +73,8 @@ feature number:
 | `005` | M3 Paiement & Tarification | Mohamed Chaouachi |
 | `006` | M4 Avis & Réclamations | Alae Yakoubi |
 
-On any other branch both variables are removed and git config (Mohamed Mansouri) is the author. The
-committer is always git config (Mohamed Mansouri).
+On any other branch all four variables are removed, so git config (Mohamed Mansouri) is author and
+committer. The committer follows the same rule as the author.
 
 - Commits keep the author from the environment: **never pass `--author`**, never pass `-c user.name` /
   `-c user.email`, and **never change git config**.
