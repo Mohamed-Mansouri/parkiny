@@ -14,13 +14,16 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
      "id": "P-NNNN",
      "timestamp": "<local ISO time, seconds>",
      "branch": "<git branch --show-current>",
-     "author": "<git config user.name>",
+     "author": "<$env:GIT_AUTHOR_NAME if set, otherwise git config user.name>",
      "raw_prompt": "<the prompt>",
      "sent_prompt": "<the prompt exactly as received>",
      "enhanced": false,
      "changes": []
    }
    ```
+   - When `author` differs from the committer (`git config user.name`), also add
+     `"operator": "Mohamed Mansouri"` right after `author`.
+   - Records contain **names only, never email addresses** (not from `GIT_AUTHOR_EMAIL`, git config or the prompt).
    - Copy the prompt **verbatim** (typos included). Pasted blocks are part of it.
    - If the prompt matches the `"enhanced"` text of a file in `prompts/pending/` (made by `tools/enhance.py`),
      set `raw_prompt` to that file's `"raw"`, set `"enhanced": true`, and delete the pending file.
@@ -43,7 +46,7 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
    `{"file": "<path>", "added": [[start, end], ...], "deleted_lines": <n>}`
    (`added` = new-side line ranges from each `@@` header; a deleted file is `"<path> (deleted)"`).
 3. Add `"completed": "<local ISO time>"`, then `git add prompts`.
-4. Commit with the user's configured git identity:
+4. Commit with a plain `git commit` (author and committer as described under "Team attribution"):
    ```
    P-NNNN: <short summary of what was done>
 
@@ -54,9 +57,32 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
 ### Rules
 - One commit per prompt; don't make extra commits during the prompt.
 - Never rewrite history (no rebase, squash, amend) – it breaks the line → prompt link (`git blame`).
-- Don't push unless the user asks.
+- Don't push unless the user asks, and never push `main` (see "Branches").
 - Never commit secrets (`.env`, credentials, `.claude/settings.local.json`).
 - If the user interrupts a prompt, finish its record and commit at the start of the next prompt, before step 1.1.
+
+## Team attribution
+
+Modules M2–M4 have their own owners. The worker sets `GIT_AUTHOR_NAME` / `GIT_AUTHOR_EMAIL` from the branch's
+feature number:
+
+| Branch starts with | Module | Owner (author) |
+|---|---|---|
+| `004` | M2 Réservations | Baha Eddine Trabelsi |
+| `005` | M3 Paiement & Tarification | Mohamed Chaouachi |
+| `006` | M4 Avis & Réclamations | Alae Yakoubi |
+
+On any other branch both variables are removed and git config (Mohamed Mansouri) is the author. The
+committer is always git config (Mohamed Mansouri).
+
+- Commits keep the author from the environment: **never pass `--author`**, never pass `-c user.name` /
+  `-c user.email`, and **never change git config**.
+
+## Branches
+
+- **Never merge into `main`, never push `main`, never create or switch the default branch.**
+- Feature work happens only on its feature branch.
+- When a feature is validated, stop and say it is ready for Med to merge (Med merges it himself).
 
 ## Jira workflow
 
