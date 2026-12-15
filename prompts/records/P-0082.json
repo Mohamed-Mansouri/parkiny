@@ -1,0 +1,718 @@
+{
+  "id": "P-0082",
+  "timestamp": "2026-12-14T12:28:57",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "1. Claude Code terms and privacy: accepted for this university demo with test images only; I've checked my account setting. No change to the plan.\n2. Notice line: OK as proposed (FR and EN).\n3. T001 lock-down: acceptable if claude -p can only use Read, inside the temp folder that holds just the image (all other tools disallowed). If even that can't be enforced, stop and tell me.\n4. Evaluation images: I'll provide 5 satellite screenshots in specs/003-ai-space-detection/eval/ (Tunisia Mall Lac 2, Carrefour La Marsa, Tunis-Carthage airport parking, ESPRIT Ghazela campus, Mall of Sousse), with the imagery attribution kept visible in each screenshot. I'll count the spaces by hand in validation.md.\n5. Threshold: OK (act if C finds fewer spaces than B, or if under 80% of its suggestions are right). If missed, bring me the numbers and proposed fixes.\nStart the build: Setup, then US1, and stop after US1 for my browser check.",
+  "sent_prompt": "Feature 003-ai-space-detection: Med's answers to the open points, then start the build.\n\nMed's answers:\n1. Claude Code terms and privacy: accepted for this university demo with test images only. Med has checked his account setting. No change to the plan.\n2. Notice line (FR-023): OK as proposed, FR and EN.\n3. T001 lock-down: acceptable if `claude -p` can only use Read, inside the temp folder that holds just the image, with all other tools disallowed. If even that cannot be enforced, stop and tell Med.\n4. Evaluation images: Med will provide 5 satellite screenshots in specs/003-ai-space-detection/eval/ (Tunisia Mall Lac 2, Carrefour La Marsa, Tunis-Carthage airport parking, ESPRIT Ghazela campus, Mall of Sousse), with the imagery attribution kept visible in each screenshot. Med will count the spaces by hand in validation.md. Record this in validation.md.\n5. Evaluation threshold: OK. Act if C finds fewer spaces than B, or if under 80% of its suggestions are right. If it is missed, bring Med the numbers and proposed fixes.\n\nThen start the build: Setup & Foundation (PARK-113), then US1 (PARK-114). Stop after US1 for Med's browser check. In your answer, say what Med should check in the browser.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "Left for Med after the 003 tasks: Claude Code terms and account privacy setting; FR-023 notice wording; T001 lock-down acceptable?; which 5 evaluation images and their source; what to do if C misses the evaluation threshold",
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          87,
+          92
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/research.md",
+      "added": [
+        [
+          284,
+          289
+        ],
+        [
+          365,
+          378
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/003-ai-space-detection/tasks.md",
+      "added": [
+        [
+          43,
+          46
+        ],
+        [
+          58,
+          59
+        ],
+        [
+          63,
+          63
+        ],
+        [
+          68,
+          68
+        ],
+        [
+          72,
+          74
+        ],
+        [
+          78,
+          81
+        ],
+        [
+          95,
+          95
+        ],
+        [
+          101,
+          101
+        ],
+        [
+          105,
+          105
+        ],
+        [
+          112,
+          112
+        ],
+        [
+          120,
+          123
+        ],
+        [
+          126,
+          126
+        ],
+        [
+          129,
+          130
+        ],
+        [
+          135,
+          135
+        ],
+        [
+          141,
+          141
+        ],
+        [
+          144,
+          147
+        ]
+      ],
+      "deleted_lines": 28
+    },
+    {
+      "file": "specs/003-ai-space-detection/validation.md",
+      "added": [
+        [
+          15,
+          32
+        ],
+        [
+          36,
+          40
+        ],
+        [
+          72,
+          77
+        ],
+        [
+          93,
+          93
+        ],
+        [
+          95,
+          98
+        ]
+      ],
+      "deleted_lines": 26
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/LevelImage.cs",
+      "added": [
+        [
+          1,
+          43
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/20261214113541_LevelImages.Designer.cs",
+      "added": [
+        [
+          1,
+          436
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/20261214113541_LevelImages.cs",
+      "added": [
+        [
+          1,
+          61
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/Migrations/ParkingBuilderDbContextModelSnapshot.cs",
+      "added": [
+        [
+          116,
+          167
+        ],
+        [
+          367,
+          375
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Data/ParkingBuilderDbContext.cs",
+      "added": [
+        [
+          28,
+          30
+        ],
+        [
+          108,
+          119
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionOptions.cs",
+      "added": [
+        [
+          1,
+          22
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Detection/ISpaceDetector.cs",
+      "added": [
+        [
+          1,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Detection/UnavailableSpaceDetector.cs",
+      "added": [
+        [
+          1,
+          12
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Images/LevelImageEndpoints.cs",
+      "added": [
+        [
+          1,
+          98
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Images/LevelImageService.cs",
+      "added": [
+        [
+          1,
+          150
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/ParkingBuilderModule.cs",
+      "added": [
+        [
+          5,
+          6
+        ],
+        [
+          38,
+          43
+        ],
+        [
+          63,
+          64
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelService.cs",
+      "added": [
+        [
+          139,
+          141
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/ParkingService.cs",
+      "added": [
+        [
+          208,
+          209
+        ],
+        [
+          211,
+          211
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.json",
+      "added": [
+        [
+          11,
+          17
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs",
+      "added": [
+        [
+          133,
+          181
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/AssistantPanel.razor",
+      "added": [
+        [
+          1,
+          156
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/AssistantPanel.razor.css",
+      "added": [
+        [
+          1,
+          97
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs",
+      "added": [
+        [
+          122,
+          124
+        ],
+        [
+          130,
+          131
+        ],
+        [
+          134,
+          134
+        ],
+        [
+          168,
+          169
+        ],
+        [
+          191,
+          191
+        ],
+        [
+          220,
+          220
+        ],
+        [
+          354,
+          363
+        ],
+        [
+          385,
+          399
+        ],
+        [
+          612,
+          616
+        ],
+        [
+          625,
+          625
+        ],
+        [
+          663,
+          663
+        ],
+        [
+          690,
+          690
+        ],
+        [
+          699,
+          930
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ImageLayer.razor",
+      "added": [
+        [
+          1,
+          60
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor",
+      "added": [
+        [
+          19,
+          19
+        ],
+        [
+          31,
+          35
+        ],
+        [
+          59,
+          64
+        ],
+        [
+          103,
+          105
+        ],
+        [
+          223,
+          238
+        ],
+        [
+          260,
+          260
+        ],
+        [
+          262,
+          263
+        ],
+        [
+          302,
+          322
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor.css",
+      "added": [
+        [
+          207,
+          234
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/ToolPanel.razor",
+      "added": [
+        [
+          2,
+          3
+        ],
+        [
+          23,
+          27
+        ],
+        [
+          31,
+          36
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/Builder.razor",
+      "added": [
+        [
+          9,
+          9
+        ],
+        [
+          26,
+          30
+        ],
+        [
+          135,
+          135
+        ],
+        [
+          163,
+          163
+        ],
+        [
+          521,
+          522
+        ],
+        [
+          527,
+          666
+        ],
+        [
+          877,
+          880
+        ],
+        [
+          909,
+          913
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          409,
+          427
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          409,
+          427
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/builder-image.js",
+      "added": [
+        [
+          1,
+          23
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/AiDtos.cs",
+      "added": [
+        [
+          1,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/BuilderProblemTypes.cs",
+      "added": [
+        [
+          27,
+          36
+        ],
+        [
+          38,
+          57
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/ImagePlacement.cs",
+      "added": [
+        [
+          1,
+          74
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/ParkingBuilder/LevelImageRules.cs",
+      "added": [
+        [
+          1,
+          189
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/ParkingBuilder/BuilderImageTests.cs",
+      "added": [
+        [
+          1,
+          153
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/BuilderTestData.cs",
+      "added": [
+        [
+          149,
+          183
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/FakeSpaceDetector.cs",
+      "added": [
+        [
+          1,
+          80
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          225
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageLifecycleTests.cs",
+      "added": [
+        [
+          1,
+          96
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          16,
+          16
+        ],
+        [
+          33,
+          35
+        ],
+        [
+          55,
+          56
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          66,
+          66
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/TestImages.cs",
+      "added": [
+        [
+          1,
+          141
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs",
+      "added": [
+        [
+          134,
+          135
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateImageTests.cs",
+      "added": [
+        [
+          1,
+          190
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/Fixtures/claude/README.md",
+      "added": [
+        [
+          1,
+          11
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/ImagePlacementTests.cs",
+      "added": [
+        [
+          1,
+          101
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/LevelImageRulesTests.cs",
+      "added": [
+        [
+          1,
+          77
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tools/claude-spike.ps1",
+      "added": [
+        [
+          1,
+          148
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-14T12:51:55"
+}

@@ -1,5 +1,6 @@
 @* T048 (mockup 5, left panel "DESSINER"): the tools with their keyboard letters, and a hint for the
-   chosen tool. The "ASSISTANT" part of the mockup is feature 003 and isn't shown. *@
+   chosen tool. 003 T027: the "ASSISTANT" card follows (AssistantPanel), when the page gives it the
+   image calls. *@
 
 <nav class="tool-panel" aria-labelledby="tool-panel-title">
     <h2 id="tool-panel-title" class="builder-group-title">@L["Builder_ToolsTitle"]</h2>
@@ -19,8 +20,28 @@
     <p class="tool-hint">@L[$"Builder_ToolHint_{State.Tool}"]</p>
 </nav>
 
+@if (UploadImage is not null && RemoveImage is not null)
+{
+    <AssistantPanel State="State" Upload="UploadImage" Remove="RemoveImage" Detect="Detect" CancelDetection="CancelDetection" Info="DetectionInfo" />
+}
+
 @code {
     [Parameter, EditorRequired] public EditorState State { get; set; } = default!;
+
+    /// <summary>003: uploads or replaces the level image (null when done, else the message).</summary>
+    [Parameter] public Func<byte[], string, Task<string?>>? UploadImage { get; set; }
+
+    /// <summary>003: removes the level image (null when done, else the message).</summary>
+    [Parameter] public Func<Task<string?>>? RemoveImage { get; set; }
+
+    /// <summary>003 US2: "Détecter".</summary>
+    [Parameter] public Func<Task>? Detect { get; set; }
+
+    /// <summary>003 US2: "Annuler" while detection runs.</summary>
+    [Parameter] public Action? CancelDetection { get; set; }
+
+    /// <summary>003 US2: the detector's info (FR-023 notice).</summary>
+    [Parameter] public DetectionInfo? DetectionInfo { get; set; }
 
     /// <summary>Raised after a tool is chosen, so the page can give the canvas the keyboard focus.</summary>
     [Parameter] public EventCallback OnChosen { get; set; }

@@ -1,0 +1,48 @@
+{
+  "id": "P-0078",
+  "timestamp": "2026-12-14T09:15:16",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Points: just \"8 places détectées\" when nothing is hidden; \"3 places détectées, toutes déjà dessinées\" when everything is hidden; the \"déjà dessinées\" count stays as it was at detection.\nQ4: A. The notice is a short line above the \"Détecter\" button (no extra click). If an outside service is chosen, it must be one whose terms say images aren't kept or used for training; record that in the plan.",
+  "sent_prompt": "Med's answers:\n\nOpen points from question 3:\n1. When nothing is hidden: just \"8 places détectées\" (no \"· 0 déjà dessinées\").\n2. When everything is hidden (0 shown): \"3 places détectées, toutes déjà dessinées\" (with an EN equivalent), not the \"no space detected\" message.\n3. The \"déjà dessinées\" count stays as it was at detection while the Owner accepts or ignores suggestions.\n\nClarification question 4: option A (the image may be sent to an outside service, with a notice; the Owner decides whether to run detection; the image is used only for that analysis), plus:\n- The notice is a short line above the \"Détecter\" button, always visible there: no extra click, no dialog.\n- If the plan chooses an outside service, it must be one whose terms say uploaded images are not kept or used for training. There's no plan for 003 yet, so record this now as a constraint in the spec (requirement or assumption the plan must honour) and make sure /speckit.plan picks it up later.\n\nWrite these into the spec the way /speckit.clarify does (Clarifications section and the affected stories, requirements, edge cases). Then continue /speckit.clarify: output only the NEXT question (with options and recommendation) and stop. Do not answer it yourself. If there are no more questions, say so and give the coverage summary instead.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira.\nReport: what changed in the spec, the commit hash if any, and the next clarification question (or that clarify is complete).\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "Clarify Q4: may the Owner's image be sent to an outside AI service, and must the Owner be told? A: allowed with a notice; B: allowed, no notice; C: not allowed, image never leaves Parkiny; Short: other (plus Q3 open points: 0 hidden, all hidden, hidden count while reviewing)",
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          62,
+          71
+        ],
+        [
+          157,
+          164
+        ],
+        [
+          185,
+          185
+        ],
+        [
+          239,
+          242
+        ],
+        [
+          300,
+          304
+        ],
+        [
+          337,
+          345
+        ],
+        [
+          395,
+          396
+        ]
+      ],
+      "deleted_lines": 5
+    }
+  ],
+  "completed": "2026-12-14T09:15:54"
+}

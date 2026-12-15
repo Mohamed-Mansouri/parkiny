@@ -16,7 +16,7 @@
 <div class="canvas-scroll" @ref="scroller" tabindex="0" role="application"
      aria-label="@string.Format(L["Builder_CanvasLabel"], LevelName)"
      @onkeydown="OnKeyDown" @onwheel="OnWheel">
-    <svg @ref="svg" class="level-canvas tool-@State.Tool.ToString().ToLowerInvariant() @(ReadOnly ? "read-only" : null)"
+    <svg @ref="svg" class="level-canvas tool-@State.Tool.ToString().ToLowerInvariant() @(ReadOnly ? "read-only" : null) @(State.ImageAdjusting && !ReadOnly ? "adjusting-image" : null)"
          width="@N(Board.Width * Scale)" height="@N(Board.Height * Scale)"
          viewBox="0 0 @N(Board.Width) @N(Board.Height)" xmlns="http://www.w3.org/2000/svg"
          @onpointerdown="OnBoardDown" @onpointermove="OnPointerMove" @onpointerup="OnPointerUp" @onpointercancel="OnPointerUp">
@@ -27,6 +27,11 @@
         </defs>
         <rect class="board" x="0" y="0" width="@N(Board.Width)" height="@N(Board.Height)" />
         <rect class="board-dots" x="0" y="0" width="@N(Board.Width)" height="@N(Board.Height)" fill="url(#board-dots)" />
+
+        @if (!ReadOnly)
+        {
+            <ImageLayer State="State" Url="@ImageUrl" Zoom="Zoom" /> @* 003: never in the read-only view (FR-005) *@
+        }
 
         @foreach (var zone in State.Zones)
         {
@@ -45,10 +50,21 @@
             <EntranceMarker @key="entrance.Id" Element="entrance" Selected="IsSelected(entrance.Id)" Zoom="Zoom" OnPointerDown="OnElementDown" />
         }
 
+        @if (!ReadOnly)
+        {
+            <SuggestionLayer State="State" Zoom="Zoom" OnPointerDown="OnSuggestionDown" /> @* 003 US2: never part of the layout (FR-008) *@
+        }
+
         @if (drawStart is { } start && drawEnd is { } end)
         {
             <rect class="draw-preview" x="@N(Math.Min(start.X, end.X))" y="@N(Math.Min(start.Y, end.Y))"
                   width="@N(Math.Abs(end.X - start.X))" height="@N(Math.Abs(end.Y - start.Y))" />
+        }
+
+        @if (!ReadOnly && State.ImageAdjusting)
+        {
+            <ImageLayer State="State" Url="@ImageUrl" Zoom="Zoom" Handles="true"
+                        OnScaleDown="e => BeginImageTransform(e, rotate: false)" OnRotateDown="e => BeginImageTransform(e, rotate: true)" />
         }
 
         @if (!ReadOnly && SelectedShape is { } shape)
@@ -56,7 +72,7 @@
             var (rx, ry) = shape.ToBoard(shape.Width / 2, shape.Length / 2);
             var (tx, ty) = shape.ToBoard(0, -shape.Length / 2);
             var (hx, hy) = shape.ToBoard(0, -shape.Length / 2 - (28 / Scale));
-            <g class="handles">
+            <g class="handles @(State.SelectedSuggestion is not null ? "suggestion-handles" : null)">
                 <line class="rotate-line" x1="@N(tx)" y1="@N(ty)" x2="@N(hx)" y2="@N(hy)" stroke-width="@N(1.5 / Scale)" />
                 <circle class="handle rotate" cx="@N(hx)" cy="@N(hy)" r="@N(HandleSize / 2)" stroke-width="@N(2 / Scale)"
                         @onpointerdown="OnRotateDown" @onpointerdown:stopPropagation="true">
@@ -69,6 +85,26 @@
                     <title>@L["Builder_ResizeHandle"]</title>
                 </rect>
             </g>
+
+            @if (State.SelectedSuggestion is { } suggestion && !State.IsDragging)
+            {
+                @* 003 T052 (US3): the selected suggestion's own "Accepter" / "Ignorer", next to it, at a fixed screen size. *@
+                var (_, minY, maxX, _) = shape.Bounds();
+                <foreignObject class="suggestion-own" x="@N(maxX + (10 / Scale))" y="@N(minY)" width="@N(SuggestionBarWidth / Scale)" height="@N(SuggestionBarHeight / Scale)">
+                    <div class="suggestion-own-bar" role="group" aria-label="@L["Builder_Ai_OneLabel"]"
+                         style="width: @(N(SuggestionBarWidth))px; transform: scale(@N(1 / Scale)); transform-origin: 0 0;"
+                         @onpointerdown:stopPropagation="true">
+                        <button type="button" class="suggestion-own-accept" title="@L["Builder_Ai_AcceptOneHint"]"
+                                disabled="@(!shape.IsInsideBoard())" @onclick="() => AcceptSuggestion(suggestion.Id)">
+                            @L["Builder_Ai_AcceptOne"]
+                        </button>
+                        <button type="button" class="suggestion-own-ignore" title="@L["Builder_Ai_IgnoreOneHint"]"
+                                @onclick="() => State.IgnoreSuggestion(suggestion.Id)">
+                            @L["Builder_Ai_IgnoreOne"]
+                        </button>
+                    </div>
+                </foreignObject>
+            }
         }
     </svg>
 </div>
@@ -89,6 +125,9 @@
     /// <summary>The read-only view (US7): nothing can be selected, drawn or moved.</summary>
     [Parameter] public bool ReadOnly { get; set; }
 
+    /// <summary>003: the level image as a blob URL, or null; never shown in the read-only view (FR-005).</summary>
+    [Parameter] public string? ImageUrl { get; set; }
+
     private ElementReference scroller;
     private ElementReference svg;
     private IJSInProcessObjectReference? module;
@@ -108,8 +147,13 @@
 
     private bool IsSelected(Guid id) => State.SelectedId == id;
 
+    /// <summary>003 US3: the selected suggestion's own bar, in screen pixels.</summary>
+    private const double SuggestionBarWidth = 190;
+    private const double SuggestionBarHeight = 36;
+
     private Shape? SelectedShape =>
-        State.SelectedZone is { } z ? EditorState.ShapeOf(z)
+        State.SelectedSuggestion is { } suggestion ? State.SuggestionShape(suggestion)
+        : State.SelectedZone is { } z ? EditorState.ShapeOf(z)
         : State.SelectedSpace is { } s ? EditorState.ShapeOf(s)
         : State.SelectedAisle is { } a ? EditorState.ShapeOf(a)
         : null;
@@ -206,6 +250,22 @@
         }
 
         var (x, y) = ToCanvas(e);
+        if (State.ImageAdjusting)
+        {
+            // "Ajuster l'image" (003): a press on the image moves it; elsewhere the board pans.
+            if (State.ImageContains(x, y))
+            {
+                State.BeginImageMove(x, y);
+                Capture(e);
+            }
+            else
+            {
+                Pan(e);
+            }
+
+            return;
+        }
+
         switch (State.Tool)
         {
             case EditorTool.Space:
@@ -227,9 +287,10 @@
 
     private void OnElementDown(ElementPointer pointer)
     {
-        if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld || pointer.Args.Button == MiddleButton)
+        if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld || pointer.Args.Button == MiddleButton || State.ImageAdjusting)
         {
-            OnBoardDown(pointer.Args); // drawing tools work on top of other elements too
+            // Drawing tools work on top of other elements too; while adjusting the image, the drawing can't be touched.
+            OnBoardDown(pointer.Args);
             return;
         }
 
@@ -242,6 +303,32 @@
         var (x, y) = ToCanvas(pointer.Args);
         State.BeginMove(pointer.Kind, pointer.Id, x, y);
         Capture(pointer.Args);
+    }
+
+    /// <summary>003 US3: a press on a suggestion with the select tool selects it and starts moving it.</summary>
+    private void OnSuggestionDown(SuggestionPointer pointer)
+    {
+        if (State.Tool != EditorTool.Select || ReadOnly || SpaceHeld || pointer.Args.Button == MiddleButton || State.ImageAdjusting)
+        {
+            OnBoardDown(pointer.Args);
+            return;
+        }
+
+        Focus();
+        if (pointer.Args.Button != 0 || module is null)
+        {
+            return;
+        }
+
+        var (x, y) = ToCanvas(pointer.Args);
+        State.BeginSuggestionMove(pointer.Id, x, y);
+        Capture(pointer.Args);
+    }
+
+    private void AcceptSuggestion(int id)
+    {
+        State.AcceptSuggestion(id);
+        Focus();
     }
 
     private void OnResizeDown(PointerEventArgs e) => BeginTransform(e, rotate: false);
@@ -268,12 +355,33 @@
         Capture(e);
     }
 
+    /// <summary>The image's scale or rotate handle ("Ajuster l'image", 003).</summary>
+    private void BeginImageTransform(PointerEventArgs e, bool rotate)
+    {
+        if (ReadOnly || e.Button != 0 || module is null)
+        {
+            return;
+        }
+
+        var (x, y) = ToCanvas(e);
+        if (rotate)
+        {
+            State.BeginImageRotate(x, y);
+        }
+        else
+        {
+            State.BeginImageScale(x, y);
+        }
+
+        Capture(e);
+    }
+
     private void OnPointerMove(PointerEventArgs e)
     {
         if (State.IsDragging)
         {
             var (x, y) = ToCanvas(e);
-            State.DragTo(x, y);
+            State.DragTo(x, y, snap: e.ShiftKey); // Shift: the image rotates in 15° steps (003, P-0084)
         }
         else if (drawStart is not null)
         {

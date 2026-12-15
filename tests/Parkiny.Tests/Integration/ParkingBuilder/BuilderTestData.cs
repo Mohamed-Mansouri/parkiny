@@ -146,6 +146,41 @@ public static class BuilderTestData
         return space.Id;
     }
 
+    /// <summary>
+    /// 003: stores a background image on a level directly (default a 40 × 20 PNG, fitted to the board,
+    /// version 1); returns the bytes stored.
+    /// </summary>
+    public static async Task<byte[]> SeedLevelImageAsync(this ParkinyApiFactory api, Guid levelId, byte[]? bytes = null)
+    {
+        bytes ??= TestImages.Png();
+        var check = LevelImageRules.Check(bytes);
+        var placement = ImagePlacement.Fit(check.PixelWidth, check.PixelHeight);
+        await using var db = api.Sql.CreateBuilderDbContext();
+        db.LevelImages.Add(new LevelImage
+        {
+            Id = Guid.NewGuid(),
+            LevelId = levelId,
+            ContentType = check.ContentType!,
+            Bytes = bytes,
+            PixelWidth = check.PixelWidth,
+            PixelHeight = check.PixelHeight,
+            X = placement.X,
+            Y = placement.Y,
+            Scale = placement.Scale,
+            Version = 1,
+            UploadedAt = DateTimeOffset.UtcNow,
+        });
+        await db.SaveChangesAsync();
+        return bytes;
+    }
+
+    /// <summary>The number of level images stored for these levels.</summary>
+    public static async Task<int> CountLevelImagesAsync(this ParkinyApiFactory api, params Guid[] levelIds)
+    {
+        await using var db = api.Sql.CreateBuilderDbContext();
+        return db.LevelImages.Count(i => levelIds.Contains(i.LevelId));
+    }
+
     /// <summary>Adds an entrance/exit marker to a level; returns its id.</summary>
     public static async Task<Guid> SeedEntranceAsync(this ParkinyApiFactory api, Guid levelId, EntranceKind kind = EntranceKind.Entrance)
     {

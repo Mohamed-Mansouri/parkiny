@@ -54,6 +54,24 @@ public sealed record SaveOutcome(LevelLayout? Saved, bool Refused = false, strin
     public static SaveOutcome Success(LevelLayout saved) => new(saved);
 }
 
+/// <summary>
+/// A detected space waiting for the Owner (003 data-model.md SpaceSuggestion): a local id and its rotated
+/// rectangle in pixels of the stored level image. Never saved.
+/// </summary>
+public sealed record SpaceSuggestion(int Id, PixelRectDto Pixels, bool Adjusted = false);
+
+/// <summary>
+/// What one detection run gave (003 US4): the rectangles in pixels of the browser's copy of
+/// <see cref="CopyWidth"/> pixels, or the localized message of why there are none (unavailable, already
+/// running, unreachable…).
+/// </summary>
+public sealed record DetectionAnswer(IReadOnlyList<PixelRectDto>? Spaces, int CopyWidth, string? Message)
+{
+    public static DetectionAnswer Found(IReadOnlyList<PixelRectDto> spaces, int copyWidth) => new(spaces, copyWidth, null);
+
+    public static DetectionAnswer Failed(string? message) => new(null, 0, message);
+}
+
 /// <summary>A zone whose deletion must be confirmed: it holds <see cref="SpaceCount"/> spaces (research.md B4).</summary>
 public sealed record ZoneDeletion(string Letter, int SpaceCount);
 
@@ -119,15 +137,23 @@ public sealed class EditorState
     /// <param name="otherLetters">Zone letters used on the other levels (from <c>ParkingDetails.zoneLetters</c>).</param>
     /// <param name="save">Saves the whole level (<c>PUT …/layout</c>).</param>
     /// <param name="delay">Waits before an autosave; tests replace it.</param>
+    /// <param name="saveImagePlacement">
+    /// 003: saves the level image's placement and hidden flag (<c>PUT …/image/placement</c>); true when saved.
+    /// </param>
+    /// <param name="time">003 US4: the clock of the detection's 10 s line and 60 s stop; tests replace it.</param>
     public EditorState(
         LevelLayout layout,
         IEnumerable<string> otherCodes,
         IEnumerable<string> otherLetters,
         Func<LevelLayout, CancellationToken, Task<SaveOutcome>> save,
-        Func<TimeSpan, CancellationToken, Task>? delay = null)
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        Func<ImagePlacementDto, CancellationToken, Task<bool>>? saveImagePlacement = null,
+        TimeProvider? time = null)
     {
         this.save = save;
+        this.saveImagePlacement = saveImagePlacement;
         this.delay = delay ?? Task.Delay;
+        this.time = time ?? TimeProvider.System;
         this.otherCodes = otherCodes.Select(LayoutValidation.NormalizeCode).ToHashSet(StringComparer.Ordinal);
         this.otherLetters = otherLetters.Select(LayoutValidation.NormalizeCode).ToHashSet(StringComparer.Ordinal);
         lastSaved = LayoutValidation.Normalize(layout);
@@ -160,8 +186,8 @@ public sealed class EditorState
     /// <summary>Lines under <see cref="ProblemMessage"/> (e.g. the codes of <c>duplicate_space_code</c>).</summary>
     public IReadOnlyList<string> ProblemItems { get; private set; } = [];
 
-    /// <summary>True while a drag, resize or rotation is under way.</summary>
-    public bool IsDragging => drag is not null;
+    /// <summary>True while a drag, resize or rotation is under way (of an element or of the level image).</summary>
+    public bool IsDragging => drag is not null || imageDrag is not null || suggestionDrag is not null;
 
     private bool readOnly;
 
@@ -182,7 +208,8 @@ public sealed class EditorState
             if (value)
             {
                 EndDrag();
-                (SelectedKind, SelectedId) = (null, null);
+                (SelectedKind, SelectedId, SelectedSuggestionId) = (null, null, null);
+                ImageAdjusting = false;
             }
 
             readOnly = value;
@@ -211,18 +238,19 @@ public sealed class EditorState
     public void SetTool(EditorTool tool)
     {
         Tool = tool;
+        ImageAdjusting = false; // a drawing tool ends "Ajuster l'image"
         Notify();
     }
 
     public void Select(ElementKind kind, Guid id)
     {
-        (SelectedKind, SelectedId) = (kind, id);
+        (SelectedKind, SelectedId, SelectedSuggestionId) = (kind, id, null);
         Notify();
     }
 
     public void ClearSelection()
     {
-        (SelectedKind, SelectedId) = (null, null);
+        (SelectedKind, SelectedId, SelectedSuggestionId) = (null, null, null);
         Notify();
     }
 
@@ -327,7 +355,7 @@ public sealed class EditorState
             return;
         }
 
-        (SelectedKind, SelectedId) = (kind, id);
+        (SelectedKind, SelectedId, SelectedSuggestionId) = (kind, id, null);
         drag = new Drag(DragMode.Move, kind, id, x, y, ToLayout());
         Notify();
     }
@@ -341,9 +369,30 @@ public sealed class EditorState
     /// <summary>
     /// Follows the pointer during a move, resize or rotation. Steps are snapped (10 units, 15°); a step
     /// that would leave the board is not taken, so shapes always stay inside it. A zone carries its spaces.
+    /// The level image and a suggestion (003) rotate freely; <paramref name="snap"/> (Shift held) gives them 15° steps.
     /// </summary>
-    public void DragTo(double x, double y)
+    public void DragTo(double x, double y, bool snap = false)
     {
+        if (imageDrag is { } image)
+        {
+            if (DragImageTo(image, x, y, snap))
+            {
+                Notify();
+            }
+
+            return;
+        }
+
+        if (suggestionDrag is { } adjusting)
+        {
+            if (DragSuggestionTo(adjusting, x, y, snap))
+            {
+                Notify();
+            }
+
+            return;
+        }
+
         if (drag is not { } d)
         {
             return;
@@ -365,6 +414,28 @@ public sealed class EditorState
     /// <summary>Ends the drag; a change is then saved (B3). A moved space joins the zone it is dropped in, or none.</summary>
     public void EndDrag()
     {
+        if (imageDrag is { } image)
+        {
+            imageDrag = null;
+            if (Image is not null && Image.Placement != image.Before)
+            {
+                MarkImageChanged(); // saved like the layout, but not an undo step (spec assumption)
+            }
+            else
+            {
+                Notify();
+            }
+
+            return;
+        }
+
+        if (suggestionDrag is not null)
+        {
+            suggestionDrag = null; // a suggestion isn't part of the layout: no undo step, nothing saved
+            Notify();
+            return;
+        }
+
         if (drag is not { } d)
         {
             return;
@@ -577,6 +648,11 @@ public sealed class EditorState
     /// </summary>
     public async Task SaveNowAsync()
     {
+        if (ImagePending)
+        {
+            await SaveImageNowAsync().ConfigureAwait(false);
+        }
+
         debounce?.Cancel();
         if (saving)
         {
@@ -585,7 +661,7 @@ public sealed class EditorState
 
         if (version == savedVersion)
         {
-            SaveState = SaveState.Saved;
+            SaveState = ImagePending ? SaveState.NotSaved : SaveState.Saved; // a placement that failed stays to retry
             Notify();
             return;
         }
@@ -623,7 +699,7 @@ public sealed class EditorState
                 return;
             }
 
-            SaveState = SaveState.Saved;
+            SaveState = imageSaving || imageVersion != imageSavedVersion ? SaveState.Pending : SaveState.Saved;
         }
         else if (outcome.Refused)
         {
@@ -650,13 +726,600 @@ public sealed class EditorState
     public Task RetryAsync() => SaveNowAsync();
 
     /// <summary>True when a change hasn't been stored yet (before leaving the level).</summary>
-    public bool HasUnsavedChanges => version != savedVersion || saving;
+    public bool HasUnsavedChanges => version != savedVersion || saving || ImagePending || imageSaving;
 
     /// <summary>Hides the problem message.</summary>
     public void DismissProblem()
     {
         (ProblemMessage, ProblemItems) = (null, []);
         Notify();
+    }
+
+    // ---- Level image (003 US1) ------------------------------------------------------------------------
+
+    /// <summary>Smallest long side of the image on the board when scaled down, in canvas units.</summary>
+    public const double MinImageSide = 50;
+
+    /// <summary>Largest scale, as a multiple of the scale that fits the image on the board.</summary>
+    public const double MaxImageZoom = 20;
+
+    private readonly Func<ImagePlacementDto, CancellationToken, Task<bool>>? saveImagePlacement;
+    private CancellationTokenSource? imageDebounce;
+    private ImageDrag? imageDrag;
+    private bool imageSaving;
+    private int imageVersion;
+    private int imageSavedVersion;
+
+    /// <summary>
+    /// The level's background image (type, size, placement, hidden), or null. Each level has its own
+    /// <see cref="EditorState"/>, so the image is dropped on a level switch.
+    /// </summary>
+    public LevelImageInfo? Image { get; private set; }
+
+    /// <summary>"Ajuster l'image": the image can be moved, scaled and rotated; otherwise it can't be touched (FR-002).</summary>
+    public bool ImageAdjusting { get; private set; }
+
+    /// <summary>The image's outline on the board, or null without an image.</summary>
+    public Shape? ImageFrame => Image is { } i ? ImagePlacement.Frame(i.Placement, i.PixelWidth, i.PixelHeight) : null;
+
+    /// <summary>A placement change waits for its save.</summary>
+    private bool ImagePending => Image is not null && imageVersion != imageSavedVersion;
+
+    /// <summary>Sets the image as stored (after loading the level, an upload or a replace), or none (removed).</summary>
+    public void SetImage(LevelImageInfo? image)
+    {
+        imageDebounce?.Cancel();
+        imageDrag = null;
+        if (image is null || image.Version != Image?.Version)
+        {
+            // Waiting suggestions belong to the old image (FR-014); the page warned first (FR-021).
+            ClearSuggestions();
+        }
+
+        Image = image;
+        imageSavedVersion = imageVersion;
+        if (image is null || image.Hidden)
+        {
+            ImageAdjusting = false;
+        }
+
+        Notify();
+    }
+
+    /// <summary>Turns "Ajuster l'image" on or off; on, the select tool is chosen and the selection cleared.</summary>
+    public void SetImageAdjusting(bool on)
+    {
+        if (on && (ReadOnly || Image is null || Image.Hidden))
+        {
+            return;
+        }
+
+        if (on)
+        {
+            EndDrag();
+            Tool = EditorTool.Select;
+            (SelectedKind, SelectedId, SelectedSuggestionId) = (null, null, null);
+        }
+
+        ImageAdjusting = on;
+        Notify();
+    }
+
+    /// <summary>"Masquer" / "Afficher" (FR-003): the placement is kept; saved like a placement change.</summary>
+    public void SetImageHidden(bool hidden)
+    {
+        if (ReadOnly || Image is null || Image.Hidden == hidden)
+        {
+            return;
+        }
+
+        Image = Image with { Hidden = hidden };
+        if (hidden)
+        {
+            ImageAdjusting = false;
+        }
+
+        MarkImageChanged();
+    }
+
+    /// <summary>True when the board point is on the shown image.</summary>
+    public bool ImageContains(double x, double y) => Image is { Hidden: false } && ImageFrame is { } frame && frame.Contains(x, y);
+
+    /// <summary>Starts moving the image ("Ajuster l'image").</summary>
+    public void BeginImageMove(double x, double y) => BeginImageDrag(ImageDragMode.Move, x, y);
+
+    /// <summary>Starts scaling the image from its bottom-right corner handle, around its centre.</summary>
+    public void BeginImageScale(double x, double y) => BeginImageDrag(ImageDragMode.Scale, x, y);
+
+    /// <summary>
+    /// Starts rotating the image around its centre: free (to 0.1°), or in 15° steps while Shift is held
+    /// (<see cref="DragTo"/>; Med, P-0084).
+    /// </summary>
+    public void BeginImageRotate(double x, double y) => BeginImageDrag(ImageDragMode.Rotate, x, y);
+
+    /// <summary>The angle field of "Ajuster l'image": an exact rotation in degrees (any value, kept in [0, 360)).</summary>
+    public void SetImageRotation(double degrees)
+    {
+        if (ReadOnly || Image is not { } image || !double.IsFinite(degrees))
+        {
+            return;
+        }
+
+        var rotation = ImagePlacement.NormalizeAngle(Math.Round(degrees, 1));
+        if (rotation != image.Rotation)
+        {
+            Image = image with { Rotation = rotation };
+            MarkImageChanged();
+        }
+    }
+
+    /// <summary>Saves the placement now (status Saving); a failure leaves it waiting, with status Not saved.</summary>
+    public async Task SaveImageNowAsync()
+    {
+        imageDebounce?.Cancel();
+        if (saveImagePlacement is null || Image is not { } image || imageSaving || !ImagePending)
+        {
+            return;
+        }
+
+        imageSaving = true;
+        SaveState = SaveState.Saving;
+        Notify();
+
+        var sent = imageVersion;
+        bool saved;
+        try
+        {
+            saved = await saveImagePlacement(image.Placement, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            saved = false;
+        }
+        finally
+        {
+            imageSaving = false;
+        }
+
+        if (saved)
+        {
+            imageSavedVersion = sent;
+            if (ImagePending)
+            {
+                _ = ScheduleImageSaveAsync();
+            }
+
+            SaveState = saving ? SaveState.Saving
+                : ImagePending || version != savedVersion ? SaveState.Pending
+                : SaveState.Saved;
+        }
+        else
+        {
+            SaveState = SaveState.NotSaved;
+        }
+
+        Notify();
+    }
+
+    private enum ImageDragMode
+    {
+        Move,
+        Scale,
+        Rotate,
+    }
+
+    private sealed record ImageDrag(ImageDragMode Mode, double StartX, double StartY, ImagePlacementDto Before);
+
+    private void BeginImageDrag(ImageDragMode mode, double x, double y)
+    {
+        if (!ReadOnly && ImageAdjusting && Image is { Hidden: false } image)
+        {
+            imageDrag = new ImageDrag(mode, x, y, image.Placement);
+            Notify();
+        }
+    }
+
+    private bool DragImageTo(ImageDrag d, double x, double y, bool snap)
+    {
+        if (Image is not { } image)
+        {
+            return false;
+        }
+
+        var p = d.Before;
+        var angle = (Math.Atan2(y - p.Y, x - p.X) * 180 / Math.PI) + 90; // the handle is above the top edge
+        angle = snap ? Math.Round(angle / RotationStep) * RotationStep : Math.Round(angle, 1);
+        var next = d.Mode switch
+        {
+            // The centre stays on the board, so the image can always be found again.
+            ImageDragMode.Move => p with
+            {
+                X = Math.Clamp(p.X + x - d.StartX, 0, Board.Width),
+                Y = Math.Clamp(p.Y + y - d.StartY, 0, Board.Height),
+            },
+            ImageDragMode.Scale => p with { Scale = ScaledTo(d, image, x, y) },
+            _ => p with { Rotation = ImagePlacement.NormalizeAngle(angle) },
+        };
+
+        if (next == image.Placement)
+        {
+            return false;
+        }
+
+        Image = image with { X = next.X, Y = next.Y, Scale = next.Scale, Rotation = next.Rotation };
+        return true;
+    }
+
+    /// <summary>The scale after a corner drag: the pointer's distance to the centre against the start's, within limits.</summary>
+    private static double ScaledTo(ImageDrag d, LevelImageInfo image, double x, double y)
+    {
+        var p = d.Before;
+        var start = Math.Max(1, Math.Sqrt(Math.Pow(d.StartX - p.X, 2) + Math.Pow(d.StartY - p.Y, 2)));
+        var now = Math.Sqrt(Math.Pow(x - p.X, 2) + Math.Pow(y - p.Y, 2));
+        var longSide = Math.Max(image.PixelWidth, image.PixelHeight);
+        var min = MinImageSide / longSide;
+        var max = Math.Max(min, ImagePlacement.Fit(image.PixelWidth, image.PixelHeight).Scale * MaxImageZoom);
+        return Math.Clamp(p.Scale * now / start, min, max);
+    }
+
+    private void MarkImageChanged()
+    {
+        imageVersion++;
+        if (!saving && !imageSaving)
+        {
+            SaveState = SaveState.Pending;
+        }
+
+        Notify();
+        _ = ScheduleImageSaveAsync();
+    }
+
+    private async Task ScheduleImageSaveAsync()
+    {
+        imageDebounce?.Cancel();
+        var cts = new CancellationTokenSource();
+        imageDebounce = cts;
+        try
+        {
+            await delay(SaveDelay, cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (imageDebounce == cts && !imageSaving)
+        {
+            await SaveImageNowAsync().ConfigureAwait(false);
+        }
+    }
+
+    // ---- Detection and suggestions (003 US2, US3, US4) ------------------------------------------------
+
+    /// <summary>The calm line shows after 10 s without an answer; the client stops at 60 s (FR-015, R7).</summary>
+    public static readonly TimeSpan DetectionSlowAfter = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan DetectionLimit = TimeSpan.FromSeconds(60);
+
+    private readonly TimeProvider time;
+    private readonly List<SpaceSuggestion> suggestions = [];
+    private int nextSuggestionId;
+    private SuggestionDrag? suggestionDrag;
+    private CancellationTokenSource? detectionRun;
+    private bool detectionCancelled;
+
+    /// <summary>
+    /// The suggestions waiting for the Owner (data-model.md SpaceSuggestion): on screen only, never saved, not
+    /// part of the layout (FR-008, FR-020). Each keeps its rectangle in stored-image pixels, so it follows the
+    /// image when the image is moved, scaled or rotated (spec edge case); an adjustment is kept the same way.
+    /// </summary>
+    public IReadOnlyList<SpaceSuggestion> Suggestions => suggestions;
+
+    /// <summary>US3: the id of the selected suggestion (one at a time, never with a layout element), or null.</summary>
+    public int? SelectedSuggestionId { get; private set; }
+
+    public SpaceSuggestion? SelectedSuggestion => SelectedSuggestionId is { } id ? suggestions.Find(s => s.Id == id) : null;
+
+    /// <summary>Suggestions hidden as already drawn at the last detection; fixed until the next one (Q3 follow-up).</summary>
+    public int AlreadyDrawn { get; private set; }
+
+    /// <summary>The result line of the last detection, or null before any (contracts/api.md "Result wording").</summary>
+    public DetectionWording? LastWording { get; private set; }
+
+    /// <summary>A detection runs in this tab.</summary>
+    public bool DetectionRunning { get; private set; }
+
+    /// <summary>The detection has run 10 s without an answer: the calm "can take up to a minute" line shows (FR-015).</summary>
+    public bool DetectionSlow { get; private set; }
+
+    /// <summary>The message of the last detection that failed (unavailable, too long, already running…), else null.</summary>
+    public string? DetectionMessage { get; private set; }
+
+    /// <summary>The wording for the waiting suggestions now: shown = still waiting, hidden = fixed at detection.</summary>
+    public DetectionWording Wording => SuggestionFilter.Wording(suggestions.Count, AlreadyDrawn);
+
+    /// <summary>A suggestion's rectangle on the board, through the image's current placement.</summary>
+    public Shape? SuggestionShape(SpaceSuggestion suggestion) =>
+        Image is { } image ? ImagePlacement.ToBoard(image.Placement, image.PixelWidth, image.PixelHeight, suggestion.Pixels) : null;
+
+    /// <summary>
+    /// "Détecter" / "Réessayer" (FR-006, FR-015, FR-016; US4): runs <paramref name="detect"/> with the
+    /// detection's clock. After 10 s the calm line shows; at 60 s the run is cancelled and
+    /// <paramref name="timeoutMessage"/> shows; "Annuler" (<see cref="CancelDetection"/>) cancels it with no
+    /// message. The layout and the image never change; drawing goes on while it runs.
+    /// </summary>
+    public async Task RunDetectionAsync(Func<CancellationToken, Task<DetectionAnswer>> detect, string timeoutMessage)
+    {
+        if (ReadOnly || DetectionRunning)
+        {
+            return;
+        }
+
+        using var run = new CancellationTokenSource(DetectionLimit, time);
+        (detectionRun, detectionCancelled) = (run, false);
+        StartDetection();
+        using var slow = time.CreateTimer(_ => MarkDetectionSlow(), null, DetectionSlowAfter, Timeout.InfiniteTimeSpan);
+        try
+        {
+            var answer = await detect(run.Token).ConfigureAwait(false);
+            if (detectionRun != run)
+            {
+                return; // dropped meanwhile
+            }
+
+            if (answer.Spaces is { } spaces)
+            {
+                ShowDetection(spaces, answer.CopyWidth);
+            }
+            else
+            {
+                FailDetection(answer.Message);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            FailDetection(detectionCancelled ? null : timeoutMessage);
+        }
+        finally
+        {
+            if (detectionRun == run)
+            {
+                detectionRun = null;
+            }
+        }
+    }
+
+    /// <summary>"Annuler" (FR-016): the run stops (its request is aborted, which stops the detector); no message.</summary>
+    public void CancelDetection()
+    {
+        detectionCancelled = true;
+        detectionRun?.Cancel();
+    }
+
+    /// <summary>"Détecter" was pressed: earlier suggestions and messages go (the page asked first, FR-021).</summary>
+    public void StartDetection()
+    {
+        ClearSuggestions();
+        DetectionMessage = null;
+        (DetectionRunning, DetectionSlow) = (true, false);
+        Notify();
+    }
+
+    /// <summary>10 s without an answer (FR-015).</summary>
+    public void MarkDetectionSlow()
+    {
+        if (DetectionRunning && !DetectionSlow)
+        {
+            DetectionSlow = true;
+            Notify();
+        }
+    }
+
+    /// <summary>The detection ended without suggestions: <paramref name="message"/> says why (null after "Annuler").</summary>
+    public void FailDetection(string? message)
+    {
+        (DetectionRunning, DetectionSlow, DetectionMessage) = (false, false, message);
+        Notify();
+    }
+
+    /// <summary>
+    /// The detector's answer (FR-006, FR-013; research.md R3): rectangles in pixels of the browser's copy of
+    /// <paramref name="copyWidth"/> pixels, scaled to the stored image, placed on the board with the image's
+    /// placement, then filtered against the level's spaces (30 % rule; too small or off the board: dropped).
+    /// The layout doesn't change. Returns the result line.
+    /// </summary>
+    public DetectionWording ShowDetection(IReadOnlyList<PixelRectDto> rects, int copyWidth)
+    {
+        (DetectionRunning, DetectionSlow, DetectionMessage) = (false, false, null);
+        ClearSuggestions();
+        if (Image is { } image && copyWidth > 0)
+        {
+            var toStored = image.PixelWidth / (double)copyWidth;
+            var inPixels = rects
+                .Select(r => new PixelRectDto(r.X * toStored, r.Y * toStored, r.Width * toStored, r.Length * toStored, r.Rotation))
+                .ToList();
+            var onBoard = inPixels.Select(r => ImagePlacement.ToBoard(image.Placement, image.PixelWidth, image.PixelHeight, r)).ToList();
+            var filtered = SuggestionFilter.Apply(onBoard, spaces.Select(ShapeOf));
+            foreach (var i in filtered.Shown)
+            {
+                suggestions.Add(new SpaceSuggestion(++nextSuggestionId, inPixels[i]));
+            }
+
+            AlreadyDrawn = filtered.AlreadyDrawn;
+        }
+
+        LastWording = Wording;
+        Notify();
+        return LastWording.Value;
+    }
+
+    /// <summary>
+    /// "Accepter" (FR-009, FR-011, FR-012; research.md R6): every waiting suggestion that lies on the board
+    /// becomes a Standard space with a code, in the zone that holds its centre or loose, as ONE undo step,
+    /// then the autosave. Returns how many spaces were added.
+    /// </summary>
+    public int AcceptAllSuggestions()
+    {
+        if (ReadOnly || drag is not null || suggestionDrag is not null || suggestions.Count == 0)
+        {
+            return 0;
+        }
+
+        var accepted = suggestions.Select(s => (Suggestion: s, Shape: SuggestionShape(s)))
+            .Where(p => p.Shape is { } shape && shape.IsInsideBoard())
+            .ToList();
+        var used = spaces.Select(s => s.Code ?? "").Concat(otherCodes);
+        var added = SuggestionAcceptance.Accept(accepted.Select(p => p.Shape!.Value), zones, used);
+        foreach (var (suggestion, _) in accepted)
+        {
+            suggestions.Remove(suggestion);
+        }
+
+        SelectedSuggestionId = null;
+        if (added.Count == 0)
+        {
+            Notify();
+            return 0;
+        }
+
+        spaces.AddRange(added);
+        (SelectedKind, SelectedId) = (null, null);
+        Touch();
+        return added.Count;
+    }
+
+    /// <summary>"Ignorer" (FR-009): every waiting suggestion goes; nothing is added.</summary>
+    public void IgnoreAllSuggestions() => DropSuggestions();
+
+    /// <summary>Drops the waiting suggestions (a new detection, an image replaced or removed, FR-014).</summary>
+    public void DropSuggestions()
+    {
+        if (suggestions.Count == 0 && LastWording is null)
+        {
+            return;
+        }
+
+        ClearSuggestions();
+        Notify();
+    }
+
+    /// <summary>US3: a click on a suggestion selects it (and nothing else), with its handles and its own bar.</summary>
+    public void SelectSuggestion(int id)
+    {
+        if (ReadOnly || !suggestions.Exists(s => s.Id == id))
+        {
+            return;
+        }
+
+        (SelectedKind, SelectedId, SelectedSuggestionId) = (null, null, id);
+        Notify();
+    }
+
+    /// <summary>US3: starts moving a suggestion from the board point where the pointer went down; it gets selected.</summary>
+    public void BeginSuggestionMove(int id, double x, double y)
+    {
+        if (ReadOnly || suggestions.Find(s => s.Id == id) is not { } suggestion || SuggestionShape(suggestion) is not { } shape)
+        {
+            return;
+        }
+
+        (SelectedKind, SelectedId, SelectedSuggestionId) = (null, null, id);
+        suggestionDrag = new SuggestionDrag(DragMode.Move, id, x, y, shape);
+        Notify();
+    }
+
+    /// <summary>
+    /// US3 "Accepter" on one suggestion (FR-009, FR-011): it becomes a space like with "Accepter" for all,
+    /// with its adjusted geometry, as one undo step. A suggestion not wholly on the board can't be accepted
+    /// (it stays). Returns the new space, or null.
+    /// </summary>
+    public SpaceDto? AcceptSuggestion(int id)
+    {
+        if (ReadOnly || drag is not null || suggestionDrag is not null
+            || suggestions.Find(s => s.Id == id) is not { } suggestion
+            || SuggestionShape(suggestion) is not { } shape || !shape.IsInsideBoard())
+        {
+            return null;
+        }
+
+        var used = spaces.Select(s => s.Code ?? "").Concat(otherCodes);
+        var space = SuggestionAcceptance.Accept([shape], zones, used)[0];
+        RemoveSuggestion(suggestion);
+        spaces.Add(space);
+        (SelectedKind, SelectedId) = (null, null);
+        Touch();
+        return space;
+    }
+
+    /// <summary>US3 "Ignorer" on one suggestion: it goes; nothing is added.</summary>
+    public void IgnoreSuggestion(int id)
+    {
+        if (suggestionDrag is null && suggestions.Find(s => s.Id == id) is { } suggestion)
+        {
+            RemoveSuggestion(suggestion);
+            Notify();
+        }
+    }
+
+    /// <summary>A suggestion leaves the layer; with the last one the layer and its header go too.</summary>
+    private void RemoveSuggestion(SpaceSuggestion suggestion)
+    {
+        suggestions.Remove(suggestion);
+        if (SelectedSuggestionId == suggestion.Id)
+        {
+            SelectedSuggestionId = null;
+        }
+
+        if (suggestions.Count == 0)
+        {
+            (AlreadyDrawn, LastWording) = (0, null);
+        }
+    }
+
+    private void ClearSuggestions()
+    {
+        suggestions.Clear();
+        (AlreadyDrawn, LastWording, SelectedSuggestionId, suggestionDrag) = (0, null, null, null);
+    }
+
+    private sealed record SuggestionDrag(DragMode Mode, int Id, double StartX, double StartY, Shape Before);
+
+    /// <summary>
+    /// US3: moves or resizes the dragged suggestion in a space's 10-unit steps; rotates it freely like the
+    /// image, in 15° steps while Shift is held (Med, P-0087). It stays on the board. The result goes back into image pixels, so it still follows the image.
+    /// </summary>
+    private bool DragSuggestionTo(SuggestionDrag d, double x, double y, bool snap)
+    {
+        if (Image is not { } image || suggestions.FindIndex(s => s.Id == d.Id) is not (var i and >= 0))
+        {
+            return false;
+        }
+
+        var shape = d.Before;
+        Shape next;
+        if (d.Mode == DragMode.Move)
+        {
+            var (dx, dy) = shape.IsInsideBoard() ? Limit(Snap(x - d.StartX), Snap(y - d.StartY), [shape]) : (Snap(x - d.StartX), Snap(y - d.StartY));
+            next = shape with { X = shape.X + dx, Y = shape.Y + dy };
+        }
+        else
+        {
+            next = d.Mode == DragMode.Resize ? Resized(shape, x, y) : Rotated(shape, x, y, free: !snap);
+            if (!next.IsInsideBoard())
+            {
+                return false;
+            }
+        }
+
+        var p = image.Placement;
+        var (px, py) = ImagePlacement.ToPixel(p, image.PixelWidth, image.PixelHeight, next.X, next.Y);
+        var pixels = new PixelRectDto(px, py, next.Width / p.Scale, next.Length / p.Scale, ImagePlacement.NormalizeAngle(next.Rotation - p.Rotation));
+        if (pixels == suggestions[i].Pixels)
+        {
+            return false;
+        }
+
+        suggestions[i] = suggestions[i] with { Pixels = pixels, Adjusted = true };
+        return true;
     }
 
     // ---- Internals ------------------------------------------------------------------------------------
@@ -687,7 +1350,7 @@ public sealed class EditorState
 
     private void SelectAndTouch(ElementKind kind, Guid id)
     {
-        (SelectedKind, SelectedId) = (kind, id);
+        (SelectedKind, SelectedId, SelectedSuggestionId) = (kind, id, null);
         Touch();
     }
 
@@ -805,6 +1468,13 @@ public sealed class EditorState
 
     private void BeginTransform(DragMode mode, double x, double y)
     {
+        if (!ReadOnly && SelectedSuggestion is { } suggestion && SuggestionShape(suggestion) is { } shape)
+        {
+            suggestionDrag = new SuggestionDrag(mode, suggestion.Id, x, y, shape);
+            Notify();
+            return;
+        }
+
         if (!ReadOnly && SelectedId is { } id && SelectedKind is { } kind and not ElementKind.Entrance)
         {
             drag = new Drag(mode, kind, id, x, y, ToLayout());
@@ -866,13 +1536,29 @@ public sealed class EditorState
             return false;
         }
 
-        // The shape's own top-left corner stays where it is; the pointer gives the bottom-right one.
+        var resized = Resized(shape, x, y);
+        return resized.IsInsideBoard() && Apply(d.Kind, d.Id, resized);
+    }
+
+    /// <summary>The shape resized by its corner handle: its own top-left corner stays, the pointer gives the bottom-right one.</summary>
+    private static Shape Resized(Shape shape, double x, double y)
+    {
         var (lx, ly) = shape.ToLocal(x, y);
         var width = Math.Max(MinSize, Snap(lx + (shape.Width / 2)));
         var length = Math.Max(MinSize, Snap(ly + (shape.Length / 2)));
         var (cx, cy) = shape.ToBoard((width - shape.Width) / 2, (length - shape.Length) / 2);
-        var resized = shape with { X = cx, Y = cy, Width = width, Length = length };
-        return resized.IsInsideBoard() && Apply(d.Kind, d.Id, resized);
+        return shape with { X = cx, Y = cy, Width = width, Length = length };
+    }
+
+    /// <summary>
+    /// The shape turned by its rotate handle (above its own top edge: straight up is 0°): in 15° steps, or
+    /// free to 0.1° when <paramref name="free"/> (a suggestion, like the image; Med, P-0087).
+    /// </summary>
+    private static Shape Rotated(Shape shape, double x, double y, bool free = false)
+    {
+        var angle = (Math.Atan2(y - shape.Y, x - shape.X) * 180 / Math.PI) + 90;
+        angle = free ? Math.Round(angle, 1) : Math.Round(angle / RotationStep) * RotationStep;
+        return shape with { Rotation = ImagePlacement.NormalizeAngle(angle) };
     }
 
     private bool RotateTo(Drag d, double x, double y)
@@ -883,11 +1569,8 @@ public sealed class EditorState
             return false;
         }
 
-        // The handle sits above the shape's own top edge: straight up is 0°.
-        var angle = (Math.Atan2(y - shape.Y, x - shape.X) * 180 / Math.PI) + 90;
-        angle = ((Math.Round(angle / RotationStep) * RotationStep) % 360 + 360) % 360;
-        var turn = angle - shape.Rotation;
-        var rotated = shape with { Rotation = angle };
+        var rotated = Rotated(shape, x, y);
+        var turn = rotated.Rotation - shape.Rotation;
         if (!rotated.IsInsideBoard())
         {
             return false;

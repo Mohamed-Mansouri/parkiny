@@ -1,0 +1,36 @@
+{
+  "id": "P-0075",
+  "timestamp": "2026-12-14T08:34:49",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "A. If leaving the builder or switching level would drop suggestions that haven't been reviewed, show a small warning first (\"3 suggestions non traitées seront perdues\").",
+  "sent_prompt": "Med's answer to clarification question 1: option A (suggestions waiting for a decision are on screen only; a reload, leaving the builder or switching level drops them, and the Owner runs detection again), plus:\n- If leaving the builder or switching level would drop suggestions that haven't been reviewed, show a small warning first, e.g. \"3 suggestions non traitées seront perdues\" (with an EN equivalent and the real count), so the Owner can stay or continue.\n- Med named leaving the builder and switching level. Don't add other triggers (reload, new detection, replacing/removing the image) on your own; if you think one of them needs the warning too, raise it as a later clarify question.\n\nWrite this into the spec the way /speckit.clarify does (Clarifications section and the affected stories, requirements, assumptions). Then continue /speckit.clarify: output only the NEXT question (with options and recommendation) and stop. Do not answer it yourself. If there are no more questions, say so and give the coverage summary instead.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira.\nReport: what changed in the spec, the commit hash if any, and the next clarification question.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "Clarify Q1: should unreviewed AI suggestions survive a reload or leaving the builder? A: on screen only, dropped on reload/leave/level switch; B: saved with the level until accepted/ignored/replaced; C: kept across level switches only, dropped on reload or leaving; Short: other",
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          35,
+          46
+        ],
+        [
+          113,
+          118
+        ],
+        [
+          243,
+          249
+        ],
+        [
+          279,
+          280
+        ]
+      ],
+      "deleted_lines": 6
+    }
+  ],
+  "completed": "2026-12-14T08:35:14"
+}

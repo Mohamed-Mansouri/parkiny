@@ -131,12 +131,32 @@ public sealed class SecurityPassTests
             .Where(e => e.RoutePattern.RawText?.StartsWith(ParkingBuilderModule.BasePath, StringComparison.Ordinal) == true)
             .ToList();
 
-        Assert.Equal(13, endpoints.Count); // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout
+        // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout; 003 contracts/api.md: 5 level image + 2 detection.
+        Assert.Equal(20, endpoints.Count);
         foreach (var endpoint in endpoints)
         {
             var policies = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy).ToList();
             Assert.True(policies.SequenceEqual([Policies.ParkingOwner]), $"{endpoint.DisplayName}: [{string.Join(", ", policies)}]");
             Assert.Null(endpoint.Metadata.GetMetadata<IAllowAnonymous>());
+        }
+    }
+
+    /// <summary>
+    /// 003 T060: <c>ClaudeCliRowDetector</c> starts <c>claude</c> itself with <c>ArgumentList</c> (each
+    /// argument passed as it is) and never through a shell, so nothing in the request can become a command.
+    /// </summary>
+    [Fact]
+    public void The_claude_detector_uses_ArgumentList_and_never_a_shell()
+    {
+        var file = Path.Combine(RepoRoot(), "src", "Parkiny.Api", "Modules", "ParkingBuilder", "Detection", "ClaudeCliRowDetector.cs");
+        var code = File.ReadLines(file).Where(line => !IsComment(line)).ToList();
+
+        Assert.Contains(code, line => line.Contains("ArgumentList.Add(", StringComparison.Ordinal));
+        Assert.Contains(code, line => line.Contains("UseShellExecute = false", StringComparison.Ordinal));
+        Assert.DoesNotContain(code, line => line.Contains(".Arguments =", StringComparison.Ordinal)); // one string a shell-like parser splits
+        foreach (var shell in new[] { "cmd", "cmd.exe", "powershell", "pwsh", "/bin/sh", "/bin/bash", "bash" })
+        {
+            Assert.DoesNotContain(code, line => line.Contains($"\"{shell}\"", StringComparison.OrdinalIgnoreCase));
         }
     }
 

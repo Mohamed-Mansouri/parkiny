@@ -205,8 +205,10 @@ public sealed class ParkingService(ParkingBuilderDbContext db, ParkingAccess acc
         }
 
         // Spaces point to the parking without a cascade (data-model.md), so they go first; deleting the
-        // parking then cascades to its opening periods, levels, zones, aisles and entrances/exits.
+        // parking then cascades to its opening periods, levels, zones, aisles and entrances/exits. Level
+        // images (003) are removed explicitly too, in the same transaction (data-model.md "Lifecycle").
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.LevelImages.Where(i => db.Levels.Any(l => l.Id == i.LevelId && l.ParkingId == parking.Id)).ExecuteDeleteAsync(ct);
         await db.Spaces.Where(s => s.ParkingId == parking.Id).ExecuteDeleteAsync(ct);
         await db.Parkings.Where(p => p.Id == parking.Id).ExecuteDeleteAsync(ct);
         await transaction.CommitAsync(ct);

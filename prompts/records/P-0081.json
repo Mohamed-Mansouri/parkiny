@@ -1,0 +1,408 @@
+{
+  "id": "P-0081",
+  "timestamp": "2026-12-14T11:32:14",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "Decisions for 003:\n1. Technique: C (hybrid): the vision model finds rows (end points, count, angle); 002 auto-fill draws the spaces.\n2. Detection runs through the developer's logged-in Claude Code: the API calls `claude -p` with the image and a fixed instruction, and reads the JSON answer. No paid API key.\n3. FR-024 reworded: \"University project: detection is used only with test images. A production version would use a paid service that doesn't train on or keep Owners' images (listed as future work).\" Update the notice line accordingly. Record the terms I checked in research.md as background (Claude API: 30-day deletion, no training; Gemini paid: 55-day abuse logs; OpenAI: 30-day abuse logs; YOLO: AGPL-3.0, no ready model for empty spaces, option A rejected for this deadline).\n4. One detection at a time per Owner: yes.\n5. Reuse ConfirmDialog for the \"suggestions will be lost\" warning: yes.\nThen write the tasks, push them to Jira (one Story per user story), and bring me anything left to decide.",
+  "sent_prompt": "Feature 003-ai-space-detection: Med's decisions on the plan. Update the spec and plan, then write the tasks and push them to Jira.\n\nMed's decisions:\n1. Technique: C (hybrid). The vision model finds parking rows (two end points, number of spaces, angle); the existing 002 auto-fill geometry draws the exact spaces.\n2. How detection runs: through the developer's logged-in Claude Code. The API calls `claude -p` with the image and a fixed instruction, and reads the JSON answer. No paid API key. Update plan.md, research.md and contracts/detector.md to match (the detector behind the existing detector interface is the `claude -p` one).\n3. FR-024 is reworded to: \"University project: detection is used only with test images. A production version would use a paid service that doesn't train on or keep Owners' images (listed as future work).\" Update the notice line above \"Détecter\" to match this (FR and EN resources wording in the spec/plan). In research.md, record the terms Med checked as background, replacing the [unverified] marks they cover:\n   - Claude API: deleted after 30 days, not used for training.\n   - Gemini paid tier: abuse logs kept 55 days.\n   - OpenAI: abuse logs kept 30 days.\n   - YOLO (Ultralytics): AGPL-3.0; no ready model for empty spaces; option A rejected for this deadline.\n   These are Med's own checks; say so in research.md (no source URLs were given in this message).\n4. One detection at a time per Owner: yes.\n5. The \"suggestions will be lost\" warning reuses ConfirmDialog: yes.\n\nThen:\n- Run /speckit.tasks.\n- Push the tasks to Jira with /jira-push: one Story per user story, as for 002.\n- In your answer, list anything still left for Med to decide.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "Plan decisions for Med: D1 technique (A on-device YOLO OBB, B vision API spaces, C hybrid rows + auto-fill); D2 meaning of 'not kept' in FR-024; D3 provider for B/C; D4 one detection at a time per Owner; D5 the warning reuses ConfirmDialog",
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/contracts/api.md",
+      "added": [
+        [
+          46,
+          46
+        ],
+        [
+          50,
+          56
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          61,
+          62
+        ],
+        [
+          67,
+          67
+        ],
+        [
+          70,
+          75
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/003-ai-space-detection/contracts/detector.md",
+      "added": [
+        [
+          3,
+          6
+        ],
+        [
+          17,
+          19
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          38,
+          41
+        ],
+        [
+          43,
+          43
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          47,
+          54
+        ],
+        [
+          56,
+          68
+        ],
+        [
+          73,
+          77
+        ],
+        [
+          79,
+          83
+        ],
+        [
+          85,
+          87
+        ],
+        [
+          89,
+          89
+        ],
+        [
+          91,
+          93
+        ]
+      ],
+      "deleted_lines": 43
+    },
+    {
+      "file": "specs/003-ai-space-detection/data-model.md",
+      "added": [
+        [
+          79,
+          79
+        ],
+        [
+          81,
+          83
+        ],
+        [
+          89,
+          97
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/003-ai-space-detection/plan.md",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          13,
+          36
+        ],
+        [
+          44,
+          48
+        ],
+        [
+          51,
+          51
+        ],
+        [
+          54,
+          58
+        ],
+        [
+          60,
+          61
+        ],
+        [
+          66,
+          67
+        ],
+        [
+          72,
+          76
+        ],
+        [
+          79,
+          82
+        ],
+        [
+          90,
+          95
+        ],
+        [
+          97,
+          99
+        ],
+        [
+          108,
+          109
+        ],
+        [
+          113,
+          114
+        ],
+        [
+          116,
+          116
+        ],
+        [
+          125,
+          129
+        ],
+        [
+          132,
+          132
+        ],
+        [
+          135,
+          135
+        ],
+        [
+          137,
+          141
+        ],
+        [
+          143,
+          143
+        ],
+        [
+          151,
+          151
+        ],
+        [
+          153,
+          153
+        ],
+        [
+          155,
+          168
+        ],
+        [
+          176,
+          178
+        ]
+      ],
+      "deleted_lines": 84
+    },
+    {
+      "file": "specs/003-ai-space-detection/quickstart.md",
+      "added": [
+        [
+          11,
+          17
+        ],
+        [
+          36,
+          36
+        ],
+        [
+          56,
+          57
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "specs/003-ai-space-detection/research.md",
+      "added": [
+        [
+          4,
+          5
+        ],
+        [
+          17,
+          20
+        ],
+        [
+          24,
+          38
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          80,
+          84
+        ],
+        [
+          110,
+          111
+        ],
+        [
+          113,
+          113
+        ],
+        [
+          115,
+          124
+        ],
+        [
+          147,
+          148
+        ],
+        [
+          150,
+          150
+        ],
+        [
+          156,
+          157
+        ],
+        [
+          167,
+          167
+        ],
+        [
+          170,
+          170
+        ],
+        [
+          172,
+          172
+        ],
+        [
+          176,
+          180
+        ],
+        [
+          185,
+          187
+        ],
+        [
+          191,
+          192
+        ],
+        [
+          194,
+          195
+        ],
+        [
+          197,
+          197
+        ],
+        [
+          224,
+          226
+        ],
+        [
+          272,
+          275
+        ],
+        [
+          286,
+          287
+        ],
+        [
+          304,
+          304
+        ],
+        [
+          309,
+          310
+        ],
+        [
+          313,
+          365
+        ]
+      ],
+      "deleted_lines": 68
+    },
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          71,
+          71
+        ],
+        [
+          80,
+          89
+        ],
+        [
+          179,
+          181
+        ],
+        [
+          260,
+          261
+        ],
+        [
+          347,
+          349
+        ],
+        [
+          362,
+          369
+        ],
+        [
+          420,
+          421
+        ]
+      ],
+      "deleted_lines": 15
+    },
+    {
+      "file": "specs/003-ai-space-detection/tasks.md",
+      "added": [
+        [
+          1,
+          375
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/validation.md",
+      "added": [
+        [
+          43,
+          48
+        ],
+        [
+          71,
+          73
+        ]
+      ],
+      "deleted_lines": 7
+    }
+  ],
+  "completed": "2026-12-14T11:39:08"
+}

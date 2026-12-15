@@ -1,0 +1,149 @@
+/* 003 T027: the "ASSISTANT" card of mockup 5, in the AI colours (design.md, --pk-ai). */
+
+.assistant-panel {
+    margin: 0 1rem 1.25rem;
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--pk-border);
+}
+
+::deep .assistant-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.assistant-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.assistant-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--pk-touch);
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--pk-ai);
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-surface);
+    color: var(--pk-ai);
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .assistant-button:hover:not(:disabled), .assistant-button.current {
+        background: var(--pk-ai-light);
+    }
+
+    .assistant-button.current {
+        font-weight: 500;
+    }
+
+    .assistant-button.ai-primary {
+        background: var(--pk-ai-light);
+        font-weight: 500;
+    }
+
+    .assistant-button.danger {
+        border-color: var(--pk-border);
+        color: var(--pk-error);
+    }
+
+    .assistant-button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    .assistant-button:focus-visible {
+        outline: 2px solid var(--pk-ai);
+        outline-offset: 2px;
+    }
+
+.assistant-hint {
+    margin: 0.6rem 0 0;
+    color: var(--pk-text-muted);
+    font-size: 0.85rem;
+}
+
+.assistant-problem {
+    margin: 0.6rem 0 0;
+    color: var(--pk-error);
+    font-size: 0.85rem;
+}
+
+/* US2: the angle field, the FR-023 notice (always visible), "Détecter" and its running line. */
+.assistant-angle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+    .assistant-angle input {
+        width: 5.5rem;
+        min-height: 2rem;
+        padding: 0.2rem 0.4rem;
+        border: 1px solid var(--pk-border);
+        border-radius: var(--pk-radius-control);
+        font: inherit;
+    }
+
+.assistant-detect {
+    margin-top: 0.9rem;
+}
+
+.assistant-notice {
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-ai-light);
+    color: var(--pk-text);
+    font-size: 0.8rem;
+}
+
+.assistant-running {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.6rem;
+    color: var(--pk-ai);
+    font-size: 0.85rem;
+}
+
+.assistant-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--pk-ai);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Below 1200 px the tool panel shows letters only: the card keeps its buttons, smaller. */
+@media (max-width: 1199.98px) {
+    .assistant-panel {
+        margin: 0 0.5rem 1rem;
+    }
+
+    .assistant-button {
+        justify-content: center;
+        padding: 0.3rem;
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
+    ::deep .assistant-icon, .assistant-hint {
+        display: none;
+    }
+}

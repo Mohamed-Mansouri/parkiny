@@ -113,6 +113,58 @@ namespace Parkiny.Api.Modules.ParkingBuilder.Data.Migrations
                     b.ToTable("Levels", "builder");
                 });
 
+            modelBuilder.Entity("Parkiny.Api.Modules.ParkingBuilder.Data.LevelImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Bytes")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("Hidden")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("LevelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("PixelHeight")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PixelWidth")
+                        .HasColumnType("int");
+
+                    b.Property<double>("Rotation")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Scale")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.Property<double>("X")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Y")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LevelId")
+                        .IsUnique();
+
+                    b.ToTable("LevelImages", "builder");
+                });
+
             modelBuilder.Entity("Parkiny.Api.Modules.ParkingBuilder.Data.OpeningPeriod", b =>
                 {
                     b.Property<Guid>("ParkingId")
@@ -308,6 +360,15 @@ namespace Parkiny.Api.Modules.ParkingBuilder.Data.Migrations
                     b.HasOne("Parkiny.Api.Modules.ParkingBuilder.Data.Parking", null)
                         .WithMany("Levels")
                         .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Parkiny.Api.Modules.ParkingBuilder.Data.LevelImage", b =>
+                {
+                    b.HasOne("Parkiny.Api.Modules.ParkingBuilder.Data.Level", null)
+                        .WithOne()
+                        .HasForeignKey("Parkiny.Api.Modules.ParkingBuilder.Data.LevelImage", "LevelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

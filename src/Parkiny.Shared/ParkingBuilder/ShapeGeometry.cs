@@ -58,6 +58,68 @@ public readonly record struct Shape(double X, double Y, double Width, double Len
         return minX >= -Tolerance && minY >= -Tolerance && maxX <= Board.Width + Tolerance && maxY <= Board.Height + Tolerance;
     }
 
+    /// <summary>The rectangle's area.</summary>
+    public double Area => Math.Abs(Width * Length);
+
+    /// <summary>
+    /// The area both rectangles cover (003 FR-013, research.md R5): one is clipped by the other
+    /// (Sutherland–Hodgman, both are convex), then the shoelace formula. Touching edges give 0.
+    /// </summary>
+    public double OverlapArea(Shape other)
+    {
+        var (aMinX, aMinY, aMaxX, aMaxY) = Bounds();
+        var (bMinX, bMinY, bMaxX, bMaxY) = other.Bounds();
+        if (aMinX >= bMaxX || bMinX >= aMaxX || aMinY >= bMaxY || bMinY >= aMaxY)
+        {
+            return 0; // far apart, or only touching
+        }
+
+        var polygon = new List<(double X, double Y)>(Corners());
+        var clip = other.Corners(); // clockwise on screen (y down): inside is to the right of each edge
+        for (var i = 0; i < clip.Count && polygon.Count > 0; i++)
+        {
+            var (a, b) = (clip[i], clip[(i + 1) % clip.Count]);
+            var input = polygon;
+            polygon = new List<(double X, double Y)>(input.Count + 2);
+            for (var j = 0; j < input.Count; j++)
+            {
+                var (p, q) = (input[j], input[(j + 1) % input.Count]);
+                var (pIn, qIn) = (Side(a, b, p) >= 0, Side(a, b, q) >= 0);
+                if (pIn)
+                {
+                    polygon.Add(p);
+                }
+
+                if (pIn != qIn)
+                {
+                    polygon.Add(Cross(a, b, p, q));
+                }
+            }
+        }
+
+        double twice = 0;
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            var (p, q) = (polygon[i], polygon[(i + 1) % polygon.Count]);
+            twice += (p.X * q.Y) - (q.X * p.Y);
+        }
+
+        return Math.Abs(twice) / 2;
+    }
+
+    /// <summary>Positive when p is to the right of a → b on screen (y down), i.e. inside a clockwise polygon.</summary>
+    private static double Side((double X, double Y) a, (double X, double Y) b, (double X, double Y) p) =>
+        ((b.X - a.X) * (p.Y - a.Y)) - ((b.Y - a.Y) * (p.X - a.X));
+
+    /// <summary>Where segment p → q crosses the line a → b.</summary>
+    private static (double X, double Y) Cross((double X, double Y) a, (double X, double Y) b, (double X, double Y) p, (double X, double Y) q)
+    {
+        var sp = Side(a, b, p);
+        var sq = Side(a, b, q);
+        var t = sp / (sp - sq);
+        return (p.X + ((q.X - p.X) * t), p.Y + ((q.Y - p.Y) * t));
+    }
+
     /// <summary>True when a point is on the board.</summary>
     public static bool IsOnBoard(double x, double y) =>
         double.IsFinite(x) && double.IsFinite(y) && x >= 0 && y >= 0 && x <= Board.Width && y <= Board.Height;

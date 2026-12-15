@@ -9,8 +9,8 @@ using Parkiny.Tests.Integration.ParkingBuilder;
 namespace Parkiny.Tests.Integration.Core;
 
 /// <summary>
-/// Authorization matrix (001 tasks.md T068, SC-004; 002 tasks.md T079, SC-002): every endpoint of 001's
-/// and 002's contracts/api.md called by each kind of caller: anonymous, onboarding, Driver, Parking
+/// Authorization matrix (001 tasks.md T068, SC-004; 002 tasks.md T079, SC-002; 003 tasks.md T059, SC-005):
+/// every endpoint of 001's, 002's and 003's contracts/api.md called by each kind of caller: anonymous, onboarding, Driver, Parking
 /// Owner, Administrator and a suspended user holding all three roles (so suspension is the only reason to
 /// refuse). Allowed callers get the endpoint's success status with a valid request; refused ones get 401
 /// (anonymous), 403 <c>account_suspended</c> (suspended) or 403 <c>forbidden</c> (anyone else). For the
@@ -38,14 +38,19 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         public Guid Level(int index) => Parking!.LevelIds[index];
     }
 
-    /// <summary>An endpoint; <paramref name="Parking"/> is the state of the parking a builder endpoint needs.</summary>
+    /// <summary>
+    /// An endpoint; <paramref name="Parking"/> is the state of the parking a builder endpoint needs, and
+    /// <paramref name="Image"/> puts an image on its first level (003). A body that is an
+    /// <see cref="HttpContent"/> (a multipart form) is sent as it is, anything else as JSON.
+    /// </summary>
     private sealed record Endpoint(
         string Method,
         Func<Context, string> Path,
         Func<Context, object?> Body,
         HttpStatusCode Success,
         Caller[] Allowed,
-        ParkingStatus? Parking = null);
+        ParkingStatus? Parking = null,
+        bool Image = false);
 
     private static readonly Caller[] Owners = [Caller.ParkingOwner];
 
@@ -62,6 +67,23 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
     {
         zones = Array.Empty<object>(), spaces = Array.Empty<object>(), aisles = Array.Empty<object>(), entrances = Array.Empty<object>(),
     };
+
+    /// <summary>A multipart form with one JPEG part named <paramref name="part"/>, plus the copy's size for a detection.</summary>
+    private static MultipartFormDataContent Form(string part, bool withSize = false)
+    {
+        var file = new ByteArrayContent(TestImages.Jpeg(800, 450));
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+        var form = new MultipartFormDataContent { { file, part, "image.jpg" } };
+        if (withSize)
+        {
+            form.Add(new StringContent("800"), "width");
+            form.Add(new StringContent("450"), "height");
+        }
+
+        return form;
+    }
+
+    private static string ImagePath(Context c) => $"{c.ParkingPath}/levels/{c.Level(0)}/image";
 
     private static readonly Dictionary<string, Endpoint> Endpoints = new()
     {
@@ -106,6 +128,21 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
             HttpStatusCode.OK, Owners, ParkingStatus.Draft),
         ["PUT /api/builder/parkings/{id}/levels/{levelId}/layout"] = new("PUT", c => $"{c.ParkingPath}/levels/{c.Level(1)}/layout", _ => EmptyLayout,
             HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+
+        // 003 AI space detection: policy ParkingOwner on every endpoint (contracts/api.md "Access").
+        ["PUT /api/builder/parkings/{id}/levels/{levelId}/image"] = new("PUT", ImagePath, _ => Form("file"),
+            HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["GET /api/builder/parkings/{id}/levels/{levelId}/image"] = new("GET", ImagePath, _ => null,
+            HttpStatusCode.OK, Owners, ParkingStatus.Draft, Image: true),
+        ["GET /api/builder/parkings/{id}/levels/{levelId}/image/info"] = new("GET", c => ImagePath(c) + "/info", _ => null,
+            HttpStatusCode.OK, Owners, ParkingStatus.Draft, Image: true),
+        ["PUT /api/builder/parkings/{id}/levels/{levelId}/image/placement"] = new("PUT", c => ImagePath(c) + "/placement",
+            _ => new ImagePlacementDto(1200, 700, 2, 87.1, false), HttpStatusCode.OK, Owners, ParkingStatus.Draft, Image: true),
+        ["DELETE /api/builder/parkings/{id}/levels/{levelId}/image"] = new("DELETE", ImagePath, _ => null,
+            HttpStatusCode.NoContent, Owners, ParkingStatus.Draft, Image: true),
+        ["GET /api/builder/detection"] = new("GET", _ => "/api/builder/detection", _ => null, HttpStatusCode.OK, Owners),
+        ["POST /api/builder/parkings/{id}/levels/{levelId}/image/detect"] = new("POST", c => ImagePath(c) + "/detect", _ => Form("copy", withSize: true),
+            HttpStatusCode.OK, Owners, ParkingStatus.Draft, Image: true),
     };
 
     /// <summary>The builder endpoints that work on one parking.</summary>
@@ -171,8 +208,8 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
 
         foreach (var (label, parking) in new[]
                  {
-                     ("another Owner's", await SeedBuilderParkingAsync(other, endpoint.Parking!.Value)),
-                     ("archived", await SeedBuilderParkingAsync(own.UserId!.Value, ParkingStatus.Archived)),
+                     ("another Owner's", await SeedBuilderParkingAsync(other, endpoint.Parking!.Value, endpoint.Image)),
+                     ("archived", await SeedBuilderParkingAsync(own.UserId!.Value, ParkingStatus.Archived, endpoint.Image)),
                  })
         {
             var response = await SendAsync(client, endpoint, own with { Parking = parking });
@@ -191,16 +228,25 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
     {
         // 001 contracts/api.md: 3 BFF + 1 onboarding + 3 profile + 4 vehicles + 4 administration.
         // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout.
-        Assert.Equal(15 + 13, Endpoints.Count);
-        Assert.Equal(13, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
+        // 003 contracts/api.md: 5 level image + 2 detection.
+        Assert.Equal(15 + 13 + 7, Endpoints.Count);
+        Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 
-    /// <summary>A parking with two levels; the first holds an in-service space and an entrance, so it can be published.</summary>
-    private async Task<SeededParking> SeedBuilderParkingAsync(Guid ownerId, ParkingStatus status)
+    /// <summary>
+    /// A parking with two levels; the first holds an in-service space and an entrance, so it can be
+    /// published, and with <paramref name="image"/> a level image (003).
+    /// </summary>
+    private async Task<SeededParking> SeedBuilderParkingAsync(Guid ownerId, ParkingStatus status, bool image = false)
     {
         var parking = await _api.SeedParkingAsync(ownerId, status, everPublished: null, "Niveau 0", "Niveau 1");
         await _api.SeedSpaceAsync(parking, parking.LevelIds[0], "A01");
         await _api.SeedEntranceAsync(parking.LevelIds[0]);
+        if (image)
+        {
+            await _api.SeedLevelImageAsync(parking.LevelIds[0]);
+        }
+
         return parking;
     }
 
@@ -220,7 +266,7 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
 
         // Signed-in callers own the parking; anonymous and onboarding callers get someone else's.
         var owner = context.UserId ?? await _api.SeedUserAsync([Role.ParkingOwner]);
-        return (client, context with { Parking = await SeedBuilderParkingAsync(owner, status) });
+        return (client, context with { Parking = await SeedBuilderParkingAsync(owner, status, endpoint.Image) });
     }
 
     private async Task<(HttpClient Client, Context Context)> ArrangeCallerAsync(Caller caller, IReadOnlyList<Role>? roles)
@@ -265,10 +311,12 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, Endpoint endpoint, Context context)
     {
         var request = new HttpRequestMessage(new HttpMethod(endpoint.Method), endpoint.Path(context));
-        if (endpoint.Body(context) is { } body)
+        request.Content = endpoint.Body(context) switch
         {
-            request.Content = JsonContent.Create(body);
-        }
+            null => null,
+            HttpContent content => content,
+            var body => JsonContent.Create(body),
+        };
 
         return client.SendAsync(request);
     }

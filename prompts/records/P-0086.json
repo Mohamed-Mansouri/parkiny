@@ -1,0 +1,13 @@
+{
+  "id": "P-0086",
+  "timestamp": "2026-12-14T17:33:14",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "the plan is reseted continue",
+  "sent_prompt": "Continue where you stopped: you hit the 5-hour usage limit in the middle of this prompt (record P-0085, nothing committed yet). The limit has reset. Your uncommitted work is still in the working tree: check git status, finish the task below, run the tests, and commit as usual. Reuse record P-0085 for this task; Med's \"continue\" message has its own pending record.\n\n--- Original prompt ---\nFeature 003: Med's browser checks and next steps.\n\n1. US1 browser check: OK. Record it in validation.md.\n2. US2 browser check: it works on 1-tunis-city-geant.jpg. All double rows and both edge rows were found, and the spaces sit on the painted lines. Med saved a screenshot for validation.md. Record the check.\n   Observations for the evaluation (record them in validation.md, do not fix them now):\n   - in some double rows the two halves are slightly offset;\n   - at the top left a few rows overlap their neighbours;\n   - all spaces are loose (P1–P308).\n3. Keep both rules you decided: at most 2 detections at once, and suggestions not wholly on the board are dropped.\n4. Parser tests: Med asked to use the real \"rows\" output from his spike folder C:\\Users\\chaou\\AppData\\Local\\Temp\\parkiny-claude-spike-20261214-134505. You can't read %TEMP%, so I (the orchestrator) copied rows.json, rows.err and rows.exit from that folder, unchanged, into specs/003-ai-space-detection/spike-results/20261214-134505/ (not committed). Put the real output into the test fixtures and add tests that parse it. Decide whether the staging folder stays in the repo or is removed after the copy.\n5. Then build US3 (PARK-116) and US4 (PARK-117) together and stop for Med's check. In your answer, say what Med should check in the browser.\n",
+  "enhanced": true,
+  "changes": [],
+  "continues": "P-0085",
+  "note": "Resume after the usage limit: the work and the commit belong to record P-0085.",
+  "completed": "2026-12-14T17:41:47"
+}

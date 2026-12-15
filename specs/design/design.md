@@ -220,6 +220,35 @@ name is bold. For a draft that was published before, the delete dialog says it i
 past bookings and payments. "Supprimer" is on the details page only, not in the builder (Med, P-0073). After deleting,
 the Owner is back on "Mes parkings"; after unpublishing, a success line says it is a draft again.
 
+**AI assistant (feature 003, Med's checks P-0082–P-0087).** The left panel's "ASSISTANT" card:
+- **No image**: "Détecter depuis une photo" (filled AI color, sparkle icon) opens the file picker (PNG or
+  JPG, at most 10 MB), with two hint lines under it: what the image is for, and « Plan d'un niveau
+  souterrain ou couvert : photographiez le plan d'évacuation ou exportez le plan en image (PNG/JPG). ».
+  A refused file shows a red line naming the rule (size or type).
+- **With an image**: a row of outlined buttons, "Ajuster l'image", "Masquer" / "Afficher", "Remplacer",
+  "Supprimer l'image" (error color). The image sits behind the drawing at 50 % opacity and never takes
+  the pointer. "Ajuster l'image" (pressed state) draws the image's outline with a move area, a corner
+  scale handle and a rotate handle in the AI color; rotation is free, Shift snaps to 15°, and an "Angle
+  (°)" field under the hint sets an exact value.
+- **Detection**: above "Détecter" (filled AI color), the notice line is always visible, without a click:
+  « Projet universitaire : l'image est envoyée à un service d'IA externe pour l'analyse. N'utilisez que
+  des images de test. ». While it runs: « Analyse de l'image… », after 10 s the calm « Analyse en cours,
+  cela peut prendre jusqu'à une minute… », with a text button "Annuler"; "Détecter" is disabled. A
+  failure (unavailable, too long, already running) is a red line; none found or all already drawn is a
+  grey line; each comes with a text button "Réessayer".
+- **Suggestion layer**: dashed `#7A5AF8` outline and `#F6F2FE` fill above the drawing. A header bar
+  above the canvas: sparkle icon, « Suggestion IA · N places détectées » (with « · M déjà dessinées »
+  when some lie on drawn spaces), "Accepter" (filled AI color, all of them, one undo step) and
+  "Ignorer" (outlined AI color).
+- **One suggestion**: a click with the select tool selects it (solid outline, stronger fill) and shows
+  the move/resize/rotate handles in the AI color, plus a small white bar next to its top-right corner
+  with its own "Accepter" / "Ignorer", at a fixed screen size at any zoom. It rotates freely like the
+  image (Shift snaps to 15°) and keeps its exact angle when accepted; spaces drawn by hand keep 15° steps.
+- **Warning**: with suggestions waiting, switching level, a new detection, replacing or removing the
+  image and leaving the builder open `ConfirmDialog`: « Suggestions non traitées » / « N suggestions non
+  traitées seront perdues. », buttons "Rester" (cancel) and "Continuer" (confirm). Reloading or closing
+  the tab gets the browser's own "leave this page?" prompt.
+
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
 no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).

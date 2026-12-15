@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
+using Parkiny.Api.Modules.ParkingBuilder.Detection;
+using Parkiny.Api.Modules.ParkingBuilder.Images;
 using Parkiny.Api.Modules.ParkingBuilder.Layouts;
 using Parkiny.Api.Modules.ParkingBuilder.Parkings;
 
@@ -33,6 +35,21 @@ public static class ParkingBuilderModule
         services.AddScoped<ParkingService>();
         services.AddScoped<LayoutService>();
         services.AddScoped<LevelService>();
+        services.AddScoped<LevelImageService>(); // 003 US1
+
+        // 003 detection seam (contracts/detector.md): nothing is sent anywhere unless Provider says so.
+        var detection = config.GetSection(DetectionOptions.Section);
+        services.Configure<DetectionOptions>(detection);
+        services.AddSingleton<DetectionGate>(); // one detection per Owner, a global cap (D4)
+        if (string.Equals(detection[nameof(DetectionOptions.Provider)], DetectionOptions.ClaudeCli, StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<ISpaceDetector, ClaudeCliRowDetector>(); // the developer's signed-in claude -p (R10)
+        }
+        else
+        {
+            services.AddSingleton<ISpaceDetector, UnavailableSpaceDetector>();
+        }
+
         services.AddSingleton<IModuleEndpoints, ParkingBuilderEndpoints>();
         return services;
     }
@@ -52,6 +69,8 @@ public static class ParkingBuilderModule
             endpoints.MapParkingBuilderGroup()
                 .MapParkingEndpoints() // US1, US2
                 .MapLayoutEndpoints() // US3
-                .MapLevelEndpoints(); // US5
+                .MapLevelEndpoints() // US5
+                .MapLevelImageEndpoints() // 003 US1
+                .MapDetectionEndpoints(); // 003 US2
     }
 }

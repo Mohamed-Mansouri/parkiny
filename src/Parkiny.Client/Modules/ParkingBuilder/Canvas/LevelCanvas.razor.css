@@ -204,6 +204,100 @@ pattern circle {
     cursor: grabbing;
 }
 
+/* 003: the level image's outline and handles in "Ajuster l'image", in the AI colour (design.md). */
+::deep .image-outline {
+    fill: none;
+    stroke: var(--pk-ai);
+}
+
+::deep .image-handle {
+    fill: var(--pk-surface);
+    stroke: var(--pk-ai);
+}
+
+::deep .image-handle.resize {
+    cursor: nwse-resize;
+}
+
+::deep .image-handle.rotate {
+    cursor: grab;
+}
+
+::deep .image-rotate-line {
+    stroke: var(--pk-ai);
+    pointer-events: none;
+}
+
+/* 003 US2: AI suggestions (design.md: dashed #7A5AF8 outline, #F6F2FE fill), above the layout. */
+::deep .suggestion {
+    fill: var(--pk-ai-light);
+    fill-opacity: 0.85;
+    stroke: var(--pk-ai);
+}
+
+/* 003 US3: a suggestion can be picked with the select tool; the selected one is filled stronger. */
+.level-canvas.tool-select:not(.adjusting-image) ::deep .suggestion {
+    cursor: move;
+}
+
+::deep .suggestion.selected {
+    fill-opacity: 1;
+    stroke-dasharray: none;
+}
+
+.handles.suggestion-handles .handle {
+    stroke: var(--pk-ai);
+}
+
+.handles.suggestion-handles .rotate-line {
+    stroke: var(--pk-ai);
+}
+
+/* The selected suggestion's own "Accepter" / "Ignorer" (AI colours, like SuggestionBar). */
+.suggestion-own {
+    overflow: visible;
+}
+
+.suggestion-own-bar {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    background: var(--pk-surface);
+    border: 1px solid var(--pk-ai);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    font: 600 13px/1 var(--pk-font, inherit);
+    box-sizing: border-box;
+}
+
+    .suggestion-own-bar button {
+        flex: 1;
+        padding: 6px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--pk-ai);
+        cursor: pointer;
+        font: inherit;
+    }
+
+    .suggestion-own-accept {
+        background: var(--pk-ai);
+        color: #fff;
+    }
+
+        .suggestion-own-accept:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    .suggestion-own-ignore {
+        background: var(--pk-surface);
+        color: var(--pk-ai);
+    }
+
+.level-canvas.adjusting-image, .level-canvas.adjusting-image ::deep .shape {
+    cursor: move;
+}
+
 /* Wheelchair marker of accessible spaces (B4): the standard symbol, same in both languages. */
 ::deep .space-marker-icon {
     fill: var(--pk-primary);

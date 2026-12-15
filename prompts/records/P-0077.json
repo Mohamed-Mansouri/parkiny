@@ -1,0 +1,40 @@
+{
+  "id": "P-0077",
+  "timestamp": "2026-12-14T08:47:32",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "A, with a threshold: a suggestion is hidden only if it covers more than 30% of an existing space's area (or vice versa); touching edges don't count. Show the hidden count in the result: « 8 places détectées · 3 déjà dessinées ».",
+  "sent_prompt": "Med's answer to clarification question 3: option A (overlapping suggestions are not shown), with a threshold:\n- A suggestion is hidden only if the overlap area is more than 30 % of the existing space's area, or more than 30 % of the suggestion's own area (\"or vice versa\"). Touching edges (zero overlap area) don't count. Below the threshold, the suggestion is shown normally.\n- The result shows the hidden count: « 8 places détectées · 3 déjà dessinées » (with an EN equivalent). Make clear in the spec which number is which (shown suggestions vs hidden as already drawn). Med didn't say whether \"· 0 déjà dessinées\" is shown when nothing is hidden; don't decide it, list it in your report for Med.\n- This applies to suggestions only; manual drawing keeps its current rule (overlaps allowed).\n\nWrite this into the spec the way /speckit.clarify does (Clarifications section and the affected stories, FR-013, edge cases, success criteria if any). Then continue /speckit.clarify: output only the NEXT question (with options and recommendation) and stop. Do not answer it yourself. If there are no more questions, say so and give the coverage summary instead.\n\nFollow the repo's CLAUDE.md for commits and records (author Mohamed Mansouri). Do not push; do not touch Jira.\nReport: what changed in the spec, the commit hash if any, and the next clarification question.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "Clarify Q3: should a suggestion overlapping an existing space be shown and acceptable? A: not shown, not counted; B: shown flagged, not acceptable until moved; C: shown and acceptable; Short: other",
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          55,
+          61
+        ],
+        [
+          141,
+          146
+        ],
+        [
+          216,
+          220
+        ],
+        [
+          274,
+          279
+        ],
+        [
+          334,
+          335
+        ]
+      ],
+      "deleted_lines": 4
+    }
+  ],
+  "completed": "2026-12-14T08:48:18"
+}

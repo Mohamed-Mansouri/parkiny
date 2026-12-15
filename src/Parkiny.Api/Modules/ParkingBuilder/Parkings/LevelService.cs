@@ -136,6 +136,9 @@ public sealed class LevelService(ParkingBuilderDbContext db, ParkingAccess acces
         await db.Aisles.Where(a => a.LevelId == levelId).ExecuteDeleteAsync(ct);
         await db.Entrances.Where(e => e.LevelId == levelId).ExecuteDeleteAsync(ct);
 
+        // 003 data-model.md "Lifecycle": the level image goes for good, also when the level is only soft-deleted.
+        await db.LevelImages.Where(i => i.LevelId == levelId).ExecuteDeleteAsync(ct);
+
         if (parking.EverPublished)
         {
             // B9: M2's bookings and history may still point to the level's spaces.
