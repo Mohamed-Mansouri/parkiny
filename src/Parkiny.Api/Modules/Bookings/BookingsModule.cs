@@ -1,0 +1,83 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Parkiny.Api.Modules.Bookings.Data;
+using Parkiny.Api.Modules.Core.Auth;
+using Parkiny.Shared.Bookings;
+
+namespace Parkiny.Api.Modules.Bookings;
+
+/// <summary>
+/// Registers M2 Réservations (004): its own context on schema <c>bookings</c>, the clock, the rate limits
+/// and the <c>/api/bookings</c> groups (contracts/api.md "Access").
+/// </summary>
+public static class BookingsModule
+{
+    public const string BasePath = "/api/bookings";
+
+    /// <summary>Rate limit of <c>POST /api/bookings</c>: 10 per minute per Driver (R8).</summary>
+    public const string CreateLimit = "bookings-create";
+
+    /// <summary>Rate limit of the check-in lookup: 10 per minute per Owner (D4).</summary>
+    public const string CheckInLimit = "bookings-checkin";
+
+    public const int PermitsPerMinute = 10;
+
+    public static IServiceCollection AddBookings(this IServiceCollection services, IConfiguration config)
+    {
+        var connection = config.GetConnectionString("Parkiny")
+            ?? throw new InvalidOperationException(
+                "Connection string 'ConnectionStrings:Parkiny' is missing. Set it in appsettings.json "
+                + "(SQL Server Express, .\\SQLEXPRESS; see quickstart.md).");
+
+        services.AddDbContext<BookingsDbContext>(o => o.UseSqlServer(
+            connection,
+            sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", BookingsDbContext.Schema)));
+
+        // "Now" for every booking rule (R4, R7); tests register their own clock first.
+        services.TryAddSingleton(TimeProvider.System);
+
+        services.AddRateLimiter(o =>
+        {
+            o.AddPolicy(CreateLimit, PerUser);
+            o.AddPolicy(CheckInLimit, PerUser);
+            o.OnRejected = (context, ct) => new ValueTask(Results.Problem(
+                    statusCode: StatusCodes.Status429TooManyRequests,
+                    type: BookingProblemTypes.TooManyRequests)
+                .ExecuteAsync(context.HttpContext));
+        });
+
+        services.AddSingleton<IModuleEndpoints, BookingsEndpoints>();
+        return services;
+    }
+
+    /// <summary>The Driver group: policy <c>Driver</c> (search, booking, « Mes réservations », QR).</summary>
+    public static RouteGroupBuilder MapDriverBookingsGroup(this IEndpointRouteBuilder endpoints) =>
+        endpoints.MapGroup(BasePath).RequireAuthorization(Policies.Driver);
+
+    /// <summary>The Owner group: policy <c>ParkingOwner</c> (Scanner, check-in, day view, Owner cancel).</summary>
+    public static RouteGroupBuilder MapOwnerBookingsGroup(this IEndpointRouteBuilder endpoints) =>
+        endpoints.MapGroup(BasePath + "/owner").RequireAuthorization(Policies.ParkingOwner);
+
+    /// <summary>One fixed one-minute window per signed-in user (the policies above always give a user id).</summary>
+    private static RateLimitPartition<string> PerUser(HttpContext context) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirst(CoreClaims.UserId)?.Value ?? string.Empty,
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = PermitsPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            });
+
+    /// <summary>M2 endpoints; the user stories (US1–US6) add theirs to the two groups.</summary>
+    private sealed class BookingsEndpoints : IModuleEndpoints
+    {
+        public void Map(IEndpointRouteBuilder endpoints)
+        {
+            endpoints.MapDriverBookingsGroup();
+            endpoints.MapOwnerBookingsGroup();
+        }
+    }
+}

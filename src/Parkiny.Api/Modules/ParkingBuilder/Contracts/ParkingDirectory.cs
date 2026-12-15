@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
+using Parkiny.Api.Modules.ParkingBuilder.Layouts;
 using Parkiny.Shared.ParkingBuilder;
 
 namespace Parkiny.Api.Modules.ParkingBuilder.Contracts;
@@ -53,7 +54,7 @@ public sealed class ParkingDirectory(ParkingBuilderDbContext db) : IParkingDirec
     public Task<ParkingReference?> FindAsync(Guid parkingId, CancellationToken ct = default) =>
         db.Parkings.AsNoTracking()
             .Where(p => p.Id == parkingId)
-            .Select(p => new ParkingReference(p.Id, p.Name, p.Address, p.Status))
+            .Select(p => new ParkingReference(p.Id, p.Name, p.Address, p.Status, p.OwnerId))
             .FirstOrDefaultAsync(ct);
 
     public Task<SpaceReference?> FindSpaceAsync(Guid spaceId, CancellationToken ct = default) =>
@@ -63,4 +64,33 @@ public sealed class ParkingDirectory(ParkingBuilderDbContext db) : IParkingDirec
             .Select(x => new SpaceReference(
                 x.Space.Id, x.Space.ParkingId, x.Space.LevelId, x.Name, x.Space.Code, x.Space.Type, x.Space.RemovedAt != null))
             .FirstOrDefaultAsync(ct);
+
+    public async Task<IReadOnlyList<ParkingReference>> GetOwnedAsync(Guid ownerId, CancellationToken ct = default) =>
+        await db.Parkings.AsNoTracking()
+            .Where(p => p.OwnerId == ownerId && p.Status != ParkingStatus.Archived)
+            .OrderBy(p => p.Name)
+            .Select(p => new ParkingReference(p.Id, p.Name, p.Address, p.Status, p.OwnerId))
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<PublishedLevel>?> GetLevelsAsync(Guid parkingId, CancellationToken ct = default)
+    {
+        if (!await db.Parkings.AnyAsync(p => p.Id == parkingId && p.Status == ParkingStatus.Published, ct))
+        {
+            return null;
+        }
+
+        var levels = await db.Levels.AsNoTracking()
+            .Where(l => l.ParkingId == parkingId && l.RemovedAt == null)
+            .OrderBy(l => l.Position)
+            .Select(l => new { l.Id, l.Name, l.Position })
+            .ToListAsync(ct);
+
+        var result = new List<PublishedLevel>(levels.Count);
+        foreach (var level in levels)
+        {
+            result.Add(new PublishedLevel(level.Id, level.Name, level.Position, await LayoutService.ReadAsync(db, level.Id, ct)));
+        }
+
+        return result;
+    }
 }

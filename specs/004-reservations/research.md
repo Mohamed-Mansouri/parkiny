@@ -46,9 +46,18 @@ the two would slip through. Med asked to close it if small (P-0098), and it is: 
 
 Med: `qr-scanner` (MIT) for the camera scan, served from `wwwroot/lib` with its LICENSE; `QRCoder` (MIT)
 on the server; the QR holds a random code `PARKINY:<code>` with a unique index; 10 lookups per minute.
-**Both licences must be confirmed before the files are added**: the plan session had no web access
-(fetch denied), so this is the first implementation task (tasks.md T001), which records the licence
-text, version and source URL in research.md.
+**Licences confirmed (T001, checked on the web by the orchestrator, Med, P-0099): both MIT.**
+
+| Library | Licence | Copyright | Source | Version |
+|---|---|---|---|---|
+| `qr-scanner` | MIT | "Copyright (c) 2017 Nimiq, danimoh" | https://github.com/nimiq/qr-scanner/blob/master/LICENSE | The repo has no GitHub releases: the files come from a **pinned npm package version**; the exact version and the SHA-256 of each vendored file are recorded below when T002 vendors them |
+| `QRCoder` | MIT | "Copyright (c) 2013-2025 Raffael Herrmann" and "Copyright (c) 2024-2025 Shane Krueger" | https://github.com/Shane32/QRCoder (moved from codebude/QRCoder); https://www.nuget.org/packages/QRCoder | **1.9.0** (latest on NuGet) |
+
+**`qr-scanner` vendored files** (T002): *pending*. The build session could not run `npm` (approval not
+given, P-0099). To vendor: `npm pack qr-scanner@<version>` in a scratch folder, take
+`package/qr-scanner.umd.min.js`, `package/qr-scanner-worker.min.js` and `package/LICENSE` into
+`src/Parkiny.Client/wwwroot/lib/qr-scanner/`, and record here the version and each file's SHA-256
+(`Get-FileHash -Algorithm SHA256`).
 
 Two separate needs: **showing** a QR code to the Driver, and **reading** it with the Owner's camera.
 
@@ -56,7 +65,7 @@ Two separate needs: **showing** a QR code to the Driver, and **reading** it with
 
 | Library | Licence | Size (min) | Notes |
 |---|---|---|---|
-| **nimiq `qr-scanner` 1.4.x** (recommended) | MIT [from memory, to check] | ≈ 16 kB + ≈ 45 kB worker [unverified] | Camera handling and decoding in a Web Worker; uses the browser's `BarcodeDetector` when present. Two files to vendor. |
+| **nimiq `qr-scanner` 1.4.x** (recommended) | MIT (confirmed, table above) | ≈ 16 kB + ≈ 45 kB worker [unverified] | Camera handling and decoding in a Web Worker; uses the browser's `BarcodeDetector` when present. Two files to vendor. |
 | `jsQR` 1.4 | Apache-2.0 [from memory, to check] | ≈ 130 kB [unverified] | Decoder only: we write the camera loop (`getUserMedia`, canvas) ourselves. No release since 2021. |
 | `@zxing/library` / `html5-qrcode` | Apache-2.0 [from memory, to check] | 300 kB+ [unverified] | Many formats we don't need; `html5-qrcode` brings its own UI, which would clash with design.md. |
 | Browser `BarcodeDetector` only | none | 0 | Not available in Firefox or in desktop Chrome on Windows [unverified]: not enough on its own. |
@@ -167,15 +176,19 @@ for Med's approval.
 
 ## R6. Choosing for the Driver (« Choisir pour moi »)
 
-Free, in-service spaces for the slot, excluding PMR unless « Place PMR » is on (then PMR only); pick the
-first by level order then code order (stable, testable). Picked inside the booking transaction (R1), so
-the picked space is still free when saved. No space → `409 no_space_fits`.
+Free, in-service spaces for the slot, excluding PMR unless « Place PMR » is on (then PMR only), in level
+order then code order (stable, testable). **One space lock at a time** (Med, P-0099): lock the first
+candidate, check it inside the transaction; if it was taken meanwhile, release that lock and try the
+next. So « Choisir pour moi » never holds more than one space lock, like a manual booking. No space →
+`409 no_space_fits`.
 
 ## R7. Statuses
 
 Stored: `Confirmed`, `CheckedIn`, `Cancelled` (+ `CancelledBy`: `Driver` / `Owner`, `CancelReason`).
-Derived at read time from `now`: upcoming (`Confirmed`, start > now), current (start ≤ now < end),
-ended (end ≤ now, checked in), no-show (end ≤ now, never checked in). No background job is needed.
+Derived at read time from `now`: upcoming (`Confirmed`, start > now), current (`Confirmed`, start ≤ now <
+end), checked in (`CheckedIn`, now < end: **checked in wins over current**, Med, P-0099), ended (end ≤
+now, checked in: once the booking is over it is "ended"), no-show (end ≤ now, never checked in),
+cancelled. No background job is needed.
 
 ## R8. Rate limits
 
@@ -186,3 +199,8 @@ per user, check-in lookups 10 per minute per Owner (R2). Refusals are `429` with
 
 Not in this feature (spec Context). Constitution IV is met by the later feature; this feature's search
 and booking are its non-AI fallback. Noted in the plan's Constitution Check.
+
+**Tracked (Med, P-0099)**: it is its own feature after 004, like 003 for M1: branch
+`007-reservation-ai`, owner Baha Eddine Trabelsi (007 is in the orchestrator's `team.json`). Until it is
+specified, the backlog Story **PARK-128** under Epic PARK-119 holds it: « Recommandation IA (feature 007, après 004) »,
+unassigned, label `owner-baha`.

@@ -458,4 +458,24 @@
   <data name="Builder_Ai_Retry" xml:space="preserve"><value>Réessayer</value></data>
   <data name="Builder_Ai_RetryHint" xml:space="preserve"><value>Relancer la détection sur l'image.</value></data>
   <data name="Builder_Ai_UploadPlanHint" xml:space="preserve"><value>Plan d'un niveau souterrain ou couvert : photographiez le plan d'évacuation ou exportez le plan en image (PNG/JPG).</value></data>
+  <!-- 004 M2 Réservations (BookingProblemTypes) -->
+  <data name="Problem_slot_past" xml:space="preserve"><value>Ce créneau commence maintenant ou dans le passé. Choisissez une heure de début à venir.</value></data>
+  <data name="Problem_slot_too_far" xml:space="preserve"><value>On peut réserver au plus 30 jours à l'avance.</value></data>
+  <data name="Problem_slot_too_long" xml:space="preserve"><value>Une réservation dure 24 heures au plus. Pour un séjour plus long, faites plusieurs réservations.</value></data>
+  <data name="Problem_outside_opening_hours" xml:space="preserve"><value>Le parking n'est pas ouvert pendant tout ce créneau.</value></data>
+  <data name="Problem_parking_unavailable" xml:space="preserve"><value>Ce parking ne peut plus être réservé.</value></data>
+  <data name="Problem_space_taken" xml:space="preserve"><value>Cette place vient d'être réservée pour ce créneau. Choisissez-en une autre.</value></data>
+  <data name="Problem_space_unavailable" xml:space="preserve"><value>Cette place n'est pas disponible (hors service ou retirée).</value></data>
+  <data name="Problem_vehicle_busy" xml:space="preserve"><value>Ce véhicule a déjà une réservation qui chevauche ce créneau.</value></data>
+  <data name="Problem_booking_limit" xml:space="preserve"><value>Vous avez déjà 3 réservations à venir ou en cours. Annulez-en une ou attendez la fin de l'une d'elles.</value></data>
+  <data name="Problem_no_space_fits" xml:space="preserve"><value>Aucune place libre ne convient pour ce créneau dans ce parking.</value></data>
+  <data name="Problem_pmr_card_required" xml:space="preserve"><value>Cochez « J'ai une carte de stationnement PMR » pour réserver une place PMR.</value></data>
+  <data name="Problem_not_cancellable" xml:space="preserve"><value>Cette réservation ne peut plus être annulée.</value></data>
+  <data name="Problem_checkin_not_open" xml:space="preserve"><value>Trop tôt : l'arrivée est possible à partir de 15 minutes avant le début.</value></data>
+  <data name="Problem_checkin_closed" xml:space="preserve"><value>Cette réservation est terminée : l'arrivée n'est plus possible.</value></data>
+  <data name="Problem_already_checked_in" xml:space="preserve"><value>L'arrivée de cette réservation est déjà enregistrée.</value></data>
+  <data name="Problem_booking_cancelled" xml:space="preserve"><value>Cette réservation a été annulée.</value></data>
+  <data name="Problem_driver_suspended" xml:space="preserve"><value>Le compte du conducteur est suspendu : l'arrivée n'est pas possible.</value></data>
+  <data name="Problem_too_many_requests" xml:space="preserve"><value>Trop de tentatives. Réessayez dans une minute.</value></data>
+  <data name="Problem_spaces_booked_out_of_service" xml:space="preserve"><value>Ces places ont des réservations à venir : annulez-les d'abord depuis la vue du jour.</value></data>
 </root>

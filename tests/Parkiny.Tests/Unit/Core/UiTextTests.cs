@@ -8,6 +8,7 @@ using System.Xml.Linq;
 using client::Parkiny.Client.Localization;
 using client::Parkiny.Client.Modules.Core;
 using client::Parkiny.Client.Resources;
+using Parkiny.Shared.Bookings;
 using Parkiny.Shared.Core;
 using Parkiny.Shared.ParkingBuilder;
 
@@ -105,7 +106,7 @@ public sealed class UiTextTests
     [Fact]
     public void Every_problem_type_has_a_message()
     {
-        var codes = new[] { typeof(ProblemTypes), typeof(BuilderProblemTypes) }
+        var codes = new[] { typeof(ProblemTypes), typeof(BuilderProblemTypes), typeof(BookingProblemTypes) }
             .SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.Static))
             .Where(f => f.IsLiteral)
             .Select(f => (string)f.GetRawConstantValue()!)

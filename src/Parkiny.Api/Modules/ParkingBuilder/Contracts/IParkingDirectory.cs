@@ -23,6 +23,15 @@ public interface IParkingDirectory
 
     /// <summary>Any space by id, including removed ones (B9).</summary>
     Task<SpaceReference?> FindSpaceAsync(Guid spaceId, CancellationToken ct = default);
+
+    /// <summary>The Owner's parkings that aren't archived, by name (004 Owner day view filter; 004 D5).</summary>
+    Task<IReadOnlyList<ParkingReference>> GetOwnedAsync(Guid ownerId, CancellationToken ct = default);
+
+    /// <summary>
+    /// A published parking's levels in order, each with its layout (zones, spaces, aisles, entrances; no
+    /// image), for the Driver's read-only view (004 D5). Null when the parking is not published.
+    /// </summary>
+    Task<IReadOnlyList<PublishedLevel>?> GetLevelsAsync(Guid parkingId, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -44,8 +53,11 @@ public sealed record PublishedParking(
 /// <summary>A space of a published parking. Out-of-service spaces are returned, flagged: M2 doesn't offer them.</summary>
 public sealed record PublishedSpace(Guid Id, Guid LevelId, string LevelName, string Code, SpaceType Type, bool OutOfService);
 
-/// <summary>Any parking, archived ones included (for history).</summary>
-public sealed record ParkingReference(Guid Id, string Name, string Address, ParkingStatus Status);
+/// <summary>Any parking, archived ones included (for history). <see cref="OwnerId"/> lets M2 check the Owner (004 D5).</summary>
+public sealed record ParkingReference(Guid Id, string Name, string Address, ParkingStatus Status, Guid OwnerId);
+
+/// <summary>A level of a published parking, with its layout as 002's builder stores it (004 D5).</summary>
+public sealed record PublishedLevel(Guid Id, string Name, int Position, LevelLayout Layout);
 
 /// <summary>Any space, removed ones included (for history).</summary>
 public sealed record SpaceReference(Guid Id, Guid ParkingId, Guid LevelId, string LevelName, string Code, SpaceType Type, bool Removed);

@@ -27,7 +27,8 @@ integration test for every endpoint, including its authorization rules.
 - Jira: Epic PARK-119 "004 M2 Réservations". One Story for Setup & Foundation (PARK-120), one per user
   story (PARK-121 to PARK-126), and one for Polish (PARK-127). Each Story holds its tasks as a checklist,
   and its key is on the phase header. Baha Eddine Trabelsi is not an assignable Jira user yet, so the
-  Stories are unassigned with the label `owner-baha` (P-0098)
+  Stories are unassigned with the label `owner-baha` (P-0098). The AI recommendation is feature 007: backlog
+  Story PARK-128 « Recommandation IA (feature 007, après 004) » under the same Epic (P-0099)
 
 ---
 
@@ -35,10 +36,10 @@ integration test for every endpoint, including its authorization rules.
 
 **Purpose**: Confirm the two libraries, then add folders and packages
 
-- [ ] T001 Confirm the licences of `qr-scanner` (nimiq) and `QRCoder` before adding any file (Med, P-0098): read each project's LICENSE and package page, and record in `specs/004-reservations/research.md` R2 the licence name, the version chosen, its date and the source URLs. If either is not MIT, stop and ask Med
-- [ ] T002 [P] Vendor `qr-scanner` (version from T001) in `src/Parkiny.Client/wwwroot/lib/qr-scanner/` with its `LICENSE` file, no CDN (D2)
-- [ ] T003 [P] Add the `QRCoder` package (version from T001) to `src/Parkiny.Api/Parkiny.Api.csproj` (D3)
-- [ ] T004 [P] Create folders `src/Parkiny.Api/Modules/Bookings/{Data,Search,Booking,Owner,Qr,Contracts}/`, `src/Parkiny.Client/Modules/Bookings/{Pages,Components}/`, `src/Parkiny.Shared/Bookings/`, `tests/Parkiny.Tests/{Unit,Integration,Components}/Bookings/`
+- [x] T001 Confirm the licences of `qr-scanner` (nimiq) and `QRCoder` before adding any file (Med, P-0098): read each project's LICENSE and package page, and record in `specs/004-reservations/research.md` R2 the licence name, the version chosen, its date and the source URLs. If either is not MIT, stop and ask Med. *Done (P-0099): both MIT, recorded in R2; QRCoder 1.9.0; qr-scanner version and hashes are recorded by T002*
+- [ ] T002 [P] Vendor `qr-scanner` (version from T001) in `src/Parkiny.Client/wwwroot/lib/qr-scanner/` with its `LICENSE` file, no CDN (D2); pin the npm version and record it with each file's SHA-256 in research.md R2. *Open: `npm` was not approved in the P-0099 session; steps in R2. Needed before US5 (Scanner)*
+- [x] T003 [P] Add the `QRCoder` package (version from T001) to `src/Parkiny.Api/Parkiny.Api.csproj` (D3)
+- [x] T004 [P] Create folders `src/Parkiny.Api/Modules/Bookings/{Data,Search,Flow,Owner,Qr,Contracts}/`, `src/Parkiny.Client/Modules/Bookings/{Pages,Components}/`, `src/Parkiny.Shared/Bookings/`, `tests/Parkiny.Tests/{Unit,Integration,Components}/Bookings/`. *Git keeps no empty folder: each one appears with its first file (P-0099: `Data`, `Flow`, client `Modules/Bookings`, `Shared/Bookings`, tests `Unit` and `Integration`)*
 
 ---
 
@@ -48,22 +49,22 @@ integration test for every endpoint, including its authorization rules.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 [P] Create `TunisTime` in `src/Parkiny.Shared/Bookings/TunisTime.cs`: local ↔ UTC with zone `Africa/Tunis`, local day bounds, `"yyyy-MM-ddTHH:mm"` formatting (research.md R4, D6)
-- [ ] T006 [P] Create `SlotRules` in `src/Parkiny.Shared/Bookings/SlotRules.cs`: explicit start and end dates and times; 15-minute steps; end after start (equal refused); ≤ 24 h; start in the future and ≤ 30 days ahead given "now"; the form helper that moves the end date to the next day when the end time is earlier (data-model.md `Booking.StartUtc`, `Booking.EndUtc`; FR-009, D6)
-- [ ] T007 [P] Create `CheckInCode` in `src/Parkiny.Shared/Bookings/CheckInCode.cs`: 10 Crockford Base32 characters from `RandomNumberGenerator`, display `ABCDE-FGHJK`, QR text `PARKINY:<code>`, parsing of scanned or typed input (prefix, case, spaces, dashes, `O`→`0`, `I`/`L`→`1`) (data-model.md `Booking.Code`; R2, D4)
-- [ ] T008 [P] Create `BookingProblemTypes` and DTOs in `src/Parkiny.Shared/Bookings/BookingProblemTypes.cs` and `BookingDtos.cs` (contracts/api.md: requests, `ParkingResult`, `ParkingAvailability`, `Booking`, `OwnerBooking`, problem codes)
-- [ ] T009 [P] Unit tests for T005–T007 in `tests/Parkiny.Tests/Unit/Bookings/{TunisTimeTests,SlotRulesTests,CheckInCodeTests}.cs`: midnight crossings, end = start refused, 24 h with explicit end date, 24 h 15 min refused, 30-day bound, 15-minute steps, code alphabet and parsing
-- [ ] T010 Create the `Booking` entity and `BookingsDbContext` (schema `bookings`, own migrations history table) in `src/Parkiny.Api/Modules/Bookings/Data/` with every field and index of data-model.md (`Booking.*`, indexes `IX_Bookings_Code` unique, Space/Vehicle/Driver/Parking indexes filtered on active)
-- [ ] T011 Add the migration `InitialBookings` in `src/Parkiny.Api/Modules/Bookings/Data/Migrations/` and apply it at startup like the other modules
-- [ ] T012 (core) Create `SpaceLocks.AcquireAsync` in `src/Parkiny.Api/Modules/Core/Locks/SpaceLocks.cs`: `sp_getapplock` exclusive, transaction-owned, `space:{id}` sorted by id, throws without a transaction (contracts/services.md "Shared space locks", D1, D7)
-- [ ] T013 Create `BookingLocks` in `src/Parkiny.Api/Modules/Bookings/Booking/BookingLocks.cs`: `vehicle:{id}` then `driver:{id}` app locks, same options as T012 (D1)
-- [ ] T014 (core) Add `GetDisplayNamesAsync(ids)` to `ICoreUserService` in `src/Parkiny.Api/Modules/Core/Users/CoreUserService.cs` (display names only; D5)
-- [ ] T015 (M1) Add `OwnerId` to `ParkingReference`, and `GetOwnedAsync(ownerId)` and `GetLevelsAsync(parkingId)` (levels with spaces, aisles, entrances from 002's layout DTOs; null when not published; no image) to `IParkingDirectory` and `ParkingDirectory` in `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/` (contracts/services.md, D5)
-- [ ] T016 (M1) Add `ListForSpacesAsync` and `FutureBookingSlot` to `IFutureBookings` in `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IFutureBookings.cs`; `NoFutureBookings` returns an empty list (D5)
-- [ ] T017 Create `BookingsModule` in `src/Parkiny.Api/Modules/Bookings/BookingsModule.cs`: DbContext, services, `TimeProvider` (system unless registered), the `/api/bookings` groups with policies `Driver` and `ParkingOwner`, rate limits (booking 10/min per user, check-in lookup 10/min per Owner, R8, D4); register it in `Program.cs`
-- [ ] T018 [P] Tests for T012–T016 in `tests/Parkiny.Tests/Integration/Bookings/FoundationTests.cs`: two sessions locking the same space wait for each other, different spaces don't; `SpaceLocks` without a transaction throws; `GetOwnedAsync` excludes archived; `GetLevelsAsync` null for drafts; `GetDisplayNamesAsync` returns only names
-- [ ] T019 Test infrastructure: `SqlServerFixture.ResetAsync` clears `bookings.Bookings`; a fake `TimeProvider` in the test host; `BookingTestData` (Owners, published / draft / archived parkings near Tunis, Drivers with vehicles, as quickstart.md "Data") in `tests/Parkiny.Tests/Integration/Bookings/`
-- [ ] T020 [P] Client: `BookingsApi` in `src/Parkiny.Client/Modules/Bookings/BookingsApi.cs`; `Problem_*` keys for every new code in `UiText.resx` and `UiText.en.resx` (FR-015, FR-024)
+- [x] T005 [P] Create `TunisTime` in `src/Parkiny.Shared/Bookings/TunisTime.cs`: local ↔ UTC with zone `Africa/Tunis`, local day bounds, `"yyyy-MM-ddTHH:mm"` formatting (research.md R4, D6)
+- [x] T006 [P] Create `SlotRules` in `src/Parkiny.Shared/Bookings/SlotRules.cs`: explicit start and end dates and times; 15-minute steps; end after start (equal refused); ≤ 24 h; start in the future and ≤ 30 days ahead given "now"; the form helper that moves the end date to the next day when the end time is earlier (data-model.md `Booking.StartUtc`, `Booking.EndUtc`; FR-009, D6)
+- [x] T007 [P] Create `CheckInCode` in `src/Parkiny.Shared/Bookings/CheckInCode.cs`: 10 Crockford Base32 characters from `RandomNumberGenerator`, display `ABCDE-FGHJK`, QR text `PARKINY:<code>`, parsing of scanned or typed input (prefix, case, spaces, dashes, `O`→`0`, `I`/`L`→`1`) (data-model.md `Booking.Code`; R2, D4)
+- [x] T008 [P] Create `BookingProblemTypes` and DTOs in `src/Parkiny.Shared/Bookings/BookingProblemTypes.cs` and `BookingDtos.cs` (contracts/api.md: requests, `ParkingResult`, `ParkingAvailability`, `Booking`, `OwnerBooking`, problem codes)
+- [x] T009 [P] Unit tests for T005–T007 in `tests/Parkiny.Tests/Unit/Bookings/{TunisTimeTests,SlotRulesTests,CheckInCodeTests}.cs`: midnight crossings, end = start refused, 24 h with explicit end date, 24 h 15 min refused, 30-day bound, 15-minute steps, code alphabet and parsing
+- [x] T010 Create the `Booking` entity and `BookingsDbContext` (schema `bookings`, own migrations history table) in `src/Parkiny.Api/Modules/Bookings/Data/` with every field and index of data-model.md, in particular data-model.md `Booking.PmrCardConfirmed` (required true for PMR spaces), `Booking.CancelReason` (1–200 characters, required when cancelled by the Owner), `Booking.CancelledBy` (`Driver` / `Owner`), `Booking.Status` (`Confirmed` / `CheckedIn` / `Cancelled`), `Booking.SpaceType` (`Standard` / `Pmr` / `Electric`), `Booking.Plate` (15 characters), `Booking.LevelName` (30 characters); indexes `IX_Bookings_Code` unique, Space/Vehicle/Driver indexes filtered on active, Parking index unfiltered (the day view lists cancelled bookings too)
+- [x] T011 Add the migration `InitialBookings` in `src/Parkiny.Api/Modules/Bookings/Data/Migrations/` and apply it at startup like the other modules
+- [x] T012 (core) Create `SpaceLocks.AcquireAsync` in `src/Parkiny.Api/Modules/Core/Locks/SpaceLocks.cs`: `sp_getapplock` exclusive, transaction-owned, `space:{id}` sorted by id, throws without a transaction (contracts/services.md "Shared space locks", D1, D7)
+- [x] T013 Create `BookingLocks` in `src/Parkiny.Api/Modules/Bookings/Flow/BookingLocks.cs`: `vehicle:{id}` then `driver:{id}` app locks, same options as T012 (D1)
+- [x] T014 (core) Add `GetDisplayNamesAsync(ids)` to `ICoreUserService` in `src/Parkiny.Api/Modules/Core/Users/CoreUserService.cs` (display names only; D5)
+- [x] T015 (M1) Add `OwnerId` to `ParkingReference`, and `GetOwnedAsync(ownerId)` and `GetLevelsAsync(parkingId)` (levels with spaces, aisles, entrances from 002's layout DTOs; null when not published; no image) to `IParkingDirectory` and `ParkingDirectory` in `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/` (contracts/services.md, D5)
+- [x] T016 (M1) Add `ListForSpacesAsync` and `FutureBookingSlot` to `IFutureBookings` in `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IFutureBookings.cs`; `NoFutureBookings` returns an empty list (D5)
+- [x] T017 Create `BookingsModule` in `src/Parkiny.Api/Modules/Bookings/BookingsModule.cs`: DbContext, services, `TimeProvider` (system unless registered), the `/api/bookings` groups with policies `Driver` and `ParkingOwner`, rate limits (booking 10/min per user, check-in lookup 10/min per Owner, R8, D4); register it in `Program.cs`
+- [x] T018 [P] Tests for T012–T016 in `tests/Parkiny.Tests/Integration/Bookings/FoundationTests.cs`: two sessions locking the same space wait for each other, different spaces don't; `SpaceLocks` without a transaction throws; `GetOwnedAsync` excludes archived; `GetLevelsAsync` null for drafts; `GetDisplayNamesAsync` returns only names
+- [x] T019 Test infrastructure: `SqlServerFixture.ResetAsync` clears `bookings.Bookings`; a fake `TimeProvider` in the test host; `BookingTestData` (Owners, published / draft / archived parkings near Tunis, Drivers with vehicles, as quickstart.md "Data") in `tests/Parkiny.Tests/Integration/Bookings/`
+- [x] T020 [P] Client: `BookingsApi` in `src/Parkiny.Client/Modules/Bookings/BookingsApi.cs`; `Problem_*` keys for every new code in `UiText.resx` and `UiText.en.resx` (FR-015, FR-024)
 
 **Checkpoint**: Foundation ready; stories can start
 
@@ -107,9 +108,9 @@ integration test for every endpoint, including its authorization rules.
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Create `AvailabilityService` and map `GET /api/bookings/parkings/{id}` in `src/Parkiny.Api/Modules/Bookings/Booking/`: `GetLevelsAsync` + space states `free` / `taken` / `unavailable` for the slot (FR-006)
-- [ ] T033 [US2] Create `BookingService.CreateAsync` in `src/Parkiny.Api/Modules/Bookings/Booking/BookingService.cs`: slot rules (T006), vehicle from `IVehicleService`, one transaction: `SpaceLocks` on the space (or on candidates when picking, then the chosen one), `BookingLocks` vehicle then Driver, re-read the parking and space through `IParkingDirectory` (published, in service), opening hours, overlap on space and vehicle, limit of 3, PMR card, code (retry on the unique index), insert, commit (FR-007–FR-015, D1, D4)
-- [ ] T034 [US2] Map `POST /api/bookings` and `GET /api/bookings/{id}/qr.svg` (QRCoder SVG of `PARKINY:<code>`, own booking, `Cache-Control: private, no-store`) in `src/Parkiny.Api/Modules/Bookings/Booking/BookingEndpoints.cs` and `Qr/QrImage.cs` (FR-014, D3)
+- [ ] T032 [US2] Create `AvailabilityService` and map `GET /api/bookings/parkings/{id}` in `src/Parkiny.Api/Modules/Bookings/Flow/`: `GetLevelsAsync` + space states `free` / `taken` / `unavailable` for the slot (FR-006)
+- [ ] T033 [US2] Create `BookingService.CreateAsync` in `src/Parkiny.Api/Modules/Bookings/Flow/BookingService.cs`: slot rules (T006), vehicle from `IVehicleService`, one transaction: `SpaceLocks` on the space; with « Choisir pour moi », lock one candidate at a time in pick order (R6), check it, and if it is taken release it and move to the next (never more than one space lock held); then `BookingLocks` vehicle then Driver, re-read the parking and space through `IParkingDirectory` (published, in service), opening hours, overlap on space and vehicle, limit of 3, PMR card (data-model.md `Booking.PmrCardConfirmed` must be true when data-model.md `Booking.SpaceType` is `Pmr`, else `pmr_card_required`), code (retry on the unique index), insert, commit (FR-007–FR-015, D1, D4, U2)
+- [ ] T034 [US2] Map `POST /api/bookings` and `GET /api/bookings/{id}/qr.svg` (QRCoder SVG of `PARKINY:<code>`, own booking, `Cache-Control: private, no-store`) in `src/Parkiny.Api/Modules/Bookings/Flow/BookingEndpoints.cs` and `Qr/QrImage.cs` (FR-014, D3)
 - [ ] T035 [US2] Create `ParkingBooking.razor` in `src/Parkiny.Client/Modules/Bookings/Pages/`: the 002 read-only canvas with free (green) / taken (grey) / chosen (primary) colours, vehicle choice, « Choisir pour moi » with the « Place PMR » toggle (wheelchair symbol), no-vehicle message with link, phone gestures (FR-006–FR-008, design.md)
 - [ ] T036 [US2] Create `BookingSummary` (PMR card box when PMR, price placeholder, confirm) and `QrView` (QR + `ABCDE-FGHJK`, readable on a phone) in `src/Parkiny.Client/Modules/Bookings/Components/` (FR-007a, FR-014)
 - [ ] T037 [P] [US2] bUnit tests in `tests/Parkiny.Tests/Components/Bookings/BookingPageTests.cs`: PMR confirm disabled until ticked, « Place PMR » toggle, space-just-taken message, FR and EN
@@ -127,11 +128,11 @@ integration test for every endpoint, including its authorization rules.
 ### Tests for User Story 3
 
 - [ ] T038 [P] [US3] Unit tests in `tests/Parkiny.Tests/Unit/Bookings/BookingStatusTests.cs`: upcoming, current, checked in, ended, no-show, cancelled from status and fake "now" (R7)
-- [ ] T039 [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/MyBookingsEndpointsTests.cs`: groups and order, another Driver's booking `404`, cancel upcoming frees the space, cancel current/past `not_cancellable`, Owner-cancelled shows reason, authorization rows (FR-016, FR-017)
+- [ ] T039 [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/MyBookingsEndpointsTests.cs`: groups and order, another Driver's booking `404`, cancel upcoming frees the space, cancel current/past `not_cancellable`, Owner-cancelled shows reason, a booking keeps its plate after the vehicle is deleted, authorization rows (FR-016, FR-017)
 
 ### Implementation for User Story 3
 
-- [ ] T040 [US3] Add `GET /api/bookings/mine`, `GET /api/bookings/{id}`, `POST /api/bookings/{id}/cancel` with status derivation in `src/Parkiny.Api/Modules/Bookings/Booking/` (FR-016, FR-017, R7)
+- [ ] T040 [US3] Add `GET /api/bookings/mine`, `GET /api/bookings/{id}`, `POST /api/bookings/{id}/cancel` with status derivation in `src/Parkiny.Api/Modules/Bookings/Flow/` (FR-016, FR-017, R7)
 - [ ] T041 [US3] Create `MyBookings.razor` and `BookingDetail.razor` in `src/Parkiny.Client/Modules/Bookings/Pages/`: three groups, empty state with link to search, QR on the detail, cancel with `ConfirmDialog.ShowNamedAsync` (« Annuler la réservation de la place **A12** ? », red « Annuler la réservation », outlined « Retour »), « Annulée par le propriétaire » + reason
 - [ ] T042 [US3] Add « Mes réservations » to the Driver menu group and home shortcuts (FR-026)
 - [ ] T043 [P] [US3] bUnit tests in `tests/Parkiny.Tests/Components/Bookings/MyBookingsTests.cs`: groups, dialog text, no cancel on current/past, FR and EN
@@ -148,11 +149,11 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 4
 
-- [ ] T044 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs`: lookup by scanned text and typed code; another Owner `404`; window 15 min before start to end (`too_early`, `ended`); already checked in; cancelled; no-show after end; 429 after 10 lookups/min; authorization rows (FR-018–FR-020)
+- [ ] T044 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs`: lookup by scanned text and typed code; another Owner `404`; window 15 min before start to end (`too_early`, `ended`); already checked in; cancelled; no-show after end; a suspended Driver's booking is shown but can't be checked in; 429 after 10 lookups/min; authorization rows (FR-018–FR-020)
 
 ### Implementation for User Story 4
 
-- [ ] T045 [US4] Create `CheckInService` and map `GET`/`POST /api/bookings/owner/checkin/{code}` in `src/Parkiny.Api/Modules/Bookings/Owner/`: `CheckInCode` parsing, ownership via `ParkingReference.OwnerId`, window with `TimeProvider` (FR-018–FR-020)
+- [ ] T045 [US4] Create `CheckInService` and map `GET`/`POST /api/bookings/owner/checkin/{code}` in `src/Parkiny.Api/Modules/Bookings/Owner/`: `CheckInCode` parsing, ownership via `ParkingReference.OwnerId`, window with `TimeProvider`, and refusal when the booking's Driver is suspended (spec edge case "Driver suspended"; status read through the shared core) (FR-018–FR-020)
 - [ ] T046 [P] [US4] Create `qr-scan.js` in `src/Parkiny.Client/wwwroot/js/`: start/stop `qr-scanner` from `lib/qr-scanner`, pass decoded text to Blazor, report camera missing or refused (D2)
 - [ ] T047 [US4] Create `Scanner.razor` and `CheckInCard` in `src/Parkiny.Client/Modules/Bookings/`: camera view, typed code field always shown, booking card (space, plate, times, state), « Marquer l'arrivée » (FR-018)
 - [ ] T048 [US4] Add « Scanner » to the Parking Owner menu group and home shortcuts (FR-026)
@@ -174,7 +175,7 @@ integration test for every endpoint, including its authorization rules.
 
 ### Implementation for User Story 5
 
-- [ ] T051 [US5] Create `OwnerBookingService` and map `GET /api/bookings/owner/day` and `POST /api/bookings/owner/{id}/cancel` in `src/Parkiny.Api/Modules/Bookings/Owner/` (`GetOwnedAsync`, `GetDisplayNamesAsync`, local day via `TunisTime`)
+- [ ] T051 [US5] Create `OwnerBookingService` and map `GET /api/bookings/owner/day` and `POST /api/bookings/owner/{id}/cancel` in `src/Parkiny.Api/Modules/Bookings/Owner/` (`GetOwnedAsync`, `GetDisplayNamesAsync`, local day via `TunisTime`; Owner cancel sets data-model.md `Booking.CancelledBy` to `Owner` and data-model.md `Booking.CancelReason`, trimmed, 1–200 characters, else `validation`)
 - [ ] T052 [US5] Create `OwnerDay.razor` in `src/Parkiny.Client/Modules/Bookings/Pages/`: day picker with previous/next, parking filter, grouped list with statuses, « Marquer l'arrivée », « Annuler » with `ConfirmDialog` and a required reason field, 360 px card layout (design.md "users page" pattern)
 - [ ] T053 [US5] Add « Réservations » to the Parking Owner menu group and home shortcuts (FR-026)
 - [ ] T054 [P] [US5] bUnit tests in `tests/Parkiny.Tests/Components/Bookings/OwnerDayTests.cs`: reason required, statuses, FR and EN

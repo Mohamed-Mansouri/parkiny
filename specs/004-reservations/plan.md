@@ -70,7 +70,7 @@ Scanner, Owner day view).
 | I. Modular Ownership | `bookings` schema and `BookingsDbContext` belong to M2. M2 reads M1 and core only through `IParkingDirectory`, `IVehicleService`, `ICoreUserService`; M1 reads M2 only through `IFutureBookings`. No cross-schema foreign key. The additions to M1's contract are M1's (Med) and listed for approval. | ✅ Pass |
 | II. Secure Authentication | Policies `Driver` and `ParkingOwner`; own-booking and own-parking checks return `404`. QR content is a random code, useless without the Owner's session. QR image `no-store`. Rate limits on booking and check-in. | ✅ Pass |
 | III. Desktop-First, Responsive | All pages from 360 px, right at 1536 × 730; design.md colours (free green, taken grey, chosen primary), `ConfirmDialog` for both cancellations; FR/EN keys; menu entries added with the pages. | ✅ Pass |
-| IV. Human-Validated AI with Fallback | M2's AI feature (recommendation) is a separate later feature; this feature is its non-AI fallback. No AI here. | ✅ Pass (AI deferred, by the spec) |
+| IV. Human-Validated AI with Fallback | M2's AI feature (recommendation) is a separate later feature, `007-reservation-ai` (Med, P-0099; backlog Story under PARK-119); this feature is its non-AI fallback. No AI here. | ✅ Pass (AI deferred, by the spec) |
 | V. Tests | Unit tests for slot rules, time conversion, overlap, status derivation, code format; integration tests for every endpoint and rule, the parallel test, M1's refusals with the real `FutureBookings`; bUnit for the pages' main states. | ✅ Pass |
 | Stack | Two small libraries (`qr-scanner`, `QRCoder`), justified below; no new framework. | ✅ Pass (justified) |
 
@@ -103,8 +103,8 @@ src/
 │   ├── BookingsModule.cs                 # DbContext, services, Replace(IFutureBookings), endpoints, rate limits
 │   ├── Data/Booking.cs, BookingsDbContext.cs, Migrations/
 │   ├── Search/SearchService.cs + endpoints
-│   ├── Booking/BookingService.cs         # create (locks R1), pick for me (R6), cancel
-│   ├── Booking/BookingLocks.cs           # vehicle and Driver locks (space lock: core SpaceLocks)
+│   ├── Flow/BookingService.cs         # create (locks R1), pick for me (R6), cancel
+│   ├── Flow/BookingLocks.cs           # vehicle and Driver locks (space lock: core SpaceLocks)
 │   ├── Owner/OwnerBookingService.cs      # day view, check-in, Owner cancel
 │   ├── Qr/QrImage.cs                     # QRCoder → SVG
 │   └── Contracts/FutureBookings.cs       # M1's IFutureBookings

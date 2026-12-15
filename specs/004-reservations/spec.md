@@ -33,7 +33,7 @@ recommend the best parking/slot from predicted availability."
   booked or chosen by the Driver uses the primary color ("réservé").
 - M2's AI feature (constitution IV) is a **separate later feature**: recommending the best parking and
   slot from predicted availability. It is not in this spec; this spec's search and booking are its
-  non-AI fallback.
+  non-AI fallback. It will be feature 007 (`007-reservation-ai`, after 004; Med, P-0099).
 - Prices and payment belong to M3. Wherever a price would appear (search results, parking page, booking
   summary, "Mes réservations"), M2 shows only a placeholder line: « Prix : fixé par M3 » / "Price: set by
   M3". A booking is confirmed without payment in this feature.
@@ -454,6 +454,8 @@ ended) each is allowed.
 - **SC-005**: The Owner checks a Driver in within 10 seconds of the QR code being shown.
 - **SC-006**: 100% of M1 attempts to delete a booked space, mark it « Hors service », or unpublish a
   parking with future bookings are refused, and allowed again once those bookings are cancelled or ended.
+  Known limit (Med, P-0099): an unpublish racing with a new booking on the same parking at the same
+  moment is not locked and could let one through (research.md R1, plan.md D7).
 - **SC-007**: No Driver or Owner can see or change another person's bookings (checked for every
   endpoint by the authorization tests).
 - **SC-008**: Every M2 page has the same text keys in French and English, and works at 360 px with no

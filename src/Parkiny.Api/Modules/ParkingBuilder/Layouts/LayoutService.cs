@@ -35,7 +35,7 @@ public sealed class LayoutService(ParkingBuilderDbContext db, ParkingAccess acce
 {
     /// <summary>The level's zones, spaces that aren't removed, aisles and entrances; null when the level isn't found.</summary>
     public async Task<LevelLayout?> GetAsync(Guid parkingId, Guid levelId, CancellationToken ct = default) =>
-        await access.FindLevelAsync(parkingId, levelId, ct) is null ? null : await ReadAsync(levelId, ct);
+        await access.FindLevelAsync(parkingId, levelId, ct) is null ? null : await ReadAsync(db, levelId, ct);
 
     /// <summary>Makes the level match <paramref name="request"/> (inserts, updates, removes), or refuses the whole save.</summary>
     public async Task<LayoutResult> SaveAsync(Guid parkingId, Guid levelId, LevelLayout request, CancellationToken ct = default)
@@ -132,10 +132,11 @@ public sealed class LayoutService(ParkingBuilderDbContext db, ParkingAccess acce
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        return new LayoutResult(LayoutOutcome.Done, await ReadAsync(levelId, ct));
+        return new LayoutResult(LayoutOutcome.Done, await ReadAsync(db, levelId, ct));
     }
 
-    private async Task<LevelLayout> ReadAsync(Guid levelId, CancellationToken ct)
+    /// <summary>A level's layout as stored; also read by <see cref="ParkingDirectory.GetLevelsAsync"/> for M2.</summary>
+    internal static async Task<LevelLayout> ReadAsync(ParkingBuilderDbContext db, Guid levelId, CancellationToken ct)
     {
         var zones = await db.Zones.AsNoTracking().Where(z => z.LevelId == levelId)
             .OrderBy(z => z.Letter)

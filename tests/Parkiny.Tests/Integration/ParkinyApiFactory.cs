@@ -15,6 +15,7 @@ using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Api.Modules.ParkingBuilder.Detection;
 using Parkiny.Shared.Core;
+using Parkiny.Tests.Integration.Bookings;
 using Parkiny.Tests.Integration.ParkingBuilder;
 
 namespace Parkiny.Tests.Integration;
@@ -32,6 +33,9 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
 
     /// <summary>003: the scripted space detector, in place of the app's (T013).</summary>
     public FakeSpaceDetector Detector { get; } = new();
+
+    /// <summary>004: the clock of M2's rules; the real time until a test sets it (T019).</summary>
+    public TestClock Clock { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -54,6 +58,8 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
             services.AddSingleton<IFutureBookings>(FutureBookings);
             services.RemoveAll<ISpaceDetector>();
             services.AddSingleton<ISpaceDetector>(Detector);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
         });
     }
 

@@ -6,6 +6,7 @@ using MudBlazor.Services;
 using Parkiny.Client;
 using Parkiny.Client.Auth;
 using Parkiny.Client.Localization;
+using Parkiny.Client.Modules.Bookings;
 using Parkiny.Client.Modules.ParkingBuilder;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -30,6 +31,7 @@ builder.Services.AddScoped(sp =>
 
 // M1 Parking Builder: typed client for /api/builder (uses the HttpClient above).
 builder.Services.AddScoped<BuilderApi>();
+builder.Services.AddScoped<BookingsApi>(); // 004 M2
 
 // Design (specs/design/design.md): MudBlazor components and theme; UI text from Resources/UiText*.resx.
 builder.Services.AddMudServices();

@@ -17,7 +17,7 @@ through the owners' services (research.md R3).
 | ParkingId | `uniqueidentifier` | M1 parking, published and not archived at booking time (FR-012) |
 | LevelId | `uniqueidentifier` | M1 level of the space |
 | SpaceId | `uniqueidentifier` | M1 space, in service at booking time (FR-004) |
-| SpaceCode, LevelName | `nvarchar(10)`, `nvarchar(40)` | Copies at booking time, for history and lists without calling M1 per row |
+| SpaceCode, LevelName | `nvarchar(10)`, `nvarchar(30)` (M1's lengths) | Copies at booking time, for history and lists without calling M1 per row |
 | SpaceType | `nvarchar(10)` | `Standard`, `Pmr`, `Electric` at booking time |
 | PmrCardConfirmed | `bit` | True when the Driver ticked « J'ai une carte de stationnement PMR »; required true when `SpaceType = Pmr` (FR-007a) |
 | StartUtc, EndUtc | `datetime2` (UTC) | Start in the future, at most 30 days ahead; End > Start (an end equal to the start is refused); End − Start ≤ 24 h; both on 15-minute steps in Tunisia time; entered as explicit local start and end dates and times (FR-009, research.md R4, D6) |
@@ -52,7 +52,8 @@ Confirmed ──(Owner scans, 15 min before start … end)──► CheckedIn
 Confirmed ──(Driver or Owner cancels, before start)───► Cancelled
 ```
 
-Derived for display (research.md R7): upcoming, current, ended, no-show (Confirmed and `EndUtc ≤ now`).
+Derived for display (research.md R7): upcoming, current, checked in (wins over current), ended, no-show
+(Confirmed and `EndUtc ≤ now`).
 
 ## Read through other modules (no table in M2)
 

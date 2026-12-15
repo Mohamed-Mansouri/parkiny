@@ -37,4 +37,8 @@ public sealed class FakeFutureBookings : IFutureBookings
 
     public Task<bool> HasAnyAsync(Guid parkingId, CancellationToken ct = default) =>
         Task.FromResult(_parkings.ContainsKey(parkingId));
+
+    /// <summary>No times are known for marked spaces: empty, so M1-only tests behave as before.</summary>
+    public Task<IReadOnlyList<FutureBookingSlot>> ListForSpacesAsync(IEnumerable<Guid> spaceIds, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<FutureBookingSlot>>([]);
 }

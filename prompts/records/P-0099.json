@@ -1,0 +1,599 @@
+{
+  "id": "P-0099",
+  "timestamp": "2026-12-15T19:52:04",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "1. Yes, apply C1, U1 (\"checked in\" wins), U2, G1, G3, L1 and the plate test. Skip the timing measurements: no stopwatch checks, like 001–003.\n2. Yes, record the licence check in research.md R2 (both MIT, QRCoder moved to Shane32/QRCoder). For qr-scanner, take the files from a pinned npm package version and record the exact version and file hashes. T001 done.\n3. M2's AI feature becomes its own feature after 004, like 003 for M1: branch 007-reservation-ai. Add \"007\" → Baha Eddine Trabelsi to team.json now. For today, one backlog Story under PARK-119: \"Recommandation IA (feature 007, après 004)\".\n4. Yes, keep the unpublish race as a documented known limit.\n5. Jira stays my account only; keep the Stories unassigned with label owner-baha.\nThen implement Setup & Foundation, and stop for my check.",
+  "sent_prompt": "004 M2 Réservations: Med's answers to the analysis, then build Setup & Foundation.\n\n1. Apply the analysis fixes:\n   - C1: name the booking fields in T010 (PmrCardConfirmed, CancelReason 1–200, CancelledBy, Status, SpaceType, Plate 15), and in T033 (PMR) and T051 (reason).\n   - U1: \"checked in\" wins over \"current\"; it becomes \"ended\" once the booking is over.\n   - U2: « Choisir pour moi » locks one candidate space, checks it, and moves to the next if it is taken (never more than one space lock at a time).\n   - G1: add the suspended-Driver check to T045 and a test to T044.\n   - G3: add a note to SC-006 pointing to the known unpublish limit.\n   - L1: align LevelName to 30 characters.\n   - L2: add the \"booking keeps its plate after the vehicle is deleted\" test to T039.\n   Skip G2: no timing measurements (no stopwatch checks, like 001–003).\n2. Licence check (T001), done by the orchestrator on the web: both are MIT. Record it in research.md R2:\n   - qr-scanner: MIT, \"Copyright (c) 2017 Nimiq, danimoh\", https://github.com/nimiq/qr-scanner/blob/master/LICENSE. The repo has no GitHub releases.\n   - QRCoder: MIT, \"Copyright (c) 2013-2025 Raffael Herrmann\" and \"Copyright (c) 2024-2025 Shane Krueger\". The repo moved to https://github.com/Shane32/QRCoder. Latest NuGet version 1.9.0 (https://www.nuget.org/packages/QRCoder).\n   For qr-scanner, take the files from a pinned npm package version and record the exact version and the file hashes. Mark T001 done.\n3. M2's AI feature becomes its own feature after 004, like 003 for M1: branch 007-reservation-ai (owner Baha Eddine Trabelsi; the orchestrator has added 007 to team.json). Record this where K1 is tracked. For today, create one backlog Story under Epic PARK-119: \"Recommandation IA (feature 007, après 004)\", unassigned with label owner-baha.\n4. Keep the unpublish race as a documented known limit.\n5. Jira stays Med's account only: keep the Stories unassigned with label owner-baha.\n\nThen implement Setup & Foundation (PARK-120) and stop for Med's check. In your answer, say what Med should check.",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "Analysis findings C1, U1, U2, G1, G2, G3, K1, L1, L2 and open items (apply fixes?, Baha's Jira access, M2 AI tracking, unpublish race, QR licences)",
+  "changes": [
+    {
+      "file": "specs/004-reservations/contracts/api.md",
+      "added": [
+        [
+          34,
+          36
+        ],
+        [
+          43,
+          44
+        ],
+        [
+          55,
+          55
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/004-reservations/data-model.md",
+      "added": [
+        [
+          20,
+          20
+        ],
+        [
+          55,
+          56
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/004-reservations/plan.md",
+      "added": [
+        [
+          73,
+          73
+        ],
+        [
+          106,
+          107
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/004-reservations/research.md",
+      "added": [
+        [
+          49,
+          60
+        ],
+        [
+          68,
+          68
+        ],
+        [
+          179,
+          183
+        ],
+        [
+          188,
+          191
+        ],
+        [
+          202,
+          206
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          36,
+          36
+        ],
+        [
+          457,
+          458
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/004-reservations/tasks.md",
+      "added": [
+        [
+          30,
+          31
+        ],
+        [
+          39,
+          42
+        ],
+        [
+          52,
+          67
+        ],
+        [
+          111,
+          113
+        ],
+        [
+          131,
+          131
+        ],
+        [
+          135,
+          135
+        ],
+        [
+          152,
+          152
+        ],
+        [
+          156,
+          156
+        ],
+        [
+          178,
+          178
+        ]
+      ],
+      "deleted_lines": 29
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/BookingsModule.cs",
+      "added": [
+        [
+          1,
+          83
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/Booking.cs",
+      "added": [
+        [
+          1,
+          67
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/BookingsDbContext.cs",
+      "added": [
+        [
+          1,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/Migrations/20261215185947_InitialBookings.Designer.cs",
+      "added": [
+        [
+          1,
+          137
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/Migrations/20261215185947_InitialBookings.cs",
+      "added": [
+        [
+          1,
+          92
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/Migrations/BookingsDbContextModelSnapshot.cs",
+      "added": [
+        [
+          1,
+          134
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/BookingLocks.cs",
+      "added": [
+        [
+          1,
+          22
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Locks/AppLocks.cs",
+      "added": [
+        [
+          1,
+          52
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Locks/SpaceLocks.cs",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Core/Users/CoreUserService.cs",
+      "added": [
+        [
+          14,
+          16
+        ],
+        [
+          33,
+          47
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IFutureBookings.cs",
+      "added": [
+        [
+          15,
+          20
+        ],
+        [
+          22,
+          24
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IParkingDirectory.cs",
+      "added": [
+        [
+          26,
+          34
+        ],
+        [
+          56,
+          60
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/NoFutureBookings.cs",
+      "added": [
+        [
+          15,
+          17
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/ParkingDirectory.cs",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          67,
+          95
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutService.cs",
+      "added": [
+        [
+          38,
+          38
+        ],
+        [
+          135,
+          135
+        ],
+        [
+          138,
+          139
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Api/Parkiny.Api.csproj",
+      "added": [
+        [
+          20,
+          21
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Program.cs",
+      "added": [
+        [
+          3,
+          4
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          47,
+          49
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Localization/ProblemMessages.cs",
+      "added": [
+        [
+          2,
+          2
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          32,
+          32
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/BookingsApi.cs",
+      "added": [
+        [
+          1,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Program.cs",
+      "added": [
+        [
+          9,
+          9
+        ],
+        [
+          34,
+          34
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          461,
+          480
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          461,
+          480
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingDtos.cs",
+      "added": [
+        [
+          1,
+          154
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingProblemTypes.cs",
+      "added": [
+        [
+          1,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/CheckInCode.cs",
+      "added": [
+        [
+          1,
+          84
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/SlotRules.cs",
+      "added": [
+        [
+          1,
+          105
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/TunisTime.cs",
+      "added": [
+        [
+          1,
+          70
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingTestData.cs",
+      "added": [
+        [
+          1,
+          164
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/FoundationTests.cs",
+      "added": [
+        [
+          1,
+          226
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/TestClock.cs",
+      "added": [
+        [
+          1,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/FakeFutureBookings.cs",
+      "added": [
+        [
+          40,
+          43
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingDirectoryTests.cs",
+      "added": [
+        [
+          96,
+          96
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          18,
+          18
+        ],
+        [
+          37,
+          39
+        ],
+        [
+          61,
+          62
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          46,
+          51
+        ],
+        [
+          67,
+          72
+        ],
+        [
+          76,
+          76
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/CheckInCodeTests.cs",
+      "added": [
+        [
+          1,
+          61
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/SlotRulesTests.cs",
+      "added": [
+        [
+          1,
+          97
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/TunisTimeTests.cs",
+      "added": [
+        [
+          1,
+          63
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          11,
+          11
+        ],
+        [
+          109,
+          109
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-15T20:18:58"
+}

@@ -17,6 +17,8 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <!-- 004 D3: QR codes drawn on the server (MIT, research.md R2). -->
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
   <PropertyGroup>

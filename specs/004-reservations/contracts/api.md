@@ -31,17 +31,17 @@ Policies only, never `IsInRole` (suspended users are refused by the policy). Eve
 `priceNote` is always `"set_by_m3"` (the client shows « Prix : fixé par M3 »).
 
 `Booking`: `id, code` (`ABCDE-FGHJK`), `parking { id, name, address }`, `levelName, spaceCode, spaceType,
-plate, startLocal, endLocal, startUtc, endUtc, status` (`upcoming`, `current`, `checked_in`, `ended`,
-`no_show`, `cancelled`), `cancelledBy` (`driver`, `owner`), `cancelReason` (owner only), `checkedInAt,
-priceNote`.
+plate, startLocal, endLocal, startUtc, endUtc, status` (`Upcoming`, `Current`, `CheckedIn`, `Ended`,
+`NoShow`, `Cancelled`; enum names as JSON strings, `CheckedIn` wins over `Current`, R7), `cancelledBy`
+(`Driver`, `Owner`), `cancelReason` (owner only), `checkedInAt, priceNote`.
 
 ## Owner
 
 | Method and path | Request | Success | Problems |
 |---|---|---|---|
 | `GET /api/bookings/owner/day` | `date`, `parkingId?` | `200 [ { parking, bookings: [OwnerBooking] } ]` | `validation` |
-| `GET /api/bookings/owner/checkin/{code}` | code as scanned (`PARKINY:` prefix allowed) or typed | `200 OwnerBooking` + `checkIn`: `open`, `too_early`, `ended`, `already`, `cancelled` | `not_found`, `too_many_requests` (429) |
-| `POST /api/bookings/owner/checkin/{code}` | — | `200 OwnerBooking` | `not_found`, `checkin_not_open`, `checkin_closed`, `already_checked_in`, `booking_cancelled` |
+| `GET /api/bookings/owner/checkin/{code}` | code as scanned (`PARKINY:` prefix allowed) or typed | `200 OwnerBooking` + `checkIn`: `Open`, `TooEarly`, `Ended`, `Already`, `Cancelled`, `DriverSuspended` | `not_found`, `too_many_requests` (429) |
+| `POST /api/bookings/owner/checkin/{code}` | — | `200 OwnerBooking` | `not_found`, `checkin_not_open`, `checkin_closed`, `already_checked_in`, `booking_cancelled`, `driver_suspended` (G1) |
 | `POST /api/bookings/owner/{id}/cancel` | `{ reason }` (1–200 chars) | `200 OwnerBooking` | `not_found`, `validation`, `not_cancellable` |
 
 `OwnerBooking`: `id, levelName, spaceCode, spaceType, plate, driverName, startLocal, endLocal, status,
@@ -52,7 +52,7 @@ checkedInAt, cancelledBy, cancelReason`. No Driver email or phone.
 `slot_past`, `slot_too_far`, `slot_too_long`, `outside_opening_hours`, `parking_unavailable`, `space_taken`,
 `space_unavailable`, `vehicle_busy`, `booking_limit`, `no_space_fits`, `pmr_card_required`,
 `not_cancellable`, `checkin_not_open`, `checkin_closed`, `already_checked_in`, `booking_cancelled`,
-`too_many_requests`. Each gets `Problem_<code>` in `UiText.resx` and `UiText.en.resx`.
+`driver_suspended`, `too_many_requests`, `spaces_booked_out_of_service` (M1 refusal below). Each gets `Problem_<code>` in `UiText.resx` and `UiText.en.resx`.
 
 ## M1 change (FR-022a)
 

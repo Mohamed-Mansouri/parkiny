@@ -1,0 +1,154 @@
+using System.Text.Json.Serialization;
+using Parkiny.Shared.ParkingBuilder;
+
+namespace Parkiny.Shared.Bookings;
+
+/// <summary>Stored state of a booking (004 data-model.md <c>Booking.Status</c>).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<BookingState>))]
+public enum BookingState
+{
+    Confirmed,
+    CheckedIn,
+    Cancelled,
+}
+
+/// <summary>Who cancelled a booking (data-model.md <c>Booking.CancelledBy</c>).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<CancelledBy>))]
+public enum CancelledBy
+{
+    Driver,
+    Owner,
+}
+
+/// <summary>
+/// What a booking is now, derived from its state and the server's "now" (research.md R7): checked in wins
+/// over current, and a checked-in booking is "ended" once it is over.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<BookingStatus>))]
+public enum BookingStatus
+{
+    Upcoming,
+    Current,
+    CheckedIn,
+    Ended,
+    NoShow,
+    Cancelled,
+}
+
+/// <summary>Price shown by M2 until M3 exists: always this code (« Prix : fixé par M3 »).</summary>
+public static class PriceNote
+{
+    public const string SetByM3 = "set_by_m3";
+}
+
+/// <summary>A slot as the API takes it: Tunisia dates (<c>yyyy-MM-dd</c>) and times (<c>HH:mm</c>), both explicit (D6).</summary>
+public sealed record SlotDto(string StartDate, string Start, string EndDate, string End);
+
+/// <summary>One parking of a search (contracts/api.md <c>ParkingResult</c>).</summary>
+public sealed record ParkingResult(
+    Guid Id,
+    string Name,
+    string Address,
+    decimal Lat,
+    decimal Lng,
+    double DistanceKm,
+    int FreeSpaces,
+    bool Full,
+    bool AlwaysOpen,
+    IReadOnlyList<OpeningPeriodDto> OpeningHours,
+    string PriceNote);
+
+/// <summary>A search's answer: at most 20 parkings, and whether more matched.</summary>
+public sealed record SearchResponse(IReadOnlyList<ParkingResult> Results, bool More);
+
+/// <summary>A space's state for a slot on the booking page.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<SpaceAvailability>))]
+public enum SpaceAvailability
+{
+    Free,
+    Taken,
+    Unavailable,
+}
+
+/// <summary>One level of the booking page: the read-only drawing and each space's state for the slot.</summary>
+public sealed record AvailabilityLevel(Guid Id, string Name, LevelLayout Layout, IReadOnlyDictionary<Guid, SpaceAvailability> Spaces);
+
+/// <summary>The booking page of a parking for a slot.</summary>
+public sealed record ParkingAvailability(Guid Id, string Name, string Address, IReadOnlyList<AvailabilityLevel> Levels, string PriceNote);
+
+/// <summary>A booking request (contracts/api.md <c>POST /api/bookings</c>).</summary>
+public sealed record CreateBookingRequest(
+    Guid ParkingId,
+    Guid? SpaceId,
+    bool PickForMe,
+    bool Pmr,
+    Guid VehicleId,
+    string StartDate,
+    string Start,
+    string EndDate,
+    string End,
+    bool PmrCardConfirmed);
+
+/// <summary>A parking as a booking shows it (archived ones included, for history).</summary>
+public sealed record BookingParking(Guid Id, string Name, string Address);
+
+/// <summary>A booking as its Driver sees it (contracts/api.md <c>Booking</c>).</summary>
+public sealed record BookingDto(
+    Guid Id,
+    string Code,
+    BookingParking Parking,
+    string LevelName,
+    string SpaceCode,
+    SpaceType SpaceType,
+    string Plate,
+    string StartLocal,
+    string EndLocal,
+    DateTime StartUtc,
+    DateTime EndUtc,
+    BookingStatus Status,
+    CancelledBy? CancelledBy,
+    string? CancelReason,
+    DateTimeOffset? CheckedInAt,
+    string PriceNote);
+
+/// <summary>A Driver's bookings, grouped (contracts/api.md <c>GET /api/bookings/mine</c>).</summary>
+public sealed record MyBookings(IReadOnlyList<BookingDto> Upcoming, IReadOnlyList<BookingDto> Current, IReadOnlyList<BookingDto> Past);
+
+/// <summary>A booking as the parking's Owner sees it: no Driver email or phone.</summary>
+public sealed record OwnerBookingDto(
+    Guid Id,
+    string LevelName,
+    string SpaceCode,
+    SpaceType SpaceType,
+    string Plate,
+    string DriverName,
+    string StartLocal,
+    string EndLocal,
+    BookingStatus Status,
+    DateTimeOffset? CheckedInAt,
+    CancelledBy? CancelledBy,
+    string? CancelReason);
+
+/// <summary>One parking's bookings in the Owner's day view.</summary>
+public sealed record OwnerDayParking(BookingParking Parking, IReadOnlyList<OwnerBookingDto> Bookings);
+
+/// <summary>Whether a scanned booking can be checked in now.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<CheckInState>))]
+public enum CheckInState
+{
+    Open,
+    TooEarly,
+    Ended,
+    Already,
+    Cancelled,
+    DriverSuspended,
+}
+
+/// <summary>The scanner's lookup answer.</summary>
+public sealed record CheckInLookup(OwnerBookingDto Booking, CheckInState CheckIn);
+
+/// <summary>The Owner's cancellation (reason 1–200 characters, data-model.md <c>Booking.CancelReason</c>).</summary>
+public sealed record OwnerCancelRequest(string? Reason);
+
+/// <summary>One future booking in M1's « Hors service » refusal (FR-022a): space and local times only.</summary>
+public sealed record BookedSlotDto(string SpaceCode, string StartLocal, string EndLocal);
