@@ -142,6 +142,25 @@ public sealed class SecurityPassTests
     }
 
     /// <summary>
+    /// 003 T060: <c>ClaudeCliRowDetector</c> starts <c>claude</c> itself with <c>ArgumentList</c> (each
+    /// argument passed as it is) and never through a shell, so nothing in the request can become a command.
+    /// </summary>
+    [Fact]
+    public void The_claude_detector_uses_ArgumentList_and_never_a_shell()
+    {
+        var file = Path.Combine(RepoRoot(), "src", "Parkiny.Api", "Modules", "ParkingBuilder", "Detection", "ClaudeCliRowDetector.cs");
+        var code = File.ReadLines(file).Where(line => !IsComment(line)).ToList();
+
+        Assert.Contains(code, line => line.Contains("ArgumentList.Add(", StringComparison.Ordinal));
+        Assert.Contains(code, line => line.Contains("UseShellExecute = false", StringComparison.Ordinal));
+        Assert.DoesNotContain(code, line => line.Contains(".Arguments =", StringComparison.Ordinal)); // one string a shell-like parser splits
+        foreach (var shell in new[] { "cmd", "cmd.exe", "powershell", "pwsh", "/bin/sh", "/bin/bash", "bash" })
+        {
+            Assert.DoesNotContain(code, line => line.Contains($"\"{shell}\"", StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    /// <summary>
     /// The builder's pages and components take every text from <c>UiText</c> (FR + EN, checked key by key
     /// by <see cref="UiTextTests"/>): no letters between tags, and no literal text in the attributes people
     /// read (title, aria-label, placeholder, Label, HelperText, ErrorText, Text).

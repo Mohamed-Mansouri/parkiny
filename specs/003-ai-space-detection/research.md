@@ -282,17 +282,18 @@ local row model, by swapping the `ISpaceDetector` implementation.
 - **Alternatives**: background jobs with polling. Rejected: more moving parts for one call of under a
   minute.
 
-## R8. Evaluation on 5 Tunisian parkings
+## R8. Evaluation on Tunisian parking images
 
 See [validation.md](validation.md). In short:
-- 5 satellite screenshots of real parkings in Tunisia chosen and provided by Med (Tunisia Mall Lac 2,
-  Carrefour La Marsa, Tunis-Carthage airport, ESPRIT Ghazela, Mall of Sousse), imagery attribution
-  kept visible, in `specs/003-ai-space-detection/eval/` (P-0082);
+- planned: 5 satellite screenshots of real parkings in Tunisia chosen by Med (P-0082). **Limited to
+  one image (Med, P-0087)**: `specs/003-ai-space-detection/eval/1-tunis-city-geant.jpg`, imagery
+  attribution kept visible; there will be no other eval images. Angled spaces, a full parking and an
+  indoor plan are future work (validation.md);
 - spaces counted by hand by Med before running any detector;
 - action if C finds fewer spaces than B or if under 80 % of its suggestions are right: Med gets the
   numbers and proposed fixes (P-0082);
-- the chosen option C is evaluated on them through `claude -p`; B's prompt runs on the same images for
-  comparison only (A is rejected).
+- the chosen option C is evaluated on it through `claude -p`; B's prompt runs on the same image for
+  comparison only (A is rejected). `tools/claude-eval.ps1` runs both with the detector's own flags.
 - Measures:
   - spaces found correctly (true positives, judged by eye with a fixed rule);
   - wrong suggestions;
@@ -315,7 +316,10 @@ See [validation.md](validation.md). In short:
   - The image is not hit-testable outside "Ajuster l'image" (FR-002).
   - Suggestions are an SVG layer above the layout, in the AI colours. The header shows the counts and
     "Accepter" / "Ignorer". Selecting one suggestion shows its own accept/ignore and the
-    move/resize/rotate handles (FR-010).
+    move/resize/rotate handles (FR-010). A suggestion rotates like the image (free, Shift = 15°
+    steps) and keeps its exact angle when accepted (Med, P-0087); spaces keep their 15° steps.
+  - The upload help adds how to get an image of an underground or covered level: a photo of the
+    evacuation plan, or the plan exported as PNG/JPG (Med, P-0087).
   - The warnings of FR-021 use `ConfirmDialog` (design.md "Confirmations"; D5, confirmed by Med). The
     browser prompt of FR-022 is a `beforeunload` handler, set only while suggestions wait.
   - Leaving the builder through the app is caught with `NavigationManager.RegisterLocationChangingHandler`.

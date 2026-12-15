@@ -369,7 +369,7 @@ public sealed class EditorState
     /// <summary>
     /// Follows the pointer during a move, resize or rotation. Steps are snapped (10 units, 15°); a step
     /// that would leave the board is not taken, so shapes always stay inside it. A zone carries its spaces.
-    /// The level image (003) rotates freely; <paramref name="snap"/> (Shift held) gives it 15° steps.
+    /// The level image and a suggestion (003) rotate freely; <paramref name="snap"/> (Shift held) gives them 15° steps.
     /// </summary>
     public void DragTo(double x, double y, bool snap = false)
     {
@@ -385,7 +385,7 @@ public sealed class EditorState
 
         if (suggestionDrag is { } adjusting)
         {
-            if (DragSuggestionTo(adjusting, x, y))
+            if (DragSuggestionTo(adjusting, x, y, snap))
             {
                 Notify();
             }
@@ -1284,10 +1284,10 @@ public sealed class EditorState
     private sealed record SuggestionDrag(DragMode Mode, int Id, double StartX, double StartY, Shape Before);
 
     /// <summary>
-    /// US3: moves, resizes or rotates the dragged suggestion with the same steps as a space (10 units, 15°),
-    /// kept on the board. The result goes back into image pixels, so it still follows the image.
+    /// US3: moves or resizes the dragged suggestion in a space's 10-unit steps; rotates it freely like the
+    /// image, in 15° steps while Shift is held (Med, P-0087). It stays on the board. The result goes back into image pixels, so it still follows the image.
     /// </summary>
-    private bool DragSuggestionTo(SuggestionDrag d, double x, double y)
+    private bool DragSuggestionTo(SuggestionDrag d, double x, double y, bool snap)
     {
         if (Image is not { } image || suggestions.FindIndex(s => s.Id == d.Id) is not (var i and >= 0))
         {
@@ -1303,7 +1303,7 @@ public sealed class EditorState
         }
         else
         {
-            next = d.Mode == DragMode.Resize ? Resized(shape, x, y) : Rotated(shape, x, y);
+            next = d.Mode == DragMode.Resize ? Resized(shape, x, y) : Rotated(shape, x, y, free: !snap);
             if (!next.IsInsideBoard())
             {
                 return false;
@@ -1550,11 +1550,15 @@ public sealed class EditorState
         return shape with { X = cx, Y = cy, Width = width, Length = length };
     }
 
-    /// <summary>The shape turned by its rotate handle (above its own top edge: straight up is 0°), in 15° steps.</summary>
-    private static Shape Rotated(Shape shape, double x, double y)
+    /// <summary>
+    /// The shape turned by its rotate handle (above its own top edge: straight up is 0°): in 15° steps, or
+    /// free to 0.1° when <paramref name="free"/> (a suggestion, like the image; Med, P-0087).
+    /// </summary>
+    private static Shape Rotated(Shape shape, double x, double y, bool free = false)
     {
         var angle = (Math.Atan2(y - shape.Y, x - shape.X) * 180 / Math.PI) + 90;
-        return shape with { Rotation = ((Math.Round(angle / RotationStep) * RotationStep) % 360 + 360) % 360 };
+        angle = free ? Math.Round(angle, 1) : Math.Round(angle / RotationStep) * RotationStep;
+        return shape with { Rotation = ImagePlacement.NormalizeAngle(angle) };
     }
 
     private bool RotateTo(Drag d, double x, double y)

@@ -318,6 +318,33 @@ public sealed class BuilderSuggestionTests(SqlServerFixture sql) : IAsyncDisposa
     }
 
     [Theory]
+    [InlineData("fr-FR", "Plan d'un niveau souterrain ou couvert : photographiez le plan d'évacuation ou exportez le plan en image (PNG/JPG).")]
+    [InlineData("en", "Plan of an underground or covered level: take a photo of the evacuation plan or export the plan as an image (PNG/JPG).")]
+    public void The_upload_help_says_how_to_get_a_plan_of_a_covered_level(string culture, string expected)
+    {
+        var before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        try
+        {
+            _ui.JSInterop.Mode = JSRuntimeMode.Loose;
+            _ui.Services.AddMudServices();
+            _ui.Services.AddLocalization();
+            var state = new EditorState(LevelLayout.Empty, [], [], (layout, _) => Task.FromResult(SaveOutcome.Success(layout)));
+
+            var panel = _ui.Render<AssistantPanel>(p => p
+                .Add(a => a.State, state)
+                .Add(a => a.Upload, (_, _) => Task.FromResult<string?>(null))
+                .Add(a => a.Remove, () => Task.FromResult<string?>(null)));
+
+            Assert.Equal(expected, panel.Find(".assistant-plan-hint").TextContent.Trim()); // FR-001 (Med, P-0087)
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [Theory]
     [InlineData("fr-FR", "Projet universitaire : l'image est envoyée à un service d'IA externe pour l'analyse. N'utilisez que des images de test.")]
     [InlineData("en", "University project: the image is sent to an outside AI service for analysis. Use test images only.")]
     public void The_notice_is_in_French_and_English(string culture, string expected)

@@ -97,6 +97,17 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
 - Image rotation in "Ajuster l'image" is free (any angle) while dragging, snaps to 15° steps only while
   Shift is held, and a small angle field sets an exact value (FR-003).
 
+### Decisions by Med after the US3 + US4 check (2026-12-15, P-0087)
+
+- A suggestion rotates like the image: free (any angle) while dragging, 15° steps only while Shift is
+  held. An accepted suggestion keeps its exact angle. Spaces drawn by hand keep their 15° steps
+  (FR-010, FR-011).
+- The upload help adds « Plan d'un niveau souterrain ou couvert : photographiez le plan d'évacuation ou
+  exportez le plan en image (PNG/JPG). » / "Plan of an underground or covered level: take a photo of the
+  evacuation plan or export the plan as an image (PNG/JPG)." (FR-001).
+- The evaluation uses one image only, `eval/1-tunis-city-geant.jpg`; the other cases (angled spaces, a
+  full parking, an indoor plan) are future work (research.md R8, validation.md part 1).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Put a photo or plan behind a level (Priority: P1)
@@ -292,7 +303,9 @@ a plain field), run it: a message says no space was found.
 
 - **FR-001**: In the builder, Owners MUST be able to upload one image per level from the "Détecter
   depuis une photo" action of the "ASSISTANT" panel (mockup 5). Only PNG and JPG files of at most 10 MB
-  MUST be accepted; any other file MUST be refused with a message naming the broken rule.
+  MUST be accepted; any other file MUST be refused with a message naming the broken rule. The upload
+  help MUST say how to get an image of an underground or covered level (a photo of the evacuation plan,
+  or the plan exported as PNG/JPG).
 - **FR-002**: The level image MUST be shown semi-transparent behind the level's drawing, and MUST never
   block selecting or editing the drawing.
 - **FR-003**: Owners MUST be able to move, scale and rotate the image to line it up with the drawing,
@@ -318,9 +331,10 @@ a plain field), run it: a message says no space was found.
 - **FR-009**: Owners MUST be able to accept all waiting suggestions at once ("Accepter"), and to ignore
   all of them ("Ignorer").
 - **FR-010**: Owners MUST be able to accept or ignore a single suggestion, and to move, resize or rotate
-  a single suggestion before accepting it.
+  a single suggestion before accepting it. A suggestion MUST rotate freely while dragging and snap to
+  15° steps only while Shift is held (like the image, FR-003); spaces keep their 15° steps.
 - **FR-011**: An accepted suggestion MUST become a normal space at its (possibly adjusted) position,
-  size and angle, of type Standard and in service. When its centre lies inside a zone of the level, it
+  size and exact angle, of type Standard and in service. When its centre lies inside a zone of the level, it
   MUST join that zone and take the zone's next code; otherwise it MUST be a loose space with the next
   loose code (P01, P02…). It is then editable like any other space, and regenerating its zone replaces
   it like the zone's other spaces (002 FR-014).

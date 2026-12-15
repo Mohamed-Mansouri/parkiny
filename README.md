@@ -84,12 +84,24 @@ Parking Owners describe their parkings and draw them level by level
   ([contracts/api.md](specs/002-parking-builder/contracts/api.md)). Data in schema `builder`, own
   migrations (`ParkingBuilderDbContext`), applied by `dotnet run` in Development.
 - **No prices**: rates belong to M3.
-- **Level image and AI detection** (feature 003, [spec](specs/003-ai-space-detection/spec.md)): the
-  builder's "ASSISTANT" card puts a PNG/JPG (≤ 10 MB) behind a level, to trace over or to detect spaces.
-  Detection is off by default (`Detection:Provider` `None`). To turn it on with your own signed-in
-  Claude Code CLI (university project, test images only):
-  `dotnet user-secrets set "Detection:Provider" "ClaudeCli" --project src/Parkiny.Api`
-  (`Detection:ClaudePath` if `claude` isn't on PATH).
+- **Level image and AI detection** (feature 003, [spec](specs/003-ai-space-detection/spec.md),
+  [quickstart](specs/003-ai-space-detection/quickstart.md)): the builder's "ASSISTANT" card puts a
+  PNG/JPG (≤ 10 MB) behind a level (an aerial view, or a photo of an indoor level's evacuation plan), to
+  line up and trace over. "Détecter" proposes the spaces it sees as AI suggestions; the Owner accepts
+  them all, one by one (after moving, resizing or rotating one), or ignores them. Nothing joins the plan
+  without the Owner, and the image is never shown to drivers.
+  - **Prerequisite**: detection runs the developer's own signed-in Claude Code CLI (`claude -p`, no tools,
+    only the image; [contracts/detector.md](specs/003-ai-space-detection/contracts/detector.md)). It is
+    off by default (`Detection:Provider` `None`: the builder says it is unavailable and drawing by hand
+    works). To turn it on:
+    `dotnet user-secrets set "Detection:Provider" "ClaudeCli" --project src/Parkiny.Api`
+    (`Detection:ClaudePath` if `claude` isn't on PATH).
+  - **Test images only**: this is a university project; the image goes to an outside AI service, as the
+    builder's notice says.
+  - **Future work** (FR-024): a paid vision API or a trained detector instead of `claude -p`; evaluating
+    angled spaces, a full parking and indoor plans (the evaluation used one aerial image).
+  - The real `claude -p` test is opt-in: `PARKINY_CLAUDE_TESTS=1`; `tools/claude-eval.ps1` runs the
+    evaluation of [validation.md](specs/003-ai-space-detection/validation.md).
 
 ## Working on the project
 

@@ -28,7 +28,7 @@ dotnet test Parkiny.sln
 
 | # | Scenario | Expected |
 |---|---|---|
-| 1 | Builder, level 0, ASSISTANT "Détecter depuis une photo", upload the PNG | Image 50 % transparent behind the drawing, fitted to the board; drawing still selectable (FR-001, FR-002) |
+| 1 | Builder, level 0, ASSISTANT "Détecter depuis une photo", upload the PNG | Upload help also says how to get a plan of an underground or covered level (FR-001); Image 50 % transparent behind the drawing, fitted to the board; drawing still selectable (FR-001, FR-002) |
 | 2 | Upload the 10 MB+ file, then the renamed `.txt` | Refused with the size message, then the type message; level unchanged |
 | 3 | "Ajuster l'image": move, scale, rotate (free; Shift held snaps to 15°; type an exact angle); hide, show; reload | Drawing doesn't move; same placement after reload; image only on level 0 (FR-003) |
 | 4 | Replace with the JPG; then remove | New image shown; then gone; drawing unchanged (FR-004) |
@@ -39,7 +39,7 @@ dotnet test Parkiny.sln
 | 9 | Remove the detector setting, restart, detect | « unavailable » message; drawing by hand works (FR-015, FR-016) |
 | 10 | Detect on the field image | « Aucune place détectée », no layer |
 | 11 | Slow detector (test fake, or throttled network): wait | At 10 s the line « Analyse en cours, cela peut prendre jusqu'à une minute… » with "Annuler"; at 60 s « La détection a pris trop de temps »; "Annuler" before stops it (FR-015, Q5) |
-| 12 | Detect, accept one, ignore one, adjust one and accept | Two spaces, the second as adjusted; count drops; the "déjà dessinées" number unchanged (US3) |
+| 12 | Detect, accept one, ignore one, adjust one (move, resize, rotate freely; Shift snaps to 15°) and accept | Two spaces, the second as adjusted (exact angle kept); count drops; the "déjà dessinées" number unchanged (US3) |
 | 13 | Draw 3 spaces over the image's spaces; detect | Those 3 hidden: « S places détectées · 3 déjà dessinées »; a suggestion only touching a space is shown (FR-013) |
 | 14 | Accept all; detect again on the same image | « N places détectées, toutes déjà dessinées », nothing to accept (SC-007) |
 | 15 | With suggestions waiting: switch level; leave the builder; detect again; replace the image; remove it | Each time « N suggestions non traitées seront perdues »: "Rester" keeps them, "Continuer" goes on (FR-021) |
@@ -63,4 +63,4 @@ dotnet test Parkiny.sln
   - image removed with its level and with a never-published parking;
   - `IParkingDirectory` never exposes images.
 - **bUnit**: result wording (4 cases), the accept-all single undo, the warning dialog on level switch.
-- **Evaluation**: [validation.md](validation.md), 5 Tunisian parkings.
+- **Evaluation**: [validation.md](validation.md), one image (`eval/1-tunis-city-geant.jpg`), runs by `tools/claude-eval.ps1`.

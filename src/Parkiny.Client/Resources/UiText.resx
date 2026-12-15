@@ -457,4 +457,5 @@
   <data name="Builder_Ai_IgnoreOneHint" xml:space="preserve"><value>Retirer cette suggestion sans rien ajouter.</value></data>
   <data name="Builder_Ai_Retry" xml:space="preserve"><value>Réessayer</value></data>
   <data name="Builder_Ai_RetryHint" xml:space="preserve"><value>Relancer la détection sur l'image.</value></data>
+  <data name="Builder_Ai_UploadPlanHint" xml:space="preserve"><value>Plan d'un niveau souterrain ou couvert : photographiez le plan d'évacuation ou exportez le plan en image (PNG/JPG).</value></data>
 </root>

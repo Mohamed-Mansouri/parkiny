@@ -113,10 +113,12 @@ public sealed class EditorStateSuggestionTests
         Assert.Equal(new Shape(1060, 830, 40, 60, 0), Shape(editor, id));
 
         editor.BeginRotate(1060, 770);
-        editor.DragTo(1160, 832); // to the right of the centre: 90° (15° steps)
+        editor.DragTo(1160, 832, snap: true); // Shift held: 15° steps, so 90°
+        Assert.Equal(90, Shape(editor, id).Rotation, 6);
+        editor.DragTo(1160, 832); // free like the image (Med, P-0087): atan(2/100) past 90°, to 0.1°
         editor.EndDrag();
         var adjusted = Shape(editor, id);
-        Assert.Equal(90, adjusted.Rotation);
+        Assert.Equal(91.1, adjusted.Rotation, 6);
 
         var suggestion = editor.Suggestions.Single(s => s.Id == id);
         Assert.True(suggestion.Adjusted);
@@ -124,7 +126,20 @@ public sealed class EditorStateSuggestionTests
         Assert.False(editor.CanUndo);
 
         var space = editor.AcceptSuggestion(id)!;
-        AssertShape(adjusted, EditorState.ShapeOf(space));
+        AssertShape(adjusted, EditorState.ShapeOf(space)); // the exact angle is kept
+    }
+
+    [Fact]
+    public void A_space_drawn_by_hand_keeps_its_15_degree_steps()
+    {
+        var editor = WithSuggestions();
+        var space = editor.PlaceSpace(1800, 300); // 50 × 100, selected
+
+        editor.BeginRotate(space.X, space.Y - 80);
+        editor.DragTo(space.X + 100, space.Y + 2); // the same 1.1° past 90° as above
+        editor.EndDrag();
+
+        Assert.Equal(90, editor.SelectedSpace!.Rotation);
     }
 
     [Fact]

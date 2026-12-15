@@ -279,7 +279,7 @@ integration test for every endpoint, including its authorization rules.
 
 *Done in P-0085, with these choices:*
 - *T050: in `tests/Parkiny.Tests/Components/ParkingBuilder/BuilderSuggestionTests.cs` with the US2 page tests.*
-- *T051: a suggestion is selected on its own (selecting it clears the element selection and back). Move, resize and rotate use the same steps as a space (10 units, 15°; `Resized`/`Rotated` are shared with the element drag) and keep it on the board. The adjusted rectangle is stored back in image pixels, so it still follows the image. Adjusting is not an undo step (a suggestion isn't part of the layout); accepting is. A suggestion not wholly on the board can't be accepted alone ("Accepter" is disabled in its bar).*
+- *T051: a suggestion is selected on its own (selecting it clears the element selection and back). Move and resize use the same steps as a space (10 units; `Resized` is shared with the element drag); rotation is free like the image, Shift snaps to 15° (Med, P-0087), and an accepted suggestion keeps its exact angle and keep it on the board. The adjusted rectangle is stored back in image pixels, so it still follows the image. Adjusting is not an undo step (a suggestion isn't part of the layout); accepting is. A suggestion not wholly on the board can't be accepted alone ("Accepter" is disabled in its bar).*
 - *T052: a press on a suggestion with the select tool selects it and starts moving it; with a drawing tool, or in "Ajuster l'image", the layer lets the pointer through. The small bar is drawn next to the suggestion's top-right corner at a fixed screen size. The last suggestion accepted or ignored clears the header.*
 
 **Checkpoint**: The full review flow works.
@@ -327,18 +327,27 @@ integration test for every endpoint, including its authorization rules.
 
 ## Phase 7: Polish & Cross-Cutting Concerns [PARK-118]
 
-- [ ] T059 [P] Add the 7 new endpoints to `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs` (anonymous, onboarding, each role, suspended; SC-005)
-- [ ] T060 [P] Extend `tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs`:
+- [x] T059 [P] Add the 7 new endpoints to `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs` (anonymous, onboarding, each role, suspended; SC-005)
+- [x] T060 [P] Extend `tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs`:
   - no `IsInRole` under `Images/` and `Detection/`;
   - every new endpoint has policy `ParkingOwner`;
   - `ClaudeCliRowDetector` uses `ArgumentList` and never a shell (`cmd`, `powershell`, `/bin/sh`);
   - no hard-coded text in the new razor files (keys checked by `UiTextTests`).
-- [ ] T061 [P] Performance test in `tests/Parkiny.Tests/Unit/ParkingBuilder/SuggestionFilterPerformanceTests.cs`: filter and acceptance for 300 spaces × 100 suggestions take under 50 ms (plan.md "Performance Goals")
+- [x] T061 [P] Performance test in `tests/Parkiny.Tests/Unit/ParkingBuilder/SuggestionFilterPerformanceTests.cs`: filter and acceptance for 300 spaces × 100 suggestions take under 50 ms (plan.md "Performance Goals")
 - [ ] T062 Run the evaluation of `specs/003-ai-space-detection/validation.md` part 1 and record the results there. No result is written before it is measured:
-  - 5 Tunisian test images, hand counts by two people;
-  - C × 3 runs per image, plus B's prompt × 1 per image through `claude -p`.
-- [ ] T063 Update `specs/design/design.md` with the builder's AI assistant: card states, notice line, image controls, suggestion layer and header, single-suggestion bar, and the warning dialog. Add 003 to the README Parking Builder section (`claude -p` prerequisite, test images only, FR-024 future work)
+  - one test image, `eval/1-tunis-city-geant.jpg` (Med, P-0087: no other eval images; angled spaces, a full parking and an indoor plan are future work), hand count by Med;
+  - C × 3 runs, plus B's prompt × 1, through `claude -p` (`tools/claude-eval.ps1`).
+- [x] T063 Update `specs/design/design.md` with the builder's AI assistant: card states, notice line, image controls, suggestion layer and header, single-suggestion bar, and the warning dialog. Add 003 to the README Parking Builder section (`claude -p` prerequisite, test images only, FR-024 future work)
 - [ ] T064 Check the builder at 1536 × 730, 1024 and 768 px with the image and suggestions shown (no page scroll, panels fit), then run quickstart.md scenarios 1–18 in French and English. Record the results in `specs/003-ai-space-detection/validation.md` part 2
+
+*Done in P-0087, with these choices:*
+- *T059: the matrix sends a multipart form for the upload and the detection, and puts an image on the level for the endpoints that need one; it now covers 35 endpoints (20 builder).*
+- *T060: the module-wide checks already covered `Images/` and `Detection/` (no `IsInRole`, policy `ParkingOwner` on all 20 builder endpoints, no hard-coded razor text); a new check reads `ClaudeCliRowDetector.cs`: `ArgumentList`, `UseShellExecute = false`, no `Arguments` string, no shell name.*
+- *T061: best of 10 runs after a warm-up, in a test collection that runs alone (measured about 7 ms; under the whole parallel suite the timing said nothing).*
+- *T062 (open, Med): the evaluation is limited to one image (Med, P-0087). `tools/claude-eval.ps1` runs C × 3 and B × 1 with the detector's prompt and flags (`EvaluationScriptTests` keeps them in step) and writes to `eval/runs/<time>/`; the build session can't run `claude`. Waiting for Med's hand count and run.*
+- *T063: design.md "AI assistant" paragraph under mockup 5; README Parking Builder section (prerequisite, test images only, future work).*
+- *T064 (open, Med): the size checks and quickstart 1–18 in FR and EN are browser checks.*
+- *Also in P-0087 (Med's US3 + US4 check): suggestions rotate freely, Shift = 15°, exact angle kept on accept; the upload help line for underground or covered levels (`Builder_Ai_UploadPlanHint`).*
 
 ---
 

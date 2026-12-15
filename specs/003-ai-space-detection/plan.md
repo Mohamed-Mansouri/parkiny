@@ -29,7 +29,7 @@ is unavailable, slow or finds nothing, a message says so and manual drawing goes
   R6).
 - **Timing**: a line at 10 s and a stop at 60 s (server limit 55 s), cancel at any time, and one
   detection per Owner (R7, D4).
-- **Evaluation**: 5 Tunisian parkings with hand-counted spaces, in [validation.md](validation.md)
+- **Evaluation**: one Tunisian parking image with hand-counted spaces (Med, P-0087: the other cases are future work), in [validation.md](validation.md)
   (R8).
 
 The decisions are in [research.md](research.md) (R1–R10). Claims there are tagged [verified],
@@ -109,7 +109,7 @@ specs/003-ai-space-detection/
 ├── research.md          # Phase 0: R1–R10 (R1 comparison, decided C; R10 claude -p)
 ├── data-model.md        # Phase 1: LevelImage, SpaceSuggestion, Row, detection copy
 ├── quickstart.md        # Phase 1: run + validation scenarios
-├── validation.md        # Evaluation method on 5 Tunisian parkings (results to fill)
+├── validation.md        # Evaluation on one Tunisian parking image (results to fill)
 ├── contracts/
 │   ├── api.md           # image + detection endpoints, problem codes, wording
 │   └── detector.md      # ISpaceDetector, ClaudeCliRowDetector, row instruction and JSON

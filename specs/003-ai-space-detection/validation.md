@@ -1,39 +1,46 @@
 # Validation: AI Space Detection (M1)
 
 Two parts:
-1. **Evaluation of the detection technique** on 5 real Tunisian parkings (research.md R8). Run it
-   before D1 is final if possible, and again on the built feature.
+1. **Evaluation of the detection technique** on a real Tunisian parking (research.md R8), **limited to
+   one image** (Med, P-0087).
 2. **Feature validation** (browser checks and quickstart scenarios). Filled in when the feature is
    built, like 002's validation.md.
 
 No result below is filled in until it is measured.
 
-## 1. Evaluation on 5 Tunisian parkings
+## 1. Evaluation on one Tunisian parking
 
 ### Images
 
-5 satellite screenshots of real parkings in Tunisia, **provided by Med** (P-0082) in
-`specs/003-ai-space-detection/eval/`:
+**The evaluation is limited to one image** (Med, P-0087): there will be no other eval images. The plan
+was 5 satellite screenshots of Tunisian parkings (P-0082); the one Med provided, in
+`specs/003-ai-space-detection/eval/`, is:
 
 | # | Parking | File | Size (px) | Imagery source and date | Hand count |
 |---|---|---|---|---|---|
-| 1 | Tunisia Mall, Les Berges du Lac 2 (Tunis) | *to come* | | | |
-| 2 | Carrefour La Marsa | *to come* | | | |
-| 3 | Tunis-Carthage airport parking | *to come* | | | |
-| 4 | ESPRIT, Ghazela campus (Ariana) | *to come* | | | |
-| 5 | Mall of Sousse | *to come* | | | |
+| 1 | Géant, Tunis City | `1-tunis-city-geant.jpg` | 955 × 575 | *Med to fill* (attribution visible in the image) | *Med to fill* |
+
+**What one image covers**: an open-air car park seen from above, mostly 90° spaces in long double rows
+with two edge rows (Med's US2 check, P-0085). **Future work**, not evaluated (no image):
+- angled spaces (60° or 45° rows);
+- a full parking, most spaces under cars;
+- an indoor plan (an underground or covered level: a photo of the evacuation plan, or the plan exported
+  as an image);
+- also faded paint and tree shadows, which this image doesn't test either.
+
+So the numbers below say how option C does on this one kind of parking, not on Tunisian parkings in
+general.
 
 - **Attribution**: the imagery attribution stays **visible in each screenshot** (Med, P-0082). The
   screenshots are not cropped or edited in a way that removes it.
 - **Use**: test images only (FR-024): they are used for this evaluation and the demo, nothing else.
 - **Size**: each image is resized to a common long side (1600 px, the detection copy's size, R10)
   before any run, so the runs see the same input. The table records the original size.
-- The 5 places were chosen by Med. With the results, note which hard cases they cover (angled spaces,
-  most spaces under cars, faded paint or tree shadows) and which none of them covers.
+- The image was chosen by Med; the hard cases it doesn't cover are listed above.
 
 ### Ground truth (by hand, before any detector runs)
 
-- **Med counts the spaces by hand** on each image (P-0082), **occupied ones included**, and writes the
+- **Med counts the spaces by hand** on the image (P-0082), **occupied ones included**, and writes the
   count in the table above ("Hand count"). He marks each counted space on a copy of the image (a dot per
   space), so suggestions can be matched to spaces.
 - Any rule used while counting is written down here, e.g. "a motorbike bay is not a space" or "a
@@ -41,11 +48,14 @@ No result below is filled in until it is measured.
 
 ### Runs
 
-- Option C (chosen by Med) is run on all 5 images, at least 3 times each, through `claude -p` with
-  the row instruction of contracts/detector.md: vision models vary between calls, and the spread is
-  reported.
-- B's "every space" prompt runs once per image through `claude -p`, for comparison only. A is rejected
+- Option C (chosen by Med) is run on the image 3 times through `claude -p` with the row instruction of
+  contracts/detector.md: vision models vary between calls, and the spread is reported.
+- B's "every space" prompt runs once through `claude -p`, for comparison only. A is rejected
   (Med, P-0081).
+- **How**: `pwsh -ExecutionPolicy Bypass -File tools/claude-eval.ps1` on the demo machine, signed in to
+  Claude Code (P-0087). It uses the detector's own prompt and lock-down flags (a test keeps them in
+  step), times each run and writes the outputs and a `summary.txt` to `eval/runs/<time>/` in the repo.
+  The build session can't run `claude` itself, so Med runs it.
 - Only test images are used (FR-024).
 - Each run is on an empty level with the image placed at a fixed placement, so the overlap filter
   hides nothing.
@@ -65,7 +75,7 @@ No result below is filled in until it is measured.
 | Time to answer | From the click to the suggestions (s); max over the runs |
 | Owner time to a finished level | One run per image in the app: detect → review → accept → fix by hand until the level matches the ground truth. Compare with drawing the same level by hand (or with 002 auto-fill) |
 
-Each option gets its **mean precision, mean recall, mean |count error|** over the 5 images and its
+Each option gets its **precision, recall, |count error|** (C: the mean over its 3 runs) and its
 **slowest answer**. SC-001 (under 2 minutes for about 20 spaces) is checked on the image closest to 20
 spaces.
 
@@ -78,7 +88,9 @@ reported in any case.
 
 ### Results
 
-*Not measured yet.*
+*Not measured yet.* Waiting for Med: the hand count, then `tools/claude-eval.ps1` (P-0087). Med's US2
+browser run on this image accepted 308 suggestions (codes P1–P308, P-0085), and the T001 spike's answer
+held 28 rows of 294 spaces; neither is a measured run of this table (no hand count, no judging).
 
 | Image | Hand count | Option | Run | S | TP | FP | FN | Precision | Recall | Count error | Accepted unchanged | Time (s) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -99,7 +111,9 @@ and Med's browser checks, with the prompt where each was checked (as in 002).
 | T001 spike round 2 (PARK-113) | P-0084 | – | Med ran it: all 3 variants see the image, read and Bash lock-down PASS; notools-at chosen (research.md R10) |
 | US1 change: free rotation, Shift = 15°, angle field (PARK-114) | P-0084 | in the US2 run below | **OK** (Med, P-0085) |
 | US2 (PARK-115) | P-0084 | 936 passed, 0 failed, 1 skipped (opt-in real `claude -p` test), Release | **OK** on `eval/1-tunis-city-geant.jpg` (Med, P-0085; screenshot saved by Med, see below) |
-| US3 + US4 (PARK-116, PARK-117) | P-0085 | 968 passed, 0 failed, 1 skipped (opt-in real `claude -p` test), Release | Waiting for Med: quickstart 9–12 |
+| US3 + US4 (PARK-116, PARK-117) | P-0085 | 968 passed, 0 failed, 1 skipped (opt-in real `claude -p` test), Release | **OK** (Med, P-0087) |
+| Changes after the US3 + US4 check: free rotation of suggestions (Shift = 15°), exact angle kept; upload help for covered levels | P-0087 | in the Polish run below | Waiting for Med: quickstart 1 and 12 |
+| Polish (PARK-118): matrix (T059), security pass (T060), performance (T061), evaluation script (T062), design.md + README (T063) | P-0087 | 995 passed, 0 failed, 1 skipped (opt-in real `claude -p` test), Release | Waiting for Med: T064 (sizes, quickstart 1–18 FR + EN) and T062 (hand count, runs) |
 
 ### US2 browser check on `eval/1-tunis-city-geant.jpg` (Med, P-0085)
 

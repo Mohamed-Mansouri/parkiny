@@ -1,0 +1,372 @@
+{
+  "id": "P-0087",
+  "timestamp": "2026-12-15T08:15:33",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "US3 + US4 browser check: OK.\nSuggestions: free rotation like the image (Shift snaps to 15°), and an accepted suggestion keeps its exact angle. Spaces drawn by hand keep their 15° steps.\nUpload help text: add « Plan d'un niveau souterrain ou couvert : photographiez le plan d'évacuation ou exportez le plan en image (PNG/JPG). » (FR + EN).\nThen the Polish phase of 003. Evaluation: only 1-tunis-city-geant.jpg, no other eval images; record that the evaluation was limited to one image and list the other cases (angled spaces, full parking, indoor plan) as future work in validation.md. Stop after Polish for my check; then we merge 003 into main.",
+  "sent_prompt": "Feature 003: Med's US3 + US4 check and the Polish phase.\n\n1. US3 + US4 browser check: OK. Record it in validation.md.\n2. Suggestions rotate freely, like the image: any angle while dragging, Shift snaps to 15°. An accepted suggestion keeps its exact angle. Spaces drawn by hand keep their 15° steps. Update the spec/tasks where the 15° rule for suggestions is written.\n3. Upload help text: add « Plan d'un niveau souterrain ou couvert : photographiez le plan d'évacuation ou exportez le plan en image (PNG/JPG). » (FR + EN).\n4. Then the Polish phase of 003 (PARK-118).\n   Evaluation: use only 1-tunis-city-geant.jpg; there will be no other eval images. In validation.md, record that the evaluation was limited to one image, and list the other cases (angled spaces, full parking, indoor plan) as future work.\n5. Stop after Polish for Med's check. After that Med will merge 003 into main (do not merge now). In your answer, say what Med should check.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "What should Med check in the browser for US3 (quickstart 12) and US4 (quickstart 9-11, already running); should suggestions rotate freely like the image?",
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          87,
+          104
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/003-ai-space-detection/plan.md",
+      "added": [
+        [
+          32,
+          32
+        ],
+        [
+          112,
+          112
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/003-ai-space-detection/quickstart.md",
+      "added": [
+        [
+          31,
+          31
+        ],
+        [
+          42,
+          42
+        ],
+        [
+          66,
+          66
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/003-ai-space-detection/research.md",
+      "added": [
+        [
+          285,
+          285
+        ],
+        [
+          288,
+          291
+        ],
+        [
+          295,
+          296
+        ],
+        [
+          319,
+          322
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          100,
+          110
+        ],
+        [
+          306,
+          308
+        ],
+        [
+          334,
+          335
+        ],
+        [
+          337,
+          337
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/003-ai-space-detection/tasks.md",
+      "added": [
+        [
+          282,
+          282
+        ],
+        [
+          330,
+          331
+        ],
+        [
+          336,
+          336
+        ],
+        [
+          338,
+          340
+        ],
+        [
+          343,
+          351
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "specs/003-ai-space-detection/validation.md",
+      "added": [
+        [
+          4,
+          5
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          15,
+          17
+        ],
+        [
+          21,
+          32
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          43,
+          43
+        ],
+        [
+          51,
+          53
+        ],
+        [
+          55,
+          58
+        ],
+        [
+          78,
+          78
+        ],
+        [
+          91,
+          93
+        ],
+        [
+          114,
+          116
+        ]
+      ],
+      "deleted_lines": 20
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          223,
+          251
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/AssistantPanel.razor",
+      "added": [
+        [
+          27,
+          27
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/EditorState.cs",
+      "added": [
+        [
+          372,
+          372
+        ],
+        [
+          388,
+          388
+        ],
+        [
+          1287,
+          1288
+        ],
+        [
+          1290,
+          1290
+        ],
+        [
+          1306,
+          1306
+        ],
+        [
+          1553,
+          1557
+        ],
+        [
+          1560,
+          1561
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          460,
+          460
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          460,
+          460
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/ParkingBuilder/BuilderSuggestionTests.cs",
+      "added": [
+        [
+          320,
+          346
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs",
+      "added": [
+        [
+          12,
+          13
+        ],
+        [
+          41,
+          45
+        ],
+        [
+          52,
+          53
+        ],
+        [
+          71,
+          87
+        ],
+        [
+          131,
+          145
+        ],
+        [
+          211,
+          212
+        ],
+        [
+          231,
+          233
+        ],
+        [
+          236,
+          240
+        ],
+        [
+          245,
+          249
+        ],
+        [
+          269,
+          269
+        ],
+        [
+          314,
+          314
+        ],
+        [
+          316,
+          319
+        ]
+      ],
+      "deleted_lines": 14
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs",
+      "added": [
+        [
+          144,
+          162
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/EditorStateSuggestionTests.cs",
+      "added": [
+        [
+          116,
+          118
+        ],
+        [
+          121,
+          121
+        ],
+        [
+          129,
+          142
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/EvaluationScriptTests.cs",
+      "added": [
+        [
+          1,
+          46
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/ParkingBuilder/SuggestionFilterPerformanceTests.cs",
+      "added": [
+        [
+          1,
+          69
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tools/claude-eval.ps1",
+      "added": [
+        [
+          1,
+          156
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-15T08:26:10"
+}
