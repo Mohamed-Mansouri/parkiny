@@ -294,6 +294,9 @@ See [validation.md](validation.md). In short:
   numbers and proposed fixes (P-0082);
 - the chosen option C is evaluated on it through `claude -p`; B's prompt runs on the same image for
   comparison only (A is rejected). `tools/claude-eval.ps1` runs both with the detector's own flags.
+- **Outcome (Med, P-0088)**: the measured run was skipped. validation.md part 1 records Med's manual
+  result from the US2 check (all double rows and both edge rows found, about 300 spaces, small offsets);
+  the measured evaluation (hand count, precision/recall, 3 runs) is future work.
 - Measures:
   - spaces found correctly (true positives, judged by eye with a fixed rule);
   - wrong suggestions;

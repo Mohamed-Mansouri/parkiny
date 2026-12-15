@@ -1,0 +1,104 @@
+{
+  "id": "P-0088",
+  "timestamp": "2026-12-15T10:43:54",
+  "branch": "003-ai-space-detection",
+  "author": "Mohamed Mansouri",
+  "raw_prompt": "T064 browser checks and quickstart: OK (help line, free suggestion rotation with Shift snap, accepted angle kept, hand-drawn 15° steps, 1536/1024/768 px, FR/EN).\nT062: skip the formal evaluation run; record in validation.md the manual result from US2 (all double rows and both edge rows found on 1-tunis-city-geant.jpg, ~300 spaces suggested, small offsets in some double rows) and mark the measured evaluation (hand count, precision/recall, 3 runs) as future work.\nImage details: Google Maps satellite view, screenshot taken 2026-12-14, imagery © Google; parking name \"Géant, Tunis City\" is correct.\ndesign.md AI paragraph and README section: reviewed, OK.\nMerge 003-ai-space-detection into main with a merge commit (no squash), run the tests on main in Debug and Release, and push main and 003.",
+  "sent_prompt": "Feature 003: Med's final checks, then merge into main.\n\n1. T064 browser checks and quickstart: OK. Med checked the help line, free suggestion rotation with Shift snap, accepted angle kept, hand-drawn 15° steps, 1536/1024/768 px, FR/EN. Record it in validation.md and tick T064.\n2. T062: skip the formal evaluation run. In validation.md, record the manual result from US2: on 1-tunis-city-geant.jpg all double rows and both edge rows were found, ~300 spaces suggested, small offsets in some double rows. Mark the measured evaluation (hand count, precision/recall, 3 runs) as future work. Keep tools/claude-eval.ps1 as the tool for that future work.\n3. Image details for the image table: Google Maps satellite view, screenshot taken 2026-12-14, imagery © Google. The parking name \"Géant, Tunis City\" is correct.\n4. design.md AI paragraph and README section: reviewed by Med, OK.\n5. Merge 003-ai-space-detection into main with a merge commit (--no-ff, no squash). Then run the full test suite on main in Debug and in Release, and report the counts.\n\nDo not push and do not move Jira tickets to Done; Med does both himself.\n",
+  "enhanced": true,
+  "parent": "P-0074",
+  "in_reply_to": "What did Med see in the T064 browser checks and T062 evaluation, what are the eval image's details, and are design.md and the README OK before the merge?",
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          103,
+          105
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/003-ai-space-detection/plan.md",
+      "added": [
+        [
+          32,
+          32
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/003-ai-space-detection/quickstart.md",
+      "added": [
+        [
+          66,
+          66
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/003-ai-space-detection/research.md",
+      "added": [
+        [
+          297,
+          299
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          111,
+          115
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/003-ai-space-detection/tasks.md",
+      "added": [
+        [
+          337,
+          337
+        ],
+        [
+          341,
+          341
+        ],
+        [
+          347,
+          347
+        ],
+        [
+          349,
+          349
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/003-ai-space-detection/validation.md",
+      "added": [
+        [
+          21,
+          21
+        ],
+        [
+          91,
+          105
+        ],
+        [
+          127,
+          128
+        ]
+      ],
+      "deleted_lines": 6
+    }
+  ],
+  "completed": "2026-12-15T10:45:32"
+}

@@ -100,8 +100,9 @@ Parking Owners describe their parkings and draw them level by level
     builder's notice says.
   - **Future work** (FR-024): a paid vision API or a trained detector instead of `claude -p`; evaluating
     angled spaces, a full parking and indoor plans (the evaluation used one aerial image).
-  - The real `claude -p` test is opt-in: `PARKINY_CLAUDE_TESTS=1`; `tools/claude-eval.ps1` runs the
-    evaluation of [validation.md](specs/003-ai-space-detection/validation.md).
+  - The real `claude -p` test is opt-in: `PARKINY_CLAUDE_TESTS=1`. The measured evaluation is future
+    work: `tools/claude-eval.ps1` runs it ([validation.md](specs/003-ai-space-detection/validation.md)
+    records the manual result on one image).
 
 ## Working on the project
 

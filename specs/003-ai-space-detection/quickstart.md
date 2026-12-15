@@ -63,4 +63,4 @@ dotnet test Parkiny.sln
   - image removed with its level and with a never-published parking;
   - `IParkingDirectory` never exposes images.
 - **bUnit**: result wording (4 cases), the accept-all single undo, the warning dialog on level switch.
-- **Evaluation**: [validation.md](validation.md), one image (`eval/1-tunis-city-geant.jpg`), runs by `tools/claude-eval.ps1`.
+- **Evaluation**: [validation.md](validation.md), one image (`eval/1-tunis-city-geant.jpg`): the manual result; the measured runs (`tools/claude-eval.ps1`) are future work.

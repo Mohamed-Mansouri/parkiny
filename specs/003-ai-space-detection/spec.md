@@ -108,6 +108,11 @@ zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unle
 - The evaluation uses one image only, `eval/1-tunis-city-geant.jpg`; the other cases (angled spaces, a
   full parking, an indoor plan) are future work (research.md R8, validation.md part 1).
 
+### Decision by Med before the merge (2026-12-15, P-0088)
+
+- The measured evaluation (hand count, precision/recall, 3 runs) is future work; validation.md part 1
+  records the manual result of the US2 check instead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Put a photo or plan behind a level (Priority: P1)

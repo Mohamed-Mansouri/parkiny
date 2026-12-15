@@ -29,7 +29,7 @@ is unavailable, slow or finds nothing, a message says so and manual drawing goes
   R6).
 - **Timing**: a line at 10 s and a stop at 60 s (server limit 55 s), cancel at any time, and one
   detection per Owner (R7, D4).
-- **Evaluation**: one Tunisian parking image with hand-counted spaces (Med, P-0087: the other cases are future work), in [validation.md](validation.md)
+- **Evaluation**: one Tunisian parking image (Med, P-0087); the manual result of the US2 check is recorded, the measured evaluation and the other cases are future work (P-0088), in [validation.md](validation.md)
   (R8).
 
 The decisions are in [research.md](research.md) (R1–R10). Claims there are tagged [verified],
