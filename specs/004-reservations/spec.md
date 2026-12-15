@@ -59,6 +59,12 @@ recommend the best parking/slot from predicted availability."
 - Q: How far ahead can a Driver book, and how many bookings can they hold at the same time? → A: Option A
   (Med, P-0095): up to 30 days ahead, and at most 3 upcoming or current bookings per Driver. Also a
   booking lasts at most 24 hours; a longer stay needs several bookings, which count toward the limit of 3.
+- Q: Can a parking's Owner cancel a Driver's upcoming booking? → A: Option B (Med, P-0096): yes, for
+  upcoming bookings only, from the Owner's day view, after `ConfirmDialog` with a required short reason;
+  the Driver sees « Annulée par le propriétaire » / "Cancelled by the owner" and the reason in « Mes
+  réservations ». Also, in the M1 builder, marking a space « Hors service » while it has future bookings
+  is refused, with a message listing them (« 2 réservations à venir : annulez-les d'abord depuis la vue du
+  jour »), using the same future-bookings check M2 provides.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -216,7 +222,8 @@ Owner is refused.
 A Parking Owner opens « Réservations » for a day and sees the bookings of their parkings for that day
 (any booking overlapping the day), grouped by parking: times, level and space code, vehicle plate, Driver
 name and status (upcoming, current, checked in, ended, no-show, cancelled). They can filter by parking and move to
-the previous or next day, and mark an arrival from there too.
+the previous or next day, mark an arrival from there too, and cancel an upcoming booking with a short
+reason (for example a broken barrier).
 
 **Why this priority**: Useful for running a parking, but drivers can book without it.
 
@@ -230,6 +237,12 @@ the day view lists only the first two, grouped by parking; the other Owner sees 
 2. **Given** a booking from 23:00 to 01:30, **Then** it is listed on both days.
 3. **Given** another Owner's bookings, **Then** they are never shown.
 4. **Given** a day without bookings, **Then** the page says so.
+5. **Given** an upcoming booking in the day view, **When** the Owner chooses « Annuler », **Then**
+   `ConfirmDialog` names the space and times and asks for a short reason (required); confirming cancels
+   the booking and frees the space, and the Driver sees « Annulée par le propriétaire » / "Cancelled by
+   the owner" with the reason in « Mes réservations ».
+6. **Given** a current or past booking, **Then** the Owner has no cancel action and the server refuses it;
+   an Owner can't cancel bookings of another Owner's parking.
 
 ---
 
@@ -237,7 +250,8 @@ the day view lists only the first two, grouped by parking; the other Owner sees 
 
 M1 already asks M2, through a check that always answers "no future bookings" until M2 exists, before
 unpublishing or deleting a parking and before deleting spaces (directly, with a zone or level, or by
-regenerating a zone). M2 now answers for real.
+regenerating a zone). M2 now answers for real, and M1 also uses the check before marking a space « Hors
+service » (Med, P-0096).
 
 **Why this priority**: Without it, an Owner could remove a parking or space that Drivers have booked.
 
@@ -253,6 +267,9 @@ ended) each is allowed.
    refuses.
 3. **Given** only cancelled or ended bookings, **Then** these actions are allowed again.
 4. **Given** a current booking (started, not ended), **Then** it counts as a future booking.
+5. **Given** a space with 2 future bookings, **When** the Owner marks it « Hors service » in the builder,
+   **Then** it is refused with « 2 réservations à venir : annulez-les d'abord depuis la vue du jour »
+   listing them (dates, times); once they are cancelled (FR-021a) or ended, it is allowed.
 
 ---
 
@@ -262,8 +279,10 @@ ended) each is allowed.
   "open 24/7" covers any slot.
 - **Two opening periods back to back** (e.g. Monday until 24:00 and Tuesday from 00:00): a slot across
   them is allowed only if the periods join without a gap.
-- **Owner changes opening hours or sets a space out of service** after bookings exist: existing bookings
-  are kept; new bookings follow the new rules. The Owner's day view shows them.
+- **Owner changes opening hours** after bookings exist: existing bookings are kept; new bookings follow
+  the new hours. The Owner's day view shows them, and the Owner can cancel them with a reason (FR-021a).
+- **Owner sets a space out of service**: refused while the space has future bookings (FR-022a); the Owner
+  first cancels them from the day view.
 - **Parking unpublished or archived after a search**: booking is refused (FR-012); M1 already refuses
   unpublishing with future bookings, so existing bookings are never orphaned.
 - **Vehicle deleted** by the Driver while it has an upcoming booking: the booking keeps the plate as it
@@ -338,6 +357,8 @@ ended) each is allowed.
   placeholder.
 - **FR-017**: Drivers MUST be able to cancel their own upcoming bookings, after `ConfirmDialog`;
   cancelling a current or past booking MUST be refused. A cancelled booking frees its space immediately.
+  A booking cancelled by the Owner MUST show « Annulée par le propriétaire » / "Cancelled by the owner"
+  and the Owner's reason (FR-021a).
 
 **Check-in (US4)**
 
@@ -354,12 +375,18 @@ ended) each is allowed.
 
 - **FR-021**: Owners MUST see, for a chosen day, the bookings of their own parkings that overlap that day,
   grouped by parking, with times, level, space code, plate, Driver name and status, and filter by parking.
+- **FR-021a**: Owners MUST be able to cancel an upcoming booking of their own parkings from the day view,
+  after `ConfirmDialog` with a required short reason; the booking records who cancelled it and the
+  reason, and frees its space. Current and past bookings MUST NOT be cancelled by the Owner.
 
 **M1 check (US6)**
 
 - **FR-022**: M2 MUST tell M1, for a parking or a set of spaces, which have **future bookings**: active
   (not cancelled) bookings whose end is after now. M1's unpublish, delete and space-deletion rules use
   this answer.
+- **FR-022a**: In the M1 builder, marking a space « Hors service » MUST be refused while it has future
+  bookings, with a message giving their number and listing them (« 2 réservations à venir : annulez-les
+  d'abord depuis la vue du jour »), using the FR-022 check (Med, P-0096).
 
 **Cross-cutting**
 
@@ -376,8 +403,8 @@ ended) each is allowed.
 - **Booking** (owned by M2): the Driver, the vehicle (and its plate at booking time), the parking, level
   and space, start and end (Tunisia local time), status (confirmed, checked in, cancelled; "upcoming",
   "current", "ended" and "no-show" follow from the times and the check-in), the check-in code, whether the
-  Driver ticked the PMR card box (PMR spaces), when it was created, cancelled or checked in, and who
-  checked it in.
+  Driver ticked the PMR card box (PMR spaces), when it was created, cancelled or checked in, who
+  checked it in, and who cancelled it (Driver or Owner) with the Owner's reason.
 - **Parking, Level, Space, Opening hours** (owned by M1, read only through M1's services): publication
   state, location, opening periods, space codes, types and in-service state.
 - **Vehicle, User** (shared core, read only): the Driver's vehicles and display name.
@@ -395,8 +422,8 @@ ended) each is allowed.
   30 days ahead, longer than 24 hours, a 4th booking held, draft or archived parking, overlapping space,
   overlapping vehicle) are refused with the matching message.
 - **SC-005**: The Owner checks a Driver in within 10 seconds of the QR code being shown.
-- **SC-006**: 100% of M1 attempts to delete a booked space or unpublish a parking with future bookings are
-  refused, and allowed again once those bookings are cancelled or ended.
+- **SC-006**: 100% of M1 attempts to delete a booked space, mark it « Hors service », or unpublish a
+  parking with future bookings are refused, and allowed again once those bookings are cancelled or ended.
 - **SC-007**: No Driver or Owner can see or change another person's bookings (checked for every
   endpoint by the authorization tests).
 - **SC-008**: Every M2 page has the same text keys in French and English, and works at 360 px with no

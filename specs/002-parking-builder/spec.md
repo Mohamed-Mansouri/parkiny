@@ -496,6 +496,8 @@ delete it: it no longer appears anywhere for the Owner or drivers, but still exi
 - Rates are not part of M1 (clarification Q1): M3 (Paiement & Tarification) owns them and will set base
   rates per parking and space type. Mockup 5's "Tarif horaire" field is dropped (design.md).
 - Out-of-service spaces stay on the layout and in the counts; M2 will not offer them for booking.
+  Added by M2 (004-reservations, FR-022a, Med, P-0096): marking a space out of service is refused while
+  it has future bookings, with a message listing them; the Owner cancels them first from M2's day view.
 - "Tablet" means a width of at least 768 px; below that the builder is view-only.
 - Until M2 exists, no space has future bookings, so every space can be deleted.
 - Not in this feature: AI detection of spaces from a photo (feature 003; mockup 5's "ASSISTANT" panel

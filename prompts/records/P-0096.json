@@ -1,0 +1,75 @@
+{
+  "id": "P-0096",
+  "timestamp": "2026-12-15T19:33:13",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "Q4: B. Also: in the M1 builder, marking a space « Hors service » while it has future bookings is refused with a message listing them (« 2 réservations à venir : annulez-les d'abord depuis la vue du jour »), using the same future-bookings check M2 provides.",
+  "sent_prompt": "004 M2 Réservations, clarify. Med's answer:\n\nQ4 (Owner cancels a booking): B. Yes, for upcoming bookings only, from the Owner's day view, after ConfirmDialog with a required short reason. The Driver sees « Annulée par le propriétaire » / \"Cancelled by the owner\" and the reason in « Mes réservations ».\n\nAlso: in the M1 builder, marking a space « Hors service » while it has future bookings is refused, with a message listing them (« 2 réservations à venir : annulez-les d'abord depuis la vue du jour »). It uses the same future-bookings check M2 provides.\n\nRecord this the way /speckit.clarify does, then give me the next question (options and your recommendation).",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "Clarify Q4: can a parking's Owner cancel a Driver's upcoming booking? A: no, only the Driver; B: yes, upcoming only, from the day view, ConfirmDialog with a required reason, Driver sees Annulee par le proprietaire (recommended); C: B plus auto-move to another free space of the same type; or short answer",
+  "changes": [
+    {
+      "file": "specs/002-parking-builder/spec.md",
+      "added": [
+        [
+          499,
+          500
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          62,
+          67
+        ],
+        [
+          225,
+          226
+        ],
+        [
+          240,
+          245
+        ],
+        [
+          253,
+          254
+        ],
+        [
+          270,
+          272
+        ],
+        [
+          282,
+          285
+        ],
+        [
+          360,
+          361
+        ],
+        [
+          378,
+          380
+        ],
+        [
+          387,
+          389
+        ],
+        [
+          406,
+          407
+        ],
+        [
+          425,
+          426
+        ]
+      ],
+      "deleted_lines": 8
+    }
+  ],
+  "completed": "2026-12-15T19:34:07"
+}
