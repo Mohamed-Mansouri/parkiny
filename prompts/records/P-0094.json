@@ -1,0 +1,49 @@
+{
+  "id": "P-0094",
+  "timestamp": "2026-12-15T19:24:02",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "Q2: A. For the camera scan, use a small QR library served locally from wwwroot/lib (like Leaflet, no CDN); if the camera isn't available or allowed, the typed code always works.\n« Place PMR » option: OK as a toggle with the wheelchair symbol next to « Choisir pour moi ».",
+  "sent_prompt": "004 M2 Réservations, clarify. Med's answers:\n\nQ2 (FR-018, who marks arrival): A. Only the parking's Owner, signed in, from a « Scanner » page in their menu (camera or typed code).\n- For the camera scan, use a small QR library served locally from wwwroot/lib (like Leaflet, no CDN).\n- If the camera isn't available or isn't allowed, the typed code always works.\n\n« Place PMR » option: OK, as a toggle with the wheelchair symbol next to « Choisir pour moi ».\n\nRecord these the way /speckit.clarify does, then give me the next question (options and your recommendation).\n",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "Clarify Q2 (FR-018): who may mark a driver's arrival? A: only the parking's Owner signed in, Scanner page (recommended); B: A plus driver self check-in via QR at the entrance; C: A plus a no-account scan page with a per-parking PIN; or short answer",
+  "changes": [
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          53,
+          58
+        ],
+        [
+          139,
+          139
+        ],
+        [
+          174,
+          177
+        ],
+        [
+          197,
+          198
+        ],
+        [
+          306,
+          307
+        ],
+        [
+          329,
+          332
+        ],
+        [
+          405,
+          406
+        ]
+      ],
+      "deleted_lines": 9
+    }
+  ],
+  "completed": "2026-12-15T19:24:28"
+}

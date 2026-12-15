@@ -50,6 +50,12 @@ recommend the best parking/slot from predicted availability."
   except for accessible spaces: booking a PMR space asks the Driver to tick « J'ai une carte de
   stationnement PMR » / "I have a disabled parking card", recorded on the booking; « Choisir pour moi »
   never picks a PMR space unless the Driver asked for one. Electric spaces stay open to all vehicles.
+- Q: Who is allowed to mark a driver's arrival? (FR-018) → A: Option A (Med, P-0094): only the parking's
+  Owner, signed in, from a « Scanner » page in their menu, by camera or typed code. The camera scan uses a
+  small QR library served locally from the app (like Leaflet, no CDN); when the camera is unavailable or
+  not allowed, the typed code always works.
+- Q: How does the Driver ask « Choisir pour moi » for a PMR space? → A: A « Place PMR » toggle with the
+  wheelchair symbol next to « Choisir pour moi » (Med, P-0094).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -130,7 +136,7 @@ free space fewer and that space taken, and can't book it.
 12. **Given** free PMR and standard spaces, **When** the Driver uses « Choisir pour moi » without asking
     for a PMR space, **Then** a non-PMR space is picked; with only PMR spaces free, Parkiny says no space
     fits and offers to choose a PMR space with the card box. **When** they ask for a PMR space (the
-    « Place PMR » option next to « Choisir pour moi »), **Then** a PMR space is picked and the card box is
+    « Place PMR » toggle, with the wheelchair symbol, next to « Choisir pour moi »), **Then** a PMR space is picked and the card box is
     shown as in scenario 11.
 13. **Given** a free electric space, **Then** any vehicle can book it, with no extra step.
 
@@ -165,9 +171,10 @@ group; cancelling the upcoming one after confirming moves it to past as « Annul
 
 ### User Story 4 - QR check-in (Priority: P2)
 
-Each booking has a QR code that the Driver shows on arrival. The parking's Owner opens a scan page,
-scans the code with the device camera (or types the short code printed under the QR), sees the booking
-(space, plate, times) and marks the arrival. The booking then shows « Arrivé » / "Checked in" for the
+Each booking has a QR code that the Driver shows on arrival. The parking's Owner, signed in, opens the
+« Scanner » page from their menu, scans the code with the device camera (or types the short code printed
+under the QR), sees the booking (space, plate, times) and marks the arrival. Nobody else can check a
+booking in: there is no driver self check-in and no scan page without an account. The booking then shows « Arrivé » / "Checked in" for the
 Driver and the Owner.
 
 **Why this priority**: Check-in closes the booking loop on site; it needs bookings to exist first.
@@ -187,7 +194,8 @@ Owner is refused.
    booking detail is shown.
 4. **Given** a cancelled booking, or one already checked in, **When** it is scanned, **Then** the page
    says so and nothing changes.
-5. **Given** the camera is unavailable or refused, **Then** the Owner can type the short code instead.
+5. **Given** the camera is unavailable, refused, or the QR code can't be read, **Then** the Owner can
+   always type the short code instead, with the same result.
 6. **Given** a booking scanned more than 15 minutes before its start, or after its end, **Then** the page
    shows its times and says check-in is not open (too early) or closed (ended), and nothing changes.
 7. **Given** a booking with no check-in when its end passes, **Then** it shows « Non présenté » /
@@ -295,7 +303,8 @@ ended) each is allowed.
   booking without it. Electric spaces MUST be bookable by any vehicle with no extra step.
 - **FR-008**: « Choisir pour moi » MUST pick a free, in-service space for the slot, and name it in the
   summary before confirmation. It MUST NOT pick a PMR space unless the Driver asked for one (the
-  « Place PMR » option); then it picks a PMR space and FR-007a applies.
+  « Place PMR » toggle with the wheelchair symbol, next to « Choisir pour moi »); then it picks a PMR
+  space and FR-007a applies.
 - **FR-009**: A booking MUST start in the future (server time) and end after it starts.
 - **FR-010**: Two active bookings MUST NOT overlap on the same space, even when requested at the same time.
 - **FR-011**: A vehicle MUST NOT have two overlapping active bookings, in any parking.
@@ -317,8 +326,10 @@ ended) each is allowed.
 
 **Check-in (US4)**
 
-- **FR-018**: The Owner of a booking's parking MUST be able to find the booking by scanning its QR code
-  or typing its short code, and mark the arrival; nobody else can.
+- **FR-018**: Only the Owner of a booking's parking, signed in, MUST be able to find the booking on the
+  « Scanner » page, by scanning its QR code with the camera or typing its short code, and mark the
+  arrival. The typed code MUST always work, whether or not a camera is available or allowed. The QR
+  reader MUST run in the browser from files served by Parkiny itself (no outside service).
 - **FR-019**: A booking MUST be checked in at most once; cancelled bookings MUST NOT be checked in.
 - **FR-020**: Check-in MUST be allowed only from 15 minutes before the booking's start until its end
   (server time). A booking not checked in by its end MUST show « Non présenté » / "No-show" to the Driver
@@ -391,4 +402,5 @@ ended) each is allowed.
   feature), changing a booking's times (cancel and book again), check-out, notifications by email or SMS,
   and booking for someone else.
 - Depends on: M1's parking, level, space and opening-hours data and its existing "future bookings" hook;
-  the shared core's users, roles, vehicles and `ConfirmDialog`; the Leaflet map already used by M1.
+  the shared core's users, roles, vehicles and `ConfirmDialog`; the Leaflet map already used by M1; a
+  small QR reading library served locally with the app, like Leaflet (Med, P-0094).
