@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,7 +31,7 @@
 
 ## Notes
 
-- One marker remains: FR-020 (check-in window and no-shows). It is asked as the first `/speckit-clarify`
-  question (P-0092).
+- FR-020 (check-in window and no-shows) was resolved by `/speckit-clarify` Q1 (Med, P-0093); no marker
+  remains.
 - "Leaflet", "QR code" and `ConfirmDialog` are named because Med's description and design.md name them;
   they describe what the user sees, not how it is built.

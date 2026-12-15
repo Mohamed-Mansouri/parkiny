@@ -38,6 +38,19 @@ recommend the best parking/slot from predicted availability."
   summary, "Mes réservations"), M2 shows only a placeholder line: « Prix : fixé par M3 » / "Price: set by
   M3". A booking is confirmed without payment in this feature.
 
+## Clarifications
+
+### Session 2026-12-15
+
+- Q: When can a booking be checked in, and what happens if the driver never arrives? (FR-020) → A: Option
+  A (Med, P-0093): check-in from 15 minutes before the start until the end. With no check-in by the end,
+  the booking shows « Non présenté » / "No-show". The space stays booked for the whole slot.
+- Q: Are the spec's defaults right (Tunisia time with the server clock, 15-minute steps, no address
+  search, straight-line distance, any vehicle on any space, free cancelling)? → A: Yes (Med, P-0093),
+  except for accessible spaces: booking a PMR space asks the Driver to tick « J'ai une carte de
+  stationnement PMR » / "I have a disabled parking card", recorded on the booking; « Choisir pour moi »
+  never picks a PMR space unless the Driver asked for one. Electric spaces stay open to all vehicles.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find a parking for a time slot (Priority: P1)
@@ -111,6 +124,15 @@ free space fewer and that space taken, and can't book it.
    by « Choisir pour moi ».
 10. **Given** a phone (below 768 px), **Then** the level view is the M1 read-only view (one finger drags,
     two fingers pinch) and spaces can be chosen with a tap.
+11. **Given** a free PMR space, **When** the Driver chooses it, **Then** the summary shows the unticked box
+    « J'ai une carte de stationnement PMR » and confirming is possible only once it is ticked; the booking
+    records it. The server refuses a PMR booking without it.
+12. **Given** free PMR and standard spaces, **When** the Driver uses « Choisir pour moi » without asking
+    for a PMR space, **Then** a non-PMR space is picked; with only PMR spaces free, Parkiny says no space
+    fits and offers to choose a PMR space with the card box. **When** they ask for a PMR space (the
+    « Place PMR » option next to « Choisir pour moi »), **Then** a PMR space is picked and the card box is
+    shown as in scenario 11.
+13. **Given** a free electric space, **Then** any vehicle can book it, with no extra step.
 
 ---
 
@@ -166,6 +188,10 @@ Owner is refused.
 4. **Given** a cancelled booking, or one already checked in, **When** it is scanned, **Then** the page
    says so and nothing changes.
 5. **Given** the camera is unavailable or refused, **Then** the Owner can type the short code instead.
+6. **Given** a booking scanned more than 15 minutes before its start, or after its end, **Then** the page
+   shows its times and says check-in is not open (too early) or closed (ended), and nothing changes.
+7. **Given** a booking with no check-in when its end passes, **Then** it shows « Non présenté » /
+   "No-show" for the Driver (in past) and the Owner; its space stayed booked for the whole slot.
 
 ---
 
@@ -173,7 +199,7 @@ Owner is refused.
 
 A Parking Owner opens « Réservations » for a day and sees the bookings of their parkings for that day
 (any booking overlapping the day), grouped by parking: times, level and space code, vehicle plate, Driver
-name and status (upcoming, current, checked in, ended, cancelled). They can filter by parking and move to
+name and status (upcoming, current, checked in, ended, no-show, cancelled). They can filter by parking and move to
 the previous or next day, and mark an arrival from there too.
 
 **Why this priority**: Useful for running a parking, but drivers can book without it.
@@ -233,6 +259,10 @@ ended) each is allowed.
 - **Concurrent bookings** of the same space or with the same vehicle: exactly one wins (FR-010, FR-011).
 - **Search with many parkings**: the list is paged or limited to the nearest results, the map shows the
   same set.
+- **Only PMR spaces left**: « Choisir pour moi » without « Place PMR » finds no space and says so; the
+  Driver can still choose a PMR space by hand with the card box.
+- **No-show**: a booking without check-in shows « Non présenté » once it ends; it still counted as taken
+  for its whole slot and is no longer a future booking for M1.
 - **Time zone**: all times are Tunisia local time; the Driver's device clock is not trusted for "start in
   the future".
 
@@ -260,8 +290,12 @@ ended) each is allowed.
   space marked free, taken or unavailable for the slot, the Driver's own choice in the primary color.
 - **FR-007**: Drivers MUST be able to book one free space for the slot with one of their own vehicles,
   either by choosing the space or with « Choisir pour moi », after a summary they confirm.
+- **FR-007a**: Booking a PMR space MUST require the Driver to tick « J'ai une carte de stationnement PMR »
+  / "I have a disabled parking card" in the summary; the booking records it, and the server refuses a PMR
+  booking without it. Electric spaces MUST be bookable by any vehicle with no extra step.
 - **FR-008**: « Choisir pour moi » MUST pick a free, in-service space for the slot, and name it in the
-  summary before confirmation.
+  summary before confirmation. It MUST NOT pick a PMR space unless the Driver asked for one (the
+  « Place PMR » option); then it picks a PMR space and FR-007a applies.
 - **FR-009**: A booking MUST start in the future (server time) and end after it starts.
 - **FR-010**: Two active bookings MUST NOT overlap on the same space, even when requested at the same time.
 - **FR-011**: A vehicle MUST NOT have two overlapping active bookings, in any parking.
@@ -286,8 +320,9 @@ ended) each is allowed.
 - **FR-018**: The Owner of a booking's parking MUST be able to find the booking by scanning its QR code
   or typing its short code, and mark the arrival; nobody else can.
 - **FR-019**: A booking MUST be checked in at most once; cancelled bookings MUST NOT be checked in.
-- **FR-020**: Check-in MUST be allowed only within the check-in window [NEEDS CLARIFICATION: when can a
-  booking be checked in, and what happens to a booking with no check-in (no-show)?].
+- **FR-020**: Check-in MUST be allowed only from 15 minutes before the booking's start until its end
+  (server time). A booking not checked in by its end MUST show « Non présenté » / "No-show" to the Driver
+  and the Owner; its space stays booked for the whole slot (it is not freed early).
 
 **Owner day view (US5)**
 
@@ -314,8 +349,9 @@ ended) each is allowed.
 
 - **Booking** (owned by M2): the Driver, the vehicle (and its plate at booking time), the parking, level
   and space, start and end (Tunisia local time), status (confirmed, checked in, cancelled; "upcoming",
-  "current" and "ended" follow from the times), the check-in code, when it was created, cancelled or
-  checked in, and who checked it in.
+  "current", "ended" and "no-show" follow from the times and the check-in), the check-in code, whether the
+  Driver ticked the PMR card box (PMR spaces), when it was created, cancelled or checked in, and who
+  checked it in.
 - **Parking, Level, Space, Opening hours** (owned by M1, read only through M1's services): publication
   state, location, opening periods, space codes, types and in-service state.
 - **Vehicle, User** (shared core, read only): the Driver's vehicles and display name.
@@ -348,6 +384,8 @@ ended) each is allowed.
 - Distance is the straight-line distance from the place.
 - A Driver may hold several bookings at the same time with different vehicles.
 - Any vehicle type (Car, Motorcycle, Van) may book any in-service space; spaces have no size in M1.
+  PMR spaces need the card box (FR-007a); electric spaces are open to all (Med, P-0093). The card itself
+  is not checked by Parkiny.
 - Cancelling is free in this feature; refunds and fees, like prices, are M3.
 - Out of scope: payment and prices (M3), reviews and complaints (M4), the AI recommendation (later M2
   feature), changing a booking's times (cancel and book again), check-out, notifications by email or SMS,
