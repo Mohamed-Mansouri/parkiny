@@ -1,0 +1,557 @@
+{
+  "id": "P-0102",
+  "timestamp": "2026-12-16T07:12:35",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "QR check: [OK / problem].\n10 MB upload test: don't investigate. Mark it [Trait(\"Category\",\"Slow\")], exclude that category from the default test run, and document in the README how to run it alone (dotnet test --filter Category=Slow). Same for LayoutPerformanceTests.\nThen Run 2 now, no stops: US4 (check-in scanner), US5 (owner day view), US6 (future-bookings check for M1, including the « Hors service » refusal in the builder) + Polish. List your decisions at the end. Then 004 is ready for me to merge.",
+  "sent_prompt": "﻿004 M2 Réservations, Run 2. First, add Med's raw message from the pending record 20261215-211118.json to record P-0101 (it was written late; see its note), in this run's commit.\n\n1. QR check: Med's message did not include the result (the placeholder \"[OK / problem]\" was left as is). Do not record the QR fix as checked by Med; the orchestrator is asking him.\n2. Slow tests, don't investigate:\n   - Mark the 10 MB upload test (LevelImageSizeLimitTests) and LayoutPerformanceTests with [Trait(\"Category\",\"Slow\")].\n   - Exclude that category from the default test run.\n   - Document in the README how to run them alone: dotnet test --filter Category=Slow\n3. Then Run 2, no stops: US4 (check-in scanner, PARK-124), US5 (Owner day view, PARK-125), US6 (future-bookings check for M1, including the « Hors service » refusal in the builder, PARK-126) + Polish (PARK-127). Decide everything yourself with the recommended options. Stop only for a real blocker. Run the tests (default run, and the Slow category once).\n4. At the end, list your decisions and what Med should check in the browser. Then stop: 004 is ready for Med to merge (do not merge).",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "P-0101 QR fix done and stopped; Med's browser check of the QR fix, and the M1 10 MB upload test that failed under load (fix it separately: cause of the 500 or longer limits)",
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          29,
+          29
+        ],
+        [
+          32,
+          44
+        ],
+        [
+          56,
+          58
+        ],
+        [
+          64,
+          65
+        ],
+        [
+          123,
+          145
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/004-reservations/contracts/api.md",
+      "added": [
+        [
+          46,
+          47
+        ],
+        [
+          64,
+          66
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/004-reservations/tasks.md",
+      "added": [
+        [
+          152,
+          152
+        ],
+        [
+          156,
+          160
+        ],
+        [
+          174,
+          174
+        ],
+        [
+          178,
+          181
+        ],
+        [
+          195,
+          196
+        ],
+        [
+          200,
+          203
+        ],
+        [
+          211,
+          215
+        ]
+      ],
+      "deleted_lines": 22
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          252,
+          287
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/BookingsModule.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          52,
+          56
+        ],
+        [
+          101,
+          102
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Contracts/FutureBookings.cs",
+      "added": [
+        [
+          1,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Owner/CheckInService.cs",
+      "added": [
+        [
+          1,
+          116
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Owner/OwnerBookingService.cs",
+      "added": [
+        [
+          1,
+          85
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Owner/OwnerBookings.cs",
+      "added": [
+        [
+          1,
+          22
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Owner/OwnerEndpoints.cs",
+      "added": [
+        [
+          1,
+          79
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutEndpoints.cs",
+      "added": [
+        [
+          35,
+          38
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutService.cs",
+      "added": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          85,
+          92
+        ],
+        [
+          94,
+          113
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelService.cs",
+      "added": [
+        [
+          2,
+          2
+        ],
+        [
+          122,
+          125
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Auth/ApiErrorHandler.cs",
+      "added": [
+        [
+          7,
+          7
+        ],
+        [
+          54,
+          58
+        ],
+        [
+          81,
+          81
+        ],
+        [
+          107,
+          108
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Localization/ProblemMessages.cs",
+      "added": [
+        [
+          41,
+          42
+        ],
+        [
+          45,
+          49
+        ],
+        [
+          52,
+          55
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/BookingsApi.cs",
+      "added": [
+        [
+          76,
+          110
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/OwnerBookingCard.razor",
+      "added": [
+        [
+          1,
+          34
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/OwnerCancelDialog.razor",
+      "added": [
+        [
+          1,
+          71
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/OwnerDay.razor",
+      "added": [
+        [
+          1,
+          236
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/Scanner.razor",
+      "added": [
+        [
+          1,
+          266
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Shortcuts.cs",
+      "added": [
+        [
+          25,
+          26
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          480,
+          480
+        ],
+        [
+          588,
+          634
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          480,
+          480
+        ],
+        [
+          588,
+          634
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          851,
+          900
+        ],
+        [
+          919,
+          923
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/qr-scan.js",
+      "added": [
+        [
+          1,
+          76
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          37,
+          38
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/OwnerPagesTests.cs",
+      "added": [
+        [
+          1,
+          248
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingsAuthorizationTests.cs",
+      "added": [
+        [
+          12,
+          12
+        ],
+        [
+          35,
+          52
+        ],
+        [
+          104,
+          180
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          158
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/FutureBookingsTests.cs",
+      "added": [
+        [
+          1,
+          175
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/OwnerDayEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          186
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/SearchPerformanceTests.cs",
+      "added": [
+        [
+          1,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LayoutPerformanceTests.cs",
+      "added": [
+        [
+          17,
+          17
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageSizeLimitTests.cs",
+      "added": [
+        [
+          17,
+          17
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          43,
+          45
+        ],
+        [
+          67,
+          72
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Parkiny.Tests.csproj",
+      "added": [
+        [
+          8,
+          11
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          34,
+          34
+        ],
+        [
+          38,
+          38
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/RouteGuardTests.cs",
+      "added": [
+        [
+          109,
+          109
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs",
+      "added": [
+        [
+          14,
+          14
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          173,
+          177
+        ],
+        [
+          195,
+          248
+        ],
+        [
+          251,
+          264
+        ]
+      ],
+      "deleted_lines": 3
+    }
+  ],
+  "completed": "2026-12-16T07:38:29"
+}

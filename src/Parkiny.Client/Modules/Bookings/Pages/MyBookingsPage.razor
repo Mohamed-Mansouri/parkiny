@@ -1,0 +1,98 @@
+@page "/bookings"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@* T041 (US3, FR-014–FR-016): « Mes réservations » in three groups: upcoming (soonest first), current,
+   past (most recent first; ended, no-show and cancelled). Each opens its detail (QR code, cancel). With
+   no booking, the page says so with a link to search. *@
+@inject BookingsApi Api
+
+<PageTitle>@L["MyBookings_PageTitle"]</PageTitle>
+
+<div class="page page-narrow my-bookings">
+    <div class="bookings-head">
+        <div>
+            <h1 class="page-title">@L["MyBookings_Heading"]</h1>
+            <p class="page-intro">@L["MyBookings_Intro"]</p>
+        </div>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search" Href="/search">
+            @L["MyBookings_Find"]
+        </MudButton>
+    </div>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert">@error</p>
+    }
+    else if (mine is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else if (mine.Upcoming.Count + mine.Current.Count + mine.Past.Count == 0)
+    {
+        <section class="panel search-empty" id="my-bookings-empty">
+            <p>@L["MyBookings_Empty"]</p>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/search">@L["MyBookings_Find"]</MudButton>
+        </section>
+    }
+    else
+    {
+        @foreach (var (key, list, id) in Groups)
+        {
+            <section class="booking-group" aria-labelledby="@id">
+                <h2 id="@id" class="panel-title">@L[key] <span class="group-count">(@list.Count)</span></h2>
+                @if (list.Count == 0)
+                {
+                    <p class="slot-hint">@L["MyBookings_GroupEmpty"]</p>
+                }
+                else
+                {
+                    <ul class="result-list">
+                        @foreach (var booking in list)
+                        {
+                            <li class="card result-card booking-item" data-booking="@booking.Id">
+                                <BookingCard Booking="booking" />
+                                <div class="result-actions">
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="@($"/bookings/{booking.Id}")"
+                                               aria-label="@string.Format(L["MyBookings_OpenAria"], booking.SpaceCode)">
+                                        @L[BookingRules.CanCancel(booking.Status) || booking.Status == BookingStatus.Current ? "MyBookings_OpenQr" : "MyBookings_Open"]
+                                    </MudButton>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private MyBookings? mine;
+    private string? error;
+
+    private IEnumerable<(string Key, IReadOnlyList<BookingDto> List, string Id)> Groups =>
+    [
+        ("MyBookings_Upcoming", mine!.Upcoming, "group-upcoming"),
+        ("MyBookings_Current", mine.Current, "group-current"),
+        ("MyBookings_Past", mine.Past, "group-past"),
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var reply = await Api.GetMineAsync();
+            if (reply.Succeeded)
+            {
+                mine = reply.Value;
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+}

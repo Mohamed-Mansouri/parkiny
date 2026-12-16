@@ -1,0 +1,35 @@
+{
+  "id": "P-0105",
+  "timestamp": "2026-12-16T08:40:30",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "feature": "004",
+  "stage": "check",
+  "raw_prompt": "[Part 2 of 3 of Med's message below, plus his earlier message \"the qr is fied\" (sent while Run 2 was running, recorded here)]\nthe qr is fied\n\nNew rule, add it to both CLAUDE.md files (repo and parkiny-master), replacing the \"never merge/push main\" rule:\n- Claude may push feature branches (00X-…, 000-tooling) after each completed run (normal push, never --force).\n- Claude merges a feature into main ONLY when Med explicitly says it is validated: git merge --no-ff (merge commit, never squash or rebase), run the full test suite on main (Debug and Release), and push main only if the tests pass. If the merge has conflicts or tests fail, stop and report.\nApply it now:\n1. On 000-tooling: change the numbering rule to use the highest P-number across ALL branches; commit.\n2. Switch to 004-reservations and record the T066 browser check: scanner by webcam and typed code, day view with owner cancel, Hors service refusal and unlock, EN, 360 px: all OK; QR fix confirmed. Next number across all branches, feature \"004\", stage \"check\". Tick T066. Commit.\n3. 004 is validated: merge 004-reservations into main, then 000-tooling into main, following the rule above. Push main and both branches.\n4. Report the merge commits and test results.",
+  "sent_prompt": "﻿Part 2 of 3 (feature 004). You are on branch 004-reservations; this commit is authored by Baha Eddine Trabelsi.\nNote: the rules from 000-tooling (records get \"feature\" and \"stage\"; record number = highest P-number across ALL branches + 1) are not on this branch yet; apply them anyway for this record.\n\n1. Record Med's T066 browser check in validation.md: scanner by webcam and by typed code, day view with Owner cancel, « Hors service » refusal and unlock, EN, 360 px: all OK. QR fix (P-0101) confirmed by Med (\"the qr is fied\").\n2. Tick T066 in tasks.md.\n3. Record: next number across all branches (P-0104 exists on 000-tooling, so P-0105 unless a higher one exists), \"feature\": \"004\", \"stage\": \"check\".\n\nOne commit. Do not push: there are no GitHub credentials in this shell; Med pushes. Do not merge; the merge is part 3.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/004-reservations/tasks.md",
+      "added": [
+        [
+          216,
+          216
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/004-reservations/validation.md",
+      "added": [
+        [
+          1,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-16T08:41:10"
+}

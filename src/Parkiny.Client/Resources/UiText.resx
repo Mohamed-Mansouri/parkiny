@@ -458,4 +458,178 @@
   <data name="Builder_Ai_Retry" xml:space="preserve"><value>Réessayer</value></data>
   <data name="Builder_Ai_RetryHint" xml:space="preserve"><value>Relancer la détection sur l'image.</value></data>
   <data name="Builder_Ai_UploadPlanHint" xml:space="preserve"><value>Plan d'un niveau souterrain ou couvert : photographiez le plan d'évacuation ou exportez le plan en image (PNG/JPG).</value></data>
+  <!-- 004 M2 Réservations (BookingProblemTypes) -->
+  <data name="Problem_slot_past" xml:space="preserve"><value>Ce créneau commence maintenant ou dans le passé. Choisissez une heure de début à venir.</value></data>
+  <data name="Problem_slot_too_far" xml:space="preserve"><value>On peut réserver au plus 30 jours à l'avance.</value></data>
+  <data name="Problem_slot_too_long" xml:space="preserve"><value>Une réservation dure 24 heures au plus. Pour un séjour plus long, faites plusieurs réservations.</value></data>
+  <data name="Problem_outside_opening_hours" xml:space="preserve"><value>Le parking n'est pas ouvert pendant tout ce créneau.</value></data>
+  <data name="Problem_parking_unavailable" xml:space="preserve"><value>Ce parking ne peut plus être réservé.</value></data>
+  <data name="Problem_space_taken" xml:space="preserve"><value>Cette place vient d'être réservée pour ce créneau. Choisissez-en une autre.</value></data>
+  <data name="Problem_space_unavailable" xml:space="preserve"><value>Cette place n'est pas disponible (hors service ou retirée).</value></data>
+  <data name="Problem_vehicle_busy" xml:space="preserve"><value>Ce véhicule a déjà une réservation qui chevauche ce créneau.</value></data>
+  <data name="Problem_booking_limit" xml:space="preserve"><value>Vous avez déjà 3 réservations à venir ou en cours. Annulez-en une ou attendez la fin de l'une d'elles.</value></data>
+  <data name="Problem_no_space_fits" xml:space="preserve"><value>Aucune place libre ne convient pour ce créneau dans ce parking.</value></data>
+  <data name="Problem_pmr_card_required" xml:space="preserve"><value>Cochez « J'ai une carte de stationnement PMR » pour réserver une place PMR.</value></data>
+  <data name="Problem_not_cancellable" xml:space="preserve"><value>Cette réservation ne peut plus être annulée.</value></data>
+  <data name="Problem_checkin_not_open" xml:space="preserve"><value>Trop tôt : l'arrivée est possible à partir de 15 minutes avant le début.</value></data>
+  <data name="Problem_checkin_closed" xml:space="preserve"><value>Cette réservation est terminée : l'arrivée n'est plus possible.</value></data>
+  <data name="Problem_already_checked_in" xml:space="preserve"><value>L'arrivée de cette réservation est déjà enregistrée.</value></data>
+  <data name="Problem_booking_cancelled" xml:space="preserve"><value>Cette réservation a été annulée.</value></data>
+  <data name="Problem_driver_suspended" xml:space="preserve"><value>Le compte du conducteur est suspendu : l'arrivée n'est pas possible.</value></data>
+  <data name="Problem_too_many_requests" xml:space="preserve"><value>Trop de tentatives. Réessayez dans une minute.</value></data>
+  <data name="Problem_spaces_booked_out_of_service" xml:space="preserve"><value>{0} réservation(s) à venir sur ces places : annulez-les d'abord depuis la vue du jour « Réservations ».</value></data>
+  <data name="Nav_FindSpace" xml:space="preserve"><value>Trouver une place</value></data>
+  <data name="Nav_MyBookings" xml:space="preserve"><value>Mes réservations</value></data>
+  <data name="Shortcut_FindSpace_Title" xml:space="preserve"><value>Trouver une place</value></data>
+  <data name="Shortcut_FindSpace_Text" xml:space="preserve"><value>Cherchez un parking ouvert pour votre créneau et réservez une place.</value></data>
+  <data name="Shortcut_MyBookings_Title" xml:space="preserve"><value>Mes réservations</value></data>
+  <data name="Shortcut_MyBookings_Text" xml:space="preserve"><value>Vos réservations, leur code QR et leur annulation.</value></data>
+  <data name="Search_PageTitle" xml:space="preserve"><value>Trouver une place – Parkiny</value></data>
+  <data name="Search_Heading" xml:space="preserve"><value>Trouver une place</value></data>
+  <data name="Search_Intro" xml:space="preserve"><value>Choisissez un créneau et un lieu : cliquez sur la carte ou utilisez votre position.</value></data>
+  <data name="Search_SlotTitle" xml:space="preserve"><value>Créneau et lieu</value></data>
+  <data name="Search_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Search_Start" xml:space="preserve"><value>Début</value></data>
+  <data name="Search_End" xml:space="preserve"><value>Fin</value></data>
+  <data name="Search_EndDate" xml:space="preserve"><value>Date de fin</value></data>
+  <data name="Search_EndsNextDay" xml:space="preserve"><value>Le créneau se termine le lendemain.</value></data>
+  <data name="Search_Radius" xml:space="preserve"><value>Rayon</value></data>
+  <data name="Search_RadiusOption" xml:space="preserve"><value>{0} km</value></data>
+  <data name="Search_MyPosition" xml:space="preserve"><value>Ma position</value></data>
+  <data name="Search_PlaceChosen" xml:space="preserve"><value>Lieu choisi : les résultats sont triés par distance.</value></data>
+  <data name="Search_NoPlace" xml:space="preserve"><value>Aucun lieu choisi : cliquez sur la carte ou utilisez votre position.</value></data>
+  <data name="Search_PositionRefused" xml:space="preserve"><value>Votre position n'est pas disponible. Choisissez un lieu sur la carte.</value></data>
+  <data name="Search_Submit" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Search_Searching" xml:space="preserve"><value>Recherche…</value></data>
+  <data name="Search_EndAfterStart" xml:space="preserve"><value>La fin doit être après le début. Pour finir le lendemain, changez la date de fin.</value></data>
+  <data name="Search_ResultsTitle" xml:space="preserve"><value>Parkings ouverts : {0}</value></data>
+  <data name="Search_SortedByName" xml:space="preserve"><value>Sans lieu choisi, les parkings sont triés par nom.</value></data>
+  <data name="Search_Empty" xml:space="preserve"><value>Aucun parking ouvert pour ce créneau dans ce rayon. Essayez un autre créneau ou un rayon plus grand.</value></data>
+  <data name="Search_Full" xml:space="preserve"><value>Complet</value></data>
+  <data name="Search_FullNote" xml:space="preserve"><value>Aucune place libre pour ce créneau.</value></data>
+  <data name="Search_FreeSpaces" xml:space="preserve"><value>{0} place(s) libre(s)</value></data>
+  <data name="Search_Distance" xml:space="preserve"><value>à {0}</value></data>
+  <data name="Search_AlwaysOpen" xml:space="preserve"><value>Ouvert 24 h/24, 7 j/7</value></data>
+  <data name="Search_Open" xml:space="preserve"><value>Voir les places</value></data>
+  <data name="Search_OpenAria" xml:space="preserve"><value>Voir les places de {0}</value></data>
+  <data name="Search_More" xml:space="preserve"><value>D'autres parkings correspondent : choisissez un lieu plus précis ou un rayon plus petit.</value></data>
+  <data name="Search_MapLabel" xml:space="preserve"><value>Carte : cliquez pour choisir le lieu</value></data>
+  <data name="Search_MapUnavailable" xml:space="preserve"><value>La carte n'a pas pu se charger. La liste fonctionne toujours (triée par nom sans lieu choisi).</value></data>
+  <data name="Booking_PageTitle" xml:space="preserve"><value>Réserver – Parkiny</value></data>
+  <data name="Booking_BackToSearch" xml:space="preserve"><value>Retour à la recherche</value></data>
+  <data name="Booking_NoSlot" xml:space="preserve"><value>Créneau manquant : relancez la recherche.</value></data>
+  <data name="Booking_ClosedForSlot" xml:space="preserve"><value>Ce parking n'est pas ouvert pendant tout ce créneau : il ne peut pas être réservé.</value></data>
+  <data name="Booking_Full" xml:space="preserve"><value>Complet : aucune place libre pour ce créneau.</value></data>
+  <data name="Booking_ViewLabel" xml:space="preserve"><value>Plan du parking</value></data>
+  <data name="Booking_Levels" xml:space="preserve"><value>Niveaux</value></data>
+  <data name="Booking_Legend" xml:space="preserve"><value>Légende</value></data>
+  <data name="Booking_LegendFree" xml:space="preserve"><value>Libre</value></data>
+  <data name="Booking_LegendTaken" xml:space="preserve"><value>Prise</value></data>
+  <data name="Booking_LegendUnavailable" xml:space="preserve"><value>Hors service</value></data>
+  <data name="Booking_LegendChosen" xml:space="preserve"><value>Votre choix</value></data>
+  <data name="Booking_ChooseTitle" xml:space="preserve"><value>Votre réservation</value></data>
+  <data name="Booking_NoVehicle" xml:space="preserve"><value>Ajoutez d'abord un véhicule pour réserver.</value></data>
+  <data name="Booking_NoVehicleLink" xml:space="preserve"><value>Mes véhicules</value></data>
+  <data name="Booking_Vehicle" xml:space="preserve"><value>Véhicule</value></data>
+  <data name="Booking_SpaceList" xml:space="preserve"><value>Place libre</value></data>
+  <data name="Booking_SpaceListNone" xml:space="preserve"><value>Touchez une place verte ou choisissez ici</value></data>
+  <data name="Booking_PickForMe" xml:space="preserve"><value>Choisir pour moi</value></data>
+  <data name="Booking_PmrToggle" xml:space="preserve"><value>Place PMR</value></data>
+  <data name="Booking_OnlyPmrFree" xml:space="preserve"><value>Seules des places PMR sont libres : activez « Place PMR » pour en choisir une.</value></data>
+  <data name="Booking_SpaceNotFree" xml:space="preserve"><value>La place {0} n'est pas libre pour ce créneau.</value></data>
+  <data name="Booking_TapHint" xml:space="preserve"><value>Touchez une place verte sur le plan, ou utilisez « Choisir pour moi ».</value></data>
+  <data name="Booking_SummaryTitle" xml:space="preserve"><value>Récapitulatif</value></data>
+  <data name="Booking_SummaryParking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Booking_SummaryLevel" xml:space="preserve"><value>Niveau</value></data>
+  <data name="Booking_SummarySpace" xml:space="preserve"><value>Place</value></data>
+  <data name="Booking_SummaryVehicle" xml:space="preserve"><value>Véhicule</value></data>
+  <data name="Booking_SummarySlot" xml:space="preserve"><value>Créneau</value></data>
+  <data name="Booking_SummaryPrice" xml:space="preserve"><value>Prix</value></data>
+  <data name="Booking_PriceNote" xml:space="preserve"><value>Prix : fixé par M3</value></data>
+  <data name="Booking_PickedNote" xml:space="preserve"><value>Place choisie pour vous. Si elle est prise entre-temps, la suivante est réservée.</value></data>
+  <data name="Booking_PmrCard" xml:space="preserve"><value>J'ai une carte de stationnement PMR</value></data>
+  <data name="Booking_ChangeSpace" xml:space="preserve"><value>Changer de place</value></data>
+  <data name="Booking_Confirm" xml:space="preserve"><value>Confirmer la réservation</value></data>
+  <data name="Booking_Confirming" xml:space="preserve"><value>Réservation…</value></data>
+  <data name="BookingStatus_Upcoming" xml:space="preserve"><value>À venir</value></data>
+  <data name="BookingStatus_Current" xml:space="preserve"><value>En cours</value></data>
+  <data name="BookingStatus_CheckedIn" xml:space="preserve"><value>Arrivé</value></data>
+  <data name="BookingStatus_Ended" xml:space="preserve"><value>Terminée</value></data>
+  <data name="BookingStatus_NoShow" xml:space="preserve"><value>Non présenté</value></data>
+  <data name="BookingStatus_Cancelled" xml:space="preserve"><value>Annulée</value></data>
+  <data name="BookingStatus_CancelledByOwner" xml:space="preserve"><value>Annulée par le propriétaire</value></data>
+  <data name="MyBookings_PageTitle" xml:space="preserve"><value>Mes réservations – Parkiny</value></data>
+  <data name="MyBookings_Heading" xml:space="preserve"><value>Mes réservations</value></data>
+  <data name="MyBookings_Intro" xml:space="preserve"><value>Vos réservations à venir, en cours et passées.</value></data>
+  <data name="MyBookings_Find" xml:space="preserve"><value>Trouver une place</value></data>
+  <data name="MyBookings_Empty" xml:space="preserve"><value>Vous n'avez aucune réservation.</value></data>
+  <data name="MyBookings_GroupEmpty" xml:space="preserve"><value>Aucune.</value></data>
+  <data name="MyBookings_Upcoming" xml:space="preserve"><value>À venir</value></data>
+  <data name="MyBookings_Current" xml:space="preserve"><value>En cours</value></data>
+  <data name="MyBookings_Past" xml:space="preserve"><value>Passées</value></data>
+  <data name="MyBookings_Where" xml:space="preserve"><value>Niveau {0} · place {1}</value></data>
+  <data name="MyBookings_OwnerReason" xml:space="preserve"><value>Motif : {0}</value></data>
+  <data name="MyBookings_Open" xml:space="preserve"><value>Détails</value></data>
+  <data name="MyBookings_OpenQr" xml:space="preserve"><value>Code QR et détails</value></data>
+  <data name="MyBookings_OpenAria" xml:space="preserve"><value>Détails de la réservation de la place {0}</value></data>
+  <data name="BookingDetail_PageTitle" xml:space="preserve"><value>Réservation – Parkiny</value></data>
+  <data name="BookingDetail_Heading" xml:space="preserve"><value>Réservation</value></data>
+  <data name="BookingDetail_Back" xml:space="preserve"><value>Mes réservations</value></data>
+  <data name="BookingDetail_Created" xml:space="preserve"><value>Réservation confirmée. Présentez ce code QR à l'arrivée.</value></data>
+  <data name="BookingDetail_SpaceChanged" xml:space="preserve"><value>La place choisie venait d'être prise : la place {0} a été réservée à la place.</value></data>
+  <data name="BookingDetail_QrAlt" xml:space="preserve"><value>Code QR de la réservation {0}</value></data>
+  <data name="BookingDetail_Code" xml:space="preserve"><value>Code :</value></data>
+  <data name="BookingDetail_QrHint" xml:space="preserve"><value>Le propriétaire scanne ce code ou saisit le code à votre arrivée.</value></data>
+  <data name="BookingDetail_Cancel" xml:space="preserve"><value>Annuler la réservation</value></data>
+  <data name="BookingDetail_CancelBack" xml:space="preserve"><value>Retour</value></data>
+  <data name="BookingDetail_CancelTitle" xml:space="preserve"><value>Annuler la réservation de la place {0} ?</value></data>
+  <data name="BookingDetail_CancelText" xml:space="preserve"><value>{0}, {1}. La place redeviendra libre pour ce créneau.</value></data>
+  <data name="BookingDetail_Cancelled" xml:space="preserve"><value>Réservation annulée.</value></data>
+  <data name="Nav_OwnerBookings" xml:space="preserve"><value>Réservations</value></data>
+  <data name="Nav_Scanner" xml:space="preserve"><value>Scanner</value></data>
+  <data name="Shortcut_OwnerBookings_Title" xml:space="preserve"><value>Réservations</value></data>
+  <data name="Shortcut_OwnerBookings_Text" xml:space="preserve"><value>Voyez les réservations du jour dans vos parkings.</value></data>
+  <data name="Shortcut_Scanner_Title" xml:space="preserve"><value>Scanner</value></data>
+  <data name="Shortcut_Scanner_Text" xml:space="preserve"><value>Enregistrez l'arrivée d'un conducteur avec son code QR.</value></data>
+  <data name="Owner_CheckIn" xml:space="preserve"><value>Marquer l'arrivée</value></data>
+  <data name="Owner_CheckedInAt" xml:space="preserve"><value>Arrivée enregistrée à {0}</value></data>
+  <data name="CheckInState_Open" xml:space="preserve"><value>L'arrivée peut être enregistrée.</value></data>
+  <data name="CheckInState_TooEarly" xml:space="preserve"><value>Trop tôt : l'arrivée est possible à partir de 15 minutes avant le début.</value></data>
+  <data name="CheckInState_Ended" xml:space="preserve"><value>Cette réservation est terminée : l'arrivée n'est plus possible.</value></data>
+  <data name="CheckInState_Already" xml:space="preserve"><value>L'arrivée de cette réservation est déjà enregistrée.</value></data>
+  <data name="CheckInState_Cancelled" xml:space="preserve"><value>Cette réservation a été annulée.</value></data>
+  <data name="CheckInState_DriverSuspended" xml:space="preserve"><value>Le compte du conducteur est suspendu : l'arrivée n'est pas possible.</value></data>
+  <data name="Scanner_PageTitle" xml:space="preserve"><value>Scanner – Parkiny</value></data>
+  <data name="Scanner_Heading" xml:space="preserve"><value>Scanner</value></data>
+  <data name="Scanner_Intro" xml:space="preserve"><value>Scannez le code QR du conducteur ou tapez son code pour enregistrer son arrivée.</value></data>
+  <data name="Scanner_CameraTitle" xml:space="preserve"><value>Caméra</value></data>
+  <data name="Scanner_CameraStart" xml:space="preserve"><value>Démarrer la caméra</value></data>
+  <data name="Scanner_CameraStop" xml:space="preserve"><value>Arrêter la caméra</value></data>
+  <data name="Scanner_CameraUnavailable" xml:space="preserve"><value>La caméra n'est pas disponible sur cet appareil. Tapez le code ci-dessous.</value></data>
+  <data name="Scanner_CameraRefused" xml:space="preserve"><value>L'accès à la caméra a été refusé. Autorisez-le dans le navigateur, ou tapez le code ci-dessous.</value></data>
+  <data name="Scanner_TypedTitle" xml:space="preserve"><value>Code tapé</value></data>
+  <data name="Scanner_Code" xml:space="preserve"><value>Code de la réservation</value></data>
+  <data name="Scanner_Find" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Scanner_BadCode" xml:space="preserve"><value>Ce code n'a pas le bon format (10 lettres ou chiffres, par exemple ABCDE-FGHJK).</value></data>
+  <data name="Scanner_NotFound" xml:space="preserve"><value>Aucune réservation de vos parkings n'a ce code.</value></data>
+  <data name="Scanner_Done" xml:space="preserve"><value>Arrivée enregistrée.</value></data>
+  <data name="Scanner_Next" xml:space="preserve"><value>Scanner un autre</value></data>
+  <data name="OwnerDay_PageTitle" xml:space="preserve"><value>Réservations – Parkiny</value></data>
+  <data name="OwnerDay_Heading" xml:space="preserve"><value>Réservations</value></data>
+  <data name="OwnerDay_Intro" xml:space="preserve"><value>Les réservations du jour dans vos parkings.</value></data>
+  <data name="OwnerDay_Day" xml:space="preserve"><value>Jour</value></data>
+  <data name="OwnerDay_Previous" xml:space="preserve"><value>Jour précédent</value></data>
+  <data name="OwnerDay_Next" xml:space="preserve"><value>Jour suivant</value></data>
+  <data name="OwnerDay_Today" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="OwnerDay_Parking" xml:space="preserve"><value>Parking</value></data>
+  <data name="OwnerDay_AllParkings" xml:space="preserve"><value>Tous mes parkings</value></data>
+  <data name="OwnerDay_Empty" xml:space="preserve"><value>Aucune réservation ce jour-là.</value></data>
+  <data name="OwnerDay_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="OwnerDay_CancelText" xml:space="preserve"><value>Réservation {0} de {1}. Le conducteur verra votre motif.</value></data>
+  <data name="OwnerDay_CancelConfirm" xml:space="preserve"><value>Annuler la réservation</value></data>
+  <data name="OwnerDay_Reason" xml:space="preserve"><value>Motif</value></data>
+  <data name="OwnerDay_ReasonHelp" xml:space="preserve"><value>Obligatoire, {0} caractères au plus.</value></data>
+  <data name="OwnerDay_ReasonRequired" xml:space="preserve"><value>Indiquez un motif (200 caractères au plus).</value></data>
+  <data name="OwnerDay_CheckedIn" xml:space="preserve"><value>Arrivée enregistrée pour la place {0}.</value></data>
+  <data name="OwnerDay_Cancelled" xml:space="preserve"><value>La réservation de la place {0} est annulée.</value></data>
 </root>

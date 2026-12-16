@@ -1,0 +1,71 @@
+@* T052 (US5, FR-021a): the Owner's cancel, like ConfirmDialog (title naming the space in bold, one
+   sentence with the times, red confirm, outlined « Retour ») plus the required short reason (1–200
+   characters, trimmed), which the Driver will see. Returns the reason, or nothing when cancelled. *@
+
+<MudDialog Class="confirm-dialog owner-cancel-dialog" aria-describedby="owner-cancel-message">
+    <TitleContent>
+        <span class="confirm-dialog-title named">@TitleBefore<strong>@SpaceCode</strong>@TitleAfter</span>
+    </TitleContent>
+    <DialogContent>
+        <p id="owner-cancel-message" class="confirm-dialog-message">@Message</p>
+        <label class="field">
+            <span>@L["OwnerDay_Reason"]</span>
+            <textarea id="owner-cancel-reason" rows="3" maxlength="@MaxLength" @bind="reason" @bind:event="oninput"></textarea>
+        </label>
+        <p class="slot-hint">@string.Format(L["OwnerDay_ReasonHelp"], MaxLength)</p>
+        @if (showError)
+        {
+            <p class="alert-error" role="alert" id="owner-cancel-error">@L["OwnerDay_ReasonRequired"]</p>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="Cancel">@L["BookingDetail_CancelBack"]</MudButton>
+        <MudButton id="owner-cancel-confirm" Variant="Variant.Filled" Color="Color.Error" OnClick="Confirm">@L["OwnerDay_CancelConfirm"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    public const int MaxLength = 200;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string SpaceCode { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Message { get; set; } = "";
+
+    // BookingDetail_CancelTitle says "{0}" where the space goes, in bold (like ConfirmDialog).
+    private string TitleBefore => L["BookingDetail_CancelTitle"].Value.Split("{0}")[0];
+
+    private string TitleAfter => L["BookingDetail_CancelTitle"].Value.Split("{0}") is { Length: > 1 } parts ? parts[1] : "";
+
+    private string? reason;
+    private bool showError;
+
+    private void Confirm()
+    {
+        var text = reason?.Trim() ?? "";
+        if (text.Length is 0 or > MaxLength)
+        {
+            showError = true;
+            return;
+        }
+
+        Dialog.Close(DialogResult.Ok(text));
+    }
+
+    private void Cancel() => Dialog.Cancel();
+
+    /// <summary>Shows the dialog; the trimmed reason when the Owner confirms, else null.</summary>
+    public static async Task<string?> ShowAsync(IDialogService dialogs, string title, string spaceCode, string message)
+    {
+        var parameters = new DialogParameters<OwnerCancelDialog>
+        {
+            { d => d.SpaceCode, spaceCode },
+            { d => d.Message, message },
+        };
+        var options = new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true };
+        var dialog = await dialogs.ShowAsync<OwnerCancelDialog>(title, parameters, options);
+        var result = await dialog.Result;
+        return result is { Canceled: false, Data: string text } ? text : null;
+    }
+}

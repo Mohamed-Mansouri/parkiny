@@ -1,0 +1,33 @@
+@* T041 (US3): one booking in « Mes réservations » and on its detail page: parking, address, level, space,
+   plate, date and times, status (« Annulée par le propriétaire » with the reason when the Owner
+   cancelled) and the price placeholder. *@
+
+<div class="booking-card-body">
+    <div class="result-head">
+        <h3 class="result-name">@Booking.Parking.Name</h3>
+        <span class="badge status-@Booking.Status.ToString().ToLowerInvariant()">@StatusText</span>
+    </div>
+    <p class="result-address">@Booking.Parking.Address</p>
+    <p class="booking-when"><strong>@BookingText.Slot(Booking.StartLocal, Booking.EndLocal)</strong></p>
+    <p class="booking-where">
+        @string.Format(L["MyBookings_Where"], Booking.LevelName, Booking.SpaceCode)
+        @if (Booking.SpaceType != SpaceType.Standard)
+        {
+            <span> (@L[$"SpaceType_{Booking.SpaceType}"])</span>
+        }
+        · @Booking.Plate
+    </p>
+    @if (Booking is { Status: BookingStatus.Cancelled, CancelledBy: CancelledBy.Owner, CancelReason: { } reason })
+    {
+        <p class="booking-reason">@string.Format(L["MyBookings_OwnerReason"], reason)</p>
+    }
+    <p class="result-price">@L["Booking_PriceNote"]</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public BookingDto Booking { get; set; } = default!;
+
+    private string StatusText => Booking is { Status: BookingStatus.Cancelled, CancelledBy: CancelledBy.Owner }
+        ? L["BookingStatus_CancelledByOwner"]
+        : L[$"BookingStatus_{Booking.Status}"];
+}

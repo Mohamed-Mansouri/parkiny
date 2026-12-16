@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Parkiny.Api.Modules.Core.Locks;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
 using Parkiny.Shared.ParkingBuilder;
@@ -118,6 +119,10 @@ public sealed class LevelService(ParkingBuilderDbContext db, ParkingAccess acces
 
         // Not tracked: the bulk deletes below would leave tracked rows that EF then deletes a second time.
         var spaces = await db.Spaces.AsNoTracking().Where(s => s.LevelId == levelId && s.RemovedAt == null).ToListAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        // 004 D7: lock the level's spaces like M2's booking does, then check, so both never succeed.
+        await SpaceLocks.AcquireAsync(db.Database, spaces.Select(s => s.Id), ct);
         var booked = await bookings.BookedSpacesAsync(spaces.Select(s => s.Id), ct);
         if (booked.Count > 0)
         {
@@ -126,7 +131,6 @@ public sealed class LevelService(ParkingBuilderDbContext db, ParkingAccess acces
                 Codes: [.. spaces.Where(s => booked.Contains(s.Id)).Select(s => s.Code).Order(StringComparer.Ordinal)]);
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var now = DateTimeOffset.UtcNow;
 
         // NO ACTION key Space → Zone (data-model.md "Relationships"): spaces leave their zones first.

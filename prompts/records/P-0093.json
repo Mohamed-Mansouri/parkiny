@@ -1,0 +1,75 @@
+{
+  "id": "P-0093",
+  "timestamp": "2026-12-15T15:45:36",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "Q1: A.\nDefaults OK, except: booking a PMR space asks the Driver to confirm « J'ai une carte de stationnement PMR » (checkbox, recorded on the booking); « Choisir pour moi » never picks a PMR space unless the Driver asked for one. Electric spaces stay open to all vehicles.",
+  "sent_prompt": "004 M2 Réservations, clarify. Med's answers:\n\nQ1 (FR-020, check-in window): A. Check-in from 15 min before the start until the end. If there is no check-in by the end, the booking shows « Non présenté » / \"No-show\". The space stays booked for the whole slot.\n\nYour defaults are OK (Tunisia local time with the server clock deciding \"now\", 15-minute steps, no address search, straight-line distance, any vehicle type on any space, free cancelling), except:\n- Booking a PMR space asks the Driver to confirm « J'ai une carte de stationnement PMR » (a checkbox, recorded on the booking).\n- « Choisir pour moi » never picks a PMR space unless the Driver asked for one.\n- Electric spaces stay open to all vehicles.\n\nRecord these the way /speckit.clarify does, then give me the next question (options and your recommendation).\n",
+  "enhanced": true,
+  "parent": "P-0092",
+  "in_reply_to": "Clarify Q1 (FR-020): when can a booking be checked in and what about no-shows? A: 15 min before start to end, No-show at end, space kept (recommended); B: until 30 min after start, then No-show and space freed; C: any time in the slot, no No-show; or short answer",
+  "changes": [
+    {
+      "file": "specs/004-reservations/checklists/requirements.md",
+      "added": [
+        [
+          16,
+          16
+        ],
+        [
+          34,
+          35
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          41,
+          53
+        ],
+        [
+          127,
+          135
+        ],
+        [
+          191,
+          194
+        ],
+        [
+          202,
+          202
+        ],
+        [
+          262,
+          265
+        ],
+        [
+          293,
+          295
+        ],
+        [
+          297,
+          298
+        ],
+        [
+          323,
+          325
+        ],
+        [
+          352,
+          354
+        ],
+        [
+          387,
+          388
+        ]
+      ],
+      "deleted_lines": 6
+    }
+  ],
+  "completed": "2026-12-15T15:46:21"
+}

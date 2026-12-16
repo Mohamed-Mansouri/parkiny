@@ -26,8 +26,21 @@ scenarios.
 
 ```powershell
 dotnet run --project src/Parkiny.Api   # API + Blazor client on the same origin
-dotnet test                            # unit + integration tests
+dotnet test                            # unit + integration tests (without the Slow category)
 ```
+
+### Slow tests
+
+Three tests depend on the machine's load and are left out of the default run: the 10 MB level image
+upload (`LevelImageSizeLimitTests`), the 300-element layout save time (`LayoutPerformanceTests`) and
+the search time among 50 parkings (`SearchPerformanceTests`).
+They carry `[Trait("Category", "Slow")]`. Run them alone, on a quiet machine:
+
+```powershell
+dotnet test --filter Category=Slow
+```
+
+Any `--filter` replaces the default one (`Category!=Slow`, set in `tests/Parkiny.Tests/Parkiny.Tests.csproj`).
 
 ## Project layout
 
@@ -40,13 +53,16 @@ src/
                           migrations), Users (onboarding, profile, administration), Vehicles
     Modules/ParkingBuilder/  M1: Parkings (parkings, levels, publish), Layouts (level layout),
                           Contracts (IParkingDirectory, IFutureBookings for M2), Data (schema builder)
-    Modules/<Module>/     Placeholders for M2–M4
+    Modules/Bookings/     M2: Search, Flow (booking, Mes réservations, QR), Owner (check-in, day view,
+                          Owner cancel), Contracts (FutureBookings for M1), Data (schema bookings)
+    Modules/<Module>/     Placeholders for M3–M4
   Parkiny.Client/         Blazor WebAssembly client
     Auth/ Layout/         Session state, layout, side menu / drawer, confirmation dialog
     Pages/                Shared core pages (welcome, home, profile, vehicles, admin users, ...)
     Resources/            UI text (UiText.resx French, UiText.en.resx English)
     Modules/ParkingBuilder/  M1: Mes parkings, details form, map pin, builder (SVG canvas, tools, levels)
-    Modules/<Module>/     Placeholders for M2–M4
+    Modules/Bookings/     M2: search and map, booking page, Mes réservations, Scanner, Owner day view
+    Modules/<Module>/     Placeholders for M3–M4
     wwwroot/              index.html, css/app.css, js/ (builder canvas, map, language)
   Parkiny.Shared/         DTOs and validation rules shared by the client and the API (Core/, ParkingBuilder/)
 tests/
@@ -103,6 +119,29 @@ Parking Owners describe their parkings and draw them level by level
   - The real `claude -p` test is opt-in: `PARKINY_CLAUDE_TESTS=1`. The measured evaluation is future
     work: `tools/claude-eval.ps1` runs it ([validation.md](specs/003-ai-space-detection/validation.md)
     records the manual result on one image).
+
+## Réservations (M2)
+
+Drivers find and book a space; Owners check them in and follow their day
+([spec](specs/004-reservations/spec.md), [quickstart](specs/004-reservations/quickstart.md)).
+
+- **« Trouver une place »** (`/search`, Driver): a slot (up to 24 h, within 30 days, a booking may cross
+  midnight), a place on the map or « Ma position », a radius of 2, 5 or 10 km; the nearest 20 published
+  parkings open for the whole slot, « Complet » last.
+- **Booking** (`/search/parkings/{id}`): the parking's read-only plan with free spaces; pick one or
+  « Choisir pour moi »; a PMR space needs the permit box. Two Drivers can't get the same space (space
+  locks), a vehicle can't be in two places at once, at most 3 active bookings per Driver.
+- **« Mes réservations »** (`/bookings`): upcoming, current and past; the detail shows the QR code and the
+  short code; an upcoming booking can be cancelled.
+- **« Scanner »** (`/owner/scanner`, Owner): camera (`qr-scanner`, decoded in the browser) or typed code;
+  check-in opens 15 minutes before the start and closes at the end; 10 lookups a minute.
+- **« Réservations »** (`/owner/bookings`, Owner): the day's bookings of the Owner's parkings, by parking,
+  with check-in and cancel (a reason the Driver sees).
+- **For M1**: M2's `FutureBookings` replaces `NoFutureBookings`: a space with an upcoming or current
+  booking can't be removed or turned « Hors service », a parking with one can't be unpublished.
+- **API**: `/api/bookings/*` (policy `Driver`) and `/api/bookings/owner/*` (policy `ParkingOwner`)
+  ([contracts/api.md](specs/004-reservations/contracts/api.md)). Data in schema `bookings`, own
+  migrations (`BookingsDbContext`). Times are Tunisia local time. No prices: M3.
 
 ## Working on the project
 

@@ -106,9 +106,12 @@ public sealed class RouteGuardTests
     public void Home_shortcuts_follow_the_roles_in_menu_order_then_profile()
     {
         Assert.Equal(
-            ["/vehicles", "/parkings", "/admin/users", "/profile"],
+            ["/search", "/bookings", "/vehicles", "/parkings", "/owner/bookings", "/owner/scanner", "/admin/users", "/profile"],
             Shortcuts.For([Role.Administrator, Role.ParkingOwner, Role.Driver]).Select(s => s.Href));
-        Assert.Equal(["/vehicles", "/profile"], Shortcuts.For([Role.Driver]).Select(s => s.Href));
+        Assert.Equal(["/search", "/bookings", "/vehicles", "/profile"], Shortcuts.For([Role.Driver]).Select(s => s.Href));
         Assert.Equal(["/profile"], Shortcuts.For([]).Select(s => s.Href));
+        Assert.Equal(
+            ["HomeGroup_Driver", "HomeGroup_General"],
+            Shortcuts.GroupsFor([Role.Driver]).Select(g => g.TitleKey)); // the Driver's three pages share one group
     }
 }

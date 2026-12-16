@@ -1,0 +1,308 @@
+extern alias client;
+
+using System.Globalization;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.JSInterop;
+using MudBlazor;
+using MudBlazor.Services;
+using Parkiny.Shared.Bookings;
+using Parkiny.Shared.ParkingBuilder;
+using Parkiny.Tests.Integration;
+using Parkiny.Tests.Integration.Bookings;
+using static Parkiny.Tests.Integration.Bookings.BookingTestData;
+using BookingDetail = client::Parkiny.Client.Modules.Bookings.Pages.BookingDetail;
+using BookingsApi = client::Parkiny.Client.Modules.Bookings.BookingsApi;
+using MyBookingsPage = client::Parkiny.Client.Modules.Bookings.Pages.MyBookingsPage;
+using ParkingBooking = client::Parkiny.Client.Modules.Bookings.Pages.ParkingBooking;
+using Search = client::Parkiny.Client.Modules.Bookings.Pages.Search;
+using UiText = client::Parkiny.Client.Resources.UiText;
+
+namespace Parkiny.Tests.Components.Bookings;
+
+/// <summary>
+/// M2's Driver pages rendered with bUnit against the real API at a fixed "now" (Monday 14 December
+/// 2026, 12:00 in Tunis): the search form (end date on the next day, end = start refused, « Complet »
+/// last, FR / EN), the booking page (PMR permit box, « Choisir pour moi » and « Place PMR », a space just
+/// taken, no vehicle) and « Mes réservations » (groups, the cancel dialog, no cancel once started).
+/// 004 T031–T043.
+/// </summary>
+[Collection(SqlServerCollection.Name)]
+public sealed class BookingPagesTests : IAsyncDisposable
+{
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(15);
+
+    private readonly ParkinyApiFactory _api;
+    private readonly BunitContext _ui = new();
+
+    public BookingPagesTests(SqlServerFixture sql)
+    {
+        _api = new ParkinyApiFactory(sql);
+        _api.Clock.Set(Now);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _ui.DisposeAsync();
+        await _api.DisposeAsync();
+    }
+
+    /// <summary>builder-canvas.js stand-in (the booking page shows the M1 read-only canvas).</summary>
+    private sealed class CanvasModule : IJSInProcessObjectReference
+    {
+        public TValue Invoke<TValue>(string identifier, params object?[]? args) =>
+            identifier is "size" or "view" or "toCanvas" && typeof(TValue) == typeof(double[])
+                ? (TValue)(object)(identifier == "size" ? new double[] { 980, 580 } : new double[] { 0, 0, 980, 580 })
+                : default!;
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => ValueTask.FromResult(Invoke<TValue>(identifier, args));
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) =>
+            ValueTask.FromResult(Invoke<TValue>(identifier, args));
+
+        public void Dispose()
+        {
+        }
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    private string T(string key) => _ui.Services.GetRequiredService<IStringLocalizer<UiText>>()[key];
+
+    private string T(string key, params object[] args) => string.Format(T(key), args);
+
+    private NavigationManager Nav => _ui.Services.GetRequiredService<NavigationManager>();
+
+    private IRenderedComponent<MudDialogProvider> SetUp(Guid userId)
+    {
+        _ui.JSInterop.Mode = JSRuntimeMode.Loose;
+        _ui.JSInterop.Setup<IJSInProcessObjectReference>("import", "./js/builder-canvas.js").SetResult(new CanvasModule());
+        _ui.Services.AddMudServices();
+        _ui.Services.AddLocalization();
+        _ui.Services.AddSingleton(_api.CreateUserClient(userId));
+        _ui.Services.AddScoped<BookingsApi>();
+        _ui.Services.AddSingleton<TimeProvider>(_api.Clock);
+        _ui.Render<MudPopoverProvider>();
+        return _ui.Render<MudDialogProvider>();
+    }
+
+    private static string SlotUrl => SlotQuery(Tomorrow);
+
+    // ---- US1: search ----
+
+    [Fact]
+    public async Task An_end_time_before_the_start_moves_the_end_date_to_the_next_day_and_an_equal_end_is_refused()
+    {
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1"]);
+        SetUp(driver.Id);
+        var page = _ui.Render<Search>();
+
+        page.Find("#slot-start-date").Change("2026-12-18");
+        page.Find("#slot-start").Change("23:00");
+        page.Find("#slot-end").Change("01:30");
+
+        Assert.Equal("2026-12-19", page.Find("#slot-end-date").GetAttribute("value"));
+        Assert.Equal(T("Search_EndsNextDay"), page.Find("#slot-next-day").TextContent.Trim());
+
+        page.Find("#slot-end").Change("23:00"); // the same time as the start: same day, so refused
+        Assert.Equal("2026-12-18", page.Find("#slot-end-date").GetAttribute("value"));
+        await page.Find("form").SubmitAsync();
+
+        Assert.Equal(T("Search_EndAfterStart"), page.Find("#search-error").TextContent.Trim());
+        Assert.Empty(page.FindAll(".result-card"));
+    }
+
+    [Fact]
+    public async Task Results_are_sorted_by_distance_with_full_parkings_last()
+    {
+        var owner = await _api.SeedOwnerAsync();
+        var (lat, lng) = (LacLatitude + 0.9, LacLongitude + 0.9); // a place of its own, away from other tests' parkings
+        await _api.SeedBookingParkingAsync(owner, name: "Near but full", latitude: lat, longitude: lng,
+            spaces: [new("B01", OutOfService: true)]);
+        await _api.SeedBookingParkingAsync(owner, name: "Far", latitude: lat + (3 * OneKmLatitude), longitude: lng);
+        await _api.SeedBookingParkingAsync(owner, name: "Near", latitude: lat + (1 * OneKmLatitude), longitude: lng);
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1"]);
+        SetUp(driver.Id);
+        Nav.NavigateTo($"/search?{SlotUrl}&lat={lat.ToString(CultureInfo.InvariantCulture)}&lng={lng.ToString(CultureInfo.InvariantCulture)}&radiusKm=5");
+
+        var page = _ui.Render<Search>();
+
+        page.WaitForAssertion(() => Assert.Equal(3, page.FindAll(".result-card").Count), Wait);
+        Assert.Equal(["Near", "Far", "Near but full"], page.FindAll(".result-name").Select(n => n.TextContent.Trim()));
+        var full = page.FindAll(".result-card")[2];
+        Assert.Equal(T("Search_Full"), full.QuerySelector(".badge-full")!.TextContent.Trim());
+        Assert.Null(full.QuerySelector("a")); // can't be booked
+        Assert.Equal(T("Search_FreeSpaces", 9), page.FindAll(".result-card")[0].QuerySelector(".badge-free")!.TextContent.Trim());
+    }
+
+    [Theory]
+    [InlineData("fr-FR", "Trouver une place", "Prix : fixé par M3")]
+    [InlineData("en", "Find a space", "Price: set by M3")]
+    public void The_search_page_is_in_French_and_English(string culture, string heading, string price)
+    {
+        var before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        try
+        {
+            SetUp(Guid.NewGuid());
+            var page = _ui.Render<Search>();
+            Assert.Equal(heading, page.Find("h1").TextContent.Trim());
+            Assert.Equal(price, T("Booking_PriceNote"));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    // ---- US2: booking page ----
+
+    private async Task<(TestParking Parking, SeededDriver Driver, IRenderedComponent<ParkingBooking> Page)> OpenParkingAsync(params string[] plates)
+    {
+        var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync());
+        var driver = await _api.SeedDriverAsync(plates: plates);
+        SetUp(driver.Id);
+        Nav.NavigateTo($"/search/parkings/{parking.Id}?{SlotUrl}");
+        var page = _ui.Render<ParkingBooking>(p => p.Add(b => b.Id, parking.Id));
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("h1.page-title")), Wait);
+        if (plates.Length > 0)
+        {
+            // The canvas opens fitted (B5): wait for that render, so events go to the settled page.
+            page.WaitForAssertion(() => Assert.NotEqual(T("Builder_Zoom", 100), page.Find(".builder-zoom span").TextContent.Trim()), Wait);
+        }
+
+        return (parking, driver, page);
+    }
+
+    [Fact]
+    public async Task A_PMR_space_can_be_confirmed_only_once_the_permit_box_is_ticked()
+    {
+        var (parking, _, page) = await OpenParkingAsync("111TU1");
+
+        page.Find("#booking-space").Change(parking.Space("A07").Id.ToString());
+
+        Assert.Contains("A07", page.Find("#summary-space").TextContent);
+        Assert.True(page.Find("#booking-confirm").HasAttribute("disabled"));
+        Assert.Equal(T("Booking_PmrCard"), page.Find(".pmr-card span").TextContent.Trim());
+
+        page.Find("#pmr-card").Change(true);
+        Assert.False(page.Find("#booking-confirm").HasAttribute("disabled"));
+
+        page.Find("#booking-confirm").Click();
+
+        page.WaitForAssertion(() => Assert.Matches(@"/bookings/[0-9a-f-]{36}\?new=1$", Nav.Uri), Wait);
+        await using var db = _api.Sql.CreateBookingsDbContext();
+        var saved = await db.Bookings.SingleAsync(b => b.ParkingId == parking.Id);
+        Assert.Equal(("A07", true), (saved.SpaceCode, saved.PmrCardConfirmed));
+    }
+
+    [Fact]
+    public async Task Pick_for_me_picks_a_standard_space_and_the_PMR_toggle_a_PMR_space()
+    {
+        var (_, _, page) = await OpenParkingAsync("111TU1");
+
+        page.Find("#pick-for-me").Click();
+        Assert.StartsWith("A01", page.Find("#summary-space").TextContent.Trim());
+        Assert.Empty(page.FindAll("#pmr-card"));
+
+        page.Find("#pmr-toggle").Change(true);
+        Assert.StartsWith("A07", page.Find("#summary-space").TextContent.Trim());
+        Assert.True(page.Find("#booking-confirm").HasAttribute("disabled")); // the permit box first
+    }
+
+    [Fact]
+    public async Task A_space_taken_meanwhile_is_reported_and_the_page_reloads_the_spaces()
+    {
+        var (parking, _, page) = await OpenParkingAsync("111TU1");
+        page.Find("#booking-space").Change(parking.Space("A01").Id.ToString());
+
+        var other = await _api.SeedDriverAsync(plates: ["999TU9"]);
+        await _api.SeedBookingAsync(parking, parking.Space("A01"), other, Utc(1, 10), Utc(1, 12)); // someone else, just now
+
+        page.Find("#booking-confirm").Click();
+
+        page.WaitForAssertion(() => Assert.Equal(T("Problem_space_taken"), page.Find("#booking-problem").TextContent.Trim()), Wait);
+        page.WaitForAssertion(
+            () => Assert.DoesNotContain(page.FindAll("#booking-space option"), o => o.GetAttribute("value") == parking.Space("A01").Id.ToString()),
+            Wait);
+        Assert.Empty(page.FindAll("#booking-summary"));
+    }
+
+    [Fact]
+    public async Task A_driver_without_a_vehicle_is_sent_to_the_vehicles_page()
+    {
+        var (_, _, page) = await OpenParkingAsync();
+
+        page.WaitForAssertion(() => Assert.Equal("/vehicles", page.Find("#booking-no-vehicle a").GetAttribute("href")), Wait);
+        Assert.Empty(page.FindAll("#pick-for-me"));
+    }
+
+    // ---- US3: Mes réservations ----
+
+    [Fact]
+    public async Task Bookings_are_shown_in_their_groups()
+    {
+        var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync());
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1", "222TU2"]);
+        await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(1, 10), Utc(1, 11));
+        await _api.SeedBookingAsync(parking, parking.Space("A02"), driver, Utc(0, 11), Utc(0, 13), vehicle: 1);
+        await _api.SeedBookingAsync(parking, parking.Space("A03"), driver, Utc(-1, 10), Utc(-1, 11), BookingState.Cancelled);
+        SetUp(driver.Id);
+
+        var page = _ui.Render<MyBookingsPage>();
+
+        page.WaitForAssertion(() => Assert.Equal(3, page.FindAll(".booking-item").Count), Wait);
+        Assert.Single(page.FindAll("section[aria-labelledby=group-upcoming] .booking-item"));
+        Assert.Single(page.FindAll("section[aria-labelledby=group-current] .booking-item"));
+        var past = page.Find("section[aria-labelledby=group-past] .booking-item");
+        Assert.Equal(T("BookingStatus_Cancelled"), past.QuerySelector(".badge")!.TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task With_no_booking_the_page_links_to_search()
+    {
+        var driver = await _api.SeedDriverAsync(plates: ["333TU3"]);
+        SetUp(driver.Id);
+
+        var page = _ui.Render<MyBookingsPage>();
+
+        page.WaitForAssertion(() => Assert.Equal("/search", page.Find("#my-bookings-empty a").GetAttribute("href")), Wait);
+        Assert.Equal(T("MyBookings_Empty"), page.Find("#my-bookings-empty p").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task An_upcoming_booking_is_cancelled_after_the_named_dialog_and_a_current_one_has_no_cancel()
+    {
+        var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync());
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1", "222TU2"]);
+        var upcoming = await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(1, 10), Utc(1, 11));
+        var current = await _api.SeedBookingAsync(parking, parking.Space("A02"), driver, Utc(0, 11), Utc(0, 13), vehicle: 1);
+        var dialogs = SetUp(driver.Id);
+
+        var started = _ui.Render<BookingDetail>(p => p.Add(b => b.Id, current.Id));
+        started.WaitForAssertion(() => Assert.NotEmpty(started.FindAll("#booking-qr")), Wait);
+        Assert.Empty(started.FindAll("#booking-cancel"));
+
+        var page = _ui.Render<BookingDetail>(p => p.Add(b => b.Id, upcoming.Id));
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#booking-cancel")), Wait);
+        Assert.NotNull(page.Find("#booking-qr .qr-image svg")); // inline, no <img> request (P-0101)
+        Assert.Empty(page.FindAll("#booking-qr img"));
+
+        page.Find("#booking-cancel").Click();
+
+        dialogs.WaitForAssertion(() => Assert.NotEmpty(dialogs.FindAll(".confirm-dialog")), Wait);
+        Assert.Equal(T("BookingDetail_CancelTitle", "A01"), dialogs.Find(".confirm-dialog-title").TextContent.Trim());
+        Assert.Equal("A01", dialogs.Find(".mud-dialog strong").TextContent.Trim());
+        Assert.Contains(dialogs.FindAll("button"), b => b.TextContent.Trim() == T("BookingDetail_CancelBack"));
+
+        dialogs.FindAll("button").First(b => b.TextContent.Trim() == T("BookingDetail_Cancel")).Click();
+
+        page.WaitForAssertion(() => Assert.Equal(T("BookingDetail_Cancelled"), page.Find("#booking-status").TextContent.Trim()), Wait);
+        Assert.Empty(page.FindAll("#booking-cancel"));
+        await using var db = _api.Sql.CreateBookingsDbContext();
+        Assert.Equal(BookingState.Cancelled, (await db.Bookings.SingleAsync(b => b.Id == upcoming.Id)).Status);
+    }
+}

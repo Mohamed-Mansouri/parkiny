@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Parkiny.Client.Localization;
+using Parkiny.Shared.Bookings;
 using Parkiny.Shared.Core;
 
 namespace Parkiny.Client.Auth;
@@ -50,7 +51,11 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         HttpResponseMessage response, IStringLocalizer localizer, CancellationToken cancellationToken = default)
     {
         var problem = await ReadProblemAsync(response, cancellationToken);
-        return localizer[ProblemMessages.KeyFor(problem?.Type, response.StatusCode)];
+        var text = localizer[ProblemMessages.KeyFor(problem?.Type, response.StatusCode)].Value;
+        // 004 FR-022a: « 2 réservations à venir : annulez-les d'abord depuis la vue du jour ».
+        return problem?.Type == BookingProblemTypes.SpacesBookedOutOfService
+            ? string.Format(System.Globalization.CultureInfo.CurrentCulture, text, problem.Bookings?.Length ?? 0)
+            : text;
     }
 
     /// <summary>
@@ -73,7 +78,7 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         HttpResponseMessage response, IStringLocalizer localizer, CancellationToken cancellationToken = default)
     {
         var problem = await ReadProblemAsync(response, cancellationToken);
-        return ProblemMessages.ListItems(problem?.Type, problem?.Missing, problem?.Codes, key => localizer[key]);
+        return ProblemMessages.ListItems(problem?.Type, problem?.Missing, problem?.Codes, key => localizer[key], problem?.Bookings);
     }
 
     private static async Task<Problem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken cancellationToken)
@@ -99,5 +104,6 @@ public sealed class ApiErrorHandler(NavigationManager navigation, BffAuthenticat
         string? Detail,
         Dictionary<string, string[]>? Errors,
         string[]? Missing,
-        string[]? Codes);
+        string[]? Codes,
+        BookedSlotDto[]? Bookings);
 }

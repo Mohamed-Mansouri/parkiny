@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Parkiny.Api.Modules.Core.Locks;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Parkings;
+using Parkiny.Shared.Bookings;
 using Parkiny.Shared.ParkingBuilder;
 
 namespace Parkiny.Api.Modules.ParkingBuilder.Layouts;
@@ -13,6 +15,9 @@ public enum LayoutOutcome
     Invalid,
     DuplicateCodes,
     SpacesBooked,
+
+    /// <summary>004 FR-022a: spaces set « Hors service » have future bookings (listed in <see cref="LayoutResult.Booked"/>).</summary>
+    SpacesBookedOutOfService,
     NotFound,
 }
 
@@ -24,7 +29,8 @@ public sealed record LayoutResult(
     LayoutOutcome Outcome,
     LevelLayout? Layout = null,
     IReadOnlyDictionary<string, string[]>? Errors = null,
-    IReadOnlyList<string>? Codes = null);
+    IReadOnlyList<string>? Codes = null,
+    IReadOnlyList<BookedSlotDto>? Booked = null);
 
 /// <summary>
 /// The layout of one level (US3; contracts/api.md "Layout of a level"; research.md B3). The builder sends
@@ -35,7 +41,7 @@ public sealed class LayoutService(ParkingBuilderDbContext db, ParkingAccess acce
 {
     /// <summary>The level's zones, spaces that aren't removed, aisles and entrances; null when the level isn't found.</summary>
     public async Task<LevelLayout?> GetAsync(Guid parkingId, Guid levelId, CancellationToken ct = default) =>
-        await access.FindLevelAsync(parkingId, levelId, ct) is null ? null : await ReadAsync(levelId, ct);
+        await access.FindLevelAsync(parkingId, levelId, ct) is null ? null : await ReadAsync(db, levelId, ct);
 
     /// <summary>Makes the level match <paramref name="request"/> (inserts, updates, removes), or refuses the whole save.</summary>
     public async Task<LayoutResult> SaveAsync(Guid parkingId, Guid levelId, LevelLayout request, CancellationToken ct = default)
@@ -76,15 +82,37 @@ public sealed class LayoutService(ParkingBuilderDbContext db, ParkingAccess acce
 
         var keptSpaceIds = layout.Spaces.Select(s => s.Id).ToHashSet();
         var removedSpaces = spaces.Where(s => !keptSpaceIds.Contains(s.Id)).ToList();
-        var booked = await bookings.BookedSpacesAsync(removedSpaces.Select(s => s.Id), ct);
-        if (booked.Count > 0)
-        {
-            return new LayoutResult(
-                LayoutOutcome.SpacesBooked,
-                Codes: [.. removedSpaces.Where(s => booked.Contains(s.Id)).Select(s => s.Code).Order(StringComparer.Ordinal)]);
-        }
+        var storedById = spaces.ToDictionary(s => s.Id);
+        var turningOutOfService = layout.Spaces
+            .Where(s => s.OutOfService && storedById.TryGetValue(s.Id, out var old) && !old.OutOfService)
+            .Select(s => storedById[s.Id])
+            .ToList();
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        if (removedSpaces.Count + turningOutOfService.Count > 0)
+        {
+            // 004 D7: the same space locks as M2's booking, taken before the check, so a booking and this
+            // save never both succeed (the check sees every booking committed before the lock).
+            await SpaceLocks.AcquireAsync(db.Database, removedSpaces.Concat(turningOutOfService).Select(s => s.Id), ct);
+
+            var booked = await bookings.BookedSpacesAsync(removedSpaces.Select(s => s.Id), ct);
+            if (booked.Count > 0)
+            {
+                return new LayoutResult(
+                    LayoutOutcome.SpacesBooked,
+                    Codes: [.. removedSpaces.Where(s => booked.Contains(s.Id)).Select(s => s.Code).Order(StringComparer.Ordinal)]);
+            }
+
+            // 004 FR-022a: no « Hors service » on a space with future bookings; the list gives local times.
+            var slots = await bookings.ListForSpacesAsync(turningOutOfService.Select(s => s.Id), ct);
+            if (slots.Count > 0)
+            {
+                return new LayoutResult(
+                    LayoutOutcome.SpacesBookedOutOfService,
+                    Booked: [.. slots.Select(b => new BookedSlotDto(storedById[b.SpaceId].Code, TunisTime.FormatUtc(b.StartUtc), TunisTime.FormatUtc(b.EndUtc)))]);
+            }
+        }
+
         var now = DateTimeOffset.UtcNow;
 
         // Pass 1: removals, so a code or letter freed by this save can be reused by it (unique indexes).
@@ -132,10 +160,11 @@ public sealed class LayoutService(ParkingBuilderDbContext db, ParkingAccess acce
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        return new LayoutResult(LayoutOutcome.Done, await ReadAsync(levelId, ct));
+        return new LayoutResult(LayoutOutcome.Done, await ReadAsync(db, levelId, ct));
     }
 
-    private async Task<LevelLayout> ReadAsync(Guid levelId, CancellationToken ct)
+    /// <summary>A level's layout as stored; also read by <see cref="ParkingDirectory.GetLevelsAsync"/> for M2.</summary>
+    internal static async Task<LevelLayout> ReadAsync(ParkingBuilderDbContext db, Guid levelId, CancellationToken ct)
     {
         var zones = await db.Zones.AsNoTracking().Where(z => z.LevelId == levelId)
             .OrderBy(z => z.Letter)

@@ -93,7 +93,7 @@ public sealed class ParkingDirectoryTests(SqlServerFixture sql) : IDisposable
         var parking = await WithDirectoryAsync(d => d.FindAsync(archived.Id));
         var found = await WithDirectoryAsync(d => d.FindSpaceAsync(space));
 
-        Assert.Equal(new ParkingReference(archived.Id, "Parking Lac 2", "Rue du Lac Léman, Les Berges du Lac, Tunis", ParkingStatus.Archived), parking);
+        Assert.Equal(new ParkingReference(archived.Id, "Parking Lac 2", "Rue du Lac Léman, Les Berges du Lac, Tunis", ParkingStatus.Archived, archived.OwnerId), parking);
         Assert.Equal(new SpaceReference(space, archived.Id, archived.LevelIds[0], "Niveau 0", "A07", SpaceType.Pmr, Removed: true), found);
         Assert.Null(await WithDirectoryAsync(d => d.FindAsync(Guid.NewGuid())));
         Assert.Null(await WithDirectoryAsync(d => d.FindSpaceAsync(Guid.NewGuid())));

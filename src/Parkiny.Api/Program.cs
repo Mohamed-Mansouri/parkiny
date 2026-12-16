@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Http;
+using Parkiny.Api.Modules.Bookings;
+using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Core;
 using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.ParkingBuilder;
@@ -12,6 +14,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddUnreadableRequestProblems();
 builder.Services.AddCore(builder.Configuration, builder.Environment);
 builder.Services.AddParkingBuilder(builder.Configuration);
+builder.Services.AddBookings(builder.Configuration);
 
 var app = builder.Build();
 
@@ -22,6 +25,7 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     scope.ServiceProvider.GetRequiredService<CoreDbContext>().Database.Migrate();
     scope.ServiceProvider.GetRequiredService<ParkingBuilderDbContext>().Database.Migrate();
+    scope.ServiceProvider.GetRequiredService<BookingsDbContext>().Database.Migrate();
 }
 
 if (!app.Environment.IsDevelopment())
@@ -39,6 +43,9 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseCore();
 app.UseAuthorization();
+
+// After authorization, so the per-user limits of M2 (R8, D4) see the signed-in user.
+app.UseRateLimiter();
 
 // Unreadable request bodies → 400 validation on every endpoint (contracts/api.md common rules).
 app.UseMiddleware<UnreadableRequestMiddleware>();

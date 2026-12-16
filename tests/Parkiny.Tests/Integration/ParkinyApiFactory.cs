@@ -15,6 +15,7 @@ using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Api.Modules.ParkingBuilder.Detection;
 using Parkiny.Shared.Core;
+using Parkiny.Tests.Integration.Bookings;
 using Parkiny.Tests.Integration.ParkingBuilder;
 
 namespace Parkiny.Tests.Integration;
@@ -33,10 +34,23 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>003: the scripted space detector, in place of the app's (T013).</summary>
     public FakeSpaceDetector Detector { get; } = new();
 
+    /// <summary>004: the clock of M2's rules; the real time until a test sets it (T019).</summary>
+    public TestClock Clock { get; } = new();
+
+    /// <summary>004: overrides M2's 10 bookings per minute per user (the concurrency tests send 20 at once); null keeps 10.</summary>
+    public int? BookingPermitsPerMinute { get; init; }
+
+    /// <summary>004 US6: keeps M2's real <c>FutureBookings</c> instead of <see cref="FutureBookings"/> (the fake).</summary>
+    public bool RealFutureBookings { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Parkiny", sql.ConnectionString);
+        if (BookingPermitsPerMinute is { } permits)
+        {
+            builder.UseSetting(Parkiny.Api.Modules.Bookings.BookingsModule.PermitsSetting, permits.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
         builder.ConfigureTestServices(services =>
         {
             services.AddAuthentication()
@@ -50,10 +64,16 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
                 o.DefaultForbidScheme = TestAuthHandler.SchemeName;
             });
             services.AddSingleton<IModuleEndpoints, ProbeEndpoints>();
-            services.RemoveAll<IFutureBookings>();
-            services.AddSingleton<IFutureBookings>(FutureBookings);
+            if (!RealFutureBookings)
+            {
+                services.RemoveAll<IFutureBookings>();
+                services.AddSingleton<IFutureBookings>(FutureBookings);
+            }
+
             services.RemoveAll<ISpaceDetector>();
             services.AddSingleton<ISpaceDetector>(Detector);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
         });
     }
 

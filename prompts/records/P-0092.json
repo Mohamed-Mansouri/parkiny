@@ -1,0 +1,33 @@
+{
+  "id": "P-0092",
+  "timestamp": "2026-12-15T15:40:46",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "Start M2 on branch 004-reservations. Run /speckit.specify for M2 Réservations, following the constitution, design.md and the FR/EN rules:\n- A Driver searches published parkings on the Leaflet map and in a list: by place/position, date, start and end time; results show free spaces for that slot, distance and opening hours.\n- The Driver opens a parking, sees its levels read-only (the M1 phone/driver view) with free and taken spaces for the chosen slot, and books one specific space (choosing one of their vehicles), or lets Parkiny pick one.\n- Booking rules: inside opening hours (including after-midnight periods), no overlap on the same space, a vehicle can't have two overlapping bookings, booking only on published, non-archived parkings, start in the future.\n- \"Mes réservations\": upcoming, current, past; the Driver cancels an upcoming booking (ConfirmDialog).\n- Check-in: each booking has a QR code; the Owner (or a scan page) marks arrival.\n- The Owner sees the bookings of their parkings per day.\n- M2 provides M1 the real \"future bookings\" check (unpublish/archive/delete, and spaces that can't be deleted).\n- Prices and payment are M3 (not in this spec): show \"price: set by M3\" placeholders only.\n- AI feature (separate later feature): recommend the best parking/slot from predicted availability.\nThen run /speckit.clarify and bring me the questions one at a time.",
+  "sent_prompt": "Start M2 Réservations (feature 004). You are already on branch 004-reservations, and specs/004-reservations/ exists (it holds OWNER.md). Use this branch and this folder: do not create another branch or feature folder.\n\nRun /speckit.specify for M2 Réservations, following the constitution, design.md and the FR/EN rules, with this description from Med:\n- A Driver searches published parkings on the Leaflet map and in a list: by place/position, date, start and end time. Results show free spaces for that slot, distance and opening hours.\n- The Driver opens a parking, sees its levels read-only (the M1 phone/driver view) with free and taken spaces for the chosen slot, and books one specific space (choosing one of their vehicles), or lets Parkiny pick one.\n- Booking rules: inside opening hours (including after-midnight periods); no overlap on the same space; a vehicle can't have two overlapping bookings; booking only on published, non-archived parkings; start in the future.\n- \"Mes réservations\": upcoming, current, past. The Driver cancels an upcoming booking (ConfirmDialog).\n- Check-in: each booking has a QR code; the Owner (or a scan page) marks arrival.\n- The Owner sees the bookings of their parkings per day.\n- M2 provides M1 the real \"future bookings\" check (unpublish/archive/delete, and spaces that can't be deleted).\n- Prices and payment are M3, not in this spec: show \"price: set by M3\" placeholders only.\n- AI feature (a separate later feature, not in this spec): recommend the best parking/slot from predicted availability.\n\nThen run /speckit.clarify and give me the questions one at a time (the first one now, with options and your recommendation).\n",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/004-reservations/checklists/requirements.md",
+      "added": [
+        [
+          1,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/spec.md",
+      "added": [
+        [
+          1,
+          356
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-15T15:42:56"
+}

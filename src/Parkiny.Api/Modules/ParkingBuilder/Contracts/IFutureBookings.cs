@@ -12,4 +12,13 @@ public interface IFutureBookings
 
     /// <summary>True when any space of the parking has such a booking.</summary>
     Task<bool> HasAnyAsync(Guid parkingId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Those bookings among the given spaces (space and times, no Driver data), for the message that
+    /// refuses « Hors service » (004 FR-022a, D5).
+    /// </summary>
+    Task<IReadOnlyList<FutureBookingSlot>> ListForSpacesAsync(IEnumerable<Guid> spaceIds, CancellationToken ct = default);
 }
+
+/// <summary>One future booking of a space, in UTC (004 D5, D6).</summary>
+public sealed record FutureBookingSlot(Guid SpaceId, DateTime StartUtc, DateTime EndUtc);

@@ -11,6 +11,9 @@ public sealed record CoreUserInfo(Guid Id, string DisplayName, string Email, IRe
 public interface ICoreUserService
 {
     Task<CoreUserInfo?> GetAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Display names of the given users (unknown ids are left out), for the Owner's day view (004 D5).</summary>
+    Task<IReadOnlyDictionary<Guid, string>> GetDisplayNamesAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken = default);
 }
 
 public sealed class CoreUserService(CoreDbContext db) : ICoreUserService
@@ -26,5 +29,20 @@ public sealed class CoreUserService(CoreDbContext db) : ICoreUserService
         return user is null
             ? null
             : new CoreUserInfo(user.Id, user.DisplayName, user.Email, user.Roles.Order().ToList(), user.Status);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetDisplayNamesAsync(
+        IEnumerable<Guid> userIds, CancellationToken cancellationToken = default)
+    {
+        var ids = userIds.Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            return new Dictionary<Guid, string>();
+        }
+
+        return await db.Users
+            .AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken);
     }
 }

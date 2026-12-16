@@ -1,0 +1,2 @@
+# Vendored M2 libraries are kept byte for byte (004 research.md R2 records their SHA-256).
+src/Parkiny.Client/wwwroot/lib/qr-scanner/** -text

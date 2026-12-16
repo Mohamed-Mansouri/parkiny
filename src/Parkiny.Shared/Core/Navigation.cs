@@ -30,8 +30,12 @@ public static class Navigation
     [
         new("Nav_Home", "/home", []),
         new("Nav_Profile", "/profile", []),
+        new("Nav_FindSpace", "/search", [Role.Driver]),
+        new("Nav_MyBookings", "/bookings", [Role.Driver]),
         new("Nav_Vehicles", "/vehicles", [Role.Driver]),
         new("Nav_Parkings", "/parkings", [Role.ParkingOwner]),
+        new("Nav_OwnerBookings", "/owner/bookings", [Role.ParkingOwner]),
+        new("Nav_Scanner", "/owner/scanner", [Role.ParkingOwner]),
         new("Nav_Users", "/admin/users", [Role.Administrator]),
     ];
 

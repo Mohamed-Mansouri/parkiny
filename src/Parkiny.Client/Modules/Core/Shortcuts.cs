@@ -9,7 +9,8 @@ public sealed record Shortcut(string TitleKey, string TextKey, string Href);
 public sealed record ShortcutGroup(string TitleKey, IReadOnlyList<Shortcut> Shortcuts);
 
 /// <summary>
-/// Home page shortcuts (T039): one per role held, in menu order (Driver, Parking Owner,
+/// Home page shortcuts (T039): the pages of each role held (Driver: find a space, my bookings,
+/// vehicles; 004 adds the first two), in menu order (Driver, Parking Owner,
 /// Administration; contracts/navigation.md), then the profile, which every user has. Like the menu, only
 /// pages that exist; later modules add theirs.
 /// </summary>
@@ -17,8 +18,12 @@ public static class Shortcuts
 {
     private static readonly (Role Role, string GroupKey, Shortcut Shortcut)[] ByRole =
     [
+        (Role.Driver, "HomeGroup_Driver", new("Shortcut_FindSpace_Title", "Shortcut_FindSpace_Text", "/search")),
+        (Role.Driver, "HomeGroup_Driver", new("Shortcut_MyBookings_Title", "Shortcut_MyBookings_Text", "/bookings")),
         (Role.Driver, "HomeGroup_Driver", new("Shortcut_Vehicles_Title", "Shortcut_Vehicles_Text", "/vehicles")),
         (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_Parkings_Title", "Shortcut_Parkings_Text", "/parkings")),
+        (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_OwnerBookings_Title", "Shortcut_OwnerBookings_Text", "/owner/bookings")),
+        (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_Scanner_Title", "Shortcut_Scanner_Text", "/owner/scanner")),
         (Role.Administrator, "HomeGroup_Admin", new("Shortcut_Users_Title", "Shortcut_Users_Text", "/admin/users")),
     ];
 
@@ -34,13 +39,15 @@ public static class Shortcuts
         var held = roles.ToHashSet();
         return
         [
-            .. ByRole.Where(r => held.Contains(r.Role)).Select(r => new ShortcutGroup(r.GroupKey, [r.Shortcut])),
+            .. ByRole.Where(r => held.Contains(r.Role))
+                .GroupBy(r => r.GroupKey)
+                .Select(g => new ShortcutGroup(g.Key, [.. g.Select(r => r.Shortcut)])),
             new ShortcutGroup(GeneralGroupKey, [Profile]),
         ];
     }
 
     /// <summary>Every resource key used here (checked against the resource files by UiTextTests).</summary>
     public static IEnumerable<string> ResourceKeys =>
-        ByRole.SelectMany(r => new[] { r.GroupKey, r.Shortcut.TitleKey, r.Shortcut.TextKey })
+        ByRole.SelectMany(r => new[] { r.GroupKey, r.Shortcut.TitleKey, r.Shortcut.TextKey }).Distinct()
             .Concat([GeneralGroupKey, Profile.TitleKey, Profile.TextKey]);
 }

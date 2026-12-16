@@ -1,0 +1,266 @@
+@page "/owner/scanner"
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@implements IAsyncDisposable
+@inject BookingsApi Api
+@inject IJSRuntime JS
+@* T046–T048 (US4, FR-018–FR-020, D2): « Scanner ». The Owner starts the camera (qr-scan.js, qr-scanner
+   from wwwroot/lib, decoding in the browser) or types the short code; the typed code is always there,
+   camera or not. The booking shows with its check-in state (open, too early, ended, already checked in,
+   cancelled, Driver suspended) and « Marquer l'arrivée » only when it is open. A code of another Owner's
+   parking is "not found" (no detail). *@
+
+<PageTitle>@L["Scanner_PageTitle"]</PageTitle>
+
+<div class="page page-narrow scanner-page">
+    <h1 class="page-title">@L["Scanner_Heading"]</h1>
+    <p class="page-intro">@L["Scanner_Intro"]</p>
+
+    <section class="panel scanner-camera" aria-labelledby="scanner-camera-title">
+        <h2 id="scanner-camera-title" class="panel-title">@L["Scanner_CameraTitle"]</h2>
+        <video @ref="video" class="scanner-video @(cameraOn ? "on" : null)" muted playsinline></video>
+        @if (cameraMessage is not null)
+        {
+            <p class="alert-error" role="alert" id="camera-message">@cameraMessage</p>
+        }
+        <div class="panel-actions">
+            @if (cameraOn)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.VideocamOff" OnClick="StopCameraAsync">@L["Scanner_CameraStop"]</MudButton>
+            }
+            else
+            {
+                <MudButton id="camera-start" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.QrCodeScanner"
+                           OnClick="StartCameraAsync" Disabled="starting">@L["Scanner_CameraStart"]</MudButton>
+            }
+        </div>
+    </section>
+
+    <section class="panel scanner-typed" aria-labelledby="scanner-typed-title">
+        <h2 id="scanner-typed-title" class="panel-title">@L["Scanner_TypedTitle"]</h2>
+        <form @onsubmit="LookupTypedAsync" novalidate class="typed-row">
+            <label class="field">
+                <span>@L["Scanner_Code"]</span>
+                <input id="typed-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                       placeholder="@CodeSample" maxlength="20" value="@typed" @onchange="e => typed = e.Value as string" />
+            </label>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="busy">@L["Scanner_Find"]</MudButton>
+        </form>
+    </section>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="scanner-error">@error</p>
+    }
+
+    @if (found is not null)
+    {
+        <section class="panel checkin-card" aria-live="polite" id="checkin-card">
+            <OwnerBookingCard Booking="found.Booking" />
+            @if (done)
+            {
+                <p class="alert-success" role="status" id="checkin-done">@L["Scanner_Done"]</p>
+            }
+            else if (found.CheckIn != CheckInState.Open)
+            {
+                <p class="alert-error" role="status" id="checkin-state">@L[$"CheckInState_{found.CheckIn}"]</p>
+            }
+            <div class="panel-actions">
+                @if (cameraOn)
+                {
+                    <MudButton Variant="Variant.Outlined" OnClick="ScanNextAsync">@L["Scanner_Next"]</MudButton>
+                }
+                @if (found.CheckIn == CheckInState.Open && !done)
+                {
+                    <MudButton id="checkin-confirm" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Check"
+                               OnClick="CheckInAsync" Disabled="busy">@L["Owner_CheckIn"]</MudButton>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    private const string CodeSample = "ABCDE-FGHJK"; // the code's shape, not language text
+
+    private ElementReference video;
+    private IJSObjectReference? module;
+    private IJSObjectReference? camera;
+    private DotNetObjectReference<Scanner>? self;
+    private bool cameraOn;
+    private bool starting;
+    private string? cameraMessage;
+    private string? typed;
+    private string? code; // the code of the booking shown
+    private CheckInLookup? found;
+    private string? error;
+    private bool busy;
+    private bool done;
+
+    private async Task StartCameraAsync()
+    {
+        cameraMessage = null;
+        starting = true;
+        try
+        {
+            self ??= DotNetObjectReference.Create(this);
+            module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/qr-scan.js");
+            camera = module is null ? null : await module.InvokeAsync<IJSObjectReference?>("start", video, self);
+            cameraOn = camera is not null;
+            if (!cameraOn && cameraMessage is null)
+            {
+                cameraMessage = L["Scanner_CameraUnavailable"];
+            }
+        }
+        catch (JSException)
+        {
+            cameraMessage = L["Scanner_CameraUnavailable"];
+        }
+        finally
+        {
+            starting = false;
+        }
+    }
+
+    private async Task StopCameraAsync()
+    {
+        if (camera is not null)
+        {
+            try
+            {
+                await camera.InvokeVoidAsync("stop");
+                await camera.DisposeAsync();
+            }
+            catch (JSException)
+            {
+                // the camera is already gone
+            }
+        }
+
+        camera = null;
+        cameraOn = false;
+    }
+
+    private async Task ScanNextAsync()
+    {
+        found = null;
+        error = null;
+        done = false;
+        if (camera is not null)
+        {
+            try
+            {
+                await camera.InvokeVoidAsync("resume");
+            }
+            catch (JSException)
+            {
+                cameraMessage = L["Scanner_CameraUnavailable"];
+            }
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnScannedJs(string text)
+    {
+        await LookupAsync(text);
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnCameraFailedJs(string why)
+    {
+        cameraMessage = why == "refused" ? L["Scanner_CameraRefused"] : L["Scanner_CameraUnavailable"];
+        cameraOn = false;
+        StateHasChanged();
+    }
+
+    private Task LookupTypedAsync() => LookupAsync(typed);
+
+    private async Task LookupAsync(string? text)
+    {
+        error = null;
+        done = false;
+        found = null;
+        if (!CheckInCode.TryParse(text, out var parsed))
+        {
+            error = L["Scanner_BadCode"];
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var reply = await Api.LookupAsync(parsed);
+            if (reply.Succeeded && reply.Value is { } value)
+            {
+                (found, code) = (value, parsed);
+            }
+            else
+            {
+                error = reply.Status == System.Net.HttpStatusCode.NotFound ? L["Scanner_NotFound"] : reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task CheckInAsync()
+    {
+        if (code is null || found is null)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+        try
+        {
+            var reply = await Api.CheckInAsync(code);
+            if (reply.Succeeded && reply.Value is { } booking)
+            {
+                found = found with { Booking = booking };
+                done = true;
+            }
+            else
+            {
+                error = reply.Message;
+                var again = await Api.LookupAsync(code); // show the state that refused it
+                if (again.Succeeded && again.Value is { } value)
+                {
+                    found = value;
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await StopCameraAsync();
+            if (module is not null)
+            {
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // the page is being unloaded
+        }
+
+        self?.Dispose();
+    }
+}

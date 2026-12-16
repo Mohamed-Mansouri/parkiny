@@ -249,6 +249,42 @@ the Owner is back on "Mes parkings"; after unpublishing, a success line says it 
   traitées seront perdues. », buttons "Rester" (cancel) and "Continuer" (confirm). Reloading or closing
   the tab gets the browser's own "leave this page?" prompt.
 
+### 6. Bookings pages (M2, feature 004, no mockup)
+
+Same frame and panels as the pages without a mockup; cards are white with the 16 px radius, and every
+text is in `UiText` (FR + EN).
+- **« Trouver une place »** (`/search`, Driver): the slot (start date and time, end time, end date moved to
+  the next day when the end is earlier, with a note), the place (a click on the map or « Ma position »)
+  and the radius (2, 5 or 10 km). Two columns from 900 px: the map (pins in primary, grey when
+  « Complet ») and the list by distance, « Complet » last with a grey badge, at most 20. Below 900 px
+  the map goes above the list. If the map can't load, a line says so and the list still works.
+- **Booking page** (`/search/parkings/{id}`): the M1 read-only canvas with each space coloured free /
+  taken / unavailable, an accessible list of the free spaces, « Choisir pour moi » and the « Place PMR »
+  toggle, then a summary naming the space; a PMR space needs the permit box ticked.
+- **« Mes réservations »** and the booking detail: three groups (à venir, en cours, passées) of booking
+  cards with a status badge; the detail shows the QR code inline (220 px, white background) with the
+  short code under it (« ABCDE-FGHJK ») and « Annuler » for an upcoming booking through `ConfirmDialog`
+  naming the space in bold.
+- **« Scanner »** (`/owner/scanner`, Parking Owner, narrow column): a « Caméra » panel with « Démarrer la
+  caméra » (filled primary, QR icon); the video takes the panel's width once started. A « Code tapé »
+  panel is always there (one field, upper case, « Rechercher »), camera or not. A refused or missing
+  camera is a red line in the camera panel. The booking found shows as a card (times, status badge,
+  level and space, plate in bold and the Driver's name, never email or phone); when check-in is open,
+  « Marquer l'arrivée » (filled primary); otherwise a red line says why (trop tôt, terminée, déjà
+  arrivé, annulée, compte suspendu). After check-in a green line « Arrivée enregistrée. » and, with the
+  camera on, « Scanner un autre » (outlined).
+- **« Réservations »** (`/owner/bookings`, Parking Owner): a filter panel (previous / next day icons
+  around the date, « Aujourd'hui », the parking select « Tous mes parkings »), then one group per
+  parking (name and count) of booking cards, by start time. Upcoming and current cards have « Marquer
+  l'arrivée » (outlined primary); upcoming ones also « Annuler » (text, error color). « Annuler » opens
+  the cancel dialog: the `ConfirmDialog` look (title naming the space in bold, the slot and the
+  Driver's name, outlined « Retour », red « Annuler la réservation ») plus a required « Motif » (at most
+  200 characters, told under the field; the Driver sees it). Below 480 px the card's buttons stack at
+  full width. An empty day says « Aucune réservation ce jour-là. ».
+- **Builder refusal** (FR-022a): turning a booked space « Hors service » shows in the builder's error
+  banner « N réservation(s) à venir sur ces places : annulez-les d'abord depuis la vue du jour
+  « Réservations ». » and one line per booking (space · slot).
+
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
 no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).

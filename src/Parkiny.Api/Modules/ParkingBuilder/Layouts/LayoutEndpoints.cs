@@ -32,6 +32,10 @@ public static class LayoutEndpoints
             LayoutOutcome.Invalid => Results.ValidationProblem(result.Errors!, type: ProblemTypes.Validation),
             LayoutOutcome.DuplicateCodes => Conflict(BuilderProblemTypes.DuplicateSpaceCode, result.Codes!),
             LayoutOutcome.SpacesBooked => Conflict(BuilderProblemTypes.SpacesBooked, result.Codes!),
+            LayoutOutcome.SpacesBookedOutOfService => Results.Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                type: Parkiny.Shared.Bookings.BookingProblemTypes.SpacesBookedOutOfService,
+                extensions: new Dictionary<string, object?> { ["bookings"] = result.Booked }), // 004 FR-022a
             _ => ParkingAccess.NotFound(),
         };
     }

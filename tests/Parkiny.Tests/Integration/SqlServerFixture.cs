@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
 
@@ -42,6 +43,12 @@ public sealed class SqlServerFixture : IAsyncLifetime
             await builderDb.Database.MigrateAsync();
         }
 
+        // M2 Réservations: schema `bookings`, its own migrations (004 T011, T019).
+        await using (var bookingsDb = CreateBookingsDbContext())
+        {
+            await bookingsDb.Database.MigrateAsync();
+        }
+
         await ResetAsync();
     }
 
@@ -57,10 +64,16 @@ public sealed class SqlServerFixture : IAsyncLifetime
             .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", ParkingBuilderDbContext.Schema))
             .Options);
 
-    /// <summary>Empties the core and builder tables.</summary>
+    public BookingsDbContext CreateBookingsDbContext() =>
+        new(new DbContextOptionsBuilder<BookingsDbContext>()
+            .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", BookingsDbContext.Schema))
+            .Options);
+
+    /// <summary>Empties the bookings, builder and core tables.</summary>
     public async Task ResetAsync()
     {
         await using var db = CreateDbContext();
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM bookings.Bookings;");
         // Builder first, children before parents (Spaces → Zones is NO ACTION, so spaces go before zones).
         await db.Database.ExecuteSqlRawAsync(
             "DELETE FROM builder.LevelImages; DELETE FROM builder.Spaces; DELETE FROM builder.Zones; DELETE FROM builder.Aisles; DELETE FROM builder.Entrances; "

@@ -81,18 +81,7 @@ public sealed class LevelImageEndpointsTests(SqlServerFixture sql) : IDisposable
         Assert.Equal(LevelImageRules.Jpeg, (await jpeg.Content.ReadFromJsonAsync<LevelImageInfo>())!.ContentType);
     }
 
-    [Fact]
-    public async Task Ten_megabytes_plus_one_byte_is_too_large_and_the_level_is_unchanged()
-    {
-        var (parking, client) = await OwnerWithParkingAsync();
-        var url = ImageOf(parking, parking.LevelIds[0]);
-
-        await AssertFileErrorAsync(await client.PutAsync(url, FileContent(TestImages.PngOfLength(10_485_761))), ImageErrors.ImageTooLarge);
-        Assert.Equal(0, await _api.CountLevelImagesAsync(parking.LevelIds[0]));
-
-        var exact = await client.PutAsync(url, FileContent(TestImages.PngOfLength(10_485_760)));
-        Assert.Equal(HttpStatusCode.OK, exact.StatusCode);
-    }
+    // The 10 MB boundary test is in LevelImageSizeLimitTests: it runs alone (P-0100).
 
     [Fact]
     public async Task An_upload_without_a_file_part_is_refused()

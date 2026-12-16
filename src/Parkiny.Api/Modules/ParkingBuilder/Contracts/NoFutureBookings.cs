@@ -12,4 +12,7 @@ public sealed class NoFutureBookings : IFutureBookings
         Task.FromResult(None);
 
     public Task<bool> HasAnyAsync(Guid parkingId, CancellationToken ct = default) => Task.FromResult(false);
+
+    public Task<IReadOnlyList<FutureBookingSlot>> ListForSpacesAsync(IEnumerable<Guid> spaceIds, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<FutureBookingSlot>>([]);
 }
