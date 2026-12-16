@@ -15,6 +15,8 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
      "timestamp": "<local ISO time, seconds>",
      "branch": "<git branch --show-current>",
      "author": "<$env:GIT_AUTHOR_NAME if set, otherwise git config user.name>",
+     "feature": "<3-digit feature number, e.g. 004>",
+     "stage": "<constitution | specify | clarify | plan | tasks | implement | bug | check | merge | other>",
      "raw_prompt": "<the prompt>",
      "sent_prompt": "<the prompt exactly as received>",
      "enhanced": false,
@@ -23,6 +25,11 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
    ```
    - When `author` differs from `git config user.name` (i.e. on a module branch), also add
      `"operator": "Mohamed Mansouri"` right after `author`.
+   - `"feature"`: the feature the prompt works on, as 3 digits (`"004"` for `004-reservations`);
+     `"000"` for tooling or team setup.
+   - `"stage"`: one of `constitution`, `specify`, `clarify`, `plan`, `tasks`, `implement`, `bug`, `check`,
+     `merge`, `other` (the Spec Kit step the prompt belongs to; `bug` for a fix, `check` for a review or
+     browser check, `other` when none fits).
    - Records contain **names only, never email addresses** (not from `GIT_AUTHOR_EMAIL`, git config or the prompt).
    - Copy the prompt **verbatim** (typos included). Pasted blocks are part of it.
    - If the prompt matches the `"enhanced"` text of a file in `prompts/pending/` (made by `tools/enhance.py`),
