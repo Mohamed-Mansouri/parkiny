@@ -632,4 +632,40 @@
   <data name="OwnerDay_ReasonRequired" xml:space="preserve"><value>Give a reason (200 characters at most).</value></data>
   <data name="OwnerDay_CheckedIn" xml:space="preserve"><value>Check-in recorded for space {0}.</value></data>
   <data name="OwnerDay_Cancelled" xml:space="preserve"><value>The booking of space {0} is cancelled.</value></data>
+  <data name="Problem_assist_running" xml:space="preserve"><value>An analysis is already running: wait for its answer.</value></data>
+  <data name="Problem_assist_not_understood" xml:space="preserve"><value>I didn't understand: say more or fill in the form.</value></data>
+  <data name="Problem_assist_unavailable" xml:space="preserve"><value>The assistant isn't available right now: fill in the form.</value></data>
+  <data name="Problem_assist_timeout" xml:space="preserve"><value>The assistant is taking too long: fill in the form or try again.</value></data>
+  <data name="Assist_Title" xml:space="preserve"><value>Describe your search</value></data>
+  <data name="Assist_Off" xml:space="preserve"><value>The assistant isn't turned on on this server: fill in the form.</value></data>
+  <data name="Assist_Label" xml:space="preserve"><value>One sentence, in French or English</value></data>
+  <data name="Assist_Placeholder" xml:space="preserve"><value>E.g. near Tunis City tomorrow at 9 am for 2 hours, disabled space</value></data>
+  <data name="Assist_Analyse" xml:space="preserve"><value>Analyse</value></data>
+  <data name="Assist_Analysing" xml:space="preserve"><value>Analysing…</value></data>
+  <data name="Assist_Slow" xml:space="preserve"><value>The analysis is taking a little longer, please wait…</value></data>
+  <data name="Assist_TooSlow" xml:space="preserve"><value>The assistant didn't answer in time: fill in the form or try again.</value></data>
+  <data name="Assist_Filled" xml:space="preserve"><value>Form filled in: check the fields, then press « Search ».</value></data>
+  <data name="Assist_Mic" xml:space="preserve"><value>Dictate</value></data>
+  <data name="Assist_MicStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Assist_Listening" xml:space="preserve"><value>Listening… speak now.</value></data>
+  <data name="Assist_NoSpeech" xml:space="preserve"><value>I didn't hear anything: try again or type your sentence.</value></data>
+  <data name="Assist_VoicePrivacy" xml:space="preserve"><value>Your voice is transcribed by your browser's speech service (Google or Microsoft).</value></data>
+  <data name="Assist_VoiceRefused" xml:space="preserve"><value>Microphone refused: voice input is off.</value></data>
+  <data name="Assist_Hint_place_unknown" xml:space="preserve"><value>Place not recognised: choose it on the map.</value></data>
+  <data name="Assist_Hint_day_missing" xml:space="preserve"><value>Give the day.</value></data>
+  <data name="Assist_Hint_start_missing" xml:space="preserve"><value>Give the start time.</value></data>
+  <data name="Assist_Hint_end_missing" xml:space="preserve"><value>Give the end time.</value></data>
+  <data name="Assist_Hint_slot_past" xml:space="preserve"><value>That time has already passed: choose the start time.</value></data>
+  <data name="Assist_Hint_slot_too_far" xml:space="preserve"><value>At most 30 days ahead: choose the day.</value></data>
+  <data name="Assist_Hint_slot_too_long" xml:space="preserve"><value>24 hours at most: choose the end time.</value></data>
+  <data name="Assist_PlaceParking" xml:space="preserve"><value>Place: {0}</value></data>
+  <data name="Assist_NoVehicleOfType" xml:space="preserve"><value>None of your vehicles is of that type.</value></data>
+  <data name="Assist_CompleteFields" xml:space="preserve"><value>Complete the marked fields.</value></data>
+  <data name="Search_Pmr" xml:space="preserve"><value>Disabled (PMR) space</value></data>
+  <data name="Search_Vehicle" xml:space="preserve"><value>Vehicle</value></data>
+  <data name="Search_VehicleAny" xml:space="preserve"><value>Any</value></data>
+  <data name="Search_Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Search_ReasonNearest" xml:space="preserve"><value>The nearest ({0})</value></data>
+  <data name="Search_ReasonMostFree" xml:space="preserve"><value>The most free spaces</value></data>
+  <data name="Search_ReasonPmr" xml:space="preserve"><value>free PMR spaces</value></data>
 </root>

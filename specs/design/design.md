@@ -285,6 +285,25 @@ text is in `UiText` (FR + EN).
   banner « N réservation(s) à venir sur ces places : annulez-les d'abord depuis la vue du jour
   « Réservations ». » and one line per booking (space · slot).
 
+**Search assistant (feature 007, P-0108, no mockup).** On « Trouver une place », above the form and map:
+- **The box**: a panel with the AI dashed outline (`#7A5AF8`) and a light AI wash at the top, title
+  « Décrivez votre recherche », a two-line field (300 characters, an example as placeholder), then
+  « Dicter » (outlined AI color, mic icon; « Arrêter » with a mic-off icon and a pale AI fill while
+  listening, `aria-pressed`) and « Analyser » (filled AI color, sparkle icon) on the right. Under them,
+  in grey: the privacy line « La voix est transcrite par le service vocal de votre navigateur (Google ou
+  Microsoft). » (only when the microphone is offered), then a polite status line (« Analyse… », the calm
+  line after 5 s, « Formulaire rempli : vérifiez… ») and errors as the red line. Off on the server: the
+  field is read-only (grey) with « L'assistant n'est pas activé sur ce serveur… », no microphone. No
+  Web Speech API or a refused microphone: no « Dicter » (after a refusal, one grey line says why).
+- **The form**: a field the assistant left empty shows « — » and a hint under the slot fields, with a
+  3 px AI-colored left rule (« Précisez l'heure de fin. »); editing the field removes it. The place line
+  names the matched parking (« Lieu : Parking Tunis City »). New row: « Place PMR » checkbox and
+  « Véhicule » select (« Indifférent » first).
+- **« Recommandé »**: the card gets a 2 px primary border, a filled primary badge after the name and one
+  bold primary line under it (« Le plus proche (0,8 km) · 9 place(s) libre(s) · places PMR libres »).
+  It is plain data, so it uses the primary color, not the AI color.
+- Below 480 px the box's buttons take the full width, one per row.
+
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
 no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).

@@ -1,0 +1,976 @@
+{
+  "id": "P-0108",
+  "timestamp": "2026-12-16T09:04:45",
+  "branch": "007-reservation-ai",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "feature": "007",
+  "stage": "implement",
+  "stages_covered": [
+    "specify",
+    "clarify",
+    "plan",
+    "tasks",
+    "implement"
+  ],
+  "raw_prompt": "[Part 2 of 2: 007 autopilot. Email address removed per the names-only rule.]\nI pushed main, 004-reservations and 000-tooling from GitHub Desktop, and I'll keep pushing myself after each run, so just commit and tell me. Visual Studio is stopped: rerun the Debug tests and the Slow tests on main. If they pass, start the 007 autopilot below.\n\nAutopilot for feature 007-reservation-ai (M2's AI feature, owner Baha Eddine Trabelsi).\n\n0. First, before anything else: in parkiny-master/team.json, add this entry if it isn't there yet (keep the others unchanged):\n   \"007\": { \"module\": \"M2 Recommandation IA\", \"name\": \"Baha Eddine Trabelsi\", \"email\": \"<email removed>\" }\n   Check that worker.ps1 picks it up for branches starting with 007 (log line \"AUTHOR Baha Eddine Trabelsi (007-reservation-ai)\").\n\nThen create branch 007-reservation-ai from up-to-date main.\nRun: /speckit.specify → /speckit.clarify (answer each question yourself with the recommended option and record it) → /speckit.plan → /speckit.tasks → /jira-push (one Epic for 007; link or close PARK-128) → implement everything → Polish. Stop only for a real blocker. At the end, list every decision taken so Baha can review them. Do not merge into main until I say it is validated.\nWhen a Story's tasks are all done, tick them in its Jira description checklist and move the Story to In Review (never Done).\n\nScope:\n1. Natural-language search on « Trouver une place »: a search box above the form where the Driver types a sentence in FR or EN (e.g. « près de Tunis City demain à 9h pour 2 heures, place PMR »).\n   - The API sends only the sentence to claude -p (no tools, text only, same lock-down, timeouts and \"one request at a time per user\" as 003's detector) and gets back JSON fields: place (a parking name/address, or \"my position\"), date, start time, end time, PMR wanted, vehicle (by type, e.g. \"moto\").\n   - The place is matched only against published parkings' names and addresses (no outside geocoding); \"my position\" uses the browser location like the existing button.\n   - The search form is filled with those fields and stays visible; the Driver checks or edits them, then runs the search. Fields Claude couldn't understand stay empty with a short hint (« Précisez l'heure de fin »).\n   - Relative dates (« demain », « samedi », « ce soir ») are resolved with Tunisia local time from the server clock; all 004 booking limits still apply (30 days ahead, 24 h max, opening hours).\n   - Fallback: if Claude is unavailable, slow (show « Analyse… » then a calm line after 5 s, stop at 20 s) or returns nothing usable, show a message and keep the normal form working.\n1b. Voice input: a microphone button in the search box using the browser's Web Speech API (SpeechRecognition), language from the FR/EN toggle (fr-FR / en-US). The transcript appears in the box while listening; the Driver can edit it, then it goes through the same natural-language search. Hide the button where the API isn't supported (e.g. Firefox) or the microphone is refused. One line under the button: « La voix est transcrite par le service vocal de votre navigateur (Google ou Microsoft). » No audio is sent to Parkiny's server.\n2. Recommendation: on the results, the best option gets a « Recommandé » badge with a one-line reason built from data (distance, free spaces for the slot, PMR match), no AI call.\n\nConstraints:\n- Follow the constitution, design.md, FR/EN resource rules, prompt tracking (feature \"007\", with the right stage per record) and team attribution (author Baha Eddine Trabelsi).\n- Text sent to Claude contains no personal data (no names, emails, plates); only the Driver's sentence and today's date.\n- Tests: parser tests on several real FR and EN sentences (record real claude -p outputs as fixtures, like 003), the relative-date rules, the fallback, and that a bad AI answer can never create a booking.\n- Polish: README section, quickstart scenarios, responsive check at 1536×730 and 360 px.\r\n",
+  "sent_prompt": "﻿Part 2 of 2: autopilot for feature 007-reservation-ai (M2's AI feature, owner Baha Eddine Trabelsi). You are on branch 007-reservation-ai, created from main (dee433a) by the orchestrator. team.json already maps \"007\" to Baha Eddine Trabelsi, so commits are authored by him.\n\nRun: /speckit.specify → /speckit.clarify (answer each question yourself with the recommended option and record it) → /speckit.plan → /speckit.tasks → /jira-push (one Epic for 007; link or close PARK-128) → implement everything → Polish.\n- Use this branch and specs/007-reservation-ai/; do not create another branch.\n- Stop only for a real blocker.\n- When a Story's tasks are all done, tick them in its Jira description checklist and move the Story to In Review (never Done).\n- Records: feature \"007\", with the right stage per record.\n- Don't push: Med pushes himself after each run. Don't merge into main until Med says it is validated.\n- At the end, list every decision taken so Baha can review them, and what Med should check in the browser.\n\nScope (Med's words):\n1. Natural-language search on « Trouver une place »: a search box above the form where the Driver types a sentence in FR or EN (e.g. « près de Tunis City demain à 9h pour 2 heures, place PMR »).\n   - The API sends only the sentence to claude -p (no tools, text only, same lock-down, timeouts and \"one request at a time per user\" as 003's detector) and gets back JSON fields: place (a parking name/address, or \"my position\"), date, start time, end time, PMR wanted, vehicle (by type, e.g. \"moto\").\n   - The place is matched only against published parkings' names and addresses (no outside geocoding); \"my position\" uses the browser location like the existing button.\n   - The search form is filled with those fields and stays visible; the Driver checks or edits them, then runs the search. Fields Claude couldn't understand stay empty with a short hint (« Précisez l'heure de fin »).\n   - Relative dates (« demain », « samedi », « ce soir ») are resolved with Tunisia local time from the server clock; all 004 booking limits still apply (30 days ahead, 24 h max, opening hours).\n   - Fallback: if Claude is unavailable, slow (show « Analyse… » then a calm line after 5 s, stop at 20 s) or returns nothing usable, show a message and keep the normal form working.\n1b. Voice input: a microphone button in the search box using the browser's Web Speech API (SpeechRecognition), language from the FR/EN toggle (fr-FR / en-US). The transcript appears in the box while listening; the Driver can edit it, then it goes through the same natural-language search. Hide the button where the API isn't supported (e.g. Firefox) or the microphone is refused. One line under the button: « La voix est transcrite par le service vocal de votre navigateur (Google ou Microsoft). » No audio is sent to Parkiny's server.\n2. Recommendation: on the results, the best option gets a « Recommandé » badge with a one-line reason built from data (distance, free spaces for the slot, PMR match), no AI call.\n\nConstraints:\n- Follow the constitution, design.md, FR/EN resource rules, prompt tracking and team attribution.\n- Text sent to Claude contains no personal data (no names, emails, plates); only the Driver's sentence and today's date.\n- Tests: parser tests on several real FR and EN sentences (record real claude -p outputs as fixtures, like 003), the relative-date rules, the fallback, and that a bad AI answer can never create a booking.\n  Note: you can't run `claude` in this session. As in 003, write a script that runs the sentences through the app's exact prompt and flags and saves the outputs; Med runs it and the orchestrator copies the outputs into the repo. Until then use hand-written fixtures marked as such, and carry on with the rest (this is not a blocker for the other tasks).\n- Polish: README section, quickstart scenarios, responsive check at 1536×730 and 360 px.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          146,
+          169
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/004-reservations/contracts/api.md",
+      "added": [
+        [
+          22,
+          22
+        ],
+        [
+          29,
+          33
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/007-reservation-ai/OWNER.md",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/checklists/requirements.md",
+      "added": [
+        [
+          1,
+          34
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/contracts/api.md",
+      "added": [
+        [
+          1,
+          58
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/contracts/assistant.md",
+      "added": [
+        [
+          1,
+          64
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/data-model.md",
+      "added": [
+        [
+          1,
+          61
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/sentences.json",
+      "added": [
+        [
+          1,
+          46
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/plan.md",
+      "added": [
+        [
+          1,
+          102
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/quickstart.md",
+      "added": [
+        [
+          1,
+          61
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/research.md",
+      "added": [
+        [
+          1,
+          128
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/spec.md",
+      "added": [
+        [
+          1,
+          225
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/tasks.md",
+      "added": [
+        [
+          1,
+          157
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/validation.md",
+      "added": [
+        [
+          1,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          288,
+          306
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/AssistEndpoints.cs",
+      "added": [
+        [
+          1,
+          73
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/AssistGate.cs",
+      "added": [
+        [
+          1,
+          66
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/AssistSlotBuilder.cs",
+      "added": [
+        [
+          1,
+          146
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/AssistantAnswerParser.cs",
+      "added": [
+        [
+          1,
+          192
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/AssistantOptions.cs",
+      "added": [
+        [
+          1,
+          22
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/AssistantPrompt.cs",
+      "added": [
+        [
+          1,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/AssistantService.cs",
+      "added": [
+        [
+          1,
+          70
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/ClaudeCliAssistant.cs",
+      "added": [
+        [
+          1,
+          131
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/IAssistant.cs",
+      "added": [
+        [
+          1,
+          41
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/PlaceMatcher.cs",
+      "added": [
+        [
+          1,
+          69
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/SentenceMask.cs",
+      "added": [
+        [
+          1,
+          34
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Assistant/assistant-prompt.txt",
+      "added": [
+        [
+          1,
+          14
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/BookingsModule.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          31,
+          33
+        ],
+        [
+          59,
+          73
+        ],
+        [
+          83,
+          83
+        ],
+        [
+          120,
+          121
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Search/RecommendationRules.cs",
+      "added": [
+        [
+          1,
+          35
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Search/SearchEndpoints.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          33,
+          43
+        ],
+        [
+          55,
+          55
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Search/SearchService.cs",
+      "added": [
+        [
+          17,
+          18
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          45,
+          46
+        ],
+        [
+          58,
+          59
+        ],
+        [
+          63,
+          64
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Api/Parkiny.Api.csproj",
+      "added": [
+        [
+          24,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.json",
+      "added": [
+        [
+          17,
+          22
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/BookingsApi.cs",
+      "added": [
+        [
+          37,
+          38
+        ],
+        [
+          41,
+          41
+        ],
+        [
+          44,
+          48
+        ],
+        [
+          118,
+          128
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/AssistantBox.razor",
+      "added": [
+        [
+          1,
+          287
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/ParkingBooking.razor",
+      "added": [
+        [
+          189,
+          192
+        ],
+        [
+          216,
+          217
+        ],
+        [
+          246,
+          250
+        ],
+        [
+          252,
+          252
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/Search.razor",
+      "added": [
+        [
+          7,
+          10
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          36,
+          41
+        ],
+        [
+          50,
+          55
+        ],
+        [
+          67,
+          67
+        ],
+        [
+          71,
+          74
+        ],
+        [
+          91,
+          95
+        ],
+        [
+          108,
+          132
+        ],
+        [
+          172,
+          173
+        ],
+        [
+          176,
+          179
+        ],
+        [
+          189,
+          192
+        ],
+        [
+          246,
+          250
+        ],
+        [
+          263,
+          268
+        ],
+        [
+          285,
+          291
+        ],
+        [
+          310,
+          311
+        ],
+        [
+          317,
+          318
+        ],
+        [
+          335,
+          413
+        ],
+        [
+          418,
+          423
+        ],
+        [
+          434,
+          434
+        ],
+        [
+          460,
+          460
+        ]
+      ],
+      "deleted_lines": 10
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/SlotChoice.cs",
+      "added": [
+        [
+          96,
+          108
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          635,
+          670
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          635,
+          670
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          925,
+          1051
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/speech.js",
+      "added": [
+        [
+          1,
+          70
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/AssistDtos.cs",
+      "added": [
+        [
+          1,
+          70
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingDtos.cs",
+      "added": [
+        [
+          49,
+          50
+        ],
+        [
+          63,
+          64
+        ],
+        [
+          66,
+          67
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingProblemTypes.cs",
+      "added": [
+        [
+          31,
+          42
+        ],
+        [
+          48,
+          48
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/AssistantBoxTests.cs",
+      "added": [
+        [
+          1,
+          258
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/BookingPagesTests.cs",
+      "added": [
+        [
+          112,
+          112
+        ],
+        [
+          180,
+          196
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/AssistEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          206
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingsAuthorizationTests.cs",
+      "added": [
+        [
+          31,
+          34
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/FakeAssistant.cs",
+      "added": [
+        [
+          1,
+          56
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/SearchEndpointsTests.cs",
+      "added": [
+        [
+          172,
+          214
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          37,
+          42
+        ],
+        [
+          60,
+          64
+        ],
+        [
+          86,
+          87
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Parkiny.Tests.csproj",
+      "added": [
+        [
+          26,
+          26
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/AssistSlotTests.cs",
+      "added": [
+        [
+          1,
+          127
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/AssistantAnswerParserTests.cs",
+      "added": [
+        [
+          1,
+          72
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/AssistantFixtureTests.cs",
+      "added": [
+        [
+          1,
+          149
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/AssistantTextTests.cs",
+      "added": [
+        [
+          1,
+          110
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e01.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e02.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e03.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e04.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e05.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e06.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f01.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f02.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f03.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f04.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f05.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f06.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f07.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f08.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f09.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f10.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/PlaceMatcherTests.cs",
+      "added": [
+        [
+          1,
+          55
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/RecommendationRulesTests.cs",
+      "added": [
+        [
+          1,
+          64
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs",
+      "added": [
+        [
+          234,
+          236
+        ],
+        [
+          250,
+          272
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tools/assistant-eval.ps1",
+      "added": [
+        [
+          1,
+          104
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-16T11:00:10"
+}

@@ -23,6 +23,7 @@
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Unit\ParkingBuilder\Fixtures\claude\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Unit\Bookings\Fixtures\assistant\*.out" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

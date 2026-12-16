@@ -21,6 +21,11 @@
     <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 007: the assistant's prompt, also read by tools/assistant-eval.ps1 (contracts/assistant.md). -->
+    <EmbeddedResource Include="Modules\Bookings\Assistant\assistant-prompt.txt" LogicalName="Parkiny.Api.Modules.Bookings.Assistant.assistant-prompt.txt" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>

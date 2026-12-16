@@ -143,6 +143,30 @@ Drivers find and book a space; Owners check them in and follow their day
   ([contracts/api.md](specs/004-reservations/contracts/api.md)). Data in schema `bookings`, own
   migrations (`BookingsDbContext`). Times are Tunisia local time. No prices: M3.
 
+### Assistant de recherche (007)
+
+On « Trouver une place », a box above the form reads one sentence in French or English (typed, or dictated
+in Chrome / Edge) and fills the form; the Driver checks it and presses « Rechercher »
+([spec](specs/007-reservation-ai/spec.md), [quickstart](specs/007-reservation-ai/quickstart.md)).
+
+- **Setup**: off by default. To turn it on, sign in to the Claude Code CLI on the machine running the API
+  (as for 003) and set `"Assistant": { "Provider": "ClaudeCli" }` in `appsettings.Development.json`
+  (`ClaudePath`, `TimeoutSeconds` 18, `MaxConcurrent` 2). Off, the box is read-only and the form works as in 004.
+- **What is sent**: only the sentence, with emails, phone numbers and plates replaced by « … », and today's
+  date. The prompt goes to `claude -p` on stdin (never on the command line), with no tools, no MCP servers, no
+  saved session, in an empty temp folder. One analysis at a time per Driver, 10 a minute.
+- **What comes back**: only suggested fields. Days, times and 004's limits are worked out on the server; the
+  place is matched against published parkings' names and addresses only (no geocoding). Fields it couldn't
+  read stay empty with a hint. The assistant can't book anything.
+- **Voice**: the browser's Web Speech API (fr-FR / en-US from the language toggle); the browser's speech
+  service (Google or Microsoft) transcribes it, Parkiny's server gets only the text.
+- **« Recommandé »**: one result, from the data only (nearest, or most free spaces without a place; with
+  « Place PMR », one with a free PMR space). « Place PMR » and « Véhicule » are carried to the parking page.
+- **Evaluation**: `pwsh -File tools/assistant-eval.ps1` runs the 16 sentences of
+  `specs/007-reservation-ai/eval/sentences.json` with the app's prompt and flags; its outputs replace the
+  hand-written fixtures in `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/` (SC-001 test).
+- **Known limit**: a person's name typed in the sentence can't be told from a place name and is sent as typed.
+
 ## Working on the project
 
 - Specs (`spec.md`, `plan.md`, `tasks.md`) are the source of truth; work is tracked in Jira project

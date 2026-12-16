@@ -34,6 +34,12 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>003: the scripted space detector, in place of the app's (T013).</summary>
     public FakeSpaceDetector Detector { get; } = new();
 
+    /// <summary>007: the scripted search assistant, in place of the app's (T004).</summary>
+    public FakeAssistant Assistant { get; } = new();
+
+    /// <summary>007: overrides the assistant's server limit (18 s) so the timeout test is quick; null keeps it.</summary>
+    public int? AssistTimeoutSeconds { get; init; }
+
     /// <summary>004: the clock of M2's rules; the real time until a test sets it (T019).</summary>
     public TestClock Clock { get; } = new();
 
@@ -51,6 +57,11 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
         {
             builder.UseSetting(Parkiny.Api.Modules.Bookings.BookingsModule.PermitsSetting, permits.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
+        if (AssistTimeoutSeconds is { } seconds)
+        {
+            builder.UseSetting("Assistant:TimeoutSeconds", seconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
         builder.ConfigureTestServices(services =>
         {
             services.AddAuthentication()
@@ -72,6 +83,8 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
 
             services.RemoveAll<ISpaceDetector>();
             services.AddSingleton<ISpaceDetector>(Detector);
+            services.RemoveAll<Parkiny.Api.Modules.Bookings.Assistant.IAssistant>();
+            services.AddSingleton<Parkiny.Api.Modules.Bookings.Assistant.IAssistant>(Assistant);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
         });

@@ -231,8 +231,9 @@ public sealed class SecurityPassTests
             .Where(e => e.RoutePattern.RawText?.StartsWith(BookingsModule.BasePath, StringComparison.Ordinal) == true)
             .ToList();
 
-        // 004 contracts/api.md: 6 Driver endpoints (search, parking, create, mine, detail, cancel) + 6 Owner endpoints.
-        Assert.Equal(12, endpoints.Count);
+        // 004 contracts/api.md: 6 Driver endpoints (search, parking, create, mine, detail, cancel) + 6 Owner endpoints;
+        // 007 contracts/api.md: GET and POST /assist (Driver).
+        Assert.Equal(14, endpoints.Count);
         foreach (var endpoint in endpoints)
         {
             var owner = endpoint.RoutePattern.RawText!.StartsWith(BookingsModule.BasePath + "/owner", StringComparison.Ordinal);
@@ -246,6 +247,29 @@ public sealed class SecurityPassTests
             .Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
         Assert.Equal(BookingsModule.CreateLimit, LimitOf("POST", BookingsModule.BasePath));
         Assert.Equal(BookingsModule.CheckInLimit, LimitOf("GET", BookingsModule.BasePath + "/owner/checkin/{code}"));
+        Assert.Equal(BookingsModule.AssistLimit, LimitOf("POST", BookingsModule.BasePath + "/assist"));
+    }
+
+    /// <summary>
+    /// 007 T010 (research.md R2): <c>ClaudeCliAssistant</c> starts <c>claude</c> with <c>ArgumentList</c>, never
+    /// through a shell, and the prompt (which holds the Driver's text) goes on stdin, never on the command line.
+    /// </summary>
+    [Fact]
+    public void The_claude_assistant_uses_ArgumentList_no_shell_and_stdin_for_the_prompt()
+    {
+        var file = Path.Combine(RepoRoot(), "src", "Parkiny.Api", "Modules", "Bookings", "Assistant", "ClaudeCliAssistant.cs");
+        var code = File.ReadLines(file).Where(line => !IsComment(line)).ToList();
+
+        Assert.Contains(code, line => line.Contains("ArgumentList.Add(argument)", StringComparison.Ordinal));
+        Assert.Contains(code, line => line.Contains("UseShellExecute = false", StringComparison.Ordinal));
+        Assert.Contains(code, line => line.Contains("StandardInput.WriteAsync(prompt", StringComparison.Ordinal));
+        Assert.DoesNotContain(code, line => line.Contains(".Arguments =", StringComparison.Ordinal));
+        Assert.DoesNotContain(code, line => line.Contains("ArgumentList.Add(prompt", StringComparison.Ordinal));
+        Assert.DoesNotContain(Parkiny.Api.Modules.Bookings.Assistant.ClaudeCliAssistant.Arguments(), a => a.Contains("Sentence", StringComparison.Ordinal));
+        foreach (var shell in new[] { "cmd", "cmd.exe", "powershell", "pwsh", "/bin/sh", "/bin/bash", "bash" })
+        {
+            Assert.DoesNotContain(code, line => line.Contains($"\"{shell}\"", StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     [Fact]

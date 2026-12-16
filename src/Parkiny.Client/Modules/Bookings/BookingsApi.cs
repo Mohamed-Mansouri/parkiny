@@ -34,11 +34,18 @@ public sealed class BookingsApi(HttpClient http, IStringLocalizer<UiText> locali
 
     public const string MineUrl = BaseUrl + "/mine";
 
+    public const string AssistUrl = BaseUrl + "/assist";
+
     /// <summary>US1: published parkings open for the slot, near the place when there is one (else by name).</summary>
     public Task<BookingsResult<SearchResponse>> SearchAsync(
-        SlotDto slot, double? lat, double? lng, int radiusKm, CancellationToken cancellationToken = default)
+        SlotDto slot, double? lat, double? lng, int radiusKm, bool pmr = false, CancellationToken cancellationToken = default)
     {
         var url = $"{BaseUrl}/search?{SlotQuery(slot)}&radiusKm={radiusKm.ToString(CultureInfo.InvariantCulture)}";
+        if (pmr)
+        {
+            url += "&pmr=true"; // 007: only for the « Recommandé » rule
+        }
+
         if (lat is { } la && lng is { } lo)
         {
             url += $"&lat={la.ToString(CultureInfo.InvariantCulture)}&lng={lo.ToString(CultureInfo.InvariantCulture)}";
@@ -106,6 +113,17 @@ public sealed class BookingsApi(HttpClient http, IStringLocalizer<UiText> locali
     {
         using var response = await http.PostAsJsonAsync($"{OwnerUrl}/{id}/cancel", new OwnerCancelRequest(reason), cancellationToken);
         return await ReadAsync<OwnerBookingDto>(response, cancellationToken);
+    }
+
+    /// <summary>007: whether the search assistant is on.</summary>
+    public Task<BookingsResult<AssistInfo>> AssistInfoAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<AssistInfo>(AssistUrl, cancellationToken);
+
+    /// <summary>007: reads a sentence and returns suggested search fields (nothing is searched or booked).</summary>
+    public async Task<BookingsResult<AssistSuggestion>> AssistAsync(string sentence, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync(AssistUrl, new AssistRequest(sentence), cancellationToken);
+        return await ReadAsync<AssistSuggestion>(response, cancellationToken);
     }
 
     /// <summary>The slot as query string parameters (also used in the app's own URLs).</summary>

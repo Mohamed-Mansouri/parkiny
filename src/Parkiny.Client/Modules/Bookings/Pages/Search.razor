@@ -4,8 +4,12 @@
    and end times on 15-minute steps, end date set to the next day when the end time is earlier), the place
    (a click on the map or « Ma position ») and the radius (2, 5 or 10 km). Results on the map and in a
    list sorted by distance (by name without a place), « Complet » last, at most 20. The search is kept in
-   the URL so the booking page's « Retour » comes back to it. *@
+   the URL so the booking page's « Retour » comes back to it.
+   007 (US1, US3): the assistant box above the form fills it (fields it couldn't read stay empty with a
+   hint); « Place PMR » and « Véhicule » go into the URL and to the parking page; one result can carry
+   « Recommandé » with a reason from the data. *@
 @inject BookingsApi Api
+@inject HttpClient Http
 @inject NavigationManager Nav
 @inject IServiceProvider Services
 
@@ -15,6 +19,8 @@
     <h1 class="page-title">@L["Search_Heading"]</h1>
     <p class="page-intro">@L["Search_Intro"]</p>
 
+    <AssistantBox OnSuggestion="ApplySuggestionAsync" />
+
     <div class="search-layout">
         <section class="panel search-form" aria-labelledby="search-form-title">
             <h2 id="search-form-title" class="panel-title">@L["Search_SlotTitle"]</h2>
@@ -22,11 +28,17 @@
                 <div class="slot-fields">
                     <label class="field">
                         <span>@L["Search_Date"]</span>
-                        <input id="slot-start-date" type="date" value="@slot.StartDateText" @onchange="e => slot.SetStartDate(e.Value as string)" />
+                        <input id="slot-start-date" type="date" value="@(Hinted(AssistRules.DateField) ? "" : slot.StartDateText)"
+                               @onchange="e => { slot.SetStartDate(e.Value as string); Filled(AssistRules.DateField); }" />
                     </label>
                     <label class="field">
                         <span>@L["Search_Start"]</span>
-                        <select id="slot-start" value="@slot.StartText" @onchange="e => slot.SetStart(e.Value as string)">
+                        <select id="slot-start" value="@(Hinted(AssistRules.StartField) ? "" : slot.StartText)"
+                                @onchange="e => { slot.SetStart(e.Value as string); Filled(AssistRules.StartField); }">
+                            @if (Hinted(AssistRules.StartField))
+                            {
+                                <option value="">—</option>
+                            }
                             @foreach (var time in SlotChoice.Times)
                             {
                                 <option value="@time">@time</option>
@@ -35,7 +47,12 @@
                     </label>
                     <label class="field">
                         <span>@L["Search_End"]</span>
-                        <select id="slot-end" value="@slot.EndText" @onchange="e => slot.SetEnd(e.Value as string)">
+                        <select id="slot-end" value="@(Hinted(AssistRules.EndField) ? "" : slot.EndText)"
+                                @onchange="e => { slot.SetEnd(e.Value as string); Filled(AssistRules.EndField); }">
+                            @if (Hinted(AssistRules.EndField))
+                            {
+                                <option value="">—</option>
+                            }
                             @foreach (var time in SlotChoice.Times)
                             {
                                 <option value="@time">@time</option>
@@ -47,9 +64,13 @@
                         <input id="slot-end-date" type="date" value="@slot.EndDateText" @onchange="e => slot.SetEndDate(e.Value as string)" />
                     </label>
                 </div>
-                @if (slot.EndDate != slot.StartDate)
+                @if (slot.EndDate != slot.StartDate && !Hinted(AssistRules.EndField))
                 {
                     <p class="slot-hint" id="slot-next-day">@L["Search_EndsNextDay"]</p>
+                }
+                @foreach (var field in SlotHintFields.Where(Hinted))
+                {
+                    <p class="field-hint" id="hint-@field">@L["Assist_Hint_" + hints[field]]</p>
                 }
 
                 <div class="place-fields">
@@ -67,7 +88,11 @@
                     </MudButton>
                 </div>
                 <p class="place-status" aria-live="polite">
-                    @if (lat is not null)
+                    @if (lat is not null && placeName is not null)
+                    {
+                        @string.Format(L["Assist_PlaceParking"], placeName)
+                    }
+                    else if (lat is not null)
                     {
                         @L["Search_PlaceChosen"]
                     }
@@ -79,6 +104,31 @@
                 @if (placeMessage is not null)
                 {
                     <p class="alert-error" role="alert">@placeMessage</p>
+                }
+                @if (Hinted(AssistRules.PlaceField))
+                {
+                    <p class="field-hint" id="hint-place">@L["Assist_Hint_" + hints[AssistRules.PlaceField]]</p>
+                }
+
+                <div class="option-fields">
+                    <label class="pmr-check">
+                        <input id="search-pmr" type="checkbox" checked="@pmrWanted" @onchange="e => pmrWanted = e.Value is true" />
+                        <span>@L["Search_Pmr"]</span>
+                    </label>
+                    <label class="field">
+                        <span>@L["Search_Vehicle"]</span>
+                        <select id="search-vehicle" value="@(vehicleId?.ToString() ?? "")" @onchange="ChangeVehicle">
+                            <option value="">@L["Search_VehicleAny"]</option>
+                            @foreach (var vehicle in vehicles)
+                            {
+                                <option value="@vehicle.Id">@vehicle.Plate</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+                @if (vehicleHint is not null)
+                {
+                    <p class="field-hint" id="hint-vehicle">@vehicleHint</p>
                 }
 
                 @if (formError is not null)
@@ -119,9 +169,14 @@
                 <ul class="result-list">
                     @foreach (var result in results.Results)
                     {
-                        <li class="card result-card @(result.Full ? "full" : null)">
+                        var recommended = results.Recommended?.ParkingId == result.Id;
+                        <li class="card result-card @(result.Full ? "full" : null) @(recommended ? "recommended" : null)">
                             <div class="result-head">
                                 <h3 class="result-name">@result.Name</h3>
+                                @if (recommended)
+                                {
+                                    <span class="badge badge-recommended" id="badge-recommended">@L["Search_Recommended"]</span>
+                                }
                                 @if (result.Full)
                                 {
                                     <span class="badge badge-full">@L["Search_Full"]</span>
@@ -131,6 +186,10 @@
                                     <span class="badge badge-free">@string.Format(L["Search_FreeSpaces"], result.FreeSpaces)</span>
                                 }
                             </div>
+                            @if (recommended)
+                            {
+                                <p class="result-reason" id="recommended-reason">@ReasonLine(result, results.Recommended!)</p>
+                            }
                             <p class="result-address">@result.Address</p>
                             <p class="result-meta">
                                 @if (result.DistanceKm is { } km)
@@ -184,6 +243,11 @@
     [SupplyParameterFromQuery(Name = "lat")] public double? QLat { get; set; }
     [SupplyParameterFromQuery(Name = "lng")] public double? QLng { get; set; }
     [SupplyParameterFromQuery(Name = "radiusKm")] public int? QRadius { get; set; }
+    [SupplyParameterFromQuery(Name = "pmr")] public string? QPmr { get; set; }
+    [SupplyParameterFromQuery(Name = "vehicleId")] public Guid? QVehicleId { get; set; }
+
+    /// <summary>The slot fields an assistant hint can leave empty, in the form's order.</summary>
+    private static readonly string[] SlotHintFields = [AssistRules.DateField, AssistRules.StartField, AssistRules.EndField];
 
     private SearchMap? map;
     private SlotChoice slot = default!;
@@ -196,6 +260,12 @@
     private string? formError;
     private string? placeMessage;
     private bool searching;
+    private bool pmrWanted;
+    private Guid? vehicleId;
+    private List<VehicleDto> vehicles = [];
+    private string? vehicleHint;
+    private string? placeName;
+    private Dictionary<string, string> hints = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -210,6 +280,13 @@
         if (QRadius is { } r && Radii.Contains(r))
         {
             radiusKm = r;
+        }
+
+        pmrWanted = QPmr is "1" or "true";
+        await LoadVehiclesAsync();
+        if (QVehicleId is { } chosen && vehicles.Any(v => v.Id == chosen))
+        {
+            vehicleId = chosen;
         }
 
         if (fromQuery is not null)
@@ -230,11 +307,15 @@
     {
         (lat, lng) = place;
         placeMessage = null;
+        placeName = null;
+        Filled(AssistRules.PlaceField);
     }
 
     private async Task LocateAsync()
     {
         placeMessage = null;
+        placeName = null;
+        Filled(AssistRules.PlaceField);
         if (map is not null)
         {
             await map.LocateAsync();
@@ -251,11 +332,95 @@
         }
     }
 
-    private string ParkingHref(Guid id) => $"/search/parkings/{id}?{BookingsApi.SlotQuery(searched!.ToDto())}";
+    private string ParkingHref(Guid id) => $"/search/parkings/{id}?{BookingsApi.SlotQuery(searched!.ToDto())}{OptionsQuery}";
+
+    /// <summary>« Place PMR » and « Véhicule » in the app's URLs (007 clarification 5).</summary>
+    private string OptionsQuery => (pmrWanted ? "&pmr=1" : "") + (vehicleId is { } v ? $"&vehicleId={v}" : "");
+
+    private bool Hinted(string field) => hints.ContainsKey(field);
+
+    private void Filled(string field) => hints.Remove(field);
+
+    private async Task LoadVehiclesAsync()
+    {
+        try
+        {
+            using var response = await Http.GetAsync("api/core/me/vehicles");
+            vehicles = response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<List<VehicleDto>>() ?? [] : [];
+        }
+        catch (HttpRequestException)
+        {
+            vehicles = [];
+        }
+    }
+
+    private void ChangeVehicle(ChangeEventArgs e)
+    {
+        vehicleId = Guid.TryParse(e.Value as string, out var id) ? id : null;
+        vehicleHint = null;
+    }
+
+    /// <summary>
+    /// 007: fills the form with what the assistant understood; each field it couldn't read is left empty
+    /// with its hint. The answer wins for its own fields; nothing is searched until « Rechercher ».
+    /// </summary>
+    private async Task ApplySuggestionAsync(AssistSuggestion suggestion)
+    {
+        vehicleHint = null;
+        formError = null;
+        slot.Apply(suggestion.StartDate, suggestion.Start, suggestion.EndDate, suggestion.End);
+
+        if (suggestion.Place is { Kind: AssistRules.ParkingPlace, Lat: { } la, Lng: { } lo })
+        {
+            (lat, lng) = ((double)la, (double)lo);
+            placeName = suggestion.Place.Name;
+            placeMessage = null;
+        }
+        else if (suggestion.Place is { Kind: AssistRules.MyPosition })
+        {
+            await LocateAsync();
+        }
+
+        hints = new Dictionary<string, string>(suggestion.Hints);
+        if (suggestion.Pmr)
+        {
+            pmrWanted = true;
+        }
+
+        if (suggestion.Vehicle is { } type)
+        {
+            vehicleId = vehicles.FirstOrDefault(v => v.Type == type)?.Id;
+            vehicleHint = vehicleId is null ? L["Assist_NoVehicleOfType"].Value : null;
+        }
+    }
+
+    /// <summary>« Le plus proche (0,8 km) · 12 places libres · places PMR libres » (007 research.md R11).</summary>
+    private string ReasonLine(ParkingResult result, Recommendation recommendation)
+    {
+        var parts = new List<string>
+        {
+            recommendation.Reason == AssistRules.ReasonNearest && result.DistanceKm is { } km
+                ? string.Format(L["Search_ReasonNearest"], BookingText.Distance(km))
+                : L["Search_ReasonMostFree"].Value,
+            string.Format(L["Search_FreeSpaces"], result.FreeSpaces),
+        };
+        if (recommendation.PmrFree)
+        {
+            parts.Add(L["Search_ReasonPmr"].Value);
+        }
+
+        return string.Join(" · ", parts);
+    }
 
     private async Task SearchAsync()
     {
         formError = null;
+        if (SlotHintFields.Any(Hinted))
+        {
+            formError = L["Assist_CompleteFields"];
+            return;
+        }
+
         if (!slot.EndsAfterStart)
         {
             formError = L["Search_EndAfterStart"];
@@ -266,7 +431,7 @@
         try
         {
             var asked = SlotChoice.FromQuery(slot.StartDateText, slot.StartText, slot.EndDateText, slot.EndText)!;
-            var reply = await Api.SearchAsync(asked.ToDto(), lat, lng, radiusKm);
+            var reply = await Api.SearchAsync(asked.ToDto(), lat, lng, radiusKm, pmrWanted);
             if (reply.Succeeded && reply.Value is { } value)
             {
                 searched = asked;
@@ -292,7 +457,7 @@
     /// <summary>The search in the URL (replace, no new history entry), so « Retour » from a parking finds it.</summary>
     private void KeepInUrl()
     {
-        var url = $"/search?{BookingsApi.SlotQuery(searched!.ToDto())}&radiusKm={radiusKm}";
+        var url = $"/search?{BookingsApi.SlotQuery(searched!.ToDto())}&radiusKm={radiusKm}{OptionsQuery}";
         if (lat is { } la && lng is { } lo)
         {
             url += $"&lat={la.ToString(System.Globalization.CultureInfo.InvariantCulture)}&lng={lo.ToString(System.Globalization.CultureInfo.InvariantCulture)}";

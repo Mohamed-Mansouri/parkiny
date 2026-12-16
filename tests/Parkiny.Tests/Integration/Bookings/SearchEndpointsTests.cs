@@ -169,6 +169,49 @@ public sealed class SearchEndpointsTests : IDisposable
         await AssertProblemAsync(response, HttpStatusCode.BadRequest, ProblemTypes.Validation);
     }
 
+    // ---- 007 US3 (T026): free PMR spaces and « Recommandé » ----
+
+    [Fact]
+    public async Task Each_result_counts_its_free_pmr_spaces_and_the_nearest_is_recommended()
+    {
+        var near = await SeedAtAsync(1, "Near");
+        await SeedAtAsync(3, "Far");
+        var driver = await _api.SeedDriverAsync(plates: ["777TU7777"]);
+        await _api.SeedBookingAsync(near, near.Space("A07"), driver, Utc(1, 9), Utc(1, 13)); // one of its 2 PMR spaces
+
+        var result = await SearchAsync(await DriverAsync(), Url());
+
+        Assert.Equal([1, 2], result.Results.Select(r => r.FreePmrSpaces));
+        Assert.Equal(new Recommendation(near.Id, AssistRules.ReasonNearest, false), result.Recommended);
+    }
+
+    [Fact]
+    public async Task With_pmr_a_parking_with_a_free_pmr_space_wins_over_a_nearer_one()
+    {
+        await SeedAtAsync(1, "Near, no PMR", spaces: [new SpaceSeed("A01"), new SpaceSeed("A02")]);
+        var pmr = await SeedAtAsync(3, "Far with PMR");
+
+        var result = await SearchAsync(await DriverAsync(), Url() + "&pmr=true");
+
+        Assert.Equal(new Recommendation(pmr.Id, AssistRules.ReasonNearest, true), result.Recommended);
+    }
+
+    [Fact]
+    public async Task A_single_parking_with_free_spaces_is_not_recommended()
+    {
+        await SeedAtAsync(1, "Alone");
+
+        Assert.Null((await SearchAsync(await DriverAsync(), Url())).Recommended);
+    }
+
+    [Fact]
+    public async Task A_wrong_pmr_value_is_refused()
+    {
+        var response = await (await DriverAsync()).GetAsync(Url() + "&pmr=maybe");
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, ProblemTypes.Validation);
+    }
+
     [Fact]
     public async Task Without_a_place_the_list_is_sorted_by_name_with_no_distance()
     {

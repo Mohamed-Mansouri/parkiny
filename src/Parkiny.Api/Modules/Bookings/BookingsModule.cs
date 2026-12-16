@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Parkiny.Api.Modules.Bookings.Assistant;
 using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Bookings.Flow;
@@ -26,6 +27,9 @@ public static class BookingsModule
 
     /// <summary>Rate limit of the check-in lookup: 10 per minute per Owner (D4).</summary>
     public const string CheckInLimit = "bookings-checkin";
+
+    /// <summary>007: rate limit of <c>POST /api/bookings/assist</c>, 10 per minute per Driver.</summary>
+    public const string AssistLimit = "bookings-assist";
 
     public const int PermitsPerMinute = 10;
 
@@ -52,6 +56,21 @@ public static class BookingsModule
         services.AddScoped<CheckInService>();
         services.AddScoped<OwnerBookingService>();
 
+        // 007: the search assistant, off unless Assistant:Provider says ClaudeCli (contracts/assistant.md).
+        var assistant = config.GetSection(AssistantOptions.Section);
+        services.Configure<AssistantOptions>(assistant);
+        services.AddSingleton<AssistGate>(); // one analysis per Driver, a global cap
+        if (string.Equals(assistant[nameof(AssistantOptions.Provider)], AssistantOptions.ClaudeCli, StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<IAssistant, ClaudeCliAssistant>();
+        }
+        else
+        {
+            services.AddSingleton<IAssistant, UnavailableAssistant>();
+        }
+
+        services.AddScoped<AssistantService>();
+
         // US6: M1 asks M2 for real (FR-022); replaces M1's NoFutureBookings (contracts/services.md).
         services.Replace(ServiceDescriptor.Scoped<IFutureBookings, FutureBookings>());
 
@@ -61,6 +80,7 @@ public static class BookingsModule
         {
             o.AddPolicy(CreateLimit, context => PerUser(context, permits));
             o.AddPolicy(CheckInLimit, context => PerUser(context, permits));
+            o.AddPolicy(AssistLimit, context => PerUser(context, permits));
             o.OnRejected = (context, ct) => new ValueTask(Results.Problem(
                     statusCode: StatusCodes.Status429TooManyRequests,
                     type: BookingProblemTypes.TooManyRequests)
@@ -97,7 +117,8 @@ public static class BookingsModule
         {
             endpoints.MapDriverBookingsGroup()
                 .MapSearchEndpoints() // US1
-                .MapBookingEndpoints(); // US2, US3
+                .MapBookingEndpoints() // US2, US3
+                .MapAssistEndpoints(); // 007
             endpoints.MapOwnerBookingsGroup()
                 .MapOwnerEndpoints(); // US4, US5
         }
