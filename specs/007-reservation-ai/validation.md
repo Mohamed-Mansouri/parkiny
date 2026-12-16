@@ -27,6 +27,14 @@ Result of the full run (2026-12-16, Release): 1340 passed, 0 failed, 1 skipped (
 2. **Browser check**: quickstart.md scenarios 1–10 with `Assistant:Provider` = `ClaudeCli`, including voice in
    Chrome/Edge and Firefox, and the two sizes below.
 
+## Merge into main (P-0111, 2026-12-16)
+
+- Validated by Med and merged with `--no-ff`. Med waived the Debug and Release test runs on `main` for this
+  merge; the last run is the branch's (P-0110): Release 1340 passed / 0 failed / 1 skipped, Slow 3 passed.
+- **Still open after the merge**: the parser tests (`AssistantFixtureTests`) still use the 16 hand-written
+  fixtures. Med's real run is in `eval/runs/20261216-110545/` (16 answers, all exit 0, not committed);
+  copying it into the fixtures is a separate follow-up.
+
 ## Responsive (T032, CSS review)
 
 - **1536 × 730**: the box (about 230 px high) sits above the two columns; the form and the top of the map

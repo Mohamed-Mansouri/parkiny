@@ -1,0 +1,34 @@
+{
+  "id": "P-0111",
+  "timestamp": "2026-12-16T11:19:55",
+  "branch": "main",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "feature": "007",
+  "stage": "merge",
+  "raw_prompt": "007 is validated no debug and realse tests needed",
+  "sent_prompt": "Merge feature 007 into main. You are on main (author Mohamed Mansouri). Med explicitly said: \"007 is validated no debug and realse tests needed\".\n\n1. git merge --no-ff 007-reservation-ai (merge commit, never squash or rebase). If there is a conflict, stop and report.\n2. Med waives the Debug and Release test runs on main for this merge (an exception to CLAUDE.md's merge rule, decided by Med). Do not run them; note the waiver in the record. The branch's last run was Release 1340 passed / 0 failed / 1 skipped, Slow 3 passed (P-0110).\n3. Record: next number across all branches, \"feature\": \"007\", \"stage\": \"merge\".\n4. Note in the 007 validation.md or the record that the parser tests still use the 16 hand-written fixtures (tools/assistant-eval.ps1 not run yet), so this stays open after the merge.\n\nDon't push: Med pushes main himself.\n5. The untracked folder specs/007-reservation-ai/eval/runs/20261216-110545/ holds Med's real eval run (16 answers, all exit 0). Leave it untracked: do not commit it on main. Replacing the hand-written fixtures with these real answers is a separate follow-up, not part of this merge.",
+  "enhanced": true,
+  "merge": {
+    "branch": "007-reservation-ai",
+    "mode": "--no-ff",
+    "conflicts": false,
+    "tests_on_main": "waived by Med (no Debug or Release run on main for this merge, exception to the CLAUDE.md merge rule)",
+    "last_branch_run": "P-0110: Release 1340 passed / 0 failed / 1 skipped, Slow 3 passed",
+    "open_after_merge": "AssistantFixtureTests still use the 16 hand-written fixtures; Med's real run eval/runs/20261216-110545/ left untracked, fixture replacement is a separate follow-up",
+    "pushed": false
+  },
+  "changes": [
+    {
+      "file": "specs/007-reservation-ai/validation.md",
+      "added": [
+        [
+          30,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-16T11:22:30"
+}
