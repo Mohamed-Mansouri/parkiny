@@ -163,8 +163,9 @@ in Chrome / Edge) and fills the form; the Driver checks it and presses « Recher
 - **« Recommandé »**: one result, from the data only (nearest, or most free spaces without a place; with
   « Place PMR », one with a free PMR space). « Place PMR » and « Véhicule » are carried to the parking page.
 - **Evaluation**: `pwsh -File tools/assistant-eval.ps1` runs the 16 sentences of
-  `specs/007-reservation-ai/eval/sentences.json` with the app's prompt and flags; its outputs replace the
-  hand-written fixtures in `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/` (SC-001 test).
+  `specs/007-reservation-ai/eval/sentences.json` with the app's prompt and flags; its outputs become the
+  fixtures in `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/` (SC-001 test). The current fixtures
+  are the real run of 2026-12-16 (`eval/runs/20261216-110545/`): 16/16 sentences read correctly.
 - **Known limit**: a person's name typed in the sentence can't be told from a place name and is sent as typed.
 
 ## Working on the project

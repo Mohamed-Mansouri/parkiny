@@ -1,0 +1,431 @@
+{
+  "id": "P-0113",
+  "timestamp": "2026-12-16T11:55:48",
+  "branch": "007-reservation-ai",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "feature": "007",
+  "stage": "check",
+  "raw_prompt": "[Part 2 of 2. Email addresses removed per the names-only rule. Also Med: 'THE 5hour limit is reset']\nTwo things, in this order:\n\n1. On main (author: me): commit ONLY the prompt viewer v2 files I added in tools/prompt-viewer/ (build.py, template.html, stages.json, README.md), feature \"000\", stage \"other\". Do not commit anything under specs/007-reservation-ai/eval/. Also add to parkiny-master/team.json:\n   \"008\": { \"module\": \"M3 Tarification IA\", \"name\": \"Mohamed Chaouachi\", \"email\": \"<email removed>\" },\n   \"009\": { \"module\": \"M4 Analyse IA des avis\", \"name\": \"Alae Yakoubi\", \"email\": \"<email removed>\" }\n\n2. Move the eval run to 007: switch to 007-reservation-ai carrying the untracked files in specs/007-reservation-ai/eval/runs/20261216-110545/ (git stash -u / stash pop if the checkout needs it). There:\n   - keep the .out files and summary.txt; delete the .err and .exit files if they are empty or only hold exit code 0 (mention any that aren't);\n   - replace the 16 hand-written parser fixtures with these real outputs and adjust the tests to match;\n   - tell me how many of the 16 sentences Claude parsed correctly, and which ones it got wrong;\n   - run the tests in Debug only (I've closed Visual Studio), commit (feature \"007\", stage \"check\").\n\nThen tell me what to push: main and 007-reservation-ai.\r\n",
+  "sent_prompt": "Part 2 of 2 (feature 007). You are on 007-reservation-ai (author Baha Eddine Trabelsi). The orchestrator switched from main; the untracked eval run specs/007-reservation-ai/eval/runs/20261216-110545/ came along (no stash needed). It holds Med's real run of tools/assistant-eval.ps1: 16 sentences (f01–f10 FR, e01–e06 EN), each with .out, .err, .exit, plus summary.txt; all exits 0 per summary.txt.\n\n1. Keep the .out files and summary.txt. Delete the .err and .exit files if they are empty or only hold exit code 0; mention any that aren't.\n2. Replace the 16 hand-written parser fixtures in tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/ with these real outputs, and adjust the tests to match.\n3. Tell Med how many of the 16 sentences Claude parsed correctly, and which ones it got wrong (compare each output with what the sentence in eval/sentences.json means).\n4. Run the tests in Debug only (Med has closed Visual Studio).\n5. Commit, including the eval run folder (.out files and summary.txt). Record: next number across all branches, \"feature\": \"007\", \"stage\": \"check\".\n\nDon't push: Med pushes main and 007-reservation-ai. Note: 007 is already merged into main (13e2eee); this commit comes after it, so it will need another merge later when Med says so.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          166,
+          168
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/e01.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/e02.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/e03.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/e04.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/e05.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/e06.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f01.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f02.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f03.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f04.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f05.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f06.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f07.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f08.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f09.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/f10.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/eval/runs/20261216-110545/summary.txt",
+      "added": [
+        [
+          1,
+          19
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/007-reservation-ai/plan.md",
+      "added": [
+        [
+          93,
+          93
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/007-reservation-ai/quickstart.md",
+      "added": [
+        [
+          32,
+          32
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/007-reservation-ai/research.md",
+      "added": [
+        [
+          125,
+          128
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "specs/007-reservation-ai/tasks.md",
+      "added": [
+        [
+          80,
+          80
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/007-reservation-ai/validation.md",
+      "added": [
+        [
+          13,
+          13
+        ],
+        [
+          23,
+          26
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/AssistantFixtureTests.cs",
+      "added": [
+        [
+          11,
+          15
+        ],
+        [
+          117,
+          117
+        ],
+        [
+          119,
+          135
+        ],
+        [
+          138,
+          138
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e01.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e02.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e03.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e04.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e05.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/e06.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f01.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f02.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f03.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f04.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f05.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f06.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f07.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f08.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f09.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/f10.out",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-16T12:12:30"
+}

@@ -29,7 +29,7 @@ pwsh -ExecutionPolicy Bypass -File tools/assistant-eval.ps1
 
 It runs the 16 sentences of `eval/sentences.json` with the app's prompt file and flags (prompt on stdin, fixed
 day Monday 2026-12-14) and writes `specs/007-reservation-ai/eval/runs/<stamp>/`. Give Claude the folder name:
-the `.out` files replace the hand-written fixtures in `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/` and the fixture
+the `.out` files replace the fixtures in `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/` and the fixture
 test reports SC-001.
 
 ## Browser scenarios (Med)

@@ -77,7 +77,7 @@ including its authorization).
   add both endpoints to `BookingsAuthorizationTests` and the endpoint count in `SecurityPassTests`
 - [x] T014 [US1] Fixtures `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/<id>.out` (hand-written, marked) for the 16
   sentences of `eval/sentences.json`, and `AssistantFixtureTests.cs` measuring SC-001 through parser +
-  rules (+ the 16 expected results). Done with hand-written fixtures; they get replaced by Med's run of
+  rules (+ the 16 expected results). Done with hand-written fixtures, replaced in P-0113 by Med's real run of
   `tools/assistant-eval.ps1` (see validation.md)
 - [x] T015 [P] [US1] `tools/assistant-eval.ps1` (R12): the app's prompt file and flags, prompt on stdin,
   fixed day, outputs and summary under `specs/007-reservation-ai/eval/runs/<stamp>/`

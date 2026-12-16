@@ -1,0 +1,19 @@
+Day: Monday 2026-12-14
+claude: 2.1.340 (Claude Code)
+
+f01    2.3 s  exit 0      {"place": "Tunis City", "myPosition": false, "day": "tomorrow", "start": "09:00", "end": null, "durationMinutes": 120, "pmr": true, "vehicle": null}
+f02    2.2 s  exit 0      {"place": null, "myPosition": false, "day": "saturday", "start": "20:00", "end": null, "durationMinutes": null, "pmr": false, "vehicle": null}
+f03    2.1 s  exit 0      {"place": null, "myPosition": true, "day": "today", "start": "19:00", "end": "23:00", "durationMinutes": null, "pmr": false, "vehicle": "motorcycle"}
+f04    2.0 s  exit 0      {"place": "Lac 2", "myPosition": false, "day": "wednesday", "start": "08:30", "end": "17:00", "durationMinutes": null, "pmr": false, "vehicle": null}
+f05    2.1 s  exit 0      {"place": "Gare de Tunis", "myPosition": false, "day": "after_tomorrow", "start": "07:00", "end": "09:00", "durationMinutes": null, "pmr": false, "vehicle": null}
+f06    2.5 s  exit 0      {"place": null, "myPosition": false, "day": "2026-12-24", "start": "18:00", "end": "00:00", "durationMinutes": null, "pmr": false, "vehicle": null}
+f07    2.1 s  exit 0      {"place": null, "myPosition": false, "day": "tomorrow", "start": "22:00", "end": "02:00", "durationMinutes": null, "pmr": false, "vehicle": "van"}
+f08    2.1 s  exit 0      {"place": "Centre Urbain Nord", "myPosition": false, "day": "friday", "start": "12:00", "end": null, "durationMinutes": 45, "pmr": false, "vehicle": null}
+f09    2.0 s  exit 0      {"place": null, "myPosition": false, "day": "tomorrow", "start": "10:15", "end": null, "durationMinutes": null, "pmr": true, "vehicle": null}
+f10    2.6 s  exit 0      {"place": null, "myPosition": false, "day": "2027-01-30", "start": "10:00", "end": null, "durationMinutes": 180, "pmr": false, "vehicle": null}
+e01    2.1 s  exit 0      {"place": null, "myPosition": true, "day": "today", "start": "21:00", "end": "23:00", "durationMinutes": null, "pmr": false, "vehicle": null}
+e02    2.0 s  exit 0      {"place": "Tunis City", "myPosition": false, "day": "tomorrow", "start": "14:00", "end": null, "durationMinutes": 180, "pmr": false, "vehicle": "car"}
+e03    2.1 s  exit 0      {"place": "Lac 2", "myPosition": false, "day": "saturday", "start": "10:00", "end": "12:00", "durationMinutes": null, "pmr": true, "vehicle": null}
+e04    2.3 s  exit 0      {"place": "Gare de Tunis", "myPosition": false, "day": "friday", "start": "08:20", "end": "09:50", "durationMinutes": null, "pmr": false, "vehicle": "motorcycle"}
+e05    3.0 s  exit 0      {"place": null, "myPosition": false, "day": "monday", "start": "09:00", "end": "17:00", "durationMinutes": null, "pmr": false, "vehicle": null}
+e06    2.0 s  exit 0      {"place": null, "myPosition": false, "day": "tomorrow", "start": "08:00", "end": null, "durationMinutes": 1800, "pmr": false, "vehicle": null}

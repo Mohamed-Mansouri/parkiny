@@ -10,7 +10,7 @@ Run P-0108 (autopilot, Claude). Tests run in Release on branch `007-reservation-
 | Answer reading | `Unit/Bookings/AssistantAnswerParserTests` | CLI wrapper errors → unavailable; each field read strictly, wrong kinds dropped one by one; non-JSON → nothing. |
 | Days and slots | `Unit/Bookings/AssistSlotTests` | today / tomorrow / after tomorrow / weekdays (next after today) / dates (past → next year); rounding; duration; next-day end; no-day rule; 30 days, 24 h and "already past" as hints. |
 | Place | `Unit/Bookings/PlaceMatcherTests` | Name then address, accents/case ignored, tie by name, no match. |
-| Fixtures (SC-001) | `Unit/Bookings/AssistantFixtureTests` | The 16 FR/EN evaluation sentences through the whole server reading; ≥ 80 % right, no field wrong more than twice. **Hand-written fixtures until Med's run** (the test output says how many). |
+| Fixtures (SC-001) | `Unit/Bookings/AssistantFixtureTests` | The 16 FR/EN evaluation sentences through the whole server reading; ≥ 80 % right, no field wrong more than twice; every fixture is a real CLI answer and gives exactly the expected suggestion. **Real outputs** from Med's run `eval/runs/20261216-110545/` (P-0113): 16/16 sentences right. |
 | Recommendation | `Unit/Bookings/RecommendationRulesTests`, `Integration/Bookings/SearchEndpointsTests` (4 new) | Nearest / most free, PMR preference, ≥ 2 parkings, free PMR counts, `pmr` validation. |
 | Endpoints | `Integration/Bookings/AssistEndpointsTests` | Fill, hints, my position, limits, 422 / 503 / 504 / 409 / 400, only masked text reaches the assistant (no name, plate, email, id), **a bad or hostile answer never creates a booking** (SC-003). |
 | Access | `BookingsAuthorizationTests` (+2 endpoints), `SecurityPassTests` | Only an active Driver; CSRF on POST; 14 M2 endpoints with their policy; rate limit on POST /assist; `ClaudeCliAssistant` uses `ArgumentList`, no shell, prompt on stdin. |
@@ -20,10 +20,10 @@ Result of the full run (2026-12-16, Release): 1340 passed, 0 failed, 1 skipped (
 
 ## Waiting for Med
 
-1. **Real CLI outputs (SC-001)**: `pwsh -ExecutionPolicy Bypass -File tools/assistant-eval.ps1` on the machine
-   signed in to Claude Code; give Claude the `eval/runs/<stamp>/` folder name. The `.out` files replace
-   `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/`; `AssistantFixtureTests` then measures SC-001 on real
-   answers. If the CLI ignores stdin with `-p`, every `.out` will show it at once (research.md R2).
+1. **Real CLI outputs (SC-001)**: done. Med ran `tools/assistant-eval.ps1` on 2026-12-16 (claude 2.1.340,
+   folder `eval/runs/20261216-110545/`, all 16 exit 0, stdin with `-p` works). The `.out` files replaced the
+   hand-written fixtures in P-0113; Claude read all 16 sentences correctly (every field, after the server's
+   rules).
 2. **Browser check**: quickstart.md scenarios 1–10 with `Assistant:Provider` = `ClaudeCli`, including voice in
    Chrome/Edge and Firefox, and the two sizes below.
 

@@ -8,10 +8,11 @@ namespace Parkiny.Tests.Unit.Bookings;
 
 /// <summary>
 /// The 16 evaluation sentences (007 T014, SC-001, research.md R12) through the server's whole reading:
-/// CLI wrapper → strict answer → days, times, limits, place. The outputs in Fixtures/assistant/ are
-/// hand-written (marked <c>"handwritten": true</c>) until Med runs <c>tools/assistant-eval.ps1</c>; then
-/// the real CLI outputs replace them and this test measures SC-001 on them: at least 80 % of the fields
-/// right (or left empty with a hint), and no field wrong more than twice.
+/// CLI wrapper → strict answer → days, times, limits, place. The outputs in Fixtures/assistant/ are Med's
+/// real run of <c>tools/assistant-eval.ps1</c> (<c>specs/007-reservation-ai/eval/runs/20261216-110545/</c>,
+/// claude 2.1.340, day Monday 2026-12-14; they replaced the hand-written ones in P-0113). SC-001: at least
+/// 80 % of the fields right (or left empty with a hint), and no field wrong more than twice. That run got all
+/// 16 sentences right, so every fixture must also give exactly the expected suggestion.
 /// </summary>
 public sealed class AssistantFixtureTests(ITestOutputHelper output)
 {
@@ -113,12 +114,28 @@ public sealed class AssistantFixtureTests(ITestOutputHelper output)
         Assert.All(wrong, w => Assert.True(w.Value <= 2, $"{w.Key} wrong {w.Value} times"));
     }
 
-    /// <summary>Hand-written outputs are what the prompt asks for, so the rules must give exactly the expected suggestion.</summary>
+    /// <summary>The fixtures are real CLI answers: the JSON wrapper of a successful single turn, none hand-written.</summary>
     [Fact]
-    public async Task Hand_written_fixtures_give_exactly_the_expected_suggestion()
+    public void The_fixtures_are_real_cli_outputs()
+    {
+        var (cases, _) = Load();
+        Assert.All(cases, c =>
+        {
+            Assert.False(c.Handwritten, $"{c.Id} is hand-written");
+            using var wrapper = JsonDocument.Parse(c.Stdout);
+            Assert.Equal("result", wrapper.RootElement.GetProperty("type").GetString());
+            Assert.Equal("success", wrapper.RootElement.GetProperty("subtype").GetString());
+            Assert.False(wrapper.RootElement.GetProperty("is_error").GetBoolean());
+            Assert.Equal(1, wrapper.RootElement.GetProperty("num_turns").GetInt32());
+        });
+    }
+
+    /// <summary>Med's run got every sentence right, so the rules must give exactly the expected suggestion, hints included.</summary>
+    [Fact]
+    public async Task Every_fixture_gives_exactly_the_expected_suggestion()
     {
         var (cases, parkings) = Load();
-        foreach (var c in cases.Where(c => c.Handwritten))
+        foreach (var c in cases)
         {
             var suggestion = await ReadAsync(c.Stdout, parkings);
             Assert.NotNull(suggestion);
