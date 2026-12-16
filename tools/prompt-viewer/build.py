@@ -42,16 +42,22 @@ def commits_by_prompt():
     return out
 
 
+TEAM = ["Mohamed Mansouri", "Baha Eddine Trabelsi", "Mohamed Chaouachi", "Alae Yakoubi"]
 FEATURES = {
-    "000": ("Outillage & équipe", "Mise en place du travail : suivi des prompts, Jira, orchestrateur, équipe"),
-    "001": ("Socle commun", "Connexion Google, rôles, profil, véhicules, administration, design"),
-    "002": ("M1 · Parking Builder", "Dessin des parkings : niveaux, zones, places, publication"),
-    "003": ("M1 · Détection IA", "L'IA détecte les places sur une photo ou un plan"),
-    "004": ("M2 · Réservations", "Recherche, réservation, QR code, vue du propriétaire"),
-    "005": ("M3 · Paiement & tarification", "Paiement, reçus, remboursements, tarifs"),
-    "006": ("M4 · Avis & réclamations", "Avis, réclamations, analyse des sentiments"),
-    "007": ("M2 · Recommandation IA", "L'IA recommande le meilleur parking ou créneau"),
+    # number: (name, description, responsible people)
+    "000": ("Outillage & équipe", "Mise en place du travail : suivi des prompts, Jira, orchestrateur, équipe", TEAM),
+    "001": ("Socle commun", "Connexion Google, rôles, profil, véhicules, administration, design", TEAM),
+    "002": ("M1 · Parking Builder", "Dessin des parkings : niveaux, zones, places, publication", ["Mohamed Mansouri"]),
+    "003": ("M1 · Détection IA", "L'IA détecte les places sur une photo ou un plan", ["Mohamed Mansouri"]),
+    "004": ("M2 · Réservations", "Recherche, réservation, QR code, vue du propriétaire", ["Baha Eddine Trabelsi"]),
+    "005": ("M3 · Paiement & tarification", "Paiement, reçus, remboursements, tarifs", ["Mohamed Chaouachi"]),
+    "006": ("M4 · Avis & réclamations", "Avis, réclamations, analyse des sentiments", ["Alae Yakoubi"]),
+    "007": ("M2 · Recherche IA", "Recherche par texte ou par voix, place recommandée", ["Baha Eddine Trabelsi"]),
+    "008": ("M3 · Tarification IA", "L'IA propose un prix par créneau selon la demande, le propriétaire valide", ["Mohamed Chaouachi"]),
+    "009": ("M4 · Analyse IA des avis", "L'IA classe les avis et réclamations par sentiment et par sujet", ["Alae Yakoubi"]),
 }
+# display order on the home page: each module followed by its AI feature
+ORDER = ["000", "001", "002", "003", "004", "007", "005", "008", "006", "009"]
 TOOLING = re.compile(r"\.mcp\.json|claude code commands|prompt saving|team attribution|git name|\"author\"|worker\.ps1|"
                      r"Read CLAUDE\.md and specs|Ask the worker which ticket|commit it on main|Switch to branch .* merge main", re.I)
 
@@ -159,7 +165,7 @@ def main():
         })
 
     data = {
-        "features": {k: {"name": v[0], "desc": v[1]} for k, v in FEATURES.items()},
+        "features": {k: {"name": FEATURES[k][0], "desc": FEATURES[k][1], "owners": FEATURES[k][2]} for k in ORDER},
         "stages": STAGES,
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "repo": repo_url(),

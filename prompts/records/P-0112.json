@@ -1,0 +1,58 @@
+{
+  "id": "P-0112",
+  "timestamp": "2026-12-16T11:26:44",
+  "branch": "main",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "[Part 1 of 2. Email addresses removed per the names-only rule.]\nTwo things, in this order:\n\n1. On main (author: me): commit ONLY the prompt viewer v2 files I added in tools/prompt-viewer/ (build.py, template.html, stages.json, README.md), feature \"000\", stage \"other\". Do not commit anything under specs/007-reservation-ai/eval/. Also add to parkiny-master/team.json:\n   \"008\": { \"module\": \"M3 Tarification IA\", \"name\": \"Mohamed Chaouachi\", \"email\": \"<email removed>\" },\n   \"009\": { \"module\": \"M4 Analyse IA des avis\", \"name\": \"Alae Yakoubi\", \"email\": \"<email removed>\" }\n\n2. Move the eval run to 007: switch to 007-reservation-ai carrying the untracked files in specs/007-reservation-ai/eval/runs/20261216-110545/ (git stash -u / stash pop if the checkout needs it). There:\n   - keep the .out files and summary.txt; delete the .err and .exit files if they are empty or only hold exit code 0 (mention any that aren't);\n   - replace the 16 hand-written parser fixtures with these real outputs and adjust the tests to match;\n   - tell me how many of the 16 sentences Claude parsed correctly, and which ones it got wrong;\n   - run the tests in Debug only (I've closed Visual Studio), commit (feature \"007\", stage \"check\").\n\nThen tell me what to push: main and 007-reservation-ai.",
+  "sent_prompt": "Part 1 of 2 (feature 000). You are on main; the commit is authored by Mohamed Mansouri (Med asked for this commit directly on main).\n\nNote: the 007 merge commits were redone by the orchestrator at Med's request with Baha Eddine Trabelsi as author and committer. The merge is now 13e2eee (was fa6f852) and the P-0111 record commit is 99a482a (was 1b66db3); P-0111 now has author Baha Eddine Trabelsi and operator Mohamed Mansouri.\n\nCommit ONLY Med's prompt viewer v2 changes in tools/prompt-viewer/ (build.py, template.html, stages.json, README.md), unchanged. Do not commit anything under specs/007-reservation-ai/eval/ (leave it untracked).\nRecord: next number across all branches, \"feature\": \"000\", \"stage\": \"other\".\nOne commit. Don't push: Med pushes.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "tools/prompt-viewer/build.py",
+      "added": [
+        [
+          45,
+          45
+        ],
+        [
+          47,
+          57
+        ],
+        [
+          59,
+          60
+        ],
+        [
+          168,
+          168
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "tools/prompt-viewer/template.html",
+      "added": [
+        [
+          105,
+          105
+        ],
+        [
+          139,
+          145
+        ],
+        [
+          159,
+          159
+        ],
+        [
+          165,
+          165
+        ]
+      ],
+      "deleted_lines": 7
+    }
+  ],
+  "completed": "2026-12-16T11:27:40"
+}

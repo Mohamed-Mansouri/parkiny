@@ -102,7 +102,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmt = s => { const t = esc(s).replace(/```[a-z]*\n?([\s\S]*?)```/g, (_, c) => `<pre class="code">${c}</pre>`); return t.replace(/`([^`\n]+)`/g, '<code>$1</code>'); };
 const date = s => s ? new Date(s).toLocaleString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
 const byFeat = {}; R.forEach(r => (byFeat[r.feature] ||= []).push(r));
-const featKeys = Object.keys(F).filter(k => byFeat[k]);
+const featKeys = Object.keys(F);
 const isCode = f => !/^(prompts|specs)\//.test(f);
 const lines = rs => rs.reduce((a, r) => (r.changes || []).filter(c => isCode(c.file)).reduce((b, c) => { b.add += (c.added || []).reduce((x, [s, e]) => x + e - s + 1, 0); b.del += c.deleted_lines || 0; return b; }, a), {add: 0, del: 0});
 const owners = rs => { const c = {}; rs.forEach(r => { if (r.author) c[r.author] = (c[r.author] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a]); };
@@ -136,10 +136,13 @@ function card(r, opts = {}) {
 function home() {
   const flow = ORDER.filter(s => !['other', 'constitution'].includes(s)).map(s => `<span>${STAGES[s][0]}</span>`).join('<i>→</i>');
   const mods = featKeys.map(k => {
-    const rs = byFeat[k], l = lines(rs), q = rs.filter(r => r.stage === 'clarify').length, b = rs.filter(r => r.stage === 'bug').length;
-    return `<a class="mod" href="#m-${k}"><span class="who">${k === '000' ? 'Transversal' : 'Feature ' + k}</span><h3>${esc(F[k].name)}</h3><p>${esc(F[k].desc)}</p>
-      <div class="nums"><span class="chip">${rs.length} prompts</span>${q ? `<span class="chip q">${q} questions</span>` : ''}${b ? `<span class="chip bug">${b} bugs</span>` : ''}${l.add ? `<span class="chip code">+${l.add} lignes</span>` : ''}</div>
-      <span class="who">${owners(rs).map(esc).join(', ')}</span></a>`; }).join('');
+    const rs = byFeat[k] || [], l = lines(rs), q = rs.filter(r => r.stage === 'clarify').length, b = rs.filter(r => r.stage === 'bug').length;
+    const ai = /IA/.test(F[k].name), kind = k === '000' ? 'Transversal' : 'Feature ' + k + (ai ? ' · IA' : '');
+    const who = `<span class="who">Responsable${F[k].owners.length > 1 ? 's' : ''} : ${F[k].owners.map(esc).join(', ')}</span>`;
+    if (!rs.length) return `<div class="mod" style="opacity:.75;border-style:dashed"><span class="who">${kind}</span><h3>${esc(F[k].name)}</h3><p>${esc(F[k].desc)}</p><div class="nums"><span class="chip">À venir</span></div>${who}</div>`;
+    return `<a class="mod" href="#m-${k}"><span class="who">${kind}</span><h3>${esc(F[k].name)}</h3><p>${esc(F[k].desc)}</p>
+      <div class="nums"><span class="chip">${rs.length} prompts</span>${q ? `<span class="chip q">${q} question${q > 1 ? "s" : ""}</span>` : ''}${b ? `<span class="chip bug">${b} bug${b > 1 ? "s" : ""}</span>` : ''}${l.add ? `<span class="chip code">+${l.add} lignes</span>` : ''}</div>
+      ${who}</a>`; }).join('');
   return `<h2 style="font-size:30px">Comment Parkiny a été construit</h2>
     <p class="lead">Chaque fonctionnalité a été développée avec <b>Spec Kit</b> et <b>Claude Code</b>. Choisissez un module pour suivre son histoire étape par étape : la spécification, les questions et nos réponses, le plan, les tâches, le code, les bugs et leur correction, puis la validation. Chaque prompt est lié au commit et aux lignes de code qu'il a produits.</p>
     <div class="flow">${flow}</div><div class="grid">${mods}</div>`;
@@ -153,13 +156,13 @@ function moduleView(k) {
   const secs = ORDER.filter(s => groups[s]).map(s => `<section class="stage" id="m-${k}-${s}"><h2><span class="num">${++n}</span>${STAGES[s][0]}</h2><p class="hint">${STAGES[s][1]}</p>${groups[s].map(r => card(r, {open: groups[s].length === 1 && ['specify', 'constitution'].includes(s)})).join('')}</section>`).join('');
   const l = lines(rs);
   return `<a class="back" href="#">← Tous les modules</a><h2 style="font-size:32px">${esc(F[k].name)}</h2>
-    <p class="lead">${esc(F[k].desc)} · ${owners(rs).map(esc).join(', ')} · ${rs.length} prompts${l.add ? ` · <span class="plus">+${l.add}</span> / <span class="minus">−${l.del}</span> lignes de code` : ''}</p>
+    <p class="lead">${esc(F[k].desc)}<br>Responsable${F[k].owners.length > 1 ? 's' : ''} : <b>${F[k].owners.map(esc).join(', ')}</b> · ${rs.length} prompts${l.add ? ` · <span class="plus">+${l.add}</span> / <span class="minus">−${l.del}</span> lignes de code` : ''}</p>
     <div class="layout"><nav class="steps" aria-label="Étapes">${steps}</nav><div>${secs}</div></div>`;
 }
 
 function allView() {
   return `<h2 style="font-size:30px;margin-bottom:12px">Tous les prompts</h2><div class="bar"><input id="q" type="search" placeholder="Rechercher un prompt, un fichier, une clé PARK…" aria-label="Rechercher">
-    <select id="fm" aria-label="Module"><option value="">Tous les modules</option>${featKeys.map(k => `<option value="${k}">${esc(F[k].name)}</option>`).join('')}</select>
+    <select id="fm" aria-label="Module"><option value="">Tous les modules</option>${featKeys.filter(k => byFeat[k]).map(k => `<option value="${k}">${esc(F[k].name)}</option>`).join('')}</select>
     <select id="fs" aria-label="Étape"><option value="">Toutes les étapes</option>${ORDER.map(s => `<option value="${s}">${STAGES[s][0]}</option>`).join('')}</select></div><div id="list"></div>`;
 }
 function fillAll() {
