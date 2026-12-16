@@ -122,7 +122,7 @@ and what else was considered.
   (`assistant-prompt.txt`, filled with the fixed evaluation day Monday 2026-12-14, the test clock's day) and
   the app's flags, prompt on stdin, in an empty temp folder; it saves `<id>.out/.err/.exit` and
   `summary.txt` under `specs/007-reservation-ai/eval/runs/<stamp>/`.
-- Until Med's run, `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/<id>.out` are **hand-written** CLI outputs, each
-  marked with `"handwritten": true` in the wrapper (a field the real CLI never prints). The fixture test
-  measures SC-001 on whatever is there and says how many are hand-written. The orchestrator copies Med's
-  `.out` files over them.
+- Until Med's run, `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/<id>.out` were **hand-written** CLI outputs, each
+  marked with `"handwritten": true` in the wrapper (a field the real CLI never prints). Since P-0113 they are
+  Med's real outputs (`eval/runs/20261216-110545/`, kept with `summary.txt`); the fixture test measures
+  SC-001 on them and checks that none is hand-written.

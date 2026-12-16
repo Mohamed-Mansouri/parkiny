@@ -90,7 +90,7 @@ tools/assistant-eval.ps1                    # Med runs the real CLI on eval/sent
 
 tests/Parkiny.Tests/
 ├── Unit/Bookings/Assistant*Tests.cs, RecommendationRulesTests.cs
-├── Unit/Bookings/Fixtures/assistant/*.out  # CLI outputs (hand-written until Med's run, marked "handwritten": true)
+├── Unit/Bookings/Fixtures/assistant/*.out  # real CLI outputs (Med's run 20261216-110545, P-0113)
 ├── Integration/Bookings/AssistEndpointsTests.cs, FakeAssistant.cs, SearchEndpointsTests.cs (+)
 └── Components/Bookings/AssistantBoxTests.cs
 ```
