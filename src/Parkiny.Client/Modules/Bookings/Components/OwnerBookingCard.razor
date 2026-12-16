@@ -1,0 +1,34 @@
+@* T047, T052 (US4, US5): one booking as the parking's Owner sees it, on the Scanner and in the day view:
+   times, level and space, plate, Driver name (never email or phone), status (« Annulée par le
+   propriétaire » with the reason when the Owner cancelled). *@
+
+<div class="booking-card-body">
+    <div class="result-head">
+        <h3 class="result-name">@BookingText.Slot(Booking.StartLocal, Booking.EndLocal)</h3>
+        <span class="badge status-@Booking.Status.ToString().ToLowerInvariant()">@StatusText</span>
+    </div>
+    <p class="booking-where">
+        @string.Format(L["MyBookings_Where"], Booking.LevelName, Booking.SpaceCode)
+        @if (Booking.SpaceType != SpaceType.Standard)
+        {
+            <span> (@L[$"SpaceType_{Booking.SpaceType}"])</span>
+        }
+    </p>
+    <p class="booking-where"><strong class="owner-plate">@Booking.Plate</strong> · @Booking.DriverName</p>
+    @if (Booking.CheckedInAt is { } at)
+    {
+        <p class="booking-where">@string.Format(L["Owner_CheckedInAt"], TunisTime.FormatUtc(at.UtcDateTime)[11..])</p>
+    }
+    @if (Booking is { Status: BookingStatus.Cancelled, CancelReason: { } reason })
+    {
+        <p class="booking-reason">@string.Format(L["MyBookings_OwnerReason"], reason)</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public OwnerBookingDto Booking { get; set; } = default!;
+
+    private string StatusText => Booking is { Status: BookingStatus.Cancelled, CancelledBy: CancelledBy.Owner }
+        ? L["BookingStatus_CancelledByOwner"]
+        : L[$"BookingStatus_{Booking.Status}"];
+}

@@ -477,7 +477,7 @@
   <data name="Problem_booking_cancelled" xml:space="preserve"><value>This booking was cancelled.</value></data>
   <data name="Problem_driver_suspended" xml:space="preserve"><value>The driver's account is suspended: check-in isn't possible.</value></data>
   <data name="Problem_too_many_requests" xml:space="preserve"><value>Too many attempts. Try again in a minute.</value></data>
-  <data name="Problem_spaces_booked_out_of_service" xml:space="preserve"><value>These spaces have upcoming bookings: cancel them first from the day view.</value></data>
+  <data name="Problem_spaces_booked_out_of_service" xml:space="preserve"><value>{0} upcoming booking(s) on these spaces: cancel them first from the « Bookings » day view.</value></data>
   <data name="Nav_FindSpace" xml:space="preserve"><value>Find a space</value></data>
   <data name="Nav_MyBookings" xml:space="preserve"><value>My bookings</value></data>
   <data name="Shortcut_FindSpace_Title" xml:space="preserve"><value>Find a space</value></data>
@@ -585,4 +585,51 @@
   <data name="BookingDetail_CancelTitle" xml:space="preserve"><value>Cancel the booking of space {0}?</value></data>
   <data name="BookingDetail_CancelText" xml:space="preserve"><value>{0}, {1}. The space will be free again for this slot.</value></data>
   <data name="BookingDetail_Cancelled" xml:space="preserve"><value>Booking cancelled.</value></data>
+  <data name="Nav_OwnerBookings" xml:space="preserve"><value>Bookings</value></data>
+  <data name="Nav_Scanner" xml:space="preserve"><value>Scanner</value></data>
+  <data name="Shortcut_OwnerBookings_Title" xml:space="preserve"><value>Bookings</value></data>
+  <data name="Shortcut_OwnerBookings_Text" xml:space="preserve"><value>See the day's bookings in your parkings.</value></data>
+  <data name="Shortcut_Scanner_Title" xml:space="preserve"><value>Scanner</value></data>
+  <data name="Shortcut_Scanner_Text" xml:space="preserve"><value>Check a driver in with their QR code.</value></data>
+  <data name="Owner_CheckIn" xml:space="preserve"><value>Mark arrival</value></data>
+  <data name="Owner_CheckedInAt" xml:space="preserve"><value>Checked in at {0}</value></data>
+  <data name="CheckInState_Open" xml:space="preserve"><value>Check-in is open.</value></data>
+  <data name="CheckInState_TooEarly" xml:space="preserve"><value>Too early: check-in opens 15 minutes before the start.</value></data>
+  <data name="CheckInState_Ended" xml:space="preserve"><value>This booking has ended: check-in is no longer possible.</value></data>
+  <data name="CheckInState_Already" xml:space="preserve"><value>This booking is already checked in.</value></data>
+  <data name="CheckInState_Cancelled" xml:space="preserve"><value>This booking was cancelled.</value></data>
+  <data name="CheckInState_DriverSuspended" xml:space="preserve"><value>The driver's account is suspended: check-in isn't possible.</value></data>
+  <data name="Scanner_PageTitle" xml:space="preserve"><value>Scanner – Parkiny</value></data>
+  <data name="Scanner_Heading" xml:space="preserve"><value>Scanner</value></data>
+  <data name="Scanner_Intro" xml:space="preserve"><value>Scan the driver's QR code or type their code to check them in.</value></data>
+  <data name="Scanner_CameraTitle" xml:space="preserve"><value>Camera</value></data>
+  <data name="Scanner_CameraStart" xml:space="preserve"><value>Start the camera</value></data>
+  <data name="Scanner_CameraStop" xml:space="preserve"><value>Stop the camera</value></data>
+  <data name="Scanner_CameraUnavailable" xml:space="preserve"><value>The camera isn't available on this device. Type the code below.</value></data>
+  <data name="Scanner_CameraRefused" xml:space="preserve"><value>Camera access was refused. Allow it in the browser, or type the code below.</value></data>
+  <data name="Scanner_TypedTitle" xml:space="preserve"><value>Typed code</value></data>
+  <data name="Scanner_Code" xml:space="preserve"><value>Booking code</value></data>
+  <data name="Scanner_Find" xml:space="preserve"><value>Find</value></data>
+  <data name="Scanner_BadCode" xml:space="preserve"><value>This code doesn't have the right format (10 letters or digits, for example ABCDE-FGHJK).</value></data>
+  <data name="Scanner_NotFound" xml:space="preserve"><value>None of your parkings' bookings has this code.</value></data>
+  <data name="Scanner_Done" xml:space="preserve"><value>Check-in recorded.</value></data>
+  <data name="Scanner_Next" xml:space="preserve"><value>Scan another</value></data>
+  <data name="OwnerDay_PageTitle" xml:space="preserve"><value>Bookings – Parkiny</value></data>
+  <data name="OwnerDay_Heading" xml:space="preserve"><value>Bookings</value></data>
+  <data name="OwnerDay_Intro" xml:space="preserve"><value>The day's bookings in your parkings.</value></data>
+  <data name="OwnerDay_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="OwnerDay_Previous" xml:space="preserve"><value>Previous day</value></data>
+  <data name="OwnerDay_Next" xml:space="preserve"><value>Next day</value></data>
+  <data name="OwnerDay_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="OwnerDay_Parking" xml:space="preserve"><value>Parking</value></data>
+  <data name="OwnerDay_AllParkings" xml:space="preserve"><value>All my parkings</value></data>
+  <data name="OwnerDay_Empty" xml:space="preserve"><value>No bookings on this day.</value></data>
+  <data name="OwnerDay_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="OwnerDay_CancelText" xml:space="preserve"><value>Booking {0} by {1}. The driver will see your reason.</value></data>
+  <data name="OwnerDay_CancelConfirm" xml:space="preserve"><value>Cancel the booking</value></data>
+  <data name="OwnerDay_Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="OwnerDay_ReasonHelp" xml:space="preserve"><value>Required, {0} characters at most.</value></data>
+  <data name="OwnerDay_ReasonRequired" xml:space="preserve"><value>Give a reason (200 characters at most).</value></data>
+  <data name="OwnerDay_CheckedIn" xml:space="preserve"><value>Check-in recorded for space {0}.</value></data>
+  <data name="OwnerDay_Cancelled" xml:space="preserve"><value>The booking of space {0} is cancelled.</value></data>
 </root>

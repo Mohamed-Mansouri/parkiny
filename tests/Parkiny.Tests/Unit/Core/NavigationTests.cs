@@ -31,11 +31,11 @@ public sealed class NavigationTests
     public static TheoryData<Role[], string[]> RealMenus => new()
     {
         { [Role.Driver], [General, "NavGroup_Driver: Nav_FindSpace /search, Nav_MyBookings /bookings, Nav_Vehicles /vehicles"] },
-        { [Role.ParkingOwner], [General, "NavGroup_Owner: Nav_Parkings /parkings"] },
+        { [Role.ParkingOwner], [General, "NavGroup_Owner: Nav_Parkings /parkings, Nav_OwnerBookings /owner/bookings, Nav_Scanner /owner/scanner"] },
         { [Role.Administrator], [General, "NavGroup_Admin: Nav_Users /admin/users"] },
         {
             [Role.Administrator, Role.ParkingOwner, Role.Driver],
-            [General, "NavGroup_Driver: Nav_FindSpace /search, Nav_MyBookings /bookings, Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /parkings", "NavGroup_Admin: Nav_Users /admin/users"]
+            [General, "NavGroup_Driver: Nav_FindSpace /search, Nav_MyBookings /bookings, Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /parkings, Nav_OwnerBookings /owner/bookings, Nav_Scanner /owner/scanner", "NavGroup_Admin: Nav_Users /admin/users"]
         },
     };
 

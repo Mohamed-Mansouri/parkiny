@@ -40,6 +40,9 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>004: overrides M2's 10 bookings per minute per user (the concurrency tests send 20 at once); null keeps 10.</summary>
     public int? BookingPermitsPerMinute { get; init; }
 
+    /// <summary>004 US6: keeps M2's real <c>FutureBookings</c> instead of <see cref="FutureBookings"/> (the fake).</summary>
+    public bool RealFutureBookings { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -61,8 +64,12 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
                 o.DefaultForbidScheme = TestAuthHandler.SchemeName;
             });
             services.AddSingleton<IModuleEndpoints, ProbeEndpoints>();
-            services.RemoveAll<IFutureBookings>();
-            services.AddSingleton<IFutureBookings>(FutureBookings);
+            if (!RealFutureBookings)
+            {
+                services.RemoveAll<IFutureBookings>();
+                services.AddSingleton<IFutureBookings>(FutureBookings);
+            }
+
             services.RemoveAll<ISpaceDetector>();
             services.AddSingleton<ISpaceDetector>(Detector);
             services.RemoveAll<TimeProvider>();

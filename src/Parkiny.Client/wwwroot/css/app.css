@@ -848,6 +848,56 @@ a.card.primary:hover, a.card.primary:focus-visible {
     letter-spacing: 0.05em;
 }
 
+/* US4 Scanner, US5 day view (T047, T052) */
+.scanner-video {
+    display: none;
+    width: 100%;
+    max-height: 60vh;
+    border-radius: var(--pk-radius, 8px);
+    background: #000000;
+    object-fit: cover;
+}
+
+    .scanner-video.on {
+        display: block;
+    }
+
+.typed-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+    .typed-row .field {
+        flex: 1 1 14rem;
+    }
+
+    .typed-row input {
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+.checkin-card {
+    margin-top: 1rem;
+}
+
+.owner-plate {
+    letter-spacing: 0.03em;
+}
+
+.owner-day-filters .day-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.owner-cancel-dialog textarea {
+    width: 100%;
+    resize: vertical;
+}
+
 @media (max-width: 900px) {
     .search-layout, .booking-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -865,5 +915,10 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
     .booking-canvas {
         height: 55vh;
+    }
+
+    .owner-booking .result-actions {
+        flex-direction: column;
+        align-items: stretch;
     }
 }

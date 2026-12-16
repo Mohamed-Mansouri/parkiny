@@ -14,6 +14,7 @@ namespace Parkiny.Tests.Integration.ParkingBuilder;
 /// parallel collections, alone (P-0100).
 /// </summary>
 [Collection(LargeUploadCollection.Name)]
+[Trait("Category", "Slow")] // left out of the default run (P-0102): dotnet test --filter Category=Slow
 public sealed class LevelImageSizeLimitTests(SqlServerFixture sql) : IDisposable
 {
     private readonly ParkinyApiFactory _api = new(sql);

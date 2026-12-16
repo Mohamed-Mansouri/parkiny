@@ -43,6 +43,8 @@ request can't send the CSRF header, so there is no separate image URL, P-0101).
 | `GET /api/bookings/owner/checkin/{code}` | code as scanned (`PARKINY:` prefix allowed) or typed | `200 OwnerBooking` + `checkIn`: `Open`, `TooEarly`, `Ended`, `Already`, `Cancelled`, `DriverSuspended` | `not_found`, `too_many_requests` (429) |
 | `POST /api/bookings/owner/checkin/{code}` | — | `200 OwnerBooking` | `not_found`, `checkin_not_open`, `checkin_closed`, `already_checked_in`, `booking_cancelled`, `driver_suspended` (G1) |
 | `POST /api/bookings/owner/{id}/cancel` | `{ reason }` (1–200 chars) | `200 OwnerBooking` | `not_found`, `validation`, `not_cancellable` |
+| `POST /api/bookings/owner/{id}/checkin` | — (day view's « Marquer l'arrivée », P-0102) | `200 OwnerBooking` | same as check-in by code |
+| `GET /api/bookings/owner/parkings` | — | `200 [ { id, name, address } ]`: the caller's non-archived parkings, by name (day view filter, P-0102) | — |
 
 `OwnerBooking`: `id, levelName, spaceCode, spaceType, plate, driverName, startLocal, endLocal, status,
 checkedInAt, cancelledBy, cancelReason`. No Driver email or phone.
@@ -59,4 +61,6 @@ checkedInAt, cancelledBy, cancelReason`. No Driver email or phone.
 `PUT /api/builder/parkings/{id}/levels/{levelId}/layout` gets one more refusal: `409
 spaces_booked_out_of_service` with `bookings: [ { spaceCode, startLocal, endLocal } ]`, when the save sets
 « Hors service » on a space with future bookings. The builder's error banner shows « N réservations à
-venir : annulez-les d'abord depuis la vue du jour » and the list.
+venir : annulez-les d'abord depuis la vue du jour » and the list. The level delete and the layout save take
+the shared space locks before this check (D7). Unpublish keeps its `has_future_bookings` check without space
+locks (P-0102: D7 covers spaces).

@@ -149,15 +149,15 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 4
 
-- [ ] T044 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs`: lookup by scanned text and typed code; another Owner `404`; window 15 min before start to end (`too_early`, `ended`); already checked in; cancelled; no-show after end; a suspended Driver's booking is shown but can't be checked in; 429 after 10 lookups/min; authorization rows (FR-018–FR-020)
+- [X] T044 [P] [US4] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs`: lookup by scanned text and typed code; another Owner `404`; window 15 min before start to end (`too_early`, `ended`); already checked in; cancelled; no-show after end; a suspended Driver's booking is shown but can't be checked in; 429 after 10 lookups/min; authorization rows (FR-018–FR-020)
 
 ### Implementation for User Story 4
 
-- [ ] T045 [US4] Create `CheckInService` and map `GET`/`POST /api/bookings/owner/checkin/{code}` in `src/Parkiny.Api/Modules/Bookings/Owner/`: `CheckInCode` parsing, ownership via `ParkingReference.OwnerId`, window with `TimeProvider`, and refusal when the booking's Driver is suspended (spec edge case "Driver suspended"; status read through the shared core) (FR-018–FR-020)
-- [ ] T046 [P] [US4] Create `qr-scan.js` in `src/Parkiny.Client/wwwroot/js/`: start/stop `qr-scanner` from `lib/qr-scanner`, pass decoded text to Blazor, report camera missing or refused (D2)
-- [ ] T047 [US4] Create `Scanner.razor` and `CheckInCard` in `src/Parkiny.Client/Modules/Bookings/`: camera view, typed code field always shown, booking card (space, plate, times, state), « Marquer l'arrivée » (FR-018)
-- [ ] T048 [US4] Add « Scanner » to the Parking Owner menu group and home shortcuts (FR-026)
-- [ ] T049 [P] [US4] bUnit tests in `tests/Parkiny.Tests/Components/Bookings/ScannerTests.cs`: camera refused → typed code works, each check-in state message, FR and EN
+- [X] T045 [US4] Create `CheckInService` and map `GET`/`POST /api/bookings/owner/checkin/{code}` in `src/Parkiny.Api/Modules/Bookings/Owner/`: `CheckInCode` parsing, ownership via `ParkingReference.OwnerId`, window with `TimeProvider`, and refusal when the booking's Driver is suspended (spec edge case "Driver suspended"; status read through the shared core) (FR-018–FR-020)
+- [X] T046 [P] [US4] Create `qr-scan.js` in `src/Parkiny.Client/wwwroot/js/`: start/stop `qr-scanner` from `lib/qr-scanner`, pass decoded text to Blazor, report camera missing or refused (D2)
+- [X] T047 [US4] Create `Scanner.razor` and `CheckInCard` in `src/Parkiny.Client/Modules/Bookings/`: camera view, typed code field always shown, booking card (space, plate, times, state), « Marquer l'arrivée » (FR-018)
+- [X] T048 [US4] Add « Scanner » to the Parking Owner menu group and home shortcuts (FR-026)
+- [X] T049 [P] [US4] bUnit tests in `tests/Parkiny.Tests/Components/Bookings/ScannerTests.cs`: camera refused → typed code works, each check-in state message, FR and EN (P-0102: in `OwnerPagesTests.cs` with T054, one fixture for both Owner pages)
 
 **Checkpoint**: US4 works on its own
 
@@ -171,14 +171,14 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 5
 
-- [ ] T050 [P] [US5] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/OwnerDayEndpointsTests.cs`: only own parkings, local-day bounds (23:00–01:30 on both days), filter by parking, driver names without email, Owner cancel with reason (required, ≤ 200), current/past refused, another Owner `404`, authorization rows (FR-021, FR-021a)
+- [X] T050 [P] [US5] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/OwnerDayEndpointsTests.cs`: only own parkings, local-day bounds (23:00–01:30 on both days), filter by parking, driver names without email, Owner cancel with reason (required, ≤ 200), current/past refused, another Owner `404`, authorization rows (FR-021, FR-021a)
 
 ### Implementation for User Story 5
 
-- [ ] T051 [US5] Create `OwnerBookingService` and map `GET /api/bookings/owner/day` and `POST /api/bookings/owner/{id}/cancel` in `src/Parkiny.Api/Modules/Bookings/Owner/` (`GetOwnedAsync`, `GetDisplayNamesAsync`, local day via `TunisTime`; Owner cancel sets data-model.md `Booking.CancelledBy` to `Owner` and data-model.md `Booking.CancelReason`, trimmed, 1–200 characters, else `validation`)
-- [ ] T052 [US5] Create `OwnerDay.razor` in `src/Parkiny.Client/Modules/Bookings/Pages/`: day picker with previous/next, parking filter, grouped list with statuses, « Marquer l'arrivée », « Annuler » with `ConfirmDialog` and a required reason field, 360 px card layout (design.md "users page" pattern)
-- [ ] T053 [US5] Add « Réservations » to the Parking Owner menu group and home shortcuts (FR-026)
-- [ ] T054 [P] [US5] bUnit tests in `tests/Parkiny.Tests/Components/Bookings/OwnerDayTests.cs`: reason required, statuses, FR and EN
+- [X] T051 [US5] Create `OwnerBookingService` and map `GET /api/bookings/owner/day` and `POST /api/bookings/owner/{id}/cancel` in `src/Parkiny.Api/Modules/Bookings/Owner/` (`GetOwnedAsync`, `GetDisplayNamesAsync`, local day via `TunisTime`; Owner cancel sets data-model.md `Booking.CancelledBy` to `Owner` and data-model.md `Booking.CancelReason`, trimmed, 1–200 characters, else `validation`)
+- [X] T052 [US5] Create `OwnerDay.razor` in `src/Parkiny.Client/Modules/Bookings/Pages/`: day picker with previous/next, parking filter, grouped list with statuses, « Marquer l'arrivée », « Annuler » with `ConfirmDialog` and a required reason field, 360 px card layout (design.md "users page" pattern)
+- [X] T053 [US5] Add « Réservations » to the Parking Owner menu group and home shortcuts (FR-026)
+- [X] T054 [P] [US5] bUnit tests in `tests/Parkiny.Tests/Components/Bookings/OwnerDayTests.cs`: reason required, statuses, FR and EN (P-0102: in `OwnerPagesTests.cs`)
 
 **Checkpoint**: US5 works on its own
 
@@ -192,15 +192,15 @@ integration test for every endpoint, including its authorization rules.
 
 ### Tests for User Story 6
 
-- [ ] T055 [P] [US6] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/FutureBookingsTests.cs` with M2's real `FutureBookings`: delete space / zone / level / regenerate / unpublish refused with a future booking, allowed after cancel or end; current counts, no-show after end doesn't; « Hors service » refused with `409 spaces_booked_out_of_service` and the list (FR-022, FR-022a, SC-006)
-- [ ] T056 [P] [US6] Race test in the same file: a booking and a layout save that sets the same space out of service, started together many times → never both succeed (D7)
+- [X] T055 [P] [US6] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/FutureBookingsTests.cs` with M2's real `FutureBookings`: delete space / zone / level / regenerate / unpublish refused with a future booking, allowed after cancel or end; current counts, no-show after end doesn't; « Hors service » refused with `409 spaces_booked_out_of_service` and the list (FR-022, FR-022a, SC-006)
+- [X] T056 [P] [US6] Race test in the same file: a booking and a layout save that sets the same space out of service, started together many times → never both succeed (D7)
 
 ### Implementation for User Story 6
 
-- [ ] T057 [US6] Create `FutureBookings` (M1's `IFutureBookings`, incl. `ListForSpacesAsync`) in `src/Parkiny.Api/Modules/Bookings/Contracts/FutureBookings.cs` and replace `NoFutureBookings` with `services.Replace` in `BookingsModule` (contracts/services.md)
-- [ ] T058 [US6] (M1) In `src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutService.cs`: refuse spaces turning out of service that have future bookings (`SpacesBookedOutOfService`, `409 spaces_booked_out_of_service` with the list, local times); inside the save transaction take `SpaceLocks` on spaces deleted or set out of service and re-check before writing (FR-022a, D7)
-- [ ] T059 [US6] (M1) In `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelService.cs`: take `SpaceLocks` on the level's spaces inside the delete transaction and re-check (D7)
-- [ ] T060 [US6] (M1) Builder client: show « N réservations à venir : annulez-les d'abord depuis la vue du jour » and the list in the error banner (`Problem_spaces_booked_out_of_service`, FR and EN) in `src/Parkiny.Client/Modules/ParkingBuilder/`
+- [X] T057 [US6] Create `FutureBookings` (M1's `IFutureBookings`, incl. `ListForSpacesAsync`) in `src/Parkiny.Api/Modules/Bookings/Contracts/FutureBookings.cs` and replace `NoFutureBookings` with `services.Replace` in `BookingsModule` (contracts/services.md)
+- [X] T058 [US6] (M1) In `src/Parkiny.Api/Modules/ParkingBuilder/Layouts/LayoutService.cs`: refuse spaces turning out of service that have future bookings (`SpacesBookedOutOfService`, `409 spaces_booked_out_of_service` with the list, local times); inside the save transaction take `SpaceLocks` on spaces deleted or set out of service and re-check before writing (FR-022a, D7)
+- [X] T059 [US6] (M1) In `src/Parkiny.Api/Modules/ParkingBuilder/Parkings/LevelService.cs`: take `SpaceLocks` on the level's spaces inside the delete transaction and re-check (D7)
+- [X] T060 [US6] (M1) Builder client: show « N réservations à venir : annulez-les d'abord depuis la vue du jour » and the list in the error banner (`Problem_spaces_booked_out_of_service`, FR and EN) in `src/Parkiny.Client/Modules/ParkingBuilder/`
 
 **Checkpoint**: M1 and M2 agree on future bookings
 
@@ -208,11 +208,11 @@ integration test for every endpoint, including its authorization rules.
 
 ## Phase 9: Polish & Cross-Cutting Concerns [PARK-127]
 
-- [ ] T061 [P] Add every new endpoint to `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs` (anonymous, Driver, Owner, Administrator, suspended) (SC-007)
-- [ ] T062 [P] Resource key parity and no hard-coded text in the new pages (existing tests cover both files; add the new pages to the scan if needed) (SC-008)
-- [ ] T063 [P] Performance test: search with 50 published parkings under 2 s in `tests/Parkiny.Tests/Integration/Bookings/SearchPerformanceTests.cs` (SC-002)
-- [ ] T064 Security pass: no booking id in QR content, QR `no-store`, rate limits on, no Driver email/phone to Owners, policies only (no `IsInRole`) — extend `tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs`
-- [ ] T065 Update `specs/design/design.md` (Bookings pages: search map + list, booking canvas colours, QR view, Scanner, day view; FR/EN wording) and the README's module section
+- [X] T061 [P] Add every new endpoint to `tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs` (anonymous, Driver, Owner, Administrator, suspended) (SC-007) (P-0102: M2's rows live in `Integration/Bookings/BookingsAuthorizationTests.cs`, Driver and Owner matrices, with the CSRF rows)
+- [X] T062 [P] Resource key parity and no hard-coded text in the new pages (existing tests cover both files; add the new pages to the scan if needed) (SC-008)
+- [X] T063 [P] Performance test: search with 50 published parkings under 2 s in `tests/Parkiny.Tests/Integration/Bookings/SearchPerformanceTests.cs` (SC-002) (P-0102: category `Slow`, run with `dotnet test --filter Category=Slow`)
+- [X] T064 Security pass: no booking id in QR content, QR `no-store`, rate limits on, no Driver email/phone to Owners, policies only (no `IsInRole`) — extend `tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs`
+- [X] T065 Update `specs/design/design.md` (Bookings pages: search map + list, booking canvas colours, QR view, Scanner, day view; FR/EN wording) and the README's module section
 - [ ] T066 Browser checks of quickstart.md 1–17 at 1536 × 730, 1024 and 360 px in FR and EN, recorded in `specs/004-reservations/validation.md` (Med and Baha)
 
 ---

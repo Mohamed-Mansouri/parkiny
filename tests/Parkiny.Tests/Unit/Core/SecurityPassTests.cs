@@ -11,7 +11,9 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Parkiny.Api.Bff;
+using Microsoft.AspNetCore.RateLimiting;
 using Parkiny.Api.Modules;
+using Parkiny.Api.Modules.Bookings;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.ParkingBuilder;
 
@@ -22,6 +24,8 @@ namespace Parkiny.Tests.Unit.Core;
 /// Google tokens not saved, session cookie flags, local return URLs only, nothing sensitive in browser
 /// storage, no secrets in committed settings. 002 (T080): the Parking Builder uses no <c>IsInRole</c>,
 /// every <c>/api/builder</c> endpoint has policy <c>ParkingOwner</c>, and its UI holds no hard-coded text.
+/// 004 (T064): the same for M2 (policies <c>Driver</c> and <c>ParkingOwner</c>, rate limits on booking and
+/// check-in lookup, no Driver email or phone in what Owners get).
 /// </summary>
 public sealed class SecurityPassTests
 {
@@ -166,9 +170,12 @@ public sealed class SecurityPassTests
     /// read (title, aria-label, placeholder, Label, HelperText, ErrorText, Text).
     /// </summary>
     [Fact]
-    public void The_builder_razor_files_hold_no_hard_coded_text()
+    public void The_builder_razor_files_hold_no_hard_coded_text() =>
+        Assert.Empty(HardCodedText(Path.Combine(RepoRoot(), "src", "Parkiny.Client", "Modules", "ParkingBuilder")));
+
+    /// <summary>Literal text in the module's razor files (between tags, or in an attribute people read).</summary>
+    private static List<string> HardCodedText(string module)
     {
-        var module = Path.Combine(RepoRoot(), "src", "Parkiny.Client", "Modules", "ParkingBuilder");
         var comments = new Regex(@"@\*.*?\*@|<!--.*?-->", RegexOptions.Singleline);
         var code = new Regex(@"@code\s*\{.*", RegexOptions.Singleline);
         // Text between tags; C# comparisons in expressions (a > b ... c < d) hold code characters instead.
@@ -185,8 +192,75 @@ public sealed class SecurityPassTests
                 .Select(text => $"{Path.GetFileName(file)}: {text}"));
         }
 
-        Assert.Empty(found);
+        return found;
     }
+
+    // ---- 004 Réservations (tasks.md T064) ------------------------------------------------------------------
+
+    [Fact]
+    public void The_bookings_module_never_uses_IsInRole()
+    {
+        var module = Path.Combine(RepoRoot(), "src", "Parkiny.Api", "Modules", "Bookings");
+        var users = SourceFiles(module, "*.cs")
+            .Where(f => File.ReadLines(f).Any(line => line.Contains("IsInRole", StringComparison.Ordinal) && !IsComment(line)))
+            .Select(f => Path.GetRelativePath(module, f))
+            .ToList();
+
+        Assert.Empty(users);
+    }
+
+    [Fact]
+    public void Every_bookings_endpoint_has_its_policy_and_the_rate_limits_are_on()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Parkiny"] = "Server=(none);Database=none" })
+            .Build();
+        builder.Services.AddParkingBuilder(config);
+        builder.Services.AddBookings(config);
+        builder.Services.AddScoped<ICurrentUser>(_ => throw new InvalidOperationException("not called"));
+        var app = builder.Build();
+        foreach (var module in app.Services.GetServices<IModuleEndpoints>())
+        {
+            module.Map(app);
+        }
+
+        var endpoints = ((IEndpointRouteBuilder)app).DataSources
+            .SelectMany(d => d.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.RawText?.StartsWith(BookingsModule.BasePath, StringComparison.Ordinal) == true)
+            .ToList();
+
+        // 004 contracts/api.md: 6 Driver endpoints (search, parking, create, mine, detail, cancel) + 6 Owner endpoints.
+        Assert.Equal(12, endpoints.Count);
+        foreach (var endpoint in endpoints)
+        {
+            var owner = endpoint.RoutePattern.RawText!.StartsWith(BookingsModule.BasePath + "/owner", StringComparison.Ordinal);
+            var policies = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy).ToList();
+            Assert.True(policies.SequenceEqual([owner ? Policies.ParkingOwner : Policies.Driver]), $"{endpoint.DisplayName}: [{string.Join(", ", policies)}]");
+            Assert.Null(endpoint.Metadata.GetMetadata<IAllowAnonymous>());
+        }
+
+        string? LimitOf(string method, string pattern) => endpoints
+            .Single(e => e.RoutePattern.RawText!.TrimEnd('/') == pattern && e.Metadata.GetMetadata<IHttpMethodMetadata>()!.HttpMethods.Contains(method))
+            .Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
+        Assert.Equal(BookingsModule.CreateLimit, LimitOf("POST", BookingsModule.BasePath));
+        Assert.Equal(BookingsModule.CheckInLimit, LimitOf("GET", BookingsModule.BasePath + "/owner/checkin/{code}"));
+    }
+
+    [Fact]
+    public void Owners_never_get_a_drivers_email_or_phone()
+    {
+        Type[] owned = [typeof(Parkiny.Shared.Bookings.OwnerBookingDto), typeof(Parkiny.Shared.Bookings.OwnerDayParking), typeof(Parkiny.Shared.Bookings.CheckInLookup), typeof(Parkiny.Shared.Bookings.BookedSlotDto)];
+
+        var properties = owned.SelectMany(t => t.GetProperties()).Select(p => $"{p.DeclaringType!.Name}.{p.Name}").ToList();
+
+        Assert.DoesNotContain(properties, p => p.Contains("Email", StringComparison.OrdinalIgnoreCase) || p.Contains("Phone", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void The_bookings_razor_files_hold_no_hard_coded_text() =>
+        Assert.Empty(HardCodedText(Path.Combine(RepoRoot(), "src", "Parkiny.Client", "Modules", "Bookings")));
 
     private static ServiceProvider Services()
     {

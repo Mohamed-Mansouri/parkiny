@@ -2,10 +2,13 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Bookings.Flow;
+using Parkiny.Api.Modules.Bookings.Owner;
 using Parkiny.Api.Modules.Bookings.Search;
 using Parkiny.Api.Modules.Core.Auth;
+using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Shared.Bookings;
 
 namespace Parkiny.Api.Modules.Bookings;
@@ -46,6 +49,11 @@ public static class BookingsModule
         services.AddScoped<AvailabilityService>();
         services.AddScoped<BookingService>();
         services.AddScoped<MyBookingsService>();
+        services.AddScoped<CheckInService>();
+        services.AddScoped<OwnerBookingService>();
+
+        // US6: M1 asks M2 for real (FR-022); replaces M1's NoFutureBookings (contracts/services.md).
+        services.Replace(ServiceDescriptor.Scoped<IFutureBookings, FutureBookings>());
 
         var permits = config.GetValue(PermitsSetting, PermitsPerMinute);
 
@@ -90,7 +98,8 @@ public static class BookingsModule
             endpoints.MapDriverBookingsGroup()
                 .MapSearchEndpoints() // US1
                 .MapBookingEndpoints(); // US2, US3
-            endpoints.MapOwnerBookingsGroup();
+            endpoints.MapOwnerBookingsGroup()
+                .MapOwnerEndpoints(); // US4, US5
         }
     }
 }

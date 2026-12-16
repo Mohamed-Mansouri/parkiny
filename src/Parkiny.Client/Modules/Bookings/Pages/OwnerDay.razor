@@ -1,0 +1,236 @@
+@page "/owner/bookings"
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@inject BookingsApi Api
+@inject IDialogService Dialogs
+@inject IServiceProvider Services
+@* T052 (US5, FR-021, FR-021a): « Réservations », the Owner's day view. A day (previous / next), a parking
+   filter, the day's bookings of the Owner's non-archived parkings grouped by parking (a 23:00–01:30
+   booking is on both days), each with times, level and space, plate, Driver name and status.
+   « Marquer l'arrivée » for upcoming and current bookings (the server checks the window), « Annuler »
+   for upcoming ones with a required reason (OwnerCancelDialog). Cards stack at 360 px. *@
+
+<PageTitle>@L["OwnerDay_PageTitle"]</PageTitle>
+
+<div class="page owner-day">
+    <h1 class="page-title">@L["OwnerDay_Heading"]</h1>
+    <p class="page-intro">@L["OwnerDay_Intro"]</p>
+
+    <div class="panel owner-day-filters">
+        <div class="day-row">
+            <MudIconButton id="day-previous" Icon="@Icons.Material.Filled.ChevronLeft" aria-label="@L["OwnerDay_Previous"]" OnClick="() => MoveAsync(-1)" />
+            <label class="field">
+                <span>@L["OwnerDay_Day"]</span>
+                <input id="owner-day" type="date" value="@day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" @onchange="ChangeDayAsync" />
+            </label>
+            <MudIconButton id="day-next" Icon="@Icons.Material.Filled.ChevronRight" aria-label="@L["OwnerDay_Next"]" OnClick="() => MoveAsync(1)" />
+            <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="TodayAsync">@L["OwnerDay_Today"]</MudButton>
+        </div>
+        <label class="field">
+            <span>@L["OwnerDay_Parking"]</span>
+            <select id="owner-parking" value="@(parkingId?.ToString() ?? "")" @onchange="ChangeParkingAsync">
+                <option value="">@L["OwnerDay_AllParkings"]</option>
+                @foreach (var parking in parkings)
+                {
+                    <option value="@parking.Id">@parking.Name</option>
+                }
+            </select>
+        </label>
+        <p class="slot-hint" id="owner-day-label"><strong>@day.ToString("dddd d MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture)</strong></p>
+    </div>
+
+    @if (status is not null)
+    {
+        <p class="alert-success" role="status" id="owner-day-status">@status</p>
+    }
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="owner-day-error">@error</p>
+    }
+
+    @if (groups is null)
+    {
+        @if (error is null)
+        {
+            <p>@L["Common_Loading"]</p>
+        }
+    }
+    else if (groups.Count == 0)
+    {
+        <p class="panel search-empty" id="owner-day-empty">@L["OwnerDay_Empty"]</p>
+    }
+    else
+    {
+        @foreach (var group in groups)
+        {
+            <section class="booking-group" aria-label="@group.Parking.Name">
+                <h2 class="panel-title">@group.Parking.Name <span class="group-count">(@group.Bookings.Count)</span></h2>
+                <ul class="result-list">
+                    @foreach (var booking in group.Bookings)
+                    {
+                        <li class="card result-card owner-booking" data-booking="@booking.Id">
+                            <OwnerBookingCard Booking="booking" />
+                            <div class="result-actions">
+                                @if (booking.Status is BookingStatus.Upcoming or BookingStatus.Current)
+                                {
+                                    <MudButton Class="owner-checkin" Variant="Variant.Outlined" Color="Color.Primary" Disabled="busy"
+                                               OnClick="() => CheckInAsync(booking)">@L["Owner_CheckIn"]</MudButton>
+                                }
+                                @if (booking.Status == BookingStatus.Upcoming)
+                                {
+                                    <MudButton Class="owner-cancel" Variant="Variant.Text" Color="Color.Error" Disabled="busy"
+                                               OnClick="() => CancelAsync(booking)">@L["OwnerDay_Cancel"]</MudButton>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private DateOnly day;
+    private Guid? parkingId;
+    private List<BookingParking> parkings = [];
+    private List<OwnerDayParking>? groups;
+    private string? error;
+    private string? status;
+    private bool busy;
+
+    // Days are Tunisia days, whatever the device's time zone (the server groups by them too).
+    private DateOnly Today =>
+        DateOnly.FromDateTime(TunisTime.ToLocal((Services.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime));
+
+    protected override async Task OnInitializedAsync()
+    {
+        day = Today;
+        try
+        {
+            var owned = await Api.GetOwnedParkingsAsync();
+            parkings = owned.Value ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            // the list below says the server can't be reached
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        error = null;
+        try
+        {
+            var reply = await Api.GetDayAsync(day, parkingId);
+            if (reply.Succeeded)
+            {
+                groups = reply.Value ?? [];
+            }
+            else
+            {
+                (groups, error) = (null, reply.Message);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            (groups, error) = (null, L["Common_Unreachable"]);
+        }
+    }
+
+    private async Task MoveAsync(int days)
+    {
+        day = day.AddDays(days);
+        status = null;
+        await LoadAsync();
+    }
+
+    private async Task TodayAsync()
+    {
+        day = Today;
+        status = null;
+        await LoadAsync();
+    }
+
+    private async Task ChangeDayAsync(ChangeEventArgs e)
+    {
+        if (TunisTime.ParseDate(e.Value as string) is { } chosen)
+        {
+            day = chosen;
+            status = null;
+            await LoadAsync();
+        }
+    }
+
+    private async Task ChangeParkingAsync(ChangeEventArgs e)
+    {
+        parkingId = Guid.TryParse(e.Value as string, out var id) ? id : null;
+        status = null;
+        await LoadAsync();
+    }
+
+    private async Task CheckInAsync(OwnerBookingDto booking)
+    {
+        busy = true;
+        status = error = null;
+        try
+        {
+            var reply = await Api.CheckInByIdAsync(booking.Id);
+            if (reply.Succeeded)
+            {
+                status = string.Format(L["OwnerDay_CheckedIn"], booking.SpaceCode);
+                await LoadAsync();
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task CancelAsync(OwnerBookingDto booking)
+    {
+        status = error = null;
+        var reason = await OwnerCancelDialog.ShowAsync(
+            Dialogs,
+            string.Format(L["BookingDetail_CancelTitle"].Value, booking.SpaceCode),
+            booking.SpaceCode,
+            string.Format(L["OwnerDay_CancelText"], BookingText.Slot(booking.StartLocal, booking.EndLocal), booking.DriverName));
+        if (reason is null)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var reply = await Api.OwnerCancelAsync(booking.Id, reason);
+            if (reply.Succeeded)
+            {
+                status = string.Format(L["OwnerDay_Cancelled"], booking.SpaceCode);
+                await LoadAsync();
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -14,6 +14,7 @@ namespace Parkiny.Tests.Integration.ParkingBuilder;
 /// spaces, 10 zones, 15 aisles, 5 entrances) is saved new, then saved again with every element moved.
 /// </summary>
 [Collection(SqlServerCollection.Name)]
+[Trait("Category", "Slow")] // left out of the default run (P-0102): dotnet test --filter Category=Slow
 public sealed class LayoutPerformanceTests(SqlServerFixture sql, ITestOutputHelper output) : IDisposable
 {
     private static readonly TimeSpan Budget = TimeSpan.FromMilliseconds(500);

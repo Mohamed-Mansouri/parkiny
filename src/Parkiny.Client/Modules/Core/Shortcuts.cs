@@ -22,6 +22,8 @@ public static class Shortcuts
         (Role.Driver, "HomeGroup_Driver", new("Shortcut_MyBookings_Title", "Shortcut_MyBookings_Text", "/bookings")),
         (Role.Driver, "HomeGroup_Driver", new("Shortcut_Vehicles_Title", "Shortcut_Vehicles_Text", "/vehicles")),
         (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_Parkings_Title", "Shortcut_Parkings_Text", "/parkings")),
+        (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_OwnerBookings_Title", "Shortcut_OwnerBookings_Text", "/owner/bookings")),
+        (Role.ParkingOwner, "HomeGroup_Owner", new("Shortcut_Scanner_Title", "Shortcut_Scanner_Text", "/owner/scanner")),
         (Role.Administrator, "HomeGroup_Admin", new("Shortcut_Users_Title", "Shortcut_Users_Text", "/admin/users")),
     ];
 

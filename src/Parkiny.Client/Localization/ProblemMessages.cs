@@ -38,12 +38,21 @@ public static class ProblemMessages
     /// <summary>
     /// The lines shown under a problem's message: for <c>publish_incomplete</c>, one localized line per
     /// known <c>missing</c> item (unknown items are skipped: never show server text); for
-    /// <c>spaces_booked</c> and <c>duplicate_space_code</c>, the space codes. Empty for any other problem.
+    /// <c>spaces_booked</c> and <c>duplicate_space_code</c>, the space codes; for 004's
+    /// <c>spaces_booked_out_of_service</c>, each booking (space, date, times). Empty for any other problem.
     /// </summary>
     public static IReadOnlyList<string> ListItems(
-        string? problemType, IEnumerable<string>? missing, IEnumerable<string>? codes, Func<string, string> localize) =>
+        string? problemType,
+        IEnumerable<string>? missing,
+        IEnumerable<string>? codes,
+        Func<string, string> localize,
+        IEnumerable<BookedSlotDto>? bookings = null) =>
         problemType switch
         {
+            // 004 FR-022a: one line per future booking of the spaces set « Hors service »: space, date and times.
+            BookingProblemTypes.SpacesBookedOutOfService => (bookings ?? [])
+                .Select(b => $"{b.SpaceCode} · {Modules.Bookings.BookingText.Slot(b.StartLocal, b.EndLocal)}")
+                .ToList(),
             BuilderProblemTypes.PublishIncomplete => (missing ?? [])
                 .Where(PublishMissing.All.Contains)
                 .Select(m => localize(MissingKeyFor(m)))

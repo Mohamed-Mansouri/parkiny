@@ -5,6 +5,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- The default run leaves out the "Slow" category (timing and 10 MB upload tests that depend on the
+         machine's load, P-0102). Any filter given on the command line replaces this default, so the
+         Slow tests run alone with the filter Category=Slow (README, Tests). -->
+    <VSTestTestCaseFilter Condition="'$(VSTestTestCaseFilter)' == ''">Category!=Slow</VSTestTestCaseFilter>
   </PropertyGroup>
 
   <ItemGroup>

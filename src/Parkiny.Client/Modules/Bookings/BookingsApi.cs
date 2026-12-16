@@ -73,6 +73,41 @@ public sealed class BookingsApi(HttpClient http, IStringLocalizer<UiText> locali
         return await ReadAsync<BookingDto>(response, cancellationToken);
     }
 
+    /// <summary>US4: the booking of a scanned or typed code, with its check-in state (10 per minute).</summary>
+    public Task<BookingsResult<CheckInLookup>> LookupAsync(string code, CancellationToken cancellationToken = default) =>
+        GetAsync<CheckInLookup>($"{OwnerUrl}/checkin/{Uri.EscapeDataString(code)}", cancellationToken);
+
+    /// <summary>US4: marks the arrival of the booking of a code.</summary>
+    public async Task<BookingsResult<OwnerBookingDto>> CheckInAsync(string code, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{OwnerUrl}/checkin/{Uri.EscapeDataString(code)}", content: null, cancellationToken);
+        return await ReadAsync<OwnerBookingDto>(response, cancellationToken);
+    }
+
+    /// <summary>US5: marks the arrival from the day view.</summary>
+    public async Task<BookingsResult<OwnerBookingDto>> CheckInByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{OwnerUrl}/{id}/checkin", content: null, cancellationToken);
+        return await ReadAsync<OwnerBookingDto>(response, cancellationToken);
+    }
+
+    /// <summary>US5: the day's bookings of the Owner's parkings (one parking with <paramref name="parkingId"/>).</summary>
+    public Task<BookingsResult<List<OwnerDayParking>>> GetDayAsync(DateOnly day, Guid? parkingId, CancellationToken cancellationToken = default) =>
+        GetAsync<List<OwnerDayParking>>(
+            $"{OwnerUrl}/day?date={day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}" + (parkingId is { } p ? $"&parkingId={p}" : ""),
+            cancellationToken);
+
+    /// <summary>US5: the Owner's non-archived parkings, for the filter.</summary>
+    public Task<BookingsResult<List<BookingParking>>> GetOwnedParkingsAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<List<BookingParking>>($"{OwnerUrl}/parkings", cancellationToken);
+
+    /// <summary>US5: the Owner cancels an upcoming booking with a reason (1–200 characters).</summary>
+    public async Task<BookingsResult<OwnerBookingDto>> OwnerCancelAsync(Guid id, string reason, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync($"{OwnerUrl}/{id}/cancel", new OwnerCancelRequest(reason), cancellationToken);
+        return await ReadAsync<OwnerBookingDto>(response, cancellationToken);
+    }
+
     /// <summary>The slot as query string parameters (also used in the app's own URLs).</summary>
     public static string SlotQuery(SlotDto slot) =>
         $"startDate={Uri.EscapeDataString(slot.StartDate)}&start={Uri.EscapeDataString(slot.Start)}"
