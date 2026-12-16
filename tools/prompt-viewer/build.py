@@ -42,6 +42,64 @@ def commits_by_prompt():
     return out
 
 
+FEATURES = {
+    "000": ("Outillage & équipe", "Mise en place du travail : suivi des prompts, Jira, orchestrateur, équipe"),
+    "001": ("Socle commun", "Connexion Google, rôles, profil, véhicules, administration, design"),
+    "002": ("M1 · Parking Builder", "Dessin des parkings : niveaux, zones, places, publication"),
+    "003": ("M1 · Détection IA", "L'IA détecte les places sur une photo ou un plan"),
+    "004": ("M2 · Réservations", "Recherche, réservation, QR code, vue du propriétaire"),
+    "005": ("M3 · Paiement & tarification", "Paiement, reçus, remboursements, tarifs"),
+    "006": ("M4 · Avis & réclamations", "Avis, réclamations, analyse des sentiments"),
+    "007": ("M2 · Recommandation IA", "L'IA recommande le meilleur parking ou créneau"),
+}
+TOOLING = re.compile(r"\.mcp\.json|claude code commands|prompt saving|team attribution|git name|\"author\"|worker\.ps1|"
+                     r"Read CLAUDE\.md and specs|Ask the worker which ticket|commit it on main|Switch to branch .* merge main", re.I)
+
+
+def feature_of(r, raw):
+    b = r.get("branch") or ""
+    m = re.match(r"(\d{3})-", b)
+    if TOOLING.search(raw):
+        return "000"
+    if m:
+        return m.group(1)
+    num = int(re.sub(r"\D", "", r.get("id", "0")) or 0)
+    return "001" if num < 8 else "000"   # early prompts on main specified the shared core
+
+
+STAGES = ["constitution", "specify", "clarify", "plan", "tasks", "implement", "bug", "check", "merge", "other"]
+
+
+def stage_of(raw, reply_to):
+    t = raw.strip()
+    low = t.lower()
+    if re.search(r"/speckit[.-]constitution", low): return "constitution"
+    if re.search(r"/speckit[.-]specify", low) and not re.match(r"(q\d|question)", low): return "specify"
+    if re.match(r"/speckit[.-]clarify", low): return "clarify"
+    if re.match(r"/speckit[.-]plan", low): return "plan"
+    if re.search(r"/speckit[.-](tasks|analyze)|/jira-(push|backfill)|apply fixes for all analysis|follow-up tickets|"
+                 r"move them into two stories|add them to tasks\.md|rename them to", low): return "tasks"
+    if re.match(r"(\ufeff)?\s*(\d{3} )?bug\b|.*\bbug (in|from)\b", low) or re.search(r"\b(403|404|500)\b.*(fix|bug)", low): return "bug"
+    if re.match(r"(q\d+\s*[:=]|question \d|[a-d](\b|[.,:])|custom answer|points:|med's answers|yes\b|b,|a,|option \d)", low) and reply_to \
+            and re.search(r"clarif|question|option|recommend", reply_to, re.I): return "clarify"
+    if re.match(r"(d\d|decisions for|all recommended|\d\. technique)", low) or "speckit.plan" in low or "/speckit-plan" in low: return "plan"
+    if re.search(r"merge (00\d|.*into main)|is validated|validated, merged", low): return "merge"
+    if re.search(r"browser check|checked in the browser|checks done|quickstart", low): return "check"
+    if re.search(r"/jira-next|implement|\brun [12]\b|\bus\d|do t0|go on with|lighter pace|rework|park-\d+|start feature|spike", low): return "implement"
+    return "other"
+
+
+NAME_ALIASES = {"Mohamed": "Mohamed Mansouri", "med": "Mohamed Mansouri", "Oumayma": "Mohamed Mansouri"}
+
+
+def first_line(text):
+    for line in text.splitlines():
+        line = line.strip().lstrip("\ufeff#*-> ").strip()
+        if line:
+            return line[:140]
+    return ""
+
+
 def kind_of(text):
     t = text.strip()
     m = re.match(r"/(speckit[.-]\w+|jira-\w+)", t)
@@ -54,6 +112,8 @@ def main():
     args = ap.parse_args()
 
     commits = commits_by_prompt()
+    overrides_path = HERE / "stages.json"
+    overrides = json.loads(overrides_path.read_text(encoding="utf-8")) if overrides_path.exists() else {}
     records = []
     for f in sorted((ROOT / "prompts" / "records").glob("P-*.json")):
         try:
@@ -71,12 +131,20 @@ def main():
         cs = commits.get(r.get("id", f.stem), [])
         keys = sorted(set(KEY.findall(raw + " " + sent + " " + " ".join(c["subject"] for c in cs))),
                       key=lambda k: int(k.split("-")[1]))
+        rid = r.get("id", f.stem)
+        ov = overrides.get(rid) or [None, None]
+        feat = r.get("feature") or ov[0] or feature_of(r, raw)
+        stage = r.get("stage") if r.get("stage") in STAGES else (ov[1] or stage_of(raw, r.get("in_reply_to", "")))
         records.append({
+            "feature": feat,
+            "stage": stage,
+            "title": first_line(raw),
+            "operator": NAME_ALIASES.get(r.get("operator", ""), r.get("operator", "")),
             "id": r.get("id", f.stem),
             "timestamp": r.get("timestamp", ""),
             "completed": r.get("completed", ""),
             "branch": r.get("branch", ""),
-            "author": r.get("author", ""),
+            "author": NAME_ALIASES.get(r.get("author", ""), r.get("author", "")),
             "raw": raw,
             "sent": sent,
             "enhanced": bool(r.get("enhanced")) and sent.strip() != raw.strip(),
@@ -91,6 +159,8 @@ def main():
         })
 
     data = {
+        "features": {k: {"name": v[0], "desc": v[1]} for k, v in FEATURES.items()},
+        "stages": STAGES,
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "repo": repo_url(),
         "jira": JIRA,

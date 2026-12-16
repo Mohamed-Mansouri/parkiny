@@ -7,7 +7,9 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
 ### 1. At the start of each prompt, before any other work
 1. If `git status --porcelain` shows changes Claude did not make (outside `prompts/`), commit them first:
    `manual: changes made outside Claude` + blank line + `Prompt-Id: MANUAL`.
-2. Pick the next id: highest `prompts/records/P-NNNN.json` + 1 (4 digits, starting at `P-0001`).
+2. Pick the next id: the highest `prompts/records/P-NNNN.json` across **all branches, local and remote**
+   (`git fetch`, then look in every `refs/heads` and `refs/remotes` tree), plus one (4 digits, starting at
+   `P-0001`), so ids stay unique when branches are merged.
 3. Write `prompts/records/P-NNNN.json`:
    ```json
    {
@@ -15,6 +17,8 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
      "timestamp": "<local ISO time, seconds>",
      "branch": "<git branch --show-current>",
      "author": "<$env:GIT_AUTHOR_NAME if set, otherwise git config user.name>",
+     "feature": "<3-digit feature number, e.g. 004>",
+     "stage": "<constitution | specify | clarify | plan | tasks | implement | bug | check | merge | other>",
      "raw_prompt": "<the prompt>",
      "sent_prompt": "<the prompt exactly as received>",
      "enhanced": false,
@@ -23,6 +27,11 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
    ```
    - When `author` differs from `git config user.name` (i.e. on a module branch), also add
      `"operator": "Mohamed Mansouri"` right after `author`.
+   - `"feature"`: the feature the prompt works on, as 3 digits (`"004"` for `004-reservations`);
+     `"000"` for tooling or team setup.
+   - `"stage"`: one of `constitution`, `specify`, `clarify`, `plan`, `tasks`, `implement`, `bug`, `check`,
+     `merge`, `other` (the Spec Kit step the prompt belongs to; `bug` for a fix, `check` for a review or
+     browser check, `other` when none fits).
    - Records contain **names only, never email addresses** (not from `GIT_AUTHOR_EMAIL`, git config or the prompt).
    - Copy the prompt **verbatim** (typos included). Pasted blocks are part of it.
    - If the prompt matches the `"enhanced"` text of a file in `prompts/pending/` (made by `tools/enhance.py`),
@@ -57,7 +66,8 @@ Every user prompt in this repo gets one record and one commit, made by Claude it
 ### Rules
 - One commit per prompt; don't make extra commits during the prompt.
 - Never rewrite history (no rebase, squash, amend) – it breaks the line → prompt link (`git blame`).
-- Don't push unless the user asks, and never push `main` (see "Branches").
+- Push only as described under "Branches": feature branches after each completed run, `main` only after a
+  validated merge whose tests pass. Never `--force`.
 - Never commit secrets (`.env`, credentials, `.claude/settings.local.json`).
 - If the user interrupts a prompt, finish its record and commit at the start of the next prompt, before step 1.1.
 
@@ -81,9 +91,15 @@ committer. The committer follows the same rule as the author.
 
 ## Branches
 
-- **Never merge into `main`, never push `main`, never create or switch the default branch.**
+- **Never create or switch the default branch.**
 - Feature work happens only on its feature branch.
-- When a feature is validated, stop and say it is ready for Med to merge (Med merges it himself).
+- Claude may push feature branches (`00X-…`, `000-tooling`) after each completed run (normal push, never
+  `--force`).
+- Claude merges a feature into `main` **only when Med explicitly says it is validated**:
+  1. `git merge --no-ff <branch>` on `main` (a merge commit; never squash or rebase);
+  2. run the full test suite on `main`, in Debug and in Release;
+  3. push `main` only if the tests pass.
+  If the merge has conflicts or a test fails, stop and report (don't push).
 
 ## Jira workflow
 

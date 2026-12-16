@@ -1,0 +1,36 @@
+{
+  "id": "P-0104",
+  "timestamp": "2026-12-16T08:38:48",
+  "branch": "000-tooling",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "New rule, add it to both CLAUDE.md files (repo and parkiny-master), replacing the \"never merge/push main\" rule:\n- Claude may push feature branches (00X-…, 000-tooling) after each completed run (normal push, never --force).\n- Claude merges a feature into main ONLY when Med explicitly says it is validated: git merge --no-ff (merge commit, never squash or rebase), run the full test suite on main (Debug and Release), and push main only if the tests pass. If the merge has conflicts or tests fail, stop and report.\nApply it now:\n1. On 000-tooling: change the numbering rule to use the highest P-number across ALL branches; commit.\n2. Switch to 004-reservations and record the T066 browser check: scanner by webcam and typed code, day view with owner cancel, Hors service refusal and unlock, EN, 360 px: all OK; QR fix confirmed. Next number across all branches, feature \"004\", stage \"check\". Tick T066. Commit.\n3. 004 is validated: merge 004-reservations into main, then 000-tooling into main, following the rule above. Push main and both branches.\n4. Report the merge commits and test results.",
+  "sent_prompt": "﻿Part 1 of 3 (feature 000, tooling). You are on branch 000-tooling; this commit is authored by Mohamed Mansouri.\n\n1. In CLAUDE.md, replace the rule \"never merge into main, never push main ... ready for Med to merge\" with Med's new rule:\n   - Claude may push feature branches (00X-…, 000-tooling) after each completed run (normal push, never --force).\n   - Claude merges a feature into main ONLY when Med explicitly says it is validated: git merge --no-ff (merge commit, never squash or rebase), run the full test suite on main (Debug and Release), and push main only if the tests pass. If the merge has conflicts or tests fail, stop and report.\n   Keep \"never create or switch the default branch\" and \"feature work only on its feature branch\". Update any other line that says never to push (for example \"Don't push unless the user asks\").\n2. Change the record numbering rule: the next P-number is the highest P-number across ALL branches (local and remote), plus one.\n3. This prompt's record: next number across all branches, \"feature\": \"000\", \"stage\": \"other\".\n\nOne commit. Then push 000-tooling (normal push, never --force). Do not merge anything in this part; the merges are part 3.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "CLAUDE.md",
+      "added": [
+        [
+          10,
+          12
+        ],
+        [
+          69,
+          70
+        ],
+        [
+          94,
+          94
+        ],
+        [
+          96,
+          102
+        ]
+      ],
+      "deleted_lines": 4
+    }
+  ],
+  "completed": "2026-12-16T08:39:30"
+}

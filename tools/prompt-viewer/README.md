@@ -1,19 +1,22 @@
-# Prompt viewer
+# Journal des prompts (prompt viewer)
 
-A single page that shows every prompt recorded in `prompts/records/`, with:
-- the raw request and the prompt actually sent to Claude Code (when the orchestrator improved it),
-- the question being answered, and the whole conversation thread (parent → replies),
-- files and line ranges changed, linked to GitHub at the exact commit,
-- commits and Jira tickets (PARK-xx) mentioned,
-- search and filters (Spec Kit, Jira, enhanced, replies, changed code, branch).
+A single page for the teacher, in French: for each module, the Spec Kit story step by step:
+Spécification → Questions & réponses → Plan & décisions → Tâches & Jira → Implémentation → Bugs & corrections → Vérifications → Validation & fusion.
+Every prompt links to its commit, its Jira tickets and the exact lines it changed on GitHub.
 
 ## Build locally
     python tools/prompt-viewer/build.py
-Then open `site/index.html` in a browser (no server needed).
+Open `site/index.html` (no server needed). `site/` is generated: keep it out of git.
 
-## Online (always up to date)
-`.github/workflows/prompt-viewer.yml` rebuilds and publishes the page on every push.
-One-time setup: GitHub → repo Settings → Pages → Source: **GitHub Actions**.
-The page is then at https://mohamed-mansouri.github.io/parkiny/
+## Online
+`.github/workflows/prompt-viewer.yml` rebuilds and publishes on every push:
+https://mohamed-mansouri.github.io/parkiny/
 
-`site/` is generated: keep it out of git.
+## How prompts are sorted
+For each record, in this order:
+1. the record's own `feature` (e.g. "004") and `stage` fields (written by Claude Code, see CLAUDE.md);
+2. `stages.json` here: hand labels for P-0001 to P-0101, recorded before records had those fields;
+3. a guess from the branch name and the prompt text.
+
+Stages: constitution, specify, clarify, plan, tasks, implement, bug, check, merge, other.
+Module names and descriptions are in `FEATURES` in `build.py`.

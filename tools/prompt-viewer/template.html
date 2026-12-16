@@ -1,186 +1,185 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parkiny · Prompt log</title>
+<title>Parkiny · Journal des prompts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{--p:#2448C9;--p2:#1A3599;--pl:#E8EDFC;--bg:#F6F7F9;--s:#fff;--b:#E4E7EC;--t:#14161C;--t2:#475467;--t3:#667085;--ok:#067647;--okl:#E3F6EC;--ai:#5925DC;--ail:#F6F2FE;--err:#B42318}
+:root{--p:#2448C9;--p2:#1A3599;--pl:#E8EDFC;--bg:#F6F7F9;--s:#fff;--b:#E4E7EC;--t:#14161C;--t2:#475467;--t3:#667085;--ok:#067647;--okl:#E3F6EC;--ai:#5925DC;--ail:#F6F2FE;--err:#B42318;--errl:#FEF3F2;--warn:#93370D;--warnl:#FEF0C7}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--t);font:400 15px/1.5 Barlow,system-ui,sans-serif}
-h1,h2,h3{font-family:'Barlow Semi Condensed',Barlow,sans-serif;margin:0}
+body{margin:0;background:var(--bg);color:var(--t);font:400 16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:'Barlow Semi Condensed',Barlow,system-ui,sans-serif;margin:0}
 a{color:var(--p)}a:hover{color:var(--p2)}
-header{background:var(--s);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Barlow Semi Condensed',system-ui,sans-serif}
-.stats{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
-.stat{background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:6px 12px;font-size:13px;color:var(--t2)}
-.stat b{color:var(--t);font-size:16px;margin-right:4px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 24px;background:var(--s);border-bottom:1px solid var(--b)}
-.bar input,.bar select{height:38px;border:1px solid #D0D5DD;border-radius:8px;padding:0 12px;font:inherit;background:#fff}
-.bar input{flex:1 1 260px;min-width:0}
-.chip{height:34px;padding:0 12px;border-radius:999px;border:1px solid #D0D5DD;background:#fff;font:500 14px Barlow,system-ui,sans-serif;color:var(--t2);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--pl);border-color:var(--p);color:var(--p2);font-weight:600}
-main{display:flex;height:calc(100vh - 128px);min-height:420px}
-#list{width:400px;flex:none;overflow:auto;border-right:1px solid var(--b);background:var(--s)}
-.day{position:sticky;top:0;background:#F2F4F7;padding:6px 16px;font:600 12px Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);z-index:1}
-.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #F2F4F7;background:none;padding:10px 16px;cursor:pointer;font:inherit;color:inherit}
-.item:hover{background:#FAFBFC}
-.item[aria-current=true]{background:var(--pl);box-shadow:inset 3px 0 0 var(--p)}
-.item .top{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--t3)}
-.item .id{font:600 13px 'JetBrains Mono',monospace;color:var(--t)}
-.item .txt{margin-top:2px;font-size:14px;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.item.reply{padding-left:34px;background:linear-gradient(var(--b),var(--b)) 18px 0/2px 100% no-repeat}
-.item.reply[aria-current=true]{background:var(--pl)}
-.tag{display:inline-block;padding:1px 8px;border-radius:999px;font:600 12px Barlow,system-ui,sans-serif;background:#F2F4F7;color:var(--t2)}
-.tag.kit{background:var(--pl);color:var(--p2)}.tag.ai{background:var(--ail);color:var(--ai)}.tag.jira{background:#FEF0C7;color:#93370D}.tag.code{background:var(--okl);color:var(--ok)}
-#detail{flex:1;min-width:0;overflow:auto;padding:24px 32px 48px}
-.head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
-.head h2{font-size:30px}
-.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--t2);font-size:14px;margin:6px 0 18px}
-.card{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:16px 18px;margin-bottom:16px}
-.card h3{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-pre{margin:0;white-space:pre-wrap;word-break:break-word;font:400 13.5px/1.55 'JetBrains Mono',monospace;color:var(--t);max-height:460px;overflow:auto}
-.q{background:var(--ail);border-color:#D9CCF7}
+button{font:inherit;cursor:pointer}
+header{background:var(--s);border-bottom:1px solid var(--b);padding:14px 28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;position:sticky;top:0;z-index:5}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px 'Barlow Semi Condensed',system-ui,sans-serif;text-decoration:none}
+nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.tabs a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--t2);font-weight:600}
+nav.tabs a[aria-current=page]{background:var(--pl);color:var(--p2)}
+main{max-width:1180px;margin:0 auto;padding:28px 28px 64px}
+.lead{color:var(--t2);max-width:820px;margin:6px 0 22px;font-size:17px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 26px}
+.flow span{background:var(--s);border:1px solid var(--b);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--t2)}
+.flow i{color:var(--t3);font-style:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.mod{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:20px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s}
+.mod:hover{box-shadow:0 8px 24px rgba(16,24,40,.08)}
+.mod h3{font-size:22px}
+.mod p{margin:0;color:var(--t2);font-size:15px}
+.nums{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#F2F4F7;color:var(--t2)}
+.chip.q{background:var(--ail);color:var(--ai)}.chip.bug{background:var(--errl);color:var(--err)}.chip.code{background:var(--okl);color:var(--ok)}.chip.st{background:var(--pl);color:var(--p2)}
+.who{font-size:14px;color:var(--t3)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+.steps{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;background:var(--s);border:1px solid var(--b);border-radius:14px;padding:10px}
+.steps a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--t2);font-weight:500}
+.steps a:hover{background:#F2F4F7}
+.steps a.empty{color:#B0B7C3;pointer-events:none}
+.steps b{font-weight:600;color:var(--t3)}
+section.stage{margin-bottom:30px;scroll-margin-top:90px}
+section.stage>h2{font-size:24px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+section.stage>.hint{color:var(--t3);font-size:15px;margin:0 0 12px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font:700 15px Barlow,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+details.card{background:var(--s);border:1px solid var(--b);border-radius:12px;margin-bottom:8px;scroll-margin-top:90px}
+details.card[open]{box-shadow:0 6px 20px rgba(16,24,40,.06)}
+details.card>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.card>summary::-webkit-details-marker{display:none}
+summary .id{font:400 13px 'JetBrains Mono',monospace;color:var(--t3)}
+summary .tt{font-weight:600;flex:1 1 300px;min-width:0}
+summary .meta{font-size:13px;color:var(--t3)}
+.body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.box{border-radius:10px;padding:12px 14px;border:1px solid var(--b)}
+.box h4{margin:0 0 6px;font:600 12px Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.box.qq{background:var(--ail);border-color:#D9CCF7}.box.qq h4{color:var(--ai)}
+.box.aa{background:var(--okl);border-color:#ABEFC6}.box.aa h4{color:var(--ok)}
+.box.bb{background:var(--errl);border-color:#FECDCA}.box.bb h4{color:var(--err)}
+.txt{white-space:pre-wrap;word-break:break-word;font-size:15px;max-height:420px;overflow:auto}
+.txt code,.mono{font:400 13px 'JetBrains Mono',monospace}
+pre.code{background:#F2F4F7;border-radius:8px;padding:10px;margin:6px 0;overflow:auto;font:400 13px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #F2F4F7;vertical-align:top}
-th{font-weight:600;color:var(--t3);font-size:13px}
-td.f{font:400 13px 'JetBrains Mono',monospace;word-break:break-all}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #F2F4F7;vertical-align:top}
+th{color:var(--t3);font-weight:600;font-size:13px}
+td.f{font:400 12.5px 'JetBrains Mono',monospace;word-break:break-all}
 .plus{color:var(--ok);font-weight:600}.minus{color:var(--err);font-weight:600}
-.thread a{display:inline-block;margin:2px 6px 2px 0}
-.empty{color:var(--t3);padding:40px;text-align:center}
-@media (max-width:900px){main{flex-direction:column;height:auto}#list{width:auto;max-height:45vh}.two{grid-template-columns:1fr}#detail{padding:16px}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.bar input,.bar select{height:40px;border:1px solid #D0D5DD;border-radius:8px;padding:0 12px;font:inherit;background:#fff}
+.bar input{flex:1 1 280px;min-width:0}
+.empty-msg{color:var(--t3);padding:30px;text-align:center}
+.back{display:inline-block;margin-bottom:10px;text-decoration:none;font-weight:600}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.steps{position:static;flex-direction:row;flex-wrap:wrap}.qa{grid-template-columns:1fr}main{padding:18px 14px 48px}header{padding:12px 14px}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">P</div>
-  <div><h1 style="font-size:22px">Parkiny · Prompt log</h1><div style="font-size:13px;color:var(--t3)" id="gen"></div></div>
-  <div class="stats" id="stats"></div>
+  <a class="logo" href="#" aria-label="Accueil">P</a>
+  <div><h1 style="font-size:22px">Parkiny · Journal des prompts</h1><div style="font-size:13px;color:var(--t3)" id="gen"></div></div>
+  <nav class="tabs" aria-label="Vues">
+    <a href="#" id="tab-home">Modules</a>
+    <a href="#all" id="tab-all">Tous les prompts</a>
+  </nav>
 </header>
-<div class="bar">
-  <input id="q" type="search" placeholder="Search prompts, files, PARK keys…" aria-label="Search">
-  <select id="branch" aria-label="Branch"></select>
-  <button class="chip" data-f="all" aria-pressed="true">All</button>
-  <button class="chip" data-f="kit" aria-pressed="false">Spec Kit</button>
-  <button class="chip" data-f="jira" aria-pressed="false">Jira</button>
-  <button class="chip" data-f="ai" aria-pressed="false">Enhanced</button>
-  <button class="chip" data-f="reply" aria-pressed="false">Replies</button>
-  <button class="chip" data-f="code" aria-pressed="false">Changed code</button>
-</div>
-<main>
-  <nav id="list" aria-label="Prompts"></nav>
-  <section id="detail" aria-live="polite"></section>
-</main>
+<main id="app"></main>
 <script>
 const DATA = /*__DATA__*/null;
-const R = DATA.records, byId = Object.fromEntries(R.map(r => [r.id, r]));
-const kids = {}; R.forEach(r => { if (r.parent) (kids[r.parent] ||= []).push(r.id); });
+const R = DATA.records, F = DATA.features;
+const STAGES = {
+  constitution: ['Constitution', 'Les règles du projet, écrites une fois au départ.'],
+  specify:      ['Spécification', 'Ce que la fonctionnalité doit faire, du point de vue des utilisateurs.'],
+  clarify:      ['Questions & réponses', 'Spec Kit pose des questions sur les points flous ; chaque réponse est une décision.'],
+  plan:         ['Plan technique & décisions', 'Comment la construire : choix techniques et arbitrages.'],
+  tasks:        ['Tâches & Jira', 'Le plan découpé en tâches, analysé, puis envoyé dans Jira.'],
+  implement:    ['Implémentation', 'Le code écrit par Claude Code, tâche par tâche ou story par story.'],
+  bug:          ['Bugs & corrections', 'Problèmes trouvés pendant les tests, et leur correction.'],
+  check:        ['Vérifications', 'Tests dans le navigateur et revues avant de valider.'],
+  merge:        ['Validation & fusion', 'La fonctionnalité est validée puis fusionnée dans main.'],
+  other:        ['Autres', 'Réglages et demandes ponctuelles.']
+};
+const ORDER = Object.keys(STAGES);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const isCode = f => /\.(cs|razor|css|js|json|csproj|props|sln|ts|html|py|ps1|yml)$/i.test(f) && !/^prompts\//.test(f);
-const codeChanges = r => (r.changes || []).filter(c => isCode(c.file));
-const dt = s => s ? new Date(s) : null;
-const fmtDay = s => s ? new Date(s).toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long'}) : 'Unknown date';
-const fmtTime = s => s ? new Date(s).toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'}) : '';
-const dur = r => { const a = dt(r.timestamp), b = dt(r.completed); if (!a || !b) return ''; const m = Math.round((b - a) / 60000); return m < 1 ? '< 1 min' : m + ' min'; };
-let filter = 'all', current = null;
+const fmt = s => { const t = esc(s).replace(/```[a-z]*\n?([\s\S]*?)```/g, (_, c) => `<pre class="code">${c}</pre>`); return t.replace(/`([^`\n]+)`/g, '<code>$1</code>'); };
+const date = s => s ? new Date(s).toLocaleString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+const byFeat = {}; R.forEach(r => (byFeat[r.feature] ||= []).push(r));
+const featKeys = Object.keys(F).filter(k => byFeat[k]);
+const isCode = f => !/^(prompts|specs)\//.test(f);
+const lines = rs => rs.reduce((a, r) => (r.changes || []).filter(c => isCode(c.file)).reduce((b, c) => { b.add += (c.added || []).reduce((x, [s, e]) => x + e - s + 1, 0); b.del += c.deleted_lines || 0; return b; }, a), {add: 0, del: 0});
+const owners = rs => { const c = {}; rs.forEach(r => { if (r.author) c[r.author] = (c[r.author] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a]); };
 
-document.getElementById('gen').textContent = 'Generated ' + new Date(DATA.generated).toLocaleString() + ' · ' + R.length + ' prompts';
-const totals = R.reduce((t, r) => { t.add += r.added || 0; t.del += r.deleted || 0; t.c += (r.commits || []).length; t.ai += r.enhanced ? 1 : 0; return t; }, {add:0, del:0, c:0, ai:0});
-const jiraAll = new Set(R.flatMap(r => r.jira || []));
-document.getElementById('stats').innerHTML =
-  `<span class="stat"><b>${R.length}</b>prompts</span><span class="stat"><b>${totals.c}</b>commits</span>` +
-  `<span class="stat"><b>${totals.ai}</b>enhanced</span><span class="stat"><b>${jiraAll.size}</b>Jira tickets</span>` +
-  `<span class="stat"><b class="plus">+${totals.add}</b><b class="minus">−${totals.del}</b>lines</span>`;
+document.getElementById('gen').textContent = `${R.length} prompts · généré le ${new Date(DATA.generated).toLocaleString('fr-FR')}`;
 
-const branches = [...new Set(R.map(r => r.branch).filter(Boolean))];
-document.getElementById('branch').innerHTML = '<option value="">All branches</option>' + branches.map(b => `<option>${esc(b)}</option>`).join('');
-
-function matches(r) {
-  const q = document.getElementById('q').value.trim().toLowerCase();
-  const br = document.getElementById('branch').value;
-  if (br && r.branch !== br) return false;
-  if (filter === 'kit' && !(r.kind || '').startsWith('speckit')) return false;
-  if (filter === 'jira' && !(r.jira || []).length && !(r.kind || '').startsWith('jira')) return false;
-  if (filter === 'ai' && !r.enhanced) return false;
-  if (filter === 'reply' && !r.parent) return false;
-  if (filter === 'code' && !codeChanges(r).length) return false;
-  if (!q) return true;
-  const hay = [r.id, r.raw, r.sent, r.inReplyTo, (r.jira || []).join(' '), (r.changes || []).map(c => c.file).join(' '), (r.commits || []).map(c => c.short + ' ' + c.subject).join(' ')].join(' ').toLowerCase();
-  return hay.includes(q);
-}
-
-function tags(r) {
-  let t = '';
-  if (r.kind) t += `<span class="tag ${r.kind.startsWith('speckit') ? 'kit' : 'jira'}">/${esc(r.kind)}</span> `;
-  if (r.enhanced) t += '<span class="tag ai">enhanced</span> ';
-  if (r.parent) t += '<span class="tag">reply</span> ';
-  if (codeChanges(r).length) t += `<span class="tag code">+${r.added} −${r.deleted}</span> `;
-  return t;
-}
-
-function renderList() {
-  const rows = R.filter(matches).slice().reverse();
-  const el = document.getElementById('list');
-  if (!rows.length) { el.innerHTML = '<div class="empty">No prompt matches.</div>'; return; }
-  let html = '', day = '';
-  for (const r of rows) {
-    const d = fmtDay(r.timestamp);
-    if (d !== day) { html += `<div class="day">${esc(d)}</div>`; day = d; }
-    html += `<button class="item ${r.parent ? 'reply' : ''}" data-id="${esc(r.id)}" aria-current="${r.id === current}">
-      <div class="top"><span class="id">${esc(r.id)}</span><span>${fmtTime(r.timestamp)}</span>${tags(r)}</div>
-      <div class="txt">${esc((r.raw || r.broken || '').slice(0, 220))}</div></button>`;
+function card(r, opts = {}) {
+  const who = r.operator && r.operator !== r.author ? `${esc(r.author)} (via ${esc(r.operator)})` : esc(r.author || '');
+  const ch = r.changes || [], code = ch.filter(c => isCode(c.file)), commit = (r.commits || [])[0];
+  const add = code.reduce((x, c) => x + (c.added || []).reduce((y, [s, e]) => y + e - s + 1, 0), 0);
+  let body = '';
+  if (r.stage === 'clarify' && r.inReplyTo) {
+    body += `<div class="qa"><div class="box qq"><h4>Question posée par Claude</h4><div class="txt">${fmt(r.inReplyTo)}</div></div><div class="box aa"><h4>Réponse / décision</h4><div class="txt">${fmt(r.raw)}</div></div></div>`;
+  } else if (r.stage === 'bug') {
+    body += `<div class="box bb"><h4>Bug signalé</h4><div class="txt">${fmt(r.raw)}</div></div>`;
+    if (r.inReplyTo) body += `<div class="box"><h4>Contexte</h4><div class="txt">${fmt(r.inReplyTo)}</div></div>`;
+  } else {
+    if (r.inReplyTo) body += `<div class="box qq"><h4>En réponse à</h4><div class="txt">${fmt(r.inReplyTo)}</div></div>`;
+    body += `<div class="box"><h4>${r.enhanced ? 'Ce que Med a écrit' : 'Prompt'}</h4><div class="txt">${fmt(r.raw)}</div></div>`;
   }
-  el.innerHTML = html;
+  if (r.enhanced) body += `<details class="box"><summary style="cursor:pointer;font-weight:600;color:var(--t2)">Prompt amélioré envoyé à Claude Code</summary><div class="txt" style="margin-top:8px">${fmt(r.sent)}</div></details>`;
+  if (ch.length) body += `<div class="box"><h4>${r.stage === 'bug' ? 'Correction : fichiers modifiés' : 'Fichiers modifiés'} (${ch.length})</h4><table><thead><tr><th>Fichier</th><th>Lignes</th><th>Suppr.</th></tr></thead><tbody>${ch.map(c => {
+      const rng = (c.added || []).map(([a, b]) => a === b ? 'L' + a : `L${a}–${b}`).join(', ') || '—';
+      const link = DATA.repo && commit && !/\(deleted\)$/.test(c.file) ? `<a href="${DATA.repo}/blob/${commit.hash}/${encodeURI(c.file)}${c.added && c.added[0] ? '#L' + c.added[0][0] : ''}" target="_blank" rel="noopener">${esc(c.file)}</a>` : esc(c.file);
+      return `<tr><td class="f">${link}</td><td>${rng}</td><td>${c.deleted_lines || 0}</td></tr>`; }).join('')}</tbody></table></div>`;
+  if ((r.commits || []).length) body += `<div class="who">Commit${r.commits.length > 1 ? 's' : ''} : ${r.commits.map(c => DATA.repo ? `<a class="mono" href="${DATA.repo}/commit/${c.hash}" target="_blank" rel="noopener">${c.short}</a>` : c.short).join(', ')}${(r.jira || []).length ? ' · Jira : ' + r.jira.map(k => `<a href="${DATA.jira}${k}" target="_blank" rel="noopener">${k}</a>`).join(', ') : ''}</div>`;
+  const title = r.stage === 'clarify' && r.inReplyTo ? (r.inReplyTo.split('\n').find(l => l.trim()) || r.title) : r.title;
+  return `<details class="card" id="${esc(r.id)}"${opts.open ? ' open' : ''}><summary><span class="id">${esc(r.id)}</span><span class="tt">${esc(title.slice(0, 150))}</span>${add ? `<span class="chip code">+${add}</span>` : ''}${opts.stageChip ? `<span class="chip st">${STAGES[r.stage][0]}</span>` : ''}<span class="meta">${who} · ${date(r.timestamp)}</span></summary><div class="body">${body}</div></details>`;
 }
 
-function ghLink(commit, file, ranges) {
-  if (!DATA.repo || !commit || /\(deleted\)$/.test(file)) return esc(file);
-  const [a, b] = (ranges && ranges[0]) || [];
-  const anchor = a ? `#L${a}${b && b !== a ? '-L' + b : ''}` : '';
-  return `<a href="${DATA.repo}/blob/${commit}/${encodeURI(file)}${anchor}" target="_blank" rel="noopener">${esc(file)}</a>`;
+function home() {
+  const flow = ORDER.filter(s => !['other', 'constitution'].includes(s)).map(s => `<span>${STAGES[s][0]}</span>`).join('<i>→</i>');
+  const mods = featKeys.map(k => {
+    const rs = byFeat[k], l = lines(rs), q = rs.filter(r => r.stage === 'clarify').length, b = rs.filter(r => r.stage === 'bug').length;
+    return `<a class="mod" href="#m-${k}"><span class="who">${k === '000' ? 'Transversal' : 'Feature ' + k}</span><h3>${esc(F[k].name)}</h3><p>${esc(F[k].desc)}</p>
+      <div class="nums"><span class="chip">${rs.length} prompts</span>${q ? `<span class="chip q">${q} questions</span>` : ''}${b ? `<span class="chip bug">${b} bugs</span>` : ''}${l.add ? `<span class="chip code">+${l.add} lignes</span>` : ''}</div>
+      <span class="who">${owners(rs).map(esc).join(', ')}</span></a>`; }).join('');
+  return `<h2 style="font-size:30px">Comment Parkiny a été construit</h2>
+    <p class="lead">Chaque fonctionnalité a été développée avec <b>Spec Kit</b> et <b>Claude Code</b>. Choisissez un module pour suivre son histoire étape par étape : la spécification, les questions et nos réponses, le plan, les tâches, le code, les bugs et leur correction, puis la validation. Chaque prompt est lié au commit et aux lignes de code qu'il a produits.</p>
+    <div class="flow">${flow}</div><div class="grid">${mods}</div>`;
 }
 
-function renderDetail(id) {
-  const r = byId[id], el = document.getElementById('detail');
-  if (!r) { el.innerHTML = '<div class="empty">Pick a prompt on the left.</div>'; return; }
-  if (r.broken) { el.innerHTML = `<div class="card"><h3>${esc(r.id)}</h3>Record could not be read: ${esc(r.broken)}</div>`; return; }
-  current = id; history.replaceState(null, '', '#' + id);
-  const commit = (r.commits || [])[0]?.hash;
-  let root = r; while (root.parent && byId[root.parent]) root = byId[root.parent];
-  const thread = [root.id, ...(kids[root.id] || [])];
-  let h = `<div class="head"><h2>${esc(r.id)}</h2>${tags(r)}</div>
-    <div class="meta"><span>${esc(r.author || '—')}</span><span>${esc(r.branch || '')}</span>
-    <span>${r.timestamp ? new Date(r.timestamp).toLocaleString() : ''}</span>${dur(r) ? `<span>took ${dur(r)}</span>` : ''}
-    ${(r.jira || []).map(k => `<a href="${DATA.jira}${k}" target="_blank" rel="noopener">${k}</a>`).join(' ')}</div>`;
-  if (thread.length > 1) h += `<div class="card thread"><h3>Conversation</h3>${thread.map(t => t === id ? `<b>${t}</b>` : `<a href="#${t}">${t}</a>`).join(' → ')}</div>`;
-  if (r.inReplyTo) h += `<div class="card q"><h3>Question from Claude</h3><pre>${esc(r.inReplyTo)}</pre></div>`;
-  h += r.enhanced
-    ? `<div class="two"><div class="card"><h3>What Med wrote</h3><pre>${esc(r.raw)}</pre></div><div class="card"><h3>Prompt sent to Claude Code</h3><pre>${esc(r.sent)}</pre></div></div>`
-    : `<div class="card"><h3>Prompt</h3><pre>${esc(r.raw)}</pre></div>`;
-  const ch = r.changes || [];
-  h += `<div class="card"><h3>Files changed (${ch.length})</h3>` + (ch.length
-    ? `<table><thead><tr><th>File</th><th>Lines added / changed</th><th>Deleted</th></tr></thead><tbody>${ch.map(c =>
-        `<tr><td class="f">${ghLink(commit, c.file, c.added)}</td><td>${(c.added || []).map(([a, b]) => a === b ? 'L' + a : `L${a}–${b}`).join(', ') || '—'}</td><td>${c.deleted_lines || 0}</td></tr>`).join('')}</tbody></table>`
-    : '<span style="color:var(--t3)">No file changed (question or answer only).</span>') + '</div>';
-  if ((r.commits || []).length) h += `<div class="card"><h3>Commits</h3>${r.commits.map(c =>
-      `<div>${DATA.repo ? `<a href="${DATA.repo}/commit/${c.hash}" target="_blank" rel="noopener"><code>${c.short}</code></a>` : `<code>${c.short}</code>`} ${esc(c.subject)} <span style="color:var(--t3)">· ${esc(c.author)}</span></div>`).join('')}</div>`;
-  el.innerHTML = h;
-  document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', b.dataset.id === id));
-  document.querySelector('.item[aria-current=true]')?.scrollIntoView({block: 'nearest'});
+function moduleView(k) {
+  const rs = byFeat[k] || [];
+  const groups = {}; rs.forEach(r => (groups[r.stage] ||= []).push(r));
+  const steps = ORDER.map((s, i) => `<a href="#m-${k}/${s}" class="${groups[s] ? '' : 'empty'}">${STAGES[s][0]} <b>${groups[s] ? groups[s].length : ''}</b></a>`).join('');
+  let n = 0;
+  const secs = ORDER.filter(s => groups[s]).map(s => `<section class="stage" id="m-${k}-${s}"><h2><span class="num">${++n}</span>${STAGES[s][0]}</h2><p class="hint">${STAGES[s][1]}</p>${groups[s].map(r => card(r, {open: groups[s].length === 1 && ['specify', 'constitution'].includes(s)})).join('')}</section>`).join('');
+  const l = lines(rs);
+  return `<a class="back" href="#">← Tous les modules</a><h2 style="font-size:32px">${esc(F[k].name)}</h2>
+    <p class="lead">${esc(F[k].desc)} · ${owners(rs).map(esc).join(', ')} · ${rs.length} prompts${l.add ? ` · <span class="plus">+${l.add}</span> / <span class="minus">−${l.del}</span> lignes de code` : ''}</p>
+    <div class="layout"><nav class="steps" aria-label="Étapes">${steps}</nav><div>${secs}</div></div>`;
 }
 
-document.getElementById('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) renderDetail(b.dataset.id); });
-document.getElementById('q').addEventListener('input', renderList);
-document.getElementById('branch').addEventListener('change', renderList);
-document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
-  filter = c.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderList();
-}));
-window.addEventListener('hashchange', () => renderDetail(location.hash.slice(1)));
-renderList();
-renderDetail(location.hash.slice(1) || R[R.length - 1]?.id);
+function allView() {
+  return `<h2 style="font-size:30px;margin-bottom:12px">Tous les prompts</h2><div class="bar"><input id="q" type="search" placeholder="Rechercher un prompt, un fichier, une clé PARK…" aria-label="Rechercher">
+    <select id="fm" aria-label="Module"><option value="">Tous les modules</option>${featKeys.map(k => `<option value="${k}">${esc(F[k].name)}</option>`).join('')}</select>
+    <select id="fs" aria-label="Étape"><option value="">Toutes les étapes</option>${ORDER.map(s => `<option value="${s}">${STAGES[s][0]}</option>`).join('')}</select></div><div id="list"></div>`;
+}
+function fillAll() {
+  const q = document.getElementById('q').value.trim().toLowerCase(), fm = document.getElementById('fm').value, fs = document.getElementById('fs').value;
+  const rs = R.filter(r => (!fm || r.feature === fm) && (!fs || r.stage === fs) && (!q || [r.id, r.raw, r.inReplyTo, (r.jira || []).join(' '), (r.changes || []).map(c => c.file).join(' ')].join(' ').toLowerCase().includes(q))).slice().reverse();
+  document.getElementById('list').innerHTML = rs.length ? rs.map(r => card(r, {stageChip: true})).join('') : '<div class="empty-msg">Aucun prompt ne correspond.</div>';
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)), app = document.getElementById('app');
+  document.getElementById('tab-home').setAttribute('aria-current', h === 'all' ? 'false' : 'page');
+  document.getElementById('tab-all').setAttribute('aria-current', h === 'all' ? 'page' : 'false');
+  let m;
+  if (h === 'all') { app.innerHTML = allView(); ['q', 'fm', 'fs'].forEach(id => document.getElementById(id).addEventListener('input', fillAll)); fillAll(); window.scrollTo(0, 0); }
+  else if ((m = h.match(/^m-(\d{3})(?:\/(\w+))?$/))) { app.innerHTML = moduleView(m[1]); const t = m[2] && document.getElementById(`m-${m[1]}-${m[2]}`); t ? t.scrollIntoView() : window.scrollTo(0, 0); }
+  else if ((m = h.match(/^P-\d+$/))) { const r = R.find(x => x.id === h); if (!r) { app.innerHTML = home(); return; } app.innerHTML = moduleView(r.feature); const el = document.getElementById(h); if (el) { el.open = true; el.scrollIntoView(); } }
+  else { app.innerHTML = home(); window.scrollTo(0, 0); }
+}
+window.addEventListener('hashchange', route);
+route();
 </script>
 </body>
 </html>
