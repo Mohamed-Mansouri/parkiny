@@ -56,14 +56,13 @@ public sealed class MyBookingsEndpointsTests : IDisposable
     }
 
     [Fact]
-    public async Task Another_drivers_booking_is_not_found_for_reading_cancelling_or_its_qr()
+    public async Task Another_drivers_booking_is_not_found_for_reading_or_cancelling()
     {
         var (parking, driver, _) = await ArrangeAsync();
         var booking = await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(1, 10), Utc(1, 11));
         var other = _api.CreateUserClient((await _api.SeedDriverAsync()).Id);
 
         await AssertProblemAsync(await other.GetAsync($"/api/bookings/{booking.Id}"), HttpStatusCode.NotFound, ProblemTypes.NotFound);
-        await AssertProblemAsync(await other.GetAsync($"/api/bookings/{booking.Id}/qr.svg"), HttpStatusCode.NotFound, ProblemTypes.NotFound);
         await AssertProblemAsync(await other.PostAsync($"/api/bookings/{booking.Id}/cancel", null), HttpStatusCode.NotFound, ProblemTypes.NotFound);
         Assert.Empty((await other.GetFromJsonAsync<MyBookings>("/api/bookings/mine"))!.Upcoming);
     }
@@ -133,17 +132,24 @@ public sealed class MyBookingsEndpointsTests : IDisposable
     }
 
     [Fact]
-    public async Task The_qr_code_is_an_svg_that_is_never_cached()
+    public async Task The_booking_detail_holds_its_qr_code_as_svg_for_its_driver_and_is_never_cached()
     {
+        // P-0101: the QR code comes inline in the detail (an <img> request can't send the CSRF header).
         var (parking, driver, client) = await ArrangeAsync();
         var booking = await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(1, 10), Utc(1, 11));
 
-        var response = await client.GetAsync($"/api/bookings/{booking.Id}/qr.svg");
+        var response = await client.GetAsync($"/api/bookings/{booking.Id}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal((true, true), (response.Headers.CacheControl?.Private, response.Headers.CacheControl?.NoStore));
-        Assert.Contains("<svg", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        var detail = (await response.Content.ReadFromJsonAsync<BookingDto>())!;
+        Assert.StartsWith("<svg", detail.QrSvg?.TrimStart(), StringComparison.Ordinal);
+        Assert.Contains("</svg>", detail.QrSvg, StringComparison.Ordinal);
+        Assert.DoesNotContain(booking.Id.ToString(), detail.QrSvg, StringComparison.OrdinalIgnoreCase);
+
+        // Lists don't carry it, and there is no separate image URL any more.
+        Assert.Null((await client.GetFromJsonAsync<MyBookings>("/api/bookings/mine"))!.Upcoming.Single().QrSvg);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/bookings/{booking.Id}/qr.svg")).StatusCode);
     }
 
     [Fact]

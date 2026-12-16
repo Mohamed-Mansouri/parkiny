@@ -830,12 +830,17 @@ a.card.primary:hover, a.card.primary:focus-visible {
     text-align: center;
 }
 
-    .qr-view img {
+    .qr-image {
         width: 220px;
         max-width: 100%;
-        height: auto;
         background: #FFFFFF;
     }
+
+        .qr-image svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
 
 .qr-code-text {
     margin: 0.5rem 0 0;

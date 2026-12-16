@@ -110,7 +110,11 @@ public sealed record CreateBookingRequest(
 /// <summary>A parking as a booking shows it (archived ones included, for history).</summary>
 public sealed record BookingParking(Guid Id, string Name, string Address);
 
-/// <summary>A booking as its Driver sees it (contracts/api.md <c>Booking</c>).</summary>
+/// <summary>
+/// A booking as its Driver sees it (contracts/api.md <c>Booking</c>). <see cref="QrSvg"/> is the QR code
+/// as inline SVG, only in <c>GET /api/bookings/{id}</c> (null in lists, create and cancel replies): an
+/// <c>&lt;img&gt;</c> request can't send the CSRF header, so there is no separate image URL (P-0101).
+/// </summary>
 public sealed record BookingDto(
     Guid Id,
     string Code,
@@ -127,7 +131,8 @@ public sealed record BookingDto(
     CancelledBy? CancelledBy,
     string? CancelReason,
     DateTimeOffset? CheckedInAt,
-    string PriceNote);
+    string PriceNote,
+    string? QrSvg = null);
 
 /// <summary>A Driver's bookings, grouped (contracts/api.md <c>GET /api/bookings/mine</c>).</summary>
 public sealed record MyBookings(IReadOnlyList<BookingDto> Upcoming, IReadOnlyList<BookingDto> Current, IReadOnlyList<BookingDto> Past);

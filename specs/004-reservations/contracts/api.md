@@ -23,8 +23,7 @@ Policies only, never `IsInRole` (suspended users are refused by the policy). Eve
 | `GET /api/bookings/parkings/{id}` | `startDate`, `start`, `endDate`, `end` | `200 ParkingAvailability` (levels with spaces, aisles, entrances, each space `free` / `taken` / `unavailable`) | `not_found` (draft, archived, unknown), slot codes |
 | `POST /api/bookings` | `{ parkingId, spaceId?, pickForMe, pmr, vehicleId, startDate, start, endDate, end, pmrCardConfirmed }` | `201 Booking` | `validation`, `slot_past`, `slot_too_far`, `slot_too_long`, `outside_opening_hours`, `parking_unavailable`, `space_taken`, `space_unavailable`, `vehicle_busy`, `booking_limit`, `no_space_fits`, `pmr_card_required`, `too_many_requests` (429) |
 | `GET /api/bookings/mine` | — | `200 { upcoming, current, past }` of `Booking` | — |
-| `GET /api/bookings/{id}` | — | `200 Booking` (own) | `not_found` |
-| `GET /api/bookings/{id}/qr.svg` | — | `200 image/svg+xml`, `Cache-Control: private, no-store` | `not_found` |
+| `GET /api/bookings/{id}` | — | `200 Booking` (own) with `qrSvg`, `Cache-Control: private, no-store` | `not_found` |
 | `POST /api/bookings/{id}/cancel` | — | `200 Booking` | `not_found`, `not_cancellable` (current, past, cancelled) |
 
 `ParkingResult`: `id, name, address, lat, lng, distanceKm, freeSpaces, full, openingHours, priceNote` —
@@ -33,7 +32,8 @@ Policies only, never `IsInRole` (suspended users are refused by the policy). Eve
 `Booking`: `id, code` (`ABCDE-FGHJK`), `parking { id, name, address }`, `levelName, spaceCode, spaceType,
 plate, startLocal, endLocal, startUtc, endUtc, status` (`Upcoming`, `Current`, `CheckedIn`, `Ended`,
 `NoShow`, `Cancelled`; enum names as JSON strings, `CheckedIn` wins over `Current`, R7), `cancelledBy`
-(`Driver`, `Owner`), `cancelReason` (owner only), `checkedInAt, priceNote`.
+(`Driver`, `Owner`), `cancelReason` (owner only), `checkedInAt, priceNote`, `qrSvg` (the QR code as inline SVG, only in `GET /api/bookings/{id}`: an `<img>`
+request can't send the CSRF header, so there is no separate image URL, P-0101).
 
 ## Owner
 

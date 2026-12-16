@@ -288,7 +288,8 @@ public sealed class BookingPagesTests : IAsyncDisposable
 
         var page = _ui.Render<BookingDetail>(p => p.Add(b => b.Id, upcoming.Id));
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#booking-cancel")), Wait);
-        Assert.Equal(BookingsApi.QrUrl(upcoming.Id), page.Find("#booking-qr img").GetAttribute("src"));
+        Assert.NotNull(page.Find("#booking-qr .qr-image svg")); // inline, no <img> request (P-0101)
+        Assert.Empty(page.FindAll("#booking-qr img"));
 
         page.Find("#booking-cancel").Click();
 

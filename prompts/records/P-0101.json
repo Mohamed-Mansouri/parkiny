@@ -1,0 +1,187 @@
+{
+  "id": "P-0101",
+  "timestamp": "2026-12-15T21:11:34",
+  "branch": "004-reservations",
+  "author": "Baha Eddine Trabelsi",
+  "operator": "Mohamed Mansouri",
+  "raw_prompt": "﻿004 bug fix from Med's Run 1 browser check. Fix only this, then stop.\n\nBug: the booking detail page's QR image request (/api/.../qr.svg) returns 403. Cause (found by Med): an <img> request can't send the X-CSRF header, so the CSRF middleware refuses it, as intended.\n\nFix:\n- Include the QR SVG (generated on the server by QRCoder) in the booking detail JSON, and render it inline on the detail page.\n- Remove the separate qr.svg request (endpoint and client call).\n- Add a test that the booking detail contains the SVG for its Driver.\n\nNothing else in this prompt. Run the tests, commit, and stop after the fix.",
+  "sent_prompt": "﻿004 bug fix from Med's Run 1 browser check. Fix only this, then stop.\n\nBug: the booking detail page's QR image request (/api/.../qr.svg) returns 403. Cause (found by Med): an <img> request can't send the X-CSRF header, so the CSRF middleware refuses it, as intended.\n\nFix:\n- Include the QR SVG (generated on the server by QRCoder) in the booking detail JSON, and render it inline on the detail page.\n- Remove the separate qr.svg request (endpoint and client call).\n- Add a test that the booking detail contains the SVG for its Driver.\n\nNothing else in this prompt. Run the tests, commit, and stop after the fix.",
+  "enhanced": false,
+  "parent": "P-0092",
+  "in_reply_to": "Run 1 done (US1-US3, PARK-121/122/123): Med's browser check of search, booking, QR detail, Mes réservations, cancel, 360 px, FR/EN",
+  "changes": [
+    {
+      "file": "specs/004-reservations/contracts/api.md",
+      "added": [
+        [
+          26,
+          26
+        ],
+        [
+          35,
+          36
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/004-reservations/research.md",
+      "added": [
+        [
+          94,
+          94
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/004-reservations/tasks.md",
+      "added": [
+        [
+          113,
+          113
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/BookingEndpoints.cs",
+      "added": [
+        [
+          64,
+          65
+        ],
+        [
+          67,
+          67
+        ],
+        [
+          73,
+          73
+        ]
+      ],
+      "deleted_lines": 7
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/MyBookingsService.cs",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          47,
+          51
+        ],
+        [
+          54,
+          57
+        ],
+        [
+          59,
+          61
+        ]
+      ],
+      "deleted_lines": 10
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Qr/QrImage.cs",
+      "added": [
+        [
+          9,
+          9
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/BookingsApi.cs",
+      "added": [],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/BookingDetail.razor",
+      "added": [
+        [
+          47,
+          47
+        ],
+        [
+          50,
+          51
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          833,
+          833
+        ],
+        [
+          839,
+          844
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingDtos.cs",
+      "added": [
+        [
+          113,
+          117
+        ],
+        [
+          134,
+          135
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/BookingPagesTests.cs",
+      "added": [
+        [
+          291,
+          292
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingsAuthorizationTests.cs",
+      "added": [],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/MyBookingsEndpointsTests.cs",
+      "added": [
+        [
+          59,
+          59
+        ],
+        [
+          135,
+          135
+        ],
+        [
+          137,
+          137
+        ],
+        [
+          141,
+          141
+        ],
+        [
+          145,
+          152
+        ]
+      ],
+      "deleted_lines": 6
+    }
+  ],
+  "completed": "2026-12-16T06:47:16"
+}

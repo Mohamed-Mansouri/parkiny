@@ -73,9 +73,6 @@ public sealed class BookingsApi(HttpClient http, IStringLocalizer<UiText> locali
         return await ReadAsync<BookingDto>(response, cancellationToken);
     }
 
-    /// <summary>The booking's QR code image (SVG, not cached).</summary>
-    public static string QrUrl(Guid id) => $"{BaseUrl}/{id}/qr.svg";
-
     /// <summary>The slot as query string parameters (also used in the app's own URLs).</summary>
     public static string SlotQuery(SlotDto slot) =>
         $"startDate={Uri.EscapeDataString(slot.StartDate)}&start={Uri.EscapeDataString(slot.Start)}"

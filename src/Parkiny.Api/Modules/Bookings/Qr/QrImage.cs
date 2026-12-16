@@ -6,12 +6,10 @@ namespace Parkiny.Api.Modules.Bookings.Qr;
 /// <summary>
 /// The QR code of a booking as SVG (004 FR-014; research.md R2; D3): QRCoder (MIT) on the server, holding
 /// <c>PARKINY:&lt;code&gt;</c> only, never the booking id. Medium error correction, a quiet zone, black on
-/// white so any phone or camera reads it.
+/// white so any phone or camera reads it. Sent inline in the booking detail (P-0101).
 /// </summary>
 public static class QrImage
 {
-    public const string ContentType = "image/svg+xml";
-
     public static string Svg(string code)
     {
         using var generator = new QRCodeGenerator();

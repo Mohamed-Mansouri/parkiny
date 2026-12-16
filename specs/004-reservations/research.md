@@ -91,7 +91,7 @@ field is always on the page (FR-018).
 | **`QRCoder` (NuGet) on the server** (recommended) | MIT [from memory, to check] | Pure C#, renders an SVG string; one endpoint returns it for the Driver's own booking. Unit-testable; no JS. |
 | `qrcode-generator` (JS, Kazuhiko Arase), vendored | MIT [from memory, to check] | Draws in the browser; adds a second JS file and interop. |
 
-**Recommendation: `QRCoder`** on the server (`GET /api/bookings/{id}/qr.svg`, Driver's own booking
+**Recommendation: `QRCoder`** on the server (SVG inline in `GET /api/bookings/{id}`, `qrSvg`; first planned as `GET /api/bookings/{id}/qr.svg`, dropped in P-0101 because an `<img>` request can't send the CSRF header; Driver's own booking
 only). It is a new package; it is justified in the plan's Complexity Tracking.
 
 ### What the QR code holds

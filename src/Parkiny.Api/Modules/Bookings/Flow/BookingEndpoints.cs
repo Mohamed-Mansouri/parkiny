@@ -17,7 +17,6 @@ public static class BookingEndpoints
         group.MapPost("", CreateAsync).RequireRateLimiting(BookingsModule.CreateLimit);
         group.MapGet("/mine", MineAsync);
         group.MapGet("/{id:guid}", GetAsync);
-        group.MapGet("/{id:guid}/qr.svg", QrAsync);
         group.MapPost("/{id:guid}/cancel", CancelAsync);
         return group;
     }
@@ -62,18 +61,16 @@ public static class BookingEndpoints
     private static async Task<IResult> MineAsync(ICurrentUser user, MyBookingsService mine, CancellationToken ct) =>
         Results.Ok(await mine.GetMineAsync(user.UserId!.Value, ct));
 
-    private static async Task<IResult> GetAsync(Guid id, ICurrentUser user, MyBookingsService mine, CancellationToken ct) =>
-        await mine.GetAsync(user.UserId!.Value, id, ct) is { } booking ? Results.Ok(booking) : BookingProblems.NotFound();
-
-    private static async Task<IResult> QrAsync(Guid id, HttpContext context, ICurrentUser user, MyBookingsService mine, CancellationToken ct)
+    /// <summary>The detail, with the QR code inline (an &lt;img&gt; can't send the CSRF header); never cached.</summary>
+    private static async Task<IResult> GetAsync(Guid id, HttpContext context, ICurrentUser user, MyBookingsService mine, CancellationToken ct)
     {
-        if (await mine.GetCodeAsync(user.UserId!.Value, id, ct) is not { } code)
+        if (await mine.GetAsync(user.UserId!.Value, id, ct, withQr: true) is not { } booking)
         {
             return BookingProblems.NotFound();
         }
 
         context.Response.Headers.CacheControl = "private, no-store";
-        return Results.Text(QrImage.Svg(code), QrImage.ContentType);
+        return Results.Ok(booking);
     }
 
     private static async Task<IResult> CancelAsync(Guid id, ICurrentUser user, MyBookingsService mine, CancellationToken ct)

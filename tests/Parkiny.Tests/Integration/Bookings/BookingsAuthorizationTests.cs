@@ -26,7 +26,6 @@ public sealed class BookingsAuthorizationTests : IDisposable
         ["POST /api/bookings"] = new("POST", _ => "/api/bookings", c => Request(c.Parking.Id, c.Parking.Space("A02").Id, c.VehicleId), HttpStatusCode.Created),
         ["GET /api/bookings/mine"] = new("GET", _ => "/api/bookings/mine", _ => null, HttpStatusCode.OK),
         ["GET /api/bookings/{id}"] = new("GET", c => $"/api/bookings/{c.BookingId}", _ => null, HttpStatusCode.OK),
-        ["GET /api/bookings/{id}/qr.svg"] = new("GET", c => $"/api/bookings/{c.BookingId}/qr.svg", _ => null, HttpStatusCode.OK),
         ["POST /api/bookings/{id}/cancel"] = new("POST", c => $"/api/bookings/{c.BookingId}/cancel", _ => null, HttpStatusCode.OK),
     };
 

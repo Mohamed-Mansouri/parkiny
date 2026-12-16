@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Bookings.Data;
+using Parkiny.Api.Modules.Bookings.Qr;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Shared.Bookings;
 
@@ -43,19 +44,21 @@ public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory di
             dtos.Where(d => BookingRules.GroupOf(d.Status) == MyBookingsGroup.Past).ToList());
     }
 
-    /// <summary>One of the Driver's bookings; null when it doesn't exist or is someone else's.</summary>
-    public async Task<BookingDto?> GetAsync(Guid driverId, Guid bookingId, CancellationToken ct = default)
+    /// <summary>
+    /// One of the Driver's bookings; null when it doesn't exist or is someone else's. With
+    /// <paramref name="withQr"/> (the detail page) it carries its QR code as SVG (FR-014, P-0101).
+    /// </summary>
+    public async Task<BookingDto?> GetAsync(Guid driverId, Guid bookingId, CancellationToken ct = default, bool withQr = false)
     {
         var booking = await db.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == bookingId && b.DriverId == driverId, ct);
-        return booking is null ? null : (await ToDtosAsync([booking], time.GetUtcNow().UtcDateTime, ct))[0];
-    }
+        if (booking is null)
+        {
+            return null;
+        }
 
-    /// <summary>The check-in code of one of the Driver's bookings (for its QR image); null otherwise.</summary>
-    public Task<string?> GetCodeAsync(Guid driverId, Guid bookingId, CancellationToken ct = default) =>
-        db.Bookings.AsNoTracking()
-            .Where(b => b.Id == bookingId && b.DriverId == driverId)
-            .Select(b => (string?)b.Code)
-            .FirstOrDefaultAsync(ct);
+        var dto = (await ToDtosAsync([booking], time.GetUtcNow().UtcDateTime, ct))[0];
+        return withQr ? dto with { QrSvg = QrImage.Svg(booking.Code) } : dto;
+    }
 
     /// <summary>
     /// Cancels an upcoming booking (FR-017). One conditional update, so a booking that started, was

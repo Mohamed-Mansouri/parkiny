@@ -44,10 +44,11 @@
         <section class="panel booking-detail-card">
             <BookingCard Booking="booking" />
 
-            @if (booking.Status is BookingStatus.Upcoming or BookingStatus.Current)
+            @if (booking is { Status: BookingStatus.Upcoming or BookingStatus.Current, QrSvg: { } qr })
             {
                 <div class="qr-view" id="booking-qr">
-                    <img src="@BookingsApi.QrUrl(booking.Id)" alt="@string.Format(L["BookingDetail_QrAlt"], booking.Code)" width="220" height="220" />
+                    @* The server's QRCoder SVG (only the booking code in it), inline: an <img> request can't send the CSRF header. *@
+                    <div class="qr-image" role="img" aria-label="@string.Format(L["BookingDetail_QrAlt"], booking.Code)">@((MarkupString)qr)</div>
                     <p class="qr-code-text">@L["BookingDetail_Code"] <strong>@booking.Code</strong></p>
                     <p class="slot-hint">@L["BookingDetail_QrHint"]</p>
                 </div>
