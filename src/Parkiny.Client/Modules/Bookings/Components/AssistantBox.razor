@@ -1,0 +1,287 @@
+@implements IAsyncDisposable
+@inject BookingsApi Api
+@inject IJSRuntime JS
+@* 007 US1, US2 (FR-001, FR-009–FR-012, research.md R8, R9): the search assistant above « Trouver une place ».
+   The Driver types or dictates one sentence and presses « Analyser »; the suggestion goes to the page, which
+   fills its form (nothing is searched or booked here). « Analyse… » while waiting, a calm line after 5 s,
+   a stop at 20 s. When the assistant is off the box is read-only with one grey line. Voice uses the
+   browser's Web Speech API (wwwroot/js/speech.js); the button is hidden where it isn't supported or the
+   microphone was refused. *@
+
+<section class="panel assist-box" aria-labelledby="assist-title">
+    <h2 id="assist-title" class="panel-title">@L["Assist_Title"]</h2>
+    @if (available == false)
+    {
+        <p class="assist-off" id="assist-off">@L["Assist_Off"]</p>
+    }
+    <form class="assist-form" @onsubmit="AnalyseAsync" novalidate>
+        <label class="field assist-field">
+            <span>@L["Assist_Label"]</span>
+            <textarea id="assist-sentence" rows="2" maxlength="@AssistRules.MaxSentenceLength"
+                      placeholder="@L["Assist_Placeholder"]" value="@text" readonly="@(available != true)"
+                      @oninput="e => text = e.Value as string ?? string.Empty"></textarea>
+        </label>
+        <div class="assist-actions">
+            @if (ShowVoice)
+            {
+                <MudButton id="assist-mic" Class="assist-mic" Variant="Variant.Outlined" Disabled="analysing" OnClick="ToggleVoiceAsync"
+                           StartIcon="@(listening ? Icons.Material.Filled.MicOff : Icons.Material.Filled.Mic)"
+                           aria-pressed="@(listening ? "true" : "false")">
+                    @(listening ? L["Assist_MicStop"] : L["Assist_Mic"])
+                </MudButton>
+            }
+            <MudButton id="assist-analyse" Class="assist-analyse" ButtonType="ButtonType.Submit" Variant="Variant.Filled"
+                       StartIcon="@Icons.Material.Filled.AutoAwesome"
+                       Disabled="@(available != true || analysing || string.IsNullOrWhiteSpace(text))">
+                @(analysing ? L["Assist_Analysing"] : L["Assist_Analyse"])
+            </MudButton>
+        </div>
+        @if (ShowVoice)
+        {
+            <p class="assist-note" id="assist-privacy">@L["Assist_VoicePrivacy"]</p>
+        }
+        @if (voiceRefused)
+        {
+            <p class="assist-note" id="assist-voice-off">@L["Assist_VoiceRefused"]</p>
+        }
+        <p class="assist-status" id="assist-status" aria-live="polite">@status</p>
+        @if (message is not null)
+        {
+            <p class="alert-error" role="alert" id="assist-error">@message</p>
+        }
+    </form>
+</section>
+
+@code {
+    /// <summary>The understood fields, for the page's form.</summary>
+    [Parameter] public EventCallback<AssistSuggestion> OnSuggestion { get; set; }
+
+    /// <summary>When the calm line replaces « Analyse… » (FR-010: 5 s).</summary>
+    [Parameter] public TimeSpan SlowAfter { get; set; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>When the page stops waiting (FR-010: 20 s; the server gives up at 18 s).</summary>
+    [Parameter] public TimeSpan StopAfter { get; set; } = TimeSpan.FromSeconds(20);
+
+    private IJSObjectReference? speech;
+    private DotNetObjectReference<AssistantBox>? self;
+    private bool? available;
+    private bool voiceSupported;
+    private bool voiceRefused;
+    private bool listening;
+    private bool analysing;
+    private string text = string.Empty;
+    private string? status;
+    private string? message;
+
+    private bool ShowVoice => available == true && voiceSupported && !voiceRefused;
+
+    /// <summary>fr-FR or en-US, from the language toggle.</summary>
+    private static string SpeechLanguage =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en-US" : "fr-FR";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var reply = await Api.AssistInfoAsync();
+            available = reply.Succeeded && reply.Value is { Available: true };
+        }
+        catch (HttpRequestException)
+        {
+            available = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            speech = await JS.InvokeAsync<IJSObjectReference>("import", "./js/speech.js");
+            voiceSupported = speech is not null && await speech.InvokeAsync<bool>("isSupported");
+        }
+        catch (JSException)
+        {
+            voiceSupported = false;
+        }
+
+        if (voiceSupported)
+        {
+            StateHasChanged();
+        }
+    }
+
+    private async Task AnalyseAsync()
+    {
+        var sentence = text.Trim();
+        if (available != true || analysing || sentence.Length == 0)
+        {
+            return;
+        }
+
+        if (listening)
+        {
+            await StopVoiceAsync();
+        }
+
+        analysing = true;
+        message = null;
+        status = L["Assist_Analysing"];
+        using var stop = new CancellationTokenSource(StopAfter);
+        _ = SayWhenSlowAsync(stop.Token);
+        try
+        {
+            var reply = await Api.AssistAsync(sentence, stop.Token);
+            if (reply.Succeeded && reply.Value is { } suggestion)
+            {
+                status = L["Assist_Filled"];
+                await OnSuggestion.InvokeAsync(suggestion);
+            }
+            else
+            {
+                status = null;
+                message = reply.Message;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            status = null;
+            message = L["Assist_TooSlow"];
+        }
+        catch (HttpRequestException)
+        {
+            status = null;
+            message = L["Common_Unreachable"];
+        }
+        finally
+        {
+            analysing = false;
+            await stop.CancelAsync();
+        }
+    }
+
+    private async Task SayWhenSlowAsync(CancellationToken stop)
+    {
+        try
+        {
+            await Task.Delay(SlowAfter, stop);
+            if (analysing)
+            {
+                status = L["Assist_Slow"];
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // answered (or stopped) before the calm line
+        }
+    }
+
+    private async Task ToggleVoiceAsync()
+    {
+        if (speech is null)
+        {
+            return;
+        }
+
+        if (listening)
+        {
+            await StopVoiceAsync();
+            return;
+        }
+
+        message = null;
+        self ??= DotNetObjectReference.Create(this);
+        try
+        {
+            listening = await speech.InvokeAsync<bool>("start", SpeechLanguage, self);
+            status = listening ? L["Assist_Listening"].Value : null;
+        }
+        catch (JSException)
+        {
+            listening = false;
+        }
+    }
+
+    private async Task StopVoiceAsync()
+    {
+        listening = false;
+        status = null;
+        try
+        {
+            if (speech is not null)
+            {
+                await speech.InvokeVoidAsync("stop");
+            }
+        }
+        catch (JSException)
+        {
+            // already stopped
+        }
+    }
+
+    /// <summary>The words heard so far; the Driver can edit them before « Analyser ».</summary>
+    [JSInvokable]
+    public Task OnTranscript(string transcript, bool final)
+    {
+        text = transcript.Length > AssistRules.MaxSentenceLength ? transcript[..AssistRules.MaxSentenceLength] : transcript;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public Task OnEnded()
+    {
+        listening = false;
+        if (status == L["Assist_Listening"].Value)
+        {
+            status = null;
+        }
+
+        return InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>A refused microphone hides the button for this page; other errors just stop listening.</summary>
+    [JSInvokable]
+    public Task OnError(string code)
+    {
+        listening = false;
+        status = null;
+        if (code is "not-allowed" or "service-not-allowed" or "not-supported")
+        {
+            voiceRefused = code != "not-supported";
+            voiceSupported = code != "not-supported" && voiceSupported;
+        }
+        else if (code == "no-speech")
+        {
+            message = L["Assist_NoSpeech"];
+        }
+
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (speech is not null)
+            {
+                await speech.InvokeVoidAsync("stop");
+                await speech.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // the page is being unloaded
+        }
+        catch (JSException)
+        {
+            // already stopped
+        }
+
+        self?.Dispose();
+    }
+}

@@ -109,7 +109,7 @@ public sealed class BookingPagesTests : IAsyncDisposable
 
         page.Find("#slot-end").Change("23:00"); // the same time as the start: same day, so refused
         Assert.Equal("2026-12-18", page.Find("#slot-end-date").GetAttribute("value"));
-        await page.Find("form").SubmitAsync();
+        await page.Find(".search-form form").SubmitAsync();
 
         Assert.Equal(T("Search_EndAfterStart"), page.Find("#search-error").TextContent.Trim());
         Assert.Empty(page.FindAll(".result-card"));
@@ -175,6 +175,23 @@ public sealed class BookingPagesTests : IAsyncDisposable
         }
 
         return (parking, driver, page);
+    }
+
+    /// <summary>007 clarification 5: « Place PMR » and the vehicle chosen on the search form open the parking page.</summary>
+    [Fact]
+    public async Task Pmr_and_vehicle_from_the_search_url_are_preselected()
+    {
+        var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync());
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1", "222TU2"]);
+        SetUp(driver.Id);
+        Nav.NavigateTo($"/search/parkings/{parking.Id}?{SlotUrl}&pmr=1&vehicleId={driver.VehicleIds[1]}");
+
+        var page = _ui.Render<ParkingBooking>(p => p.Add(b => b.Id, parking.Id));
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#booking-vehicle")), Wait);
+        Assert.Equal(driver.VehicleIds[1].ToString(), page.Find("#booking-vehicle").GetAttribute("value"));
+        Assert.True(page.Find("#pmr-toggle").HasAttribute("checked"));
+        Assert.Contains("pmr=1", page.Find("a[href^='/search?']").GetAttribute("href"));
     }
 
     [Fact]

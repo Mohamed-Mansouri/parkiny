@@ -28,10 +28,23 @@ public static class BookingProblemTypes
     /// <summary>M1's refusal when a save sets « Hors service » on spaces with future bookings (FR-022a).</summary>
     public const string SpacesBookedOutOfService = "spaces_booked_out_of_service";
 
+    /// <summary>007: this Driver already has an analysis running (409).</summary>
+    public const string AssistRunning = "assist_running";
+
+    /// <summary>007: the assistant's answer gave nothing usable (422).</summary>
+    public const string AssistNotUnderstood = "assist_not_understood";
+
+    /// <summary>007: the assistant is off, failed, or busy for everyone (503).</summary>
+    public const string AssistUnavailable = "assist_unavailable";
+
+    /// <summary>007: no answer within the server limit (504).</summary>
+    public const string AssistTimeout = "assist_timeout";
+
     public static readonly IReadOnlyList<string> All =
     [
         SlotPast, SlotTooFar, SlotTooLong, OutsideOpeningHours, ParkingUnavailable, SpaceTaken, SpaceUnavailable,
         VehicleBusy, BookingLimit, NoSpaceFits, PmrCardRequired, NotCancellable, CheckInNotOpen, CheckInClosed,
         AlreadyCheckedIn, BookingCancelled, DriverSuspended, TooManyRequests, SpacesBookedOutOfService,
+        AssistRunning, AssistNotUnderstood, AssistUnavailable, AssistTimeout,
     ];
 }

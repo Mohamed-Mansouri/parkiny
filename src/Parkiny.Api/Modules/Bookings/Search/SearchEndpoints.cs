@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Parkiny.Api.Modules.Bookings.Search;
 
-/// <summary><c>GET /api/bookings/search</c> (004 contracts/api.md, US1).</summary>
+/// <summary><c>GET /api/bookings/search</c> (004 contracts/api.md, US1; 007: <c>pmr</c> for the recommendation).</summary>
 public static class SearchEndpoints
 {
     public static RouteGroupBuilder MapSearchEndpoints(this RouteGroupBuilder group)
@@ -12,7 +12,7 @@ public static class SearchEndpoints
     }
 
     private static async Task<IResult> SearchAsync(
-        string? startDate, string? start, string? endDate, string? end, string? lat, string? lng, string? radiusKm,
+        string? startDate, string? start, string? endDate, string? end, string? lat, string? lng, string? radiusKm, string? pmr,
         SearchService search, TimeProvider time, CancellationToken ct)
     {
         var invalid = new List<string>();
@@ -30,6 +30,17 @@ public static class SearchEndpoints
             invalid.Add("radiusKm");
         }
 
+        var pmrWanted = pmr switch
+        {
+            null or "" or "false" or "0" => false,
+            "true" or "1" => true,
+            _ => (bool?)null,
+        };
+        if (pmrWanted is null)
+        {
+            invalid.Add("pmr");
+        }
+
         if (invalid.Count > 0)
         {
             return BookingProblems.Validation([.. invalid]);
@@ -41,7 +52,7 @@ public static class SearchEndpoints
             return BookingProblems.Slot(error);
         }
 
-        return Results.Ok(await search.SearchAsync(slot, latitude, longitude, radius, ct));
+        return Results.Ok(await search.SearchAsync(slot, latitude, longitude, radius, pmrWanted ?? false, ct));
     }
 
     private static double? ReadNumber(string? text, double min, double max, string field, List<string> invalid)

@@ -922,3 +922,130 @@ a.card.primary:hover, a.card.primary:focus-visible {
         align-items: stretch;
     }
 }
+
+/* 007 search assistant (US1, US2) and « Recommandé » (US3): AI colours and dashed outline for what the AI
+   suggests (design.md "AI suggestions"); the badge is plain data, in the primary colour. */
+.assist-box {
+    margin-bottom: 1rem;
+    border: 1px dashed var(--pk-ai);
+    background: linear-gradient(0deg, var(--pk-surface), var(--pk-ai-light));
+}
+
+.assist-form {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.assist-field textarea {
+    width: 100%;
+    min-height: calc(var(--pk-touch) * 1.5);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-surface);
+    color: var(--pk-text);
+    font: inherit;
+    font-size: 1rem;
+    resize: vertical;
+}
+
+    .assist-field textarea:focus-visible {
+        outline: 3px solid var(--pk-ai-light);
+        border-color: var(--pk-ai);
+    }
+
+    .assist-field textarea[readonly] {
+        background: var(--pk-background);
+        color: var(--pk-text-muted);
+    }
+
+.assist-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.assist-box .assist-analyse:not(.mud-disabled) {
+    background: var(--pk-ai);
+    color: #FFFFFF;
+}
+
+.assist-box .assist-mic {
+    border-color: var(--pk-ai);
+    color: var(--pk-ai);
+}
+
+    .assist-box .assist-mic[aria-pressed="true"] {
+        background: var(--pk-ai-light);
+    }
+
+.assist-off, .assist-note, .assist-status {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--pk-text-muted);
+}
+
+.assist-status:empty {
+    display: none;
+}
+
+.field-hint {
+    margin: 0.25rem 0;
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--pk-ai);
+    color: var(--pk-text-secondary);
+    font-size: 0.9rem;
+}
+
+.option-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+    .option-fields .field {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
+
+.pmr-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--pk-touch);
+}
+
+    .pmr-check input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--pk-primary);
+    }
+
+.result-card.recommended {
+    border: 2px solid var(--pk-primary);
+}
+
+.badge-recommended {
+    background: var(--pk-primary);
+    color: #FFFFFF;
+}
+
+.result-reason {
+    margin: 0.25rem 0;
+    color: var(--pk-primary);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .assist-actions {
+        justify-content: stretch;
+    }
+
+        .assist-actions > * {
+            flex: 1 1 100%;
+        }
+}

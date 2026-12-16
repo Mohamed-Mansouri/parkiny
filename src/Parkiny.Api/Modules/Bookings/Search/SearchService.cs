@@ -14,9 +14,10 @@ public sealed class SearchService(IParkingDirectory directory, BookingsDbContext
 {
     /// <summary>
     /// The parkings for a valid slot. With no place (<paramref name="lat"/> / <paramref name="lng"/> null)
-    /// there is no radius and the list is sorted by name (spec US1 scenario 8).
+    /// there is no radius and the list is sorted by name (spec US1 scenario 8). 007: free PMR counts and the
+    /// « Recommandé » parking (<see cref="RecommendationRules"/>; <paramref name="pmr"/> only changes that).
     /// </summary>
-    public async Task<SearchResponse> SearchAsync(LocalSlot slot, double? lat, double? lng, int radiusKm, CancellationToken ct = default)
+    public async Task<SearchResponse> SearchAsync(LocalSlot slot, double? lat, double? lng, int radiusKm, bool pmr = false, CancellationToken ct = default)
     {
         var parkings = await directory.GetPublishedAsync(ct);
         var open = parkings.Where(p => SearchRules.IsOpenForSlot(p.AlwaysOpen, p.OpeningPeriods, slot.StartLocal, slot.EndLocal));
@@ -41,7 +42,8 @@ public sealed class SearchService(IParkingDirectory directory, BookingsDbContext
         foreach (var (parking, distance) in shown)
         {
             var spaces = await directory.GetSpacesAsync(parking.Id, ct) ?? [];
-            var free = spaces.Count(s => !s.OutOfService && !taken.Contains(s.Id));
+            var freeSpaces = spaces.Where(s => !s.OutOfService && !taken.Contains(s.Id)).ToList();
+            var free = freeSpaces.Count;
             results.Add(new ParkingResult(
                 parking.Id,
                 parking.Name,
@@ -53,10 +55,12 @@ public sealed class SearchService(IParkingDirectory directory, BookingsDbContext
                 free == 0,
                 parking.AlwaysOpen,
                 parking.OpeningPeriods.Select(OpeningHours.ToDto).ToList(),
-                PriceNote.SetByM3));
+                PriceNote.SetByM3,
+                freeSpaces.Count(s => s.Type == SpaceType.Pmr)));
         }
 
         // « Complet » last, the order kept otherwise (OrderBy is stable).
-        return new SearchResponse(results.OrderBy(r => r.Full).ToList(), matched.Count > shown.Count);
+        var ordered = results.OrderBy(r => r.Full).ToList();
+        return new SearchResponse(ordered, matched.Count > shown.Count, RecommendationRules.Pick(ordered, lat is not null, pmr));
     }
 }

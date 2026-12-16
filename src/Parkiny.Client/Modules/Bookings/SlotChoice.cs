@@ -93,6 +93,19 @@ public sealed class SlotChoice
         }
     }
 
+    /// <summary>
+    /// 007: the fields of an assistant suggestion, each only when given (<c>yyyy-MM-dd</c> / <c>HH:mm</c>):
+    /// start date, start, end time, then an explicit end date last, so a slot across midnight keeps the
+    /// suggested end date. Fields not given keep their value.
+    /// </summary>
+    public void Apply(string? startDate, string? start, string? endDate, string? end)
+    {
+        SetStartDate(startDate);
+        SetStart(start);
+        SetEnd(end);
+        SetEndDate(endDate);
+    }
+
     /// <summary>The end date by hand (e.g. the next day for an end time equal to the start time, a 24 h booking).</summary>
     public void SetEndDate(string? text)
     {

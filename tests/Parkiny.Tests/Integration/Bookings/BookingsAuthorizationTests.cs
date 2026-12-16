@@ -28,6 +28,10 @@ public sealed class BookingsAuthorizationTests : IDisposable
         ["GET /api/bookings/mine"] = new("GET", _ => "/api/bookings/mine", _ => null, HttpStatusCode.OK),
         ["GET /api/bookings/{id}"] = new("GET", c => $"/api/bookings/{c.BookingId}", _ => null, HttpStatusCode.OK),
         ["POST /api/bookings/{id}/cancel"] = new("POST", c => $"/api/bookings/{c.BookingId}/cancel", _ => null, HttpStatusCode.OK),
+
+        // 007 (T013): the search assistant (the fake answers a usable slot).
+        ["GET /api/bookings/assist"] = new("GET", _ => "/api/bookings/assist", _ => null, HttpStatusCode.OK),
+        ["POST /api/bookings/assist"] = new("POST", _ => "/api/bookings/assist", _ => new Parkiny.Shared.Bookings.AssistRequest("demain de 10h à 12h"), HttpStatusCode.OK),
     };
 
     public static TheoryData<string> EndpointNames => new(Endpoints.Keys);

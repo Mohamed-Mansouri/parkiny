@@ -186,6 +186,10 @@
     [SupplyParameterFromQuery(Name = "endDate")] public string? QEndDate { get; set; }
     [SupplyParameterFromQuery(Name = "end")] public string? QEnd { get; set; }
 
+    // 007 clarification 5: « Place PMR » and the vehicle chosen on the search form.
+    [SupplyParameterFromQuery(Name = "pmr")] public string? QPmr { get; set; }
+    [SupplyParameterFromQuery(Name = "vehicleId")] public Guid? QVehicleId { get; set; }
+
     private SlotChoice? slot;
     private ParkingAvailability? parking;
     private List<VehicleDto>? vehicles;
@@ -209,7 +213,8 @@
 
     private AvailabilityLevel? CurrentChosenLevel => parking?.Levels.FirstOrDefault(l => l.Id == chosenLevelId);
 
-    private string BackHref => slot is null ? "/search" : $"/search?{BookingsApi.SlotQuery(slot.ToDto())}";
+    private string BackHref => slot is null ? "/search" : $"/search?{BookingsApi.SlotQuery(slot.ToDto())}"
+        + (QPmr is "1" or "true" ? "&pmr=1" : "") + (QVehicleId is { } v ? $"&vehicleId={v}" : "");
 
     private IEnumerable<(AvailabilityLevel Level, SpaceDto Space)> FreeSpaces =>
         parking is null ? [] :
@@ -238,7 +243,13 @@
         {
             using var response = await Http.GetAsync("api/core/me/vehicles");
             vehicles = response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<List<VehicleDto>>() ?? [] : [];
+            if (vehicleId is null && QVehicleId is { } asked && vehicles.Any(v => v.Id == asked))
+            {
+                vehicleId = asked;
+            }
+
             vehicleId ??= vehicles.FirstOrDefault()?.Id;
+            pmrWanted = pmrWanted || QPmr is "1" or "true";
             await LoadAsync();
         }
         catch (HttpRequestException)

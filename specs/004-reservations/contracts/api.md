@@ -19,15 +19,18 @@ Policies only, never `IsInRole` (suspended users are refused by the policy). Eve
 
 | Method and path | Request | Success | Problems |
 |---|---|---|---|
-| `GET /api/bookings/search` | `startDate`, `start`, `endDate`, `end`, `lat`, `lng`, `radiusKm` (2, 5, 10) | `200 { results: [ParkingResult], more }` | `validation`, `slot_past`, `slot_too_far`, `slot_too_long` |
+| `GET /api/bookings/search` | `startDate`, `start`, `endDate`, `end`, `lat`, `lng`, `radiusKm` (2, 5, 10), `pmr` (007, optional `true`/`1`/`false`/`0`) | `200 { results: [ParkingResult], more, recommended }` | `validation`, `slot_past`, `slot_too_far`, `slot_too_long` |
 | `GET /api/bookings/parkings/{id}` | `startDate`, `start`, `endDate`, `end` | `200 ParkingAvailability` (levels with spaces, aisles, entrances, each space `free` / `taken` / `unavailable`) | `not_found` (draft, archived, unknown), slot codes |
 | `POST /api/bookings` | `{ parkingId, spaceId?, pickForMe, pmr, vehicleId, startDate, start, endDate, end, pmrCardConfirmed }` | `201 Booking` | `validation`, `slot_past`, `slot_too_far`, `slot_too_long`, `outside_opening_hours`, `parking_unavailable`, `space_taken`, `space_unavailable`, `vehicle_busy`, `booking_limit`, `no_space_fits`, `pmr_card_required`, `too_many_requests` (429) |
 | `GET /api/bookings/mine` | — | `200 { upcoming, current, past }` of `Booking` | — |
 | `GET /api/bookings/{id}` | — | `200 Booking` (own) with `qrSvg`, `Cache-Control: private, no-store` | `not_found` |
 | `POST /api/bookings/{id}/cancel` | — | `200 Booking` | `not_found`, `not_cancellable` (current, past, cancelled) |
 
-`ParkingResult`: `id, name, address, lat, lng, distanceKm, freeSpaces, full, openingHours, priceNote` —
-`priceNote` is always `"set_by_m3"` (the client shows « Prix : fixé par M3 »).
+`ParkingResult`: `id, name, address, lat, lng, distanceKm, freeSpaces, full, openingHours, priceNote,
+freePmrSpaces` — `priceNote` is always `"set_by_m3"` (the client shows « Prix : fixé par M3 »).
+007 (P-0108) added `freePmrSpaces`, the `pmr` parameter and `recommended` (`{ parkingId, reason: nearest |
+most_free, pmrFree }` or null): see `specs/007-reservation-ai/contracts/api.md`. The assistant endpoints
+`GET` / `POST /api/bookings/assist` are also there.
 
 `Booking`: `id, code` (`ABCDE-FGHJK`), `parking { id, name, address }`, `levelName, spaceCode, spaceType,
 plate, startLocal, endLocal, startUtc, endUtc, status` (`Upcoming`, `Current`, `CheckedIn`, `Ended`,

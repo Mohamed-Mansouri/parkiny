@@ -46,7 +46,8 @@ public sealed record SlotDto(string StartDate, string Start, string EndDate, str
 
 /// <summary>
 /// One parking of a search (contracts/api.md <c>ParkingResult</c>). <see cref="DistanceKm"/> is null when
-/// the search had no place (the list is then sorted by name, spec US1 scenario 8).
+/// the search had no place (the list is then sorted by name, spec US1 scenario 8). 007:
+/// <see cref="FreePmrSpaces"/>, the free PMR spaces for the slot (same rule as <see cref="FreeSpaces"/>).
 /// </summary>
 public sealed record ParkingResult(
     Guid Id,
@@ -59,10 +60,11 @@ public sealed record ParkingResult(
     bool Full,
     bool AlwaysOpen,
     IReadOnlyList<OpeningPeriodDto> OpeningHours,
-    string PriceNote);
+    string PriceNote,
+    int FreePmrSpaces = 0);
 
-/// <summary>A search's answer: at most 20 parkings, and whether more matched.</summary>
-public sealed record SearchResponse(IReadOnlyList<ParkingResult> Results, bool More);
+/// <summary>A search's answer: at most 20 parkings, whether more matched, and the « Recommandé » one (007, null when none).</summary>
+public sealed record SearchResponse(IReadOnlyList<ParkingResult> Results, bool More, Recommendation? Recommended = null);
 
 /// <summary>A space's state for a slot on the booking page.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SpaceAvailability>))]
