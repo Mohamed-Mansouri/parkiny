@@ -1,0 +1,13 @@
+{
+  "id": "P-0106",
+  "timestamp": "2026-12-16T08:41:18",
+  "branch": "main",
+  "author": "Mohamed Mansouri",
+  "feature": "004",
+  "stage": "merge",
+  "raw_prompt": "[Part 3 of 3 of Med's message]\nNew rule, add it to both CLAUDE.md files (repo and parkiny-master), replacing the \"never merge/push main\" rule:\n- Claude may push feature branches (00X-…, 000-tooling) after each completed run (normal push, never --force).\n- Claude merges a feature into main ONLY when Med explicitly says it is validated: git merge --no-ff (merge commit, never squash or rebase), run the full test suite on main (Debug and Release), and push main only if the tests pass. If the merge has conflicts or tests fail, stop and report.\nApply it now:\n1. On 000-tooling: change the numbering rule to use the highest P-number across ALL branches; commit.\n2. Switch to 004-reservations and record the T066 browser check: scanner by webcam and typed code, day view with owner cancel, Hors service refusal and unlock, EN, 360 px: all OK; QR fix confirmed. Next number across all branches, feature \"004\", stage \"check\". Tick T066. Commit.\n3. 004 is validated: merge 004-reservations into main, then 000-tooling into main, following the rule above. Push main and both branches.\n4. Report the merge commits and test results.",
+  "sent_prompt": "﻿Part 3 of 3: merge into main. Med explicitly said: \"004 is validated: merge 004-reservations into main, then 000-tooling into main.\" You are on main; merge commits are authored by Mohamed Mansouri.\n\nFollow Med's new rule (it is in 000-tooling's CLAUDE.md, which you merge second):\n1. git merge --no-ff 004-reservations (merge commit, never squash or rebase).\n2. git merge --no-ff 000-tooling.\n3. Run the full test suite on main in Debug and in Release (the default run; the Slow category once too if time allows), and report the counts.\n4. If a merge has conflicts or a test run fails, stop and report; do not try to fix it.\n5. Record: next number across all branches, \"feature\": \"004\", \"stage\": \"merge\" (it covers both merges); commit it as part of the merge work in the usual way.\n\nDo not push: there are no GitHub credentials in this shell. Med pushes main, 004-reservations and 000-tooling himself, and only if the tests pass.",
+  "enhanced": true,
+  "changes": [],
+  "completed": "2026-12-16T09:00:00"
+}
