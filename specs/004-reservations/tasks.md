@@ -213,7 +213,7 @@ integration test for every endpoint, including its authorization rules.
 - [X] T063 [P] Performance test: search with 50 published parkings under 2 s in `tests/Parkiny.Tests/Integration/Bookings/SearchPerformanceTests.cs` (SC-002) (P-0102: category `Slow`, run with `dotnet test --filter Category=Slow`)
 - [X] T064 Security pass: no booking id in QR content, QR `no-store`, rate limits on, no Driver email/phone to Owners, policies only (no `IsInRole`) — extend `tests/Parkiny.Tests/Unit/Core/SecurityPassTests.cs`
 - [X] T065 Update `specs/design/design.md` (Bookings pages: search map + list, booking canvas colours, QR view, Scanner, day view; FR/EN wording) and the README's module section
-- [ ] T066 Browser checks of quickstart.md 1–17 at 1536 × 730, 1024 and 360 px in FR and EN, recorded in `specs/004-reservations/validation.md` (Med and Baha)
+- [X] T066 Browser checks of quickstart.md 1–17 at 1536 × 730, 1024 and 360 px in FR and EN, recorded in `specs/004-reservations/validation.md` (Med and Baha) (P-0105: Med's checks all OK, QR fix confirmed)
 
 ---
 
