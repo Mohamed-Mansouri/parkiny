@@ -1087,3 +1087,20 @@ a.card.primary:hover, a.card.primary:focus-visible {
     body { background: #fff !important; }
     @page { size: A4; margin: 15mm; }
 }
+
+/* 005 US6 (T051, T055): « Revenus ». The filters wrap; a table that doesn't fit at 360 px scrolls inside its panel. */
+.earnings-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+.earnings-filters label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; color: var(--pk-text-secondary); }
+.earnings-filters select { min-height: 2.5rem; padding: 0.25rem 0.75rem; border: 1px solid var(--pk-border); border-radius: 8px; background: var(--pk-surface); color: var(--pk-text); font: inherit; }
+.earnings-parking { margin-bottom: 1rem; overflow-x: auto; }
+.earnings-parking-name { margin: 0 0 0.75rem; font-size: 1.125rem; }
+.earnings-table { width: 100%; min-width: 20rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.earnings-table th, .earnings-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pk-border); text-align: right; }
+.earnings-table th:first-child, .earnings-table td:first-child { text-align: left; }
+.earnings-table thead th { color: var(--pk-text-secondary); font-weight: 600; }
+.earnings-total th { border-bottom: 0; border-top: 2px solid var(--pk-border); }
+
+@media (max-width: 480px) {
+    .earnings-filters { flex-direction: column; align-items: stretch; }
+    .earnings-table th, .earnings-table td { padding: 0.5rem 0.5rem; }
+}

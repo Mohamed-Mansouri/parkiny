@@ -304,6 +304,33 @@ text is in `UiText` (FR + EN).
   It is plain data, so it uses the primary color, not the AI color.
 - Below 480 px the box's buttons take the full width, one per row.
 
+### 7. Payment pages (M3, feature 005, no mockup)
+
+Same frame, panels and cards as the bookings pages; every text is in `UiText` (FR + EN) and amounts are TND with 3
+decimals (`Money`).
+- **« Tarifs »** (`/mes-parkings/{id}/tarifs`, Parking Owner, reached by « Tarifs » on the parking page): a panel with one
+  row per space type present in the parking (label, a TND field with « TND / h », « Non défini » as placeholder); a field
+  outside 0,100–100,000 or with more than 3 decimals shows its red line under it. « Enregistrer » (filled primary) and a
+  green saved line.
+- **Payment page** (`/reservations/{id}/payer`, Driver): the parking, the slot, the amount in bold, the time left as a
+  live countdown (« Il vous reste 12 min 30 s »), « Payer » (filled primary) and, after a refusal, a red line and
+  « Réessayer le paiement ». When the hold is over the page says so and links to « Mes réservations ».
+- **Simulator** (`/paiement/simulateur/{order}`, simulator only): a narrow panel with the amount and the parking, « Payer »
+  (filled primary) and « Simuler un refus » (outlined, error color).
+- **Receipt** (`/paiements/{id}/recu`): a bordered panel with the reference, date, parking and address, level and space, slot,
+  plate and amount as a two-column list, a refund line when there is one, and « Imprimer ». Printing (A4) hides the menu, top
+  bar, buttons and links: only the receipt is on the page, in black on white.
+- **Status chips**: the same badge as bookings; « En attente de paiement » (amber) and « Expirée » (grey) on booking cards,
+  « En cours » / « Réussi » / « Refusé » on « Mes paiements », and a line « Remboursement en cours » / « Remboursé » under
+  the amount of a refunded booking or payment.
+- **« Revenus »** (`/revenus`, Parking Owner): a filter panel (year, month with « Toute l'année », parking with « Tous les
+  parkings »), then a table per parking (day or month, « Encaissé », « Remboursé », « Net », a total row). A table wider
+  than the screen scrolls inside its panel; below 480 px the filters stack at full width.
+- **« Remboursements en échec »** (`/admin/remboursements`, Administrator): one card per refund (reference and amount,
+  the Driver's name, booking, date asked, number of tries and the last error code), oldest first.
+- **Cancel dialog**: the `ConfirmDialog` look plus one line « Vous serez remboursé intégralement. » or « Aucun
+  remboursement : l'annulation a lieu moins de 2 heures avant le début. ».
+
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
 no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).

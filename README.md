@@ -55,14 +55,17 @@ src/
                           Contracts (IParkingDirectory, IFutureBookings for M2), Data (schema builder)
     Modules/Bookings/     M2: Search, Flow (booking, Mes réservations, QR), Owner (check-in, day view,
                           Owner cancel), Contracts (FutureBookings for M1), Data (schema bookings)
-    Modules/<Module>/     Placeholders for M3–M4
+    Modules/Payments/     M3: Pricing (rates, prices), Checkout (payments, refunds, sweep), Gateways (simulator,
+                          ClicToPay), Receipts, Earnings, Admin (failed refunds), Data (schema payments)
+    Modules/<Module>/     Placeholder for M4
   Parkiny.Client/         Blazor WebAssembly client
     Auth/ Layout/         Session state, layout, side menu / drawer, confirmation dialog
     Pages/                Shared core pages (welcome, home, profile, vehicles, admin users, ...)
     Resources/            UI text (UiText.resx French, UiText.en.resx English)
     Modules/ParkingBuilder/  M1: Mes parkings, details form, map pin, builder (SVG canvas, tools, levels)
     Modules/Bookings/     M2: search and map, booking page, Mes réservations, Scanner, Owner day view
-    Modules/<Module>/     Placeholders for M3–M4
+    Modules/Payments/     M3: Tarifs, payment page and simulator, receipt, Mes paiements, Revenus, failed refunds
+    Modules/<Module>/     Placeholder for M4
     wwwroot/              index.html, css/app.css, js/ (builder canvas, map, language)
   Parkiny.Shared/         DTOs and validation rules shared by the client and the API (Core/, ParkingBuilder/)
 tests/
@@ -167,6 +170,50 @@ in Chrome / Edge) and fills the form; the Driver checks it and presses « Recher
   fixtures in `tests/Parkiny.Tests/Unit/Bookings/Fixtures/assistant/` (SC-001 test). The current fixtures
   are the real run of 2026-12-16 (`eval/runs/20261216-110545/`): 16/16 sentences read correctly.
 - **Known limit**: a person's name typed in the sentence can't be told from a place name and is sent as typed.
+
+## Paiement & Tarification (M3, 005)
+
+Owners set hourly rates, Drivers pay to confirm a booking, and money moves back when a booking is cancelled
+([spec](specs/005-payment-pricing/spec.md), [quickstart](specs/005-payment-pricing/quickstart.md),
+[validation](specs/005-payment-pricing/validation.md)). Amounts are whole millimes (1 TND = 1,000), shown as TND with 3 decimals.
+
+- **« Tarifs »** (`/mes-parkings/{id}/tarifs`, Owner): one hourly rate per space type present in the parking (100 to
+  100,000 millimes). Without a rate for a type, its spaces can't be booked (« Tarifs non définis »).
+- **Price and payment**: the price is the rate × the slot in 15-minute steps, fixed when the booking is made. A new booking
+  is held `AwaitingPayment` for 15 minutes (`Payments:HoldMinutes`); « Payer » opens the gateway, and a paid booking becomes
+  `Upcoming`. A booking not paid in time becomes `Expired` and frees its space; a payment that arrives late, or for a booking
+  cancelled meanwhile, is refunded in full. A background sweep (`Payments:WorkerEnabled`) expires holds, settles payments the
+  gateway answered late and retries refunds.
+- **Receipt and « Mes paiements »** (Driver): the receipt prints on one page (no menu or buttons); the list shows each attempt
+  (« En cours », « Réussi », « Refusé ») and its refund (« Remboursement en cours », « Remboursé »).
+- **Refunds**: a Driver who cancels more than 2 hours before the start is refunded in full, at 2 hours or less not at all; an Owner's
+  cancellation is always refunded in full; a no-show is never refunded. The cancel dialog says which applies. A refund the gateway
+  keeps refusing stays « Remboursement en cours », is retried, and after 24 hours is listed for the Administrator in
+  « Remboursements en échec » (`/admin/remboursements`).
+- **« Revenus »** (`/revenus`, Owner): paid, refunded and net per day of a month or per month of a year, per parking, in
+  Tunisia days; a refund counts on the day it is made.
+- **API**: `/api/payments/*` (Driver), `/api/payments/owner/*` (policy `ParkingOwner`) and `/api/payments/admin/*` (`Administrator`)
+  ([contracts/api.md](specs/005-payment-pricing/contracts/api.md)); the M2 changes are listed there and in
+  [004's contracts/api.md](specs/004-reservations/contracts/api.md). Data in schema `payments` (`PaymentsDbContext`).
+
+### Payment provider
+
+`Payments:Provider` chooses the gateway once at startup ([contracts/gateway.md](specs/005-payment-pricing/contracts/gateway.md)):
+
+- **`Simulator`** (the default, nothing to set): a local page stands in for the bank with « Payer » and « Simuler un refus ».
+  `Payments:Simulator:FailRefunds = true` makes every refund fail, to see « Remboursement en cours » and the failed list.
+- **`ClicToPay`** (SMT's gateway, not testable in this project): give SMT the server's public IP to whitelist, then keep the
+  merchant credentials out of the repository:
+
+  ```powershell
+  dotnet user-secrets set "Payments:ClicToPay:UserName" "<user>" --project src/Parkiny.Api
+  dotnet user-secrets set "Payments:ClicToPay:Password" "<password>" --project src/Parkiny.Api
+  ```
+
+  then set `Payments:Provider` to `ClicToPay` and `Payments:ClicToPay:BaseUrl` to the URL SMT gives (default: their test
+  server). The app refuses to start with `ClicToPay` and no credentials. **Before going live, check the request fields, the
+  `orderStatus` codes and the error codes in `contracts/gateway.md` against SMT's documentation**, then pay and refund a test
+  booking with SMT's test card: the names were written from the public description, not from a live account.
 
 ## Working on the project
 

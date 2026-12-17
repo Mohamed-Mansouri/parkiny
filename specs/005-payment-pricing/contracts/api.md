@@ -60,5 +60,5 @@ keys `Payments_Info_late_refunded` and `Payments_Info_refunded` in both resource
 | `POST /api/bookings` | `201` booking with `status = AwaitingPayment`, `priceMillimes`, `paymentDueUtc`; new `409 rates_not_set` |
 | `GET /api/bookings/mine`, `/{id}` | `BookingDto` + `priceMillimes?` (the price fixed at booking time; null for a booking with no stored price, then `priceNote = set_by_m3` and no amount is shown), `paymentDueUtc?`, `payment` (`None`, `Paid`, `RefundInProgress`, `Refunded`), `paymentReference?`; no `qrSvg` while `AwaitingPayment`; new statuses `AwaitingPayment`, `Expired` |
 | `POST /api/bookings/{id}/cancel`, Owner cancel | also accept `AwaitingPayment`; answer + `refund` (`None`, `Full`) so the dialog's promise is visible |
-| `GET /api/bookings/{id}/cancel-preview` (new) | `{ refund: "Full" | "None" }` for the Driver's dialog (FR-030) |
+| `GET /api/bookings/{id}/cancel-preview` (new) | `{ refund: "Full" | "None" }` for the Driver's dialog (FR-030); `404` another Driver's or unknown booking, `409 not_cancellable` |
 | Check-in lookup / check-in | new states `Unpaid`, `Expired` → `409 booking_unpaid`, `409 booking_expired` |

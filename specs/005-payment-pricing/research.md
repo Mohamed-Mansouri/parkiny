@@ -219,3 +219,17 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
 - **Rows**: only periods with activity, by parking name then period; no zero rows (the client doesn't fill gaps).
 - **Client** (`/revenus`, Owner menu « Revenus » after « Réservations »): native selects for year, month (« Toute l'année » = per
   month) and parking; the parking choices are those with activity in the unfiltered view; a table per parking with a total row.
+
+## R15. Decisions of the Polish phase (P-0135, to review)
+
+- **T054**: `UiTextTests` already checks that FR and EN have the same keys, every literal key exists and every
+  `PaymentProblemTypes` code has a `Problem_<code>`. Keys the pages build at run time (`Payments_State_*`, `Payments_Refund_*`,
+  `BookingStatus_*`, `CheckInState_*`, `Payments_Info_*`, `Payments_RateError_*`) were not covered, so `PaymentsUiTextTests`
+  checks each enum value. Every M3 endpoint is in `AuthorizationMatrixTests` (the Driver booking endpoints stay in
+  `BookingsAuthorizationTests` and `SecurityPassTests`).
+- **T055**: the CSS review found « Revenus » unstyled; styles were added (wrapping filters, a table that scrolls inside its
+  panel, stacked filters below 480 px). The browser checks (1536 × 730, 360 px, SC-001, SC-008) are Med's, listed in validation.md.
+- **T056**: run in Debug only, as asked (no Release run, no merge): default run and `Category=Slow`, both green.
+- **T052/T053**: README section « Paiement & Tarification (M3, 005) » with the simulator default, the ClicToPay setup (user-secrets,
+  IP whitelisting, check of field names against SMT's documentation) and the refund rules; design.md section 7; 004's
+  contracts/api.md points to the M2 changes listed in 005's contracts/api.md.

@@ -281,18 +281,18 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ## Phase 8: Polish & Cross-Cutting [PARK-142]
 
-- [ ] T052 README section « Paiement & Tarification (005) »: simulator default, ClicToPay setup with
+- [x] T052 README section « Paiement & Tarification (005) »: simulator default, ClicToPay setup with
   user-secrets and IP whitelisting, the check of field names against SMT's documentation, refund rules
-- [ ] T053 `specs/design/design.md`: « Tarifs », payment page, simulator, receipt (print), payment status chips;
+- [x] T053 `specs/design/design.md`: « Tarifs », payment page, simulator, receipt (print), payment status chips;
   004 `contracts/api.md`: the M2 changes listed in this feature's contracts/api.md
-- [ ] T054 [P] Resource parity and problem-code coverage: every `Payments_*` and `Problem_<code>` key in FR and EN
+- [x] T054 [P] Resource parity and problem-code coverage: every `Payments_*` and `Problem_<code>` key in FR and EN
   (existing `UiTextTests`), every new endpoint in the authorization matrix and `SecurityPassTests`
-- [ ] T055 Responsive check of every M3 page and the changed M2 pages at 1536 × 730 and 360 px (CSS review;
+- [x] T055 Responsive check of every M3 page and the changed M2 pages at 1536 × 730 and 360 px (CSS review;
   browser check by Med from quickstart.md), plus two browser checks in quickstart.md: from « Confirmer » to the
   receipt in under 1 minute and at most 3 actions with the simulator (SC-001), and the receipt printing on one
   page without menu or buttons in French and in English (SC-008)
-- [ ] T056 Full test run in Debug (default + `Category=Slow`): M1, M2 and M3 suites all green (SC-010)
-- [ ] T057 `validation.md`: what is tested automatically, what Med checks in the browser, decisions for Mohamed
+- [x] T056 Full test run in Debug (default + `Category=Slow`): M1, M2 and M3 suites all green (SC-010)
+- [x] T057 `validation.md`: what is tested automatically, what Med checks in the browser, decisions for Mohamed
   Chaouachi and the reviews for Baha (M2) and Med (M1)
 
 ---
