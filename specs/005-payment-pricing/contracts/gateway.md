@@ -71,7 +71,7 @@ startup with a clear message naming the missing settings (spec edge case).
   `NotPaid`; refunded payments → `Refunded`).
 - `RefundAsync`: Ok at once, unless `Payments:Simulator:FailRefunds` is true (tests of FR-033 retries).
 - Simulator-only endpoints (mapped only when the simulator is the provider; policy `Driver`, own payment):
-  - `GET /api/payments/simulator/{orderId}` → amount, parking name, return URLs.
+  - `GET /api/payments/simulator/{orderId}` → amount, parking name, return URL, seconds left in the hold (`secondsLeft`, for the page's countdown).
   - `POST /api/payments/simulator/{orderId}` `{ "decline": bool }` → sets `SimulatedOutcome`; the page then
     navigates to the return URL, like ClicToPay. The page asks for a test card number, expiry and name, then a 4-digit
     code (only `0000` pays; any other code or « Annuler » sends `decline: true`); those values are checked in the browser

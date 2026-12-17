@@ -15,6 +15,7 @@ public static partial class SimulatorCard
 
     public const int NumberDigits = 16;
     public const int CodeDigits = 4;
+    public const int SecurityDigits = 3;
     public const int NameMaxLength = 50;
 
     /// <summary>16 digits, spaces allowed anywhere (« 1234 5678 9012 3456 »). Any number is accepted: this is a test page.</summary>
@@ -27,6 +28,25 @@ public static partial class SimulatorCard
     /// <summary><c>MM/YY</c> with a month from 01 to 12 (the date isn't checked against today: test page).</summary>
     public static bool IsExpiry(string? value) => value is not null && ExpiryPattern().IsMatch(value.Trim());
 
+    /// <summary>The month (<c>01</c>–<c>12</c>) and year (4 digits) chosen in the two drop-downs; only their format is checked.</summary>
+    public static bool IsExpiryParts(string? month, string? year) =>
+        month is { Length: 2 } && year is { Length: 4 } && year.All(char.IsAsciiDigit) && IsExpiry($"{month}/{year[2..]}");
+
+    /// <summary>The security code (CVV) of the card: exactly 3 digits.</summary>
+    public static bool IsSecurityCode(string? value) => value is { Length: SecurityDigits } && value.All(char.IsAsciiDigit);
+
+    /// <summary>The optional e-mail: blank is fine, otherwise something like <c>name@host.tld</c> (format only).</summary>
+    public static bool IsOptionalEmail(string? value) =>
+        string.IsNullOrWhiteSpace(value) || EmailPattern().IsMatch(value.Trim());
+
+    /// <summary>The order reference shown on the page: « REF » and the first 12 characters of the order id's number.</summary>
+    public static string Reference(string orderId)
+    {
+        var id = new string(orderId.Where(char.IsAsciiLetterOrDigit).ToArray());
+        id = id.StartsWith("SIM", StringComparison.OrdinalIgnoreCase) ? id[3..] : id;
+        return "REF" + id[..Math.Min(12, id.Length)].ToUpperInvariant();
+    }
+
     /// <summary>A non-blank name of at most <see cref="NameMaxLength"/> characters.</summary>
     public static bool IsName(string? value) => !string.IsNullOrWhiteSpace(value) && value.Trim().Length <= NameMaxLength;
 
@@ -38,4 +58,7 @@ public static partial class SimulatorCard
 
     [GeneratedRegex(@"^(0[1-9]|1[0-2])/[0-9]{2}$")]
     private static partial Regex ExpiryPattern();
+
+    [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
+    private static partial Regex EmailPattern();
 }

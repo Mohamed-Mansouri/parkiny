@@ -713,8 +713,7 @@
   <data name="Payments_PayCountdown" xml:space="preserve"><value>Time left to pay: {0}</value></data>
   <data name="Payments_HoldLeft" xml:space="preserve"><value>To pay within {0} min: the space is held until then.</value></data>
   <data name="Payments_SimTitle" xml:space="preserve"><value>Card payment – Parkiny</value></data>
-  <data name="Payments_SimHeading" xml:space="preserve"><value>Card payment</value></data>
-  <data name="Payments_SimIntro" xml:space="preserve"><value>Test page standing in for ClicToPay's: do not enter a real bank card. What you type stays in your browser: it is neither sent nor stored.</value></data>
+  <data name="Payments_SimIntro" xml:space="preserve"><value>Test page: do not enter a real bank card. Nothing you type is sent or stored.</value></data>
   <data name="Payments_SimPay" xml:space="preserve"><value>Pay</value></data>
   <data name="Payments_Info_late_refunded" xml:space="preserve"><value>Your payment arrived after the booking expired: it is refunded in full. You can book again.</value></data>
   <data name="Payments_Info_refunded" xml:space="preserve"><value>This booking had been cancelled: your payment is refunded in full.</value></data>
@@ -768,19 +767,30 @@
   <data name="Payments_EarningsRefunded" xml:space="preserve"><value>Refunded</value></data>
   <data name="Payments_EarningsNet" xml:space="preserve"><value>Net</value></data>
   <data name="Payments_EarningsTotal" xml:space="preserve"><value>Total</value></data>
-  <data name="Payments_SimMerchant" xml:space="preserve"><value>Merchant: Parkiny</value></data>
   <data name="Payments_SimBooking" xml:space="preserve"><value>Booking: {0}</value></data>
   <data name="Payments_SimCardNumber" xml:space="preserve"><value>Card number</value></data>
-  <data name="Payments_SimExpiry" xml:space="preserve"><value>Expiry date</value></data>
-  <data name="Payments_SimExpiryPlaceholder" xml:space="preserve"><value>MM/YY</value></data>
   <data name="Payments_SimName" xml:space="preserve"><value>Cardholder name</value></data>
   <data name="Payments_SimNumberInvalid" xml:space="preserve"><value>Enter 16 digits (spaces are accepted).</value></data>
-  <data name="Payments_SimExpiryInvalid" xml:space="preserve"><value>Enter the date as MM/YY, with a month from 01 to 12.</value></data>
+  <data name="Payments_SimExpiryInvalid" xml:space="preserve"><value>Choose the expiry month and year.</value></data>
   <data name="Payments_SimNameInvalid" xml:space="preserve"><value>Enter the cardholder's name (50 characters at most).</value></data>
-  <data name="Payments_SimCodeTitle" xml:space="preserve"><value>Confirmation code</value></data>
   <data name="Payments_SimCodeText" xml:space="preserve"><value>Enter the 4-digit code received by SMS. Test page: only the code 0000 is accepted, any other code refuses the payment.</value></data>
   <data name="Payments_SimCode" xml:space="preserve"><value>Confirmation code</value></data>
   <data name="Payments_SimCodeInvalid" xml:space="preserve"><value>Enter the 4-digit code.</value></data>
   <data name="Payments_SimConfirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="Payments_SimCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Payments_SimOrderNumber" xml:space="preserve"><value>Order number</value></data>
+  <data name="Payments_SimSession" xml:space="preserve"><value>Time left until the session ends</value></data>
+  <data name="Payments_SimSessionTime" xml:space="preserve"><value>{0} min. {1} sec.</value></data>
+  <data name="Payments_SimMonth" xml:space="preserve"><value>Month</value></data>
+  <data name="Payments_SimYear" xml:space="preserve"><value>Year</value></data>
+  <data name="Payments_SimSecurity" xml:space="preserve"><value>Security code</value></data>
+  <data name="Payments_SimSecurityInvalid" xml:space="preserve"><value>Enter the 3-digit security code.</value></data>
+  <data name="Payments_SimEmailLabel" xml:space="preserve"><value>E-mail address</value></data>
+  <data name="Payments_SimEmail" xml:space="preserve"><value>E-mail address (optional)</value></data>
+  <data name="Payments_SimEmailInvalid" xml:space="preserve"><value>Enter a valid e-mail address or leave the field empty.</value></data>
+  <data name="Payments_SimPayAmount" xml:space="preserve"><value>Payment {0}</value></data>
+  <data name="Payments_SimSecure" xml:space="preserve"><value>Secure payment</value></data>
+  <data name="Payments_SimMarkCard" xml:space="preserve"><value>CARD</value></data>
+  <data name="Payments_SimMarkDebit" xml:space="preserve"><value>DEBIT</value></data>
+  <data name="Payments_SimMarkCredit" xml:space="preserve"><value>CREDIT</value></data>
 </root>

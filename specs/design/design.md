@@ -315,11 +315,13 @@ decimals (`Money`).
 - **Payment page** (`/reservations/{id}/payer`, Driver): the parking, the slot, the amount in bold, the time left as a
   live countdown (« Il vous reste 12 min 30 s »), « Payer » (filled primary) and, after a refusal, a red line and
   « Réessayer le paiement ». When the hold is over the page says so and links to « Mes réservations ».
-- **Simulator** (`/paiement/simulateur/{order}`, simulator only, narrow column): a light-blue test notice (« n'entrez aucune vraie
-  carte »), then a panel « Commerçant : Parkiny » with the booking and the amount in bold. Step 1 « Paiement par carte »: three
-  outlined MudBlazor fields (card number, expiry MM/AA, cardholder name; a red line under a badly formed one) and « Payer »
-  (filled primary). Step 2 « Code de confirmation »: one outlined field for the 4-digit code, « Valider » (filled primary) and
-  « Annuler » (text, error color). Nothing typed is kept or sent.
+- **Simulator** (`/paiement/simulateur/{order}`, simulator only, narrow column): own layout (`GatewayLayout`, no app header or menu): a
+  light grey page and a 400 px white panel with the Parkiny logo top left, « Numéro de la commande » (`REF…`) and the live hold
+  countdown in bold. Step 1: card number with a card icon, « Mois » / « Année » drop-downs and « Code de sûreté » on one row,
+  holder name, an optional e-mail (ticked checkbox), a small test note (« n'entrez aucune vraie carte »), then a full-width dark-blue
+  « Paiement {montant} ». Step 2 « Code de confirmation »: same panel, one code field, « Valider » (same blue) and « Annuler » (link).
+  Under the panel: padlock + « Paiement sécurisé » and three generic text marks. Square-ish inputs, thin grey borders (`.gw-*` in
+  `app.css`). Nothing typed is kept or sent.
 - **Receipt** (`/paiements/{id}/recu`): a bordered panel with the reference, date, parking and address, level and space, slot,
   plate and amount as a two-column list, a refund line when there is one, and « Imprimer ». Printing (A4) hides the menu, top
   bar, buttons and links: only the receipt is on the page, in black on white.

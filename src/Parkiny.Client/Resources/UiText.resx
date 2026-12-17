@@ -713,8 +713,7 @@
   <data name="Payments_PayCountdown" xml:space="preserve"><value>Temps restant pour payer : {0}</value></data>
   <data name="Payments_HoldLeft" xml:space="preserve"><value>À payer dans les {0} min : la place est retenue jusque-là.</value></data>
   <data name="Payments_SimTitle" xml:space="preserve"><value>Paiement par carte – Parkiny</value></data>
-  <data name="Payments_SimHeading" xml:space="preserve"><value>Paiement par carte</value></data>
-  <data name="Payments_SimIntro" xml:space="preserve"><value>Page de test qui remplace celle de ClicToPay : n'entrez aucune vraie carte bancaire. Ces informations restent dans votre navigateur : elles ne sont ni envoyées, ni conservées.</value></data>
+  <data name="Payments_SimIntro" xml:space="preserve"><value>Page de test : n'entrez aucune vraie carte bancaire. Rien de ce que vous saisissez n'est envoyé ni conservé.</value></data>
   <data name="Payments_SimPay" xml:space="preserve"><value>Payer</value></data>
   <data name="Payments_Info_late_refunded" xml:space="preserve"><value>Votre paiement est arrivé après l'expiration de la réservation : il est remboursé en totalité. Vous pouvez refaire une réservation.</value></data>
   <data name="Payments_Info_refunded" xml:space="preserve"><value>Cette réservation avait été annulée : votre paiement est remboursé en totalité.</value></data>
@@ -768,19 +767,30 @@
   <data name="Payments_EarningsRefunded" xml:space="preserve"><value>Remboursé</value></data>
   <data name="Payments_EarningsNet" xml:space="preserve"><value>Net</value></data>
   <data name="Payments_EarningsTotal" xml:space="preserve"><value>Total</value></data>
-  <data name="Payments_SimMerchant" xml:space="preserve"><value>Commerçant : Parkiny</value></data>
   <data name="Payments_SimBooking" xml:space="preserve"><value>Réservation : {0}</value></data>
-  <data name="Payments_SimCardNumber" xml:space="preserve"><value>Numéro de carte</value></data>
-  <data name="Payments_SimExpiry" xml:space="preserve"><value>Date d'expiration</value></data>
-  <data name="Payments_SimExpiryPlaceholder" xml:space="preserve"><value>MM/AA</value></data>
-  <data name="Payments_SimName" xml:space="preserve"><value>Nom du titulaire</value></data>
+  <data name="Payments_SimCardNumber" xml:space="preserve"><value>Numéro de la carte</value></data>
+  <data name="Payments_SimName" xml:space="preserve"><value>Le nom du détenteur</value></data>
   <data name="Payments_SimNumberInvalid" xml:space="preserve"><value>Entrez 16 chiffres (les espaces sont acceptés).</value></data>
-  <data name="Payments_SimExpiryInvalid" xml:space="preserve"><value>Entrez la date au format MM/AA, avec un mois de 01 à 12.</value></data>
-  <data name="Payments_SimNameInvalid" xml:space="preserve"><value>Entrez le nom du titulaire (50 caractères au plus).</value></data>
-  <data name="Payments_SimCodeTitle" xml:space="preserve"><value>Code de confirmation</value></data>
+  <data name="Payments_SimExpiryInvalid" xml:space="preserve"><value>Choisissez le mois et l'année d'expiration.</value></data>
+  <data name="Payments_SimNameInvalid" xml:space="preserve"><value>Entrez le nom du détenteur (50 caractères au plus).</value></data>
   <data name="Payments_SimCodeText" xml:space="preserve"><value>Saisissez le code à 4 chiffres reçu par SMS. Page de test : seul le code 0000 est accepté, tout autre code refuse le paiement.</value></data>
   <data name="Payments_SimCode" xml:space="preserve"><value>Code de confirmation</value></data>
   <data name="Payments_SimCodeInvalid" xml:space="preserve"><value>Entrez le code à 4 chiffres.</value></data>
   <data name="Payments_SimConfirm" xml:space="preserve"><value>Valider</value></data>
   <data name="Payments_SimCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Payments_SimOrderNumber" xml:space="preserve"><value>Numéro de la commande</value></data>
+  <data name="Payments_SimSession" xml:space="preserve"><value>Il reste jusqu'à la fin de la session</value></data>
+  <data name="Payments_SimSessionTime" xml:space="preserve"><value>{0} min. {1} sec.</value></data>
+  <data name="Payments_SimMonth" xml:space="preserve"><value>Mois</value></data>
+  <data name="Payments_SimYear" xml:space="preserve"><value>Année</value></data>
+  <data name="Payments_SimSecurity" xml:space="preserve"><value>Code de sûreté</value></data>
+  <data name="Payments_SimSecurityInvalid" xml:space="preserve"><value>Entrez le code de sûreté à 3 chiffres.</value></data>
+  <data name="Payments_SimEmailLabel" xml:space="preserve"><value>Adresse e-mail</value></data>
+  <data name="Payments_SimEmail" xml:space="preserve"><value>Adresse e-mail (facultatif)</value></data>
+  <data name="Payments_SimEmailInvalid" xml:space="preserve"><value>Entrez une adresse e-mail valide ou laissez le champ vide.</value></data>
+  <data name="Payments_SimPayAmount" xml:space="preserve"><value>Paiement {0}</value></data>
+  <data name="Payments_SimSecure" xml:space="preserve"><value>Paiement sécurisé</value></data>
+  <data name="Payments_SimMarkCard" xml:space="preserve"><value>CARTE</value></data>
+  <data name="Payments_SimMarkDebit" xml:space="preserve"><value>DÉBIT</value></data>
+  <data name="Payments_SimMarkCredit" xml:space="preserve"><value>CRÉDIT</value></data>
 </root>

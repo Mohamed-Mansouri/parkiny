@@ -121,8 +121,7 @@ public sealed class PayPagesTests : IAsyncDisposable
         var page = _ui.Render<Simulator>(p => p.Add(x => x.OrderId, orderId));
 
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#sim-pay")), Wait);
-        Assert.Equal(T("Payments_SimPay"), page.Find("#sim-pay").TextContent.Trim());
+        Assert.Equal(string.Format(T("Payments_SimPayAmount"), Money.Format(4000, CultureInfo.CurrentCulture)), page.Find("#sim-pay").TextContent.Trim());
         Assert.Empty(page.FindAll("#sim-decline")); // the two bare buttons are gone: see SimulatorPageTests for both steps
-        Assert.Contains(Money.Format(4000, CultureInfo.CurrentCulture), page.Find("#sim-amount").TextContent);
     }
 }

@@ -201,7 +201,8 @@ Owners set hourly rates, Drivers pay to confirm a booking, and money moves back 
 `Payments:Provider` chooses the gateway once at startup ([contracts/gateway.md](specs/005-payment-pricing/contracts/gateway.md)):
 
 - **`Simulator`** (the default, nothing to set): a local test page stands in for the bank, in two steps like ClicToPay's:
-  « Paiement par carte » (any 16-digit test number, an expiry MM/AA and a name; no real card, and none of it leaves the browser),
+  « Paiement par carte » on a standalone page laid out like the real one (Parkiny logo, order reference, live hold countdown; any 16-digit test
+  number, month, year, 3-digit security code, name and optional e-mail; no real card, and none of it leaves the browser),
   then « Code de confirmation » (`0000` pays, any other 4 digits or « Annuler » is a refusal).
   `Payments:Simulator:FailRefunds = true` makes every refund fail, to see « Remboursement en cours » and the failed list.
 - **`ClicToPay`** (SMT's gateway, not testable in this project): give SMT the server's public IP to whitelist, then keep the

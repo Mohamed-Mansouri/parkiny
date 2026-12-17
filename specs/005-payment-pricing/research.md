@@ -264,3 +264,19 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
   fake numbers (`1234 5678 9012 3456`).
 - **SC-001** now counts 5 actions instead of 3 (the two simulator steps), still under 1 minute.
 - **Landing**: unchanged (a paid return goes to the receipt, `/paiements/{id}/recu`, as decided in US3).
+
+## R18. The simulator page is restyled like ClicToPay's hosted page (P-0138, parent P-0137)
+
+- **Layout**: `GatewayLayout` (own layout, no app header or menu): a light grey page, a 400 px white panel, then « Paiement
+  sécurisé » and three plain text marks (CARTE / DÉBIT / CRÉDIT) under it. Parkiny's own logo and name only; no ClicToPay,
+  Monétique Tunisie, Visa or Mastercard logo or name. Dark blue buttons (`#1a2f6e`), square-ish inputs, thin grey borders.
+- **Fields**: card number (card icon), « Mois » / « Année » native drop-downs (year = this year to +10), « Code de sûreté »
+  (3 digits, password field), holder name, optional e-mail (checkbox ticked by default; only format-checked when ticked and
+  not empty). Month and year are only format-checked, not compared with today (`SimulatorCard.IsExpiryParts`). The button reads
+  « Paiement {amount} » with the booking's real amount.
+- **Reference**: `REF` + the first 12 characters of the simulator order id, upper case (`SimulatorCard.Reference`), computed in the browser.
+- **Countdown**: `SimulatorOrderDto` gains `SecondsLeft` (from the booking's `PaymentDueUtc`, 0 when it is not pending); the page
+  counts down from it like `Pay.razor` and shows the expired state at zero.
+- **Never sent**: unchanged. The new fields (month, year, security code, e-mail) are emptied when step 2 opens and never leave the
+  browser; the only request that carries a choice is still `POST /simulator/{orderId}` `{ "decline": bool }`. `ClicToPayGateway` is unchanged.
+- **Removed**: the « Commerçant : Parkiny » line of R17.

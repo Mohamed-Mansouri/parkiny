@@ -44,6 +44,48 @@ public sealed class SimulatorCardTests
     [InlineData(null, false)]
     public void A_name_is_not_blank(string? value, bool expected) => Assert.Equal(expected, SimulatorCard.IsName(value));
 
+    [Theory]
+    [InlineData("01", "2026", true)]
+    [InlineData("12", "2031", true)]
+    [InlineData("13", "2031", false)]
+    [InlineData("00", "2031", false)]
+    [InlineData("1", "2031", false)]
+    [InlineData("12", "31", false)]
+    [InlineData("12", "20x1", false)]
+    [InlineData("", "2031", false)]
+    [InlineData("12", "", false)]
+    [InlineData(null, null, false)]
+    public void A_month_and_a_year_from_the_drop_downs_are_only_format_checked(string? month, string? year, bool expected) =>
+        Assert.Equal(expected, SimulatorCard.IsExpiryParts(month, year));
+
+    [Theory]
+    [InlineData("123", true)]
+    [InlineData("000", true)]
+    [InlineData("12", false)]
+    [InlineData("1234", false)]
+    [InlineData("12a", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void A_security_code_is_exactly_3_digits(string? value, bool expected) => Assert.Equal(expected, SimulatorCard.IsSecurityCode(value));
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", true)]
+    [InlineData("   ", true)]
+    [InlineData("name@example.test", true)]
+    [InlineData(" name@example.test ", true)]
+    [InlineData("name@example", false)]
+    [InlineData("name example@x.test", false)]
+    [InlineData("@example.test", false)]
+    [InlineData("name@@example.test", false)]
+    public void The_email_is_optional_and_only_format_checked(string? value, bool expected) => Assert.Equal(expected, SimulatorCard.IsOptionalEmail(value));
+
+    [Theory]
+    [InlineData("SIM-0123456789abcdef0123456789abcdef", "REF0123456789AB")]
+    [InlineData("SIM-ab", "REFAB")]
+    [InlineData("0123456789abcdef", "REF0123456789AB")]
+    public void The_reference_is_REF_and_the_start_of_the_order_number(string orderId, string expected) => Assert.Equal(expected, SimulatorCard.Reference(orderId));
+
     [Fact]
     public void A_name_is_at_most_50_characters()
     {

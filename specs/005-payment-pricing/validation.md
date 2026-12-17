@@ -29,13 +29,15 @@ From [quickstart.md](quickstart.md); run with the simulator (`Payments:Provider 
 CSS review done in P-0135 (T055): « Revenus » had no styles and got them (wrapping filters, scrolling table, stacked
 filters below 480 px); the other M3 pages reuse existing classes; the receipt print rules were checked in P-0132.
 
-## Simulator card page (P-0137)
+## Simulator card page (P-0137, restyled in P-0138)
 
-The simulator now asks for a test card and a confirmation code (`0000` pays). Med checks it in the browser: step 1 shows the merchant,
-booking, amount and the test-page line; a badly formed number, expiry or name is refused next to the field; « Payer » opens the
-code step; `0000` lands on the receipt, another code or « Annuler » on the payment page with the refusal; the page in English and at 360 px.
-Automated (P-0137, only these classes were run, not the full suite): `SimulatorCardTests`, `SimulatorPageTests` (both steps and
-proof that no card value reaches the server), `PayPagesTests`, `PaymentFlowTests`, `AuthorizationMatrixTests`, `UiTextTests`.
+The simulator asks for a test card and a confirmation code (`0000` pays), on a standalone page like ClicToPay's. Med checks it in the
+browser: no app menu, a 400 px white panel with the Parkiny logo, « Numéro de la commande » and `REF…`, the live countdown of the hold,
+the fields (card number, month, year, security code, name, optional e-mail), the test-page line and « Paiement 4.000 TND »; a badly
+formed field is refused next to it; the button opens the code step (same panel); `0000` lands on the receipt, another code or
+« Annuler » on the payment page with the refusal; « Paiement sécurisé » and the generic marks under the panel; the page in English and at 360 px.
+Automated (P-0138, only these classes were run, not the full suite): `SimulatorCardTests`, `SimulatorPageTests` (both steps, the new
+fields and proof that no typed value reaches the server), `PayPagesTests`, `PaymentFlowTests`, `UiTextTests`, `PaymentsUiTextTests`.
 
 ## Automated coverage (passing, P-0135)
 

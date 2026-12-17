@@ -106,7 +106,7 @@ public sealed record FailedRefundDto(
     string? LastError);
 
 /// <summary>The simulator's payment page (simulator only).</summary>
-public sealed record SimulatorOrderDto(int AmountMillimes, string ParkingName, string ReturnUrl);
+public sealed record SimulatorOrderDto(int AmountMillimes, string ParkingName, string ReturnUrl, int SecondsLeft);
 
 /// <summary>Body of <c>POST /simulator/{orderId}</c>: « Payer » (false) or « Simuler un refus » (true).</summary>
 public sealed record SimulatorPayRequest(bool Decline);

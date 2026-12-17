@@ -116,7 +116,7 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
     public const string RefundedInfo = "refunded";
 
     private static async Task<IResult> SimulatorOrderAsync(
-        string orderId, ICurrentUser user, PaymentsDbContext db, IBookingStates bookings, CancellationToken ct)
+        string orderId, ICurrentUser user, PaymentsDbContext db, IBookingStates bookings, TimeProvider time, CancellationToken ct)
     {
         var payment = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.GatewayOrderId == orderId && p.DriverId == user.UserId!.Value, ct);
         if (payment is null)
@@ -125,7 +125,9 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
         }
 
         var booking = await bookings.GetForPaymentAsync(payment.DriverId, payment.BookingId, ct);
-        return Results.Ok(new SimulatorOrderDto(payment.AmountMillimes, booking?.ParkingName ?? "", $"{PaymentsModule.BasePath}/return?paymentId={payment.Id:D}"));
+        // The time left of the hold, as the pay page shows it (0 when the booking isn't waiting for payment any more).
+        var left = booking?.PaymentDueUtc is { } due ? (int)Math.Max(0, (due - time.GetUtcNow().UtcDateTime).TotalSeconds) : 0;
+        return Results.Ok(new SimulatorOrderDto(payment.AmountMillimes, booking?.ParkingName ?? "", $"{PaymentsModule.BasePath}/return?paymentId={payment.Id:D}", left));
     }
 
     private static async Task<IResult> SimulatorPayAsync(

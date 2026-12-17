@@ -29,7 +29,7 @@ Rate limit `payments-start`: 10 per minute per Driver on `POST .../start`.
 | `GET /mine` | `page?` | `MyPaymentDto[] { id, reference, bookingId, parkingName, amountMillimes, state, refund, settledAt }` newest first, 50 per page | — |
 | `GET /{paymentId}/receipt` | — | `ReceiptDto { reference, parking, address, level, space, slot, plate, amountMillimes, paidAt, state, refund? { amountMillimes, at, inProgress } }` | `404` (other Driver, not succeeded) |
 | `GET /admin/failed-refunds` | — | `FailedRefundDto[] { paymentId, reference, bookingId, driverName, amountMillimes, requestedAt, tries, lastError }` | — |
-| `GET /simulator/{orderId}` | — | `{ amountMillimes, parkingName, returnUrl }` (simulator only) | `404` |
+| `GET /simulator/{orderId}` | — | `{ amountMillimes, parkingName, returnUrl, secondsLeft }` (simulator only) | `404` |
 | `POST /simulator/{orderId}` | `{ decline }` | `204` (simulator only) | `404`, `409 payment_not_pending` |
 
 `state` values: `Started`, `Succeeded`, `Declined`; `refund`: `None`, `InProgress`, `Refunded`. The client

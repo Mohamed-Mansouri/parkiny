@@ -23,7 +23,7 @@
    only Standard set, its PMR spaces show « Tarifs non définis » (clarification Q1).
 3. **Price**: search 09:00–10:45 → 3,500 TND (Standard 2,000/h); open the parking, pick a space: same price in
    the summary and the dialog; 22:00–01:30 → 7,000 TND.
-4. **Pay**: confirm → payment page with the amount and the time left → the simulator's card page (any 16-digit test number, an expiry such as 12/29, a name, « Payer »), then the code `0000` → receipt;
+4. **Pay**: confirm → payment page with the amount and the time left → the simulator's card page (any 16-digit test number, a month and a year, a 3-digit security code, a name, « Paiement … »), then the code `0000` → receipt;
    « Mes réservations » shows « À venir » with the QR code. Timed (SC-001): from « Confirmer » to the receipt in
    under 1 minute and at most 5 actions (Confirmer, Payer on the payment page, « Payer » and « Valider » on the simulator).
 5. **Refused**: any other code (for example `1234`) or « Annuler » → back on the payment page with the message and « Réessayer le paiement »;

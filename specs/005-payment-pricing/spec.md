@@ -394,12 +394,16 @@ view shows 3,000 TND net for that day and that month.
   order's status with ClicToPay before marking the booking paid; it MUST support refunds. Its address defaults
   to ClicToPay's test environment; its merchant user name and password MUST come from secret configuration,
   never from the repository.
-- **FR-024**: The simulator MUST follow the same steps with its own test payment page, in two steps like ClicToPay's:
-  « Paiement par carte » (merchant, booking, amount, a card number of 16 digits with spaces allowed, an expiry
-  MM/AA and a name, « Payer », and a clear line that it is a test page where no real card must be entered), then
-  « Code de confirmation » (a 4-digit code: only 0000 pays, any other 4 digits or « Annuler » is a refusal). Any
-  well-formed test number is accepted. Its refunds are simulated.
-- **FR-025**: Parkiny MUST NOT receive, show or store card data. The simulator's card number, expiry, name and
+- **FR-024**: The simulator MUST follow the same steps with its own test payment page, laid out like the real hosted
+  page (a narrow white panel on a light grey page, without the app's menu), in two steps. It shows the Parkiny logo and
+  name, « Numéro de la commande » with the order reference, and a live countdown of the time left in the 15-minute hold
+  (at zero the page shows the expired state). Step 1: a card number of 16 digits (spaces allowed), « Mois » and « Année »
+  drop-downs, a 3-digit « Code de sûreté », « Le nom du détenteur », an optional « Adresse e-mail » (ticked by default,
+  format-checked only), a visible line that it is a test page where no real card must be entered, and a button
+  « Paiement {amount} ». Step 2 « Code de confirmation » (same panel): a 4-digit code, where only 0000 pays, and
+  « Valider » / « Annuler » (any other 4 digits or « Annuler » is a refusal). Under the panel: « Paiement sécurisé » and
+  neutral generic card marks (no third-party logo or name). Any well-formed test number is accepted. Its refunds are simulated.
+- **FR-025**: Parkiny MUST NOT receive, show or store card data. The simulator's card number, month, year, security code, name, e-mail and
   code are checked for their format in the browser only: they MUST NOT be sent to the server, stored, logged or put in a
   URL; only the outcome (paid or refused) goes through the normal return.
 - **FR-026**: Each payment MUST have a unique reference and a status: « Réussi » / "Succeeded", « Refusé » /
