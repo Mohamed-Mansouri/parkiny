@@ -2,8 +2,8 @@
 
 **Feature**: `005-payment-pricing` | **Date**: 2026-12-17 (P-0122)
 
-Each topic ends with the decision the plan proposes. The open decisions D1–D10 (plan.md) are answered in the
-next prompt; until then the recommended option is what the other documents assume.
+Each topic ends with its decision. D1–D10 were decided in P-0123: the recommended option A each time
+(plan.md, "Decisions confirmed").
 
 ## R1. Where the price and the payment deadline live (D1)
 
@@ -15,7 +15,7 @@ next prompt; until then the recommended option is what the other documents assum
   hold (15 minutes) is M3's rule: M2 gets it from `IBookingPricing` when it creates the booking.
 - Options: **A** (above); B: both on M2's booking (simpler joins, but M2 then stores money it doesn't own);
   C: both in M3 (M2's availability would need M3 to know which holds are over, a call per search).
-- **Proposed: A.**
+- **Decided: A** (P-0123).
 
 ## R2. Money and the price rule (D2)
 
@@ -30,7 +30,7 @@ next prompt; until then the recommended option is what the other documents assum
   = 250,25 → 250; 1 002/h × 1 → 250,5 → 251. Max 100 000 × 96 / 4 = 2 400 000 fits an `int`.
 - Options: **A** integer millimes; B `decimal(10,3)` (fine too, but every comparison and the gateway call
   need conversions).
-- **Proposed: A.**
+- **Decided: A** (P-0123).
 
 ## R3. Expiring the 15-minute hold (D3)
 
@@ -44,7 +44,7 @@ next prompt; until then the recommended option is what the other documents assum
 - Options: **A** (above); B: A plus expiring overdue holds inside the booking and availability queries (exact
   to the second, but touches every M2 query); C: never store `Expired`, treat overdue `Pending` as free in
   queries (no background step for expiry, but M2's filtered indexes and the M1 check would need "now").
-- **Proposed: A.**
+- **Decided: A** (P-0123).
 
 ## R4. ClicToPay (D8)
 
@@ -66,7 +66,7 @@ Calls used:
   against it when the merchant account exists (quickstart.md "Going live"). Tests use recorded examples.
 - Options: **A** the three calls above; B also `reverse.do` (cancel before settlement, same day) — not needed
   while every cancellation is a refund.
-- **Proposed: A.**
+- **Decided: A** (P-0123).
 
 ## R5. Return from the gateway and unreturned payments (D7)
 
@@ -81,7 +81,7 @@ Calls used:
   older than 5 minutes and settles it the same way (then late-payment rule if the hold is over).
 - Options: **A** (sweep settles unreturned payments); B only the Driver's return settles (a paid order could
   stay unknown and unrefunded).
-- **Proposed: A.**
+- **Decided: A** (P-0123).
 
 ## R6. The simulator (D9)
 
@@ -95,7 +95,7 @@ Calls used:
   refund fail, to test retries.
 - Options: **A** Blazor page; B a server-rendered HTML page (closer to an external site, but needs its own
   styling and FR/EN outside the resource files).
-- **Proposed: A.**
+- **Decided: A** (P-0123).
 
 ## R7. Booking states in M2 (D4)
 
@@ -109,7 +109,7 @@ Calls used:
 - Cancel (Driver and Owner): allowed for `Pending` (nothing to refund) and `Confirmed` before the start.
 - Options: **A** new states; B expired stored as `Cancelled` with a "system" canceller (no index change, but
   « Expirée » and « Annulée » would be mixed in every query and count).
-- **Proposed: A.**
+- **Decided: A** (P-0123).
 
 ## R8. Ports between M1, M2 and M3 (D5, D6)
 
@@ -125,7 +125,7 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
   parking doesn't exist) so « Tarifs » shows only the types the parking has (spec US1 #1), and a « Tarifs »
   button on its parking details page. Options: **A** (this addition, for Med as M1 owner); B always show the
   three types (no M1 change; spec US1 #1 would change).
-- **Proposed: A for D5 and D6.**
+- **Decided: A for D5 and D6** (P-0123).
 
 ## R9. Background work and the fake clock
 
@@ -147,4 +147,4 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
   unknown).
 - Options: **A** (helper, tests updated where the flow changed, as SC-010 allows); B a test-only switch keeping
   004's confirm-without-payment (fewer edits, but the tests would no longer cover the real flow).
-- **Proposed: A.**
+- **Decided: A** (P-0123).

@@ -5,6 +5,16 @@
 Same pattern as 004's `IFutureBookings`: the module that needs a fact owns the port and a harmless default;
 the module that has the fact replaces it (`services.Replace`). No module reads another's tables.
 
+> **Review by the other module owners (decided in P-0123, reviewed at the end of the feature):**
+> - **Baha Eddine Trabelsi (M2)**: the new booking states `Pending` / `Expired` and the M2 migration (D4), the
+>   ports `IBookingPricing`, `IBookingPayments` and the service `IBookingStates` (D5), and the new
+>   `GET /api/bookings/{id}/cancel-preview` endpoint (contracts/api.md).
+> - **Med (M1)**: `IParkingDirectory.GetSpaceTypesAsync` and the « Tarifs » button on M1's parking details
+>   page (D6).
+>
+> The ClicToPay field names and status values (contracts/gateway.md, D8) must still be checked against SMT's
+> merchant documentation before going live.
+
 ## Ports owned by M2, implemented by M3 (for Baha Eddine Trabelsi, M2 owner)
 
 ```csharp

@@ -1,0 +1,99 @@
+{
+  "id": "P-0123",
+  "timestamp": "2026-12-17T11:55:50",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "plan",
+  "raw_prompt": "[Autopilot for 005, step 3, plan decisions D1-D10 answered by the orchestrator with the recommended options, on Med's instruction: \"then one worker prompt answering its open decisions with the recommended options\"] D1-D10: A.",
+  "sent_prompt": "Feature 005, plan decisions (answers to D1–D10 from P-0122). Each one takes your recommended option:\n\n- D1: A. The price lives in M3's BookingCharges; the payment deadline lives on M2's booking.\n- D2: A. Whole millimes (integers) everywhere, formatted only for display.\n- D3: A. The background worker runs every 30 s, and paying is refused after the deadline.\n- D4: A. New M2 booking states Pending (« En attente de paiement ») and Expired (« Expirée »), with an M2 migration for the indexes.\n- D5: A. M2 defines small interfaces with harmless defaults that M3 replaces, plus an M2 service M3 calls (the same pattern as 004's future-bookings check).\n- D6: A. A new M1 method listing the space types a parking has, plus a « Tarifs » button on M1's parking page.\n- D7: A. The worker asks the gateway about payments started more than 5 minutes ago.\n- D8: A. ClicToPay calls register.do, getOrderStatusExtended.do and refund.do, currency 788 (TND).\n- D9: A. The simulator's payment page is a page in the Blazor app.\n- D10: A. A shared test helper books and pays through the simulator; tests whose meaning changed are updated.\n\nRecord these in plan.md and research.md as decided. Note in contracts/services.md that the changes to M2 (D4, D5, the cancel-preview endpoint) are for Baha Eddine Trabelsi to review, and the M1 change (D6) for Med, at the end of the feature. Keep the note that the ClicToPay field names must be checked against SMT's documentation before going live.\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"plan\", parent P-0115, in_reply_to P-0122. One commit. Don't push. Don't run /speckit.tasks yet: it is the next prompt.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "in_reply_to": "P-0122: open plan decisions D1-D10 (price/deadline location, money type, hold expiry, M2 states, M2-M3 wiring, M1 space types, unreturned payments, ClicToPay calls, simulator page, existing M2 tests), recommended option A for each.",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/contracts/services.md",
+      "added": [
+        [
+          8,
+          17
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/plan.md",
+      "added": [
+        [
+          73,
+          73
+        ],
+        [
+          91,
+          91
+        ],
+        [
+          150,
+          150
+        ],
+        [
+          152,
+          152
+        ],
+        [
+          154,
+          154
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/005-payment-pricing/research.md",
+      "added": [
+        [
+          5,
+          6
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          33,
+          33
+        ],
+        [
+          47,
+          47
+        ],
+        [
+          69,
+          69
+        ],
+        [
+          84,
+          84
+        ],
+        [
+          98,
+          98
+        ],
+        [
+          112,
+          112
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          150,
+          150
+        ]
+      ],
+      "deleted_lines": 11
+    }
+  ],
+  "completed": "2026-12-17T11:56:18"
+}

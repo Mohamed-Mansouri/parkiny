@@ -70,7 +70,7 @@ design.md, print CSS), V (tests). Amounts computed on the server only.
 
 | Principle | Check | Status |
 |---|---|---|
-| I. Modular Ownership | `payments` schema and `PaymentsDbContext` belong to M3; no cross-schema foreign key. M2 reads prices and payment facts only through M3's ports (`IBookingPricing`, `IBookingPayments`); M3 reads parkings through `IParkingDirectory` and changes booking states only through M2's `IBookingStates`. The additions to M1's and M2's contracts are listed for their owners (open decisions D5, D6). | ✅ Pass (additions to approve) |
+| I. Modular Ownership | `payments` schema and `PaymentsDbContext` belong to M3; no cross-schema foreign key. M2 reads prices and payment facts only through M3's ports (`IBookingPricing`, `IBookingPayments`); M3 reads parkings through `IParkingDirectory` and changes booking states only through M2's `IBookingStates`. The additions to M1's and M2's contracts are listed for their owners to review at the end of the feature (D4–D6, contracts/services.md). | ✅ Pass (additions to approve) |
 | II. Secure Authentication | Policies `Driver`, `ParkingOwner`, `Administrator`; own-booking, own-payment and own-parking checks return `404`. A booking is paid only after the server's own status call to the gateway (FR-014). No card field anywhere; ClicToPay credentials only from user-secrets; startup fails if `ClicToPay` is chosen without them. Rate limit on starting payments. | ✅ Pass |
 | III. Desktop-First, Responsive | All pages from 360 px; design.md colours and `ConfirmDialog` (cancel with the refund rule); FR/EN keys; money formatted per culture; receipt with a print stylesheet. | ✅ Pass |
 | IV. Human-Validated AI with Fallback | M3's AI feature is a separate later feature (008); this feature is its fallback. No AI here. | ✅ Pass (AI deferred, by the spec) |
@@ -88,7 +88,7 @@ specs/005-payment-pricing/
 ├── OWNER.md
 ├── spec.md
 ├── plan.md              # This file
-├── research.md          # R1–R10 and the open decisions D1–D10
+├── research.md          # R1–R10, decisions D1–D10 (P-0123)
 ├── data-model.md        # payments.Rates, BookingCharges, Payments; M2 booking changes
 ├── quickstart.md        # run with the simulator + checks
 ├── contracts/
@@ -147,11 +147,11 @@ tests/Parkiny.Tests/
 `Navigation.BuildMenu` (« Mes paiements », « Revenus », « Remboursements en échec ») and the authorization
 matrix get the new entries; M1 and M2 get the additions in [contracts/services.md](contracts/services.md).
 
-## Open decisions (to confirm in the next prompt)
+## Decisions confirmed (2026-12-17, P-0123)
 
-Each is detailed in [research.md](research.md) with its options; the recommendation is in bold.
+Each is detailed in [research.md](research.md) with its options. All ten take the recommended option A.
 
-| # | Decision | Options | Recommended |
+| # | Decision | Options | Chosen |
 |---|---|---|---|
 | D1 | Where the booking's price and payment deadline live (R1) | A: price in M3 `BookingCharges`, deadline on M2's booking · B: both on M2's booking · C: both in M3 | **A** |
 | D2 | Money type (R2) | A: integer millimes in the database and DTOs, formatted at the edge · B: `decimal(10,3)` TND | **A** |
