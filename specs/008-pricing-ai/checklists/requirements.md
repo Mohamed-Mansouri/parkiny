@@ -37,7 +37,6 @@
   2. ~~Who may write the demo bookings~~ Resolved in clarify Q1 (P-0142): `IBookingStatistics` and
      `IDemoBookingSeeder` in M2's `Contracts`, added by 008, reviewed by Baha.
   3. A type with no current rate gets no suggestion (nothing to clamp against).
-  4. Occupancy definition and which booking states count (Assumptions), and whether hour/weekday occupancy is
-     per parking or per type.
+  4. ~~Occupancy definition~~ Resolved in clarify Q3 (P-0144): FR-002a; hour/weekday occupancy per parking.
   5. History keeps only decided suggestions; undecided ones are replaced by the next request.
 - The scope's FR/EN, 360 px and badge requirements are covered by FR-014, FR-016 and SC-006.

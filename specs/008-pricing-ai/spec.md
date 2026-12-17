@@ -64,6 +64,10 @@ the AI badge style of 003 and 007 (« Proposé par l'IA » versus « Suggestion 
   0.100–100.000 TND, mark the row « Limité à ±30 % », and keep « Proposé par l'IA ». Reject the whole answer
   only if a rate is not a positive number or is more than 3 times or less than a third of the current rate;
   the automatic suggestion is then shown.
+- Q: Which bookings count as "occupied" when the occupancy rate is computed, and over which hours? → A: Option A
+  (Med, P-0144): occupancy is the booked space-hours of bookings that took place or are confirmed (not
+  cancelled, not expired) divided by the available space-hours (spaces of the type × the parking's opening
+  hours) over the last 30 days; hour-of-day and weekday occupancy use the same rule for the whole parking.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -226,7 +230,13 @@ running it again adds nothing; in a Production configuration it refuses.
   last 30 days of bookings: the occupancy rate per type, the occupancy by hour of day (24 values) and by
   weekday (7 values) for the parking, the number of bookings, and the share of cancelled and of expired
   bookings. It MUST NOT contain a name, an e-mail address, a plate, a user id, a booking id or a parking name
-  or address.
+  or address. Occupancy MUST be computed as in FR-002a.
+- **FR-002a**: **Occupancy** over the last 30 days (Tunisia time) is the booked space-hours of bookings that took
+  place or are confirmed (not cancelled, not expired) divided by the available space-hours, that is the spaces of
+  the type × the parking's opening hours in the period. The occupancy by hour of day and by weekday uses the same
+  rule for the whole parking (all types together). A booking still waiting for payment does not count. The
+  number of bookings and the shares of cancelled and expired bookings are taken over all bookings of the
+  period, whatever their state. `IBookingStatistics` returns these figures.
 - **FR-003**: The booking figures MUST be read through `IBookingStatistics` (read-only, in M2's `Contracts`
   folder, constitution I) and never from M2's tables; the space counts through M1's parking directory. The
   interface returns aggregates only (no booking, user or plate data). It is added by 008, with its M2-side
@@ -310,11 +320,9 @@ running it again adds nothing; in a Production configuration it refuses.
 
 ## Assumptions
 
-- Booking counts and occupancy cover bookings starting in the last 30 days (Tunisia time); occupancy is the
-  share of the type's available space-hours (spaces × opening hours of the parking) that were booked by
-  bookings that took place (not cancelled, not expired); the share of cancelled and expired bookings is
-  taken over all bookings of the period. The exact definition is fixed with M2's owner in the plan.
-- Occupancy by hour of day and by weekday is for the whole parking (not per type) to keep the input small.
+- Booking counts and occupancy cover the last 30 days (Tunisia time); the definition is FR-002a (clarify Q3).
+  Hour-of-day and weekday occupancy are for the whole parking (not per type) to keep the input small. The
+  plan fixes how a booking that straddles the window's edge is cut.
 - The suggestion is for the Owner of the parking and a parking has 1–3 types; no suggestion history is kept
   for archived parkings beyond what exists.
 - `IBookingStatistics` and `IDemoBookingSeeder` are small additions to M2 made by 008 and reviewed by Baha
