@@ -1,0 +1,52 @@
+# Contract: M3 HTTP API
+
+**Feature**: `005-payment-pricing` | Base path `/api/payments` | JSON, problem details with codes (never UI
+text), CSRF header on every non-GET as in the rest of the API. Amounts are integer millimes.
+
+## Access
+
+| Group | Policy | Ownership |
+|---|---|---|
+| `/api/payments/owner/...` | `ParkingOwner` | the parking's `OwnerId` (M1 `FindAsync`) = the user, else `404` |
+| `/api/payments/...` (Driver) | `Driver` | the booking's / payment's `DriverId` = the user, else `404` |
+| `/api/payments/admin/...` | `Administrator` | — |
+| `/api/payments/return` | `Driver` | the payment's `DriverId` = the user, else `404` |
+
+Rate limit `payments-start`: 10 per minute per Driver on `POST .../start`.
+
+## Endpoints
+
+| Method and path | Body / query | Answer | Errors |
+|---|---|---|---|
+| `GET /owner/parkings/{parkingId}/rates` | — | `RatesDto { parkingId, parkingName, types: [{ type, hourlyMillimes? }] }` (types present in the parking) | `404` |
+| `PUT /owner/parkings/{parkingId}/rates` | `{ rates: [{ type, hourlyMillimes? }] }` (null = clear) | `RatesDto` | `400 validation` (`rates[i]`: out of range, type not in parking), `404` |
+| `GET /owner/earnings` | `year`, `month?`, `parkingId?` | `EarningsDto { rows: [{ parkingId, parkingName, period, paidMillimes, refundedMillimes, netMillimes }] }` (days of `month`, or months of `year`) | `400 validation`, `404` (not their parking) |
+| `POST /bookings/{bookingId}/start` | `{ language }` | `{ paymentId, redirectUrl }` | `404`; `409 payment_not_pending` (paid, cancelled, expired); `409 hold_expired`; `409 charge_missing`; `503 gateway_unavailable` |
+| `GET /return` | `paymentId` | `302` to `/paiements/{paymentId}/recu` (paid), `/reservations/{bookingId}/payer?erreur=<code>` (declined, not yet) or `/mes-reservations?info=late_refunded` (late payment) | `404` |
+| `GET /bookings/{bookingId}/pay` | — | `PayPageDto { bookingId, parking, slot, amountMillimes, dueUtc, secondsLeft, lastAttempt? }` | `404`, `409 payment_not_pending` |
+| `GET /mine` | `page?` | `MyPaymentDto[] { id, reference, bookingId, parkingName, amountMillimes, state, refund, settledAt }` newest first, 50 per page | — |
+| `GET /{paymentId}/receipt` | — | `ReceiptDto { reference, parking, address, level, space, slot, plate, amountMillimes, paidAt, state, refund? { amountMillimes, at, inProgress } }` | `404` (other Driver, not succeeded) |
+| `GET /admin/failed-refunds` | — | `FailedRefundDto[] { paymentId, reference, bookingId, driverName, amountMillimes, requestedAt, tries, lastError }` | — |
+| `GET /simulator/{orderId}` | — | `{ amountMillimes, parkingName, returnUrl }` (simulator only) | `404` |
+| `POST /simulator/{orderId}` | `{ decline }` | `204` (simulator only) | `404`, `409 payment_not_pending` |
+
+`state` values: `Started`, `Succeeded`, `Declined`; `refund`: `None`, `InProgress`, `Refunded`. The client
+shows « Réussi » / « Refusé » / « Remboursé » / « Remboursement en cours » from them.
+
+## Problem codes (`PaymentProblemTypes`)
+
+`rates_not_set`, `payment_not_pending`, `hold_expired`, `charge_missing`, `gateway_unavailable`,
+`gateway_refused`, `payment_declined`, `booking_unpaid`, `booking_expired`, plus the shared `validation`,
+`not_found`, `forbidden`. Each has a `Problem_<code>` key in both resource files.
+
+## Changes to M2's API (004 contracts/api.md, for Baha)
+
+| Endpoint | Change |
+|---|---|
+| `GET /api/bookings/search` | `ParkingResult` + `priceFromMillimes?` (null = « Tarifs non définis »), `priceVaries` (« à partir de ») ; `priceNote` becomes `rates_not_set` / `price` |
+| `GET /api/bookings/parkings/{id}/availability` | + `prices: { type: millimes? }` for the slot; spaces of unrated types are `Unavailable` with reason `rates_not_set` |
+| `POST /api/bookings` | `201` booking with `status = AwaitingPayment`, `priceMillimes`, `paymentDueUtc`; new `409 rates_not_set` |
+| `GET /api/bookings/mine`, `/{id}` | `BookingDto` + `priceMillimes?`, `paymentDueUtc?`, `payment` (`None`, `Paid`, `RefundInProgress`, `Refunded`), `paymentReference?`; no `qrSvg` while `AwaitingPayment`; new statuses `AwaitingPayment`, `Expired` |
+| `POST /api/bookings/{id}/cancel`, Owner cancel | also accept `AwaitingPayment`; answer + `refund` (`None`, `Full`) so the dialog's promise is visible |
+| `GET /api/bookings/{id}/cancel-preview` (new) | `{ refund: "Full" | "None" }` for the Driver's dialog (FR-030) |
+| Check-in lookup / check-in | new states `Unpaid`, `Expired` → `409 booking_unpaid`, `409 booking_expired` |

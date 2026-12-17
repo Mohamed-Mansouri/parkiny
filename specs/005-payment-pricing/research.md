@@ -1,0 +1,150 @@
+# Research: M3 Paiement & Tarification
+
+**Feature**: `005-payment-pricing` | **Date**: 2026-12-17 (P-0122)
+
+Each topic ends with the decision the plan proposes. The open decisions D1–D10 (plan.md) are answered in the
+next prompt; until then the recommended option is what the other documents assume.
+
+## R1. Where the price and the payment deadline live (D1)
+
+- **Price** is M3 data (constitution I: "M3 Payment & Pricing"): `payments.BookingCharges` keeps, per booking,
+  the amount, the hourly rate and the number of quarter-hours used, fixed when the booking is created (FR-010).
+  M2 asks for it through `IBookingPayments` when it lists bookings (one batched call per list).
+- **Payment deadline** is part of the booking's state (M2 decides when a booking stops holding its space):
+  M2's booking gets `PaymentDueUtc` (null for bookings made before 005 or seeded as paid). The length of the
+  hold (15 minutes) is M3's rule: M2 gets it from `IBookingPricing` when it creates the booking.
+- Options: **A** (above); B: both on M2's booking (simpler joins, but M2 then stores money it doesn't own);
+  C: both in M3 (M2's availability would need M3 to know which holds are over, a call per search).
+- **Proposed: A.**
+
+## R2. Money and the price rule (D2)
+
+- Amounts are **integer millimes** (`int`; 1 TND = 1 000 millimes) in the database, services and DTOs; the
+  client formats them (`3500` → « 3,500 TND » in French, "3.500 TND" in English). This matches ClicToPay,
+  which takes amounts in millimes, and avoids rounding drift.
+- Rates: 100 to 100 000 millimes per hour (0,100–100,000 TND, spec Assumptions); the « Tarifs » form takes
+  TND with up to 3 decimals and the server converts and validates (`RateRules`).
+- Price: `quarters = (end − start) / 15 min` (slots are already in 15-minute steps, 004; overnight slots use
+  their UTC start and end, so the whole duration counts); `price = (rate × quarters + 2) / 4` in integer
+  arithmetic = rate × quarters / 4 rounded half up. Example: 2 000/h × 7 quarters = 3 500; 1 001/h × 1 quarter
+  = 250,25 → 250; 1 002/h × 1 → 250,5 → 251. Max 100 000 × 96 / 4 = 2 400 000 fits an `int`.
+- Options: **A** integer millimes; B `decimal(10,3)` (fine too, but every comparison and the gateway call
+  need conversions).
+- **Proposed: A.**
+
+## R3. Expiring the 15-minute hold (D3)
+
+- The booking is created `Pending` with `PaymentDueUtc = now + 15 min`. A pending booking holds its space like
+  any active booking (004's overlap and limit checks, FR-012, FR-017, FR-018).
+- `PaymentsSweep.RunOnceAsync()` calls M2's `IBookingStates.ExpireDueAsync(now)`: one conditional update
+  `Status = Expired where Status = Pending and PaymentDueUtc <= now`. The worker runs it every 30 s, so a hold
+  is freed at most 30 s after its deadline (SC-003 asks within 1 minute).
+- Paying is refused after the deadline even if the sweep hasn't run yet: starting a payment and marking a
+  booking paid both check `PaymentDueUtc > now` in their conditional update (FR-013, FR-021).
+- Options: **A** (above); B: A plus expiring overdue holds inside the booking and availability queries (exact
+  to the second, but touches every M2 query); C: never store `Expired`, treat overdue `Pending` as free in
+  queries (no background step for expiry, but M2's filtered indexes and the M1 check would need "now").
+- **Proposed: A.**
+
+## R4. ClicToPay (D8)
+
+ClicToPay (SMT, Tunisia) exposes the usual REST merchant API (form-encoded `POST`, JSON answers) under
+`https://test.clictopay.com/payment/rest/` (test) and the production host given with the merchant account.
+Calls used:
+
+| Call | Sent | Answer used |
+|---|---|---|
+| `register.do` | `userName`, `password`, `orderNumber` (our payment id, 32 hex chars), `amount` (millimes), `currency=788` (TND), `returnUrl`, `failUrl`, `language` (`fr`/`en`) | `orderId`, `formUrl`; or `errorCode` ≠ 0 and `errorMessage` |
+| `getOrderStatusExtended.do` | `userName`, `password`, `orderId` | `orderStatus` (2 = paid; 3, 6 = declined/cancelled; 0 = not paid yet; 4 = refunded), `errorCode`, `amount` |
+| `refund.do` | `userName`, `password`, `orderId`, `amount` (millimes) | `errorCode` (0 = done) |
+
+- A payment is "paid" only when `orderStatus = 2` **and** the amount equals the booking's price.
+- The gateway is a typed `HttpClient` (`IHttpClientFactory`), timeout 20 s; credentials from user-secrets
+  `Payments:ClicToPay:UserName` / `Password`; `BaseUrl` defaults to the test URL. Errors map to codes
+  (`gateway_unavailable`, `gateway_refused`) and are logged without the credentials.
+- The exact field names and status values are taken from SMT's merchant documentation and must be checked
+  against it when the merchant account exists (quickstart.md "Going live"). Tests use recorded examples.
+- Options: **A** the three calls above; B also `reverse.do` (cancel before settlement, same day) — not needed
+  while every cancellation is a refund.
+- **Proposed: A.**
+
+## R5. Return from the gateway and unreturned payments (D7)
+
+- Starting a payment: `POST /api/payments/bookings/{id}/start` creates a `Payment` (`Started`), calls
+  `Register`, stores the gateway's order id and returns the `formUrl`; the client navigates there.
+- `returnUrl` and `failUrl` both point to `GET /api/payments/return?paymentId=…` (the session cookie is
+  `SameSite=Lax`, so it comes along on this top-level navigation). The server calls `GetStatus`, never trusts
+  the query string, settles the payment (FR-014), asks M2 to mark the booking paid (conditional on `Pending`
+  and before the deadline), and redirects to the receipt or back to the payment page with a code.
+- Settling is idempotent: a second return, or the sweep, finds the payment already settled.
+- A Driver who pays and closes the tab never returns: the sweep asks the gateway for every `Started` payment
+  older than 5 minutes and settles it the same way (then late-payment rule if the hold is over).
+- Options: **A** (sweep settles unreturned payments); B only the Driver's return settles (a paid order could
+  stay unknown and unrefunded).
+- **Proposed: A.**
+
+## R6. The simulator (D9)
+
+- `ClicToPaySimulator : IPaymentGateway` keeps orders in `payments.Payments` itself (its "order id" is
+  `SIM-<payment id>`), so it survives restarts and works with the sweep.
+- `Register` returns `formUrl = /paiement/simulateur/{orderId}`: a Blazor page showing the amount, « Payer » and
+  the switch « Simuler un refus ». The buttons call simulator-only endpoints (mapped only when
+  `Payments:Provider = Simulator`) that set the simulated order's state, then the page navigates to the
+  `returnUrl`, exactly like ClicToPay. No card fields.
+- `GetStatus` reads the simulated state; `Refund` marks it refunded at once. A test setting can make the next
+  refund fail, to test retries.
+- Options: **A** Blazor page; B a server-rendered HTML page (closer to an external site, but needs its own
+  styling and FR/EN outside the resource files).
+- **Proposed: A.**
+
+## R7. Booking states in M2 (D4)
+
+- `BookingState` gains `Pending` and `Expired` (both ≤ 10 characters, the column stays `nvarchar(10)`).
+- "Active" (holds a space, counts in the limit and for M1) = `Confirmed`, `CheckedIn`, `Pending`; not
+  `Cancelled`, not `Expired`. `BookingQueries.Active()` and the filtered indexes (`[Status] NOT IN
+  ('Cancelled','Expired')`) change in one M2 migration, which also adds `PaymentDueUtc` (nullable).
+- `BookingStatus` (derived) gains `AwaitingPayment` (group « À venir ») and `Expired` (group « Passées »).
+- Check-in: `CheckInState` gains `Unpaid` and `Expired` (problem codes `booking_unpaid`, `booking_expired`);
+  the conditional update already requires `Confirmed`, so a pending booking can never be checked in (FR-016).
+- Cancel (Driver and Owner): allowed for `Pending` (nothing to refund) and `Confirmed` before the start.
+- Options: **A** new states; B expired stored as `Cancelled` with a "system" canceller (no index change, but
+  « Expirée » and « Annulée » would be mixed in every query and count).
+- **Proposed: A.**
+
+## R8. Ports between M1, M2 and M3 (D5, D6)
+
+Same pattern as 004's `IFutureBookings`: the module that needs something owns the port and a harmless default;
+the module that knows replaces it with `services.Replace` ([contracts/services.md](contracts/services.md)).
+
+- M2 owns `IBookingPricing` (quotes for search and the parking page, the hold length, `ChargeAsync` when a
+  booking is created) and `IBookingPayments` (price and payment facts for lists, `OnCancelledAsync` for
+  refunds). Defaults keep 004's behaviour (placeholder price, no hold); M3 replaces both.
+- M2 implements `IBookingStates` for M3: `GetForPaymentAsync`, `MarkPaidAsync`, `ExpireDueAsync`, and the
+  booking facts the receipt needs.
+- M1 gains `IParkingDirectory.GetSpaceTypesAsync(parkingId)` (types present, drafts included, null if the
+  parking doesn't exist) so « Tarifs » shows only the types the parking has (spec US1 #1), and a « Tarifs »
+  button on its parking details page. Options: **A** (this addition, for Med as M1 owner); B always show the
+  three types (no M1 change; spec US1 #1 would change).
+- **Proposed: A for D5 and D6.**
+
+## R9. Background work and the fake clock
+
+- `PaymentsWorker : BackgroundService` with a `PeriodicTimer` (30 s) creates a scope and calls
+  `PaymentsSweep.RunOnceAsync(ct)`, which does, in order: expire due holds; settle `Started` payments older than
+  5 minutes; retry refunds whose next try is due (back-off 1, 5, 15, 60 minutes, then every hour). Each step
+  catches and logs its own errors so one failure doesn't stop the others.
+- `Payments:WorkerEnabled` (default true) is false in the test host; tests call `RunOnceAsync` with `TestClock`.
+- Refund retries: a refund is requested in the database first (`RefundState = Requested`), then tried; only a
+  gateway success sets `Refunded`. One refund per payment (FR-033): the request is a conditional update on
+  `RefundState = None`.
+- Failed-refunds list (FR-033a): requested refunds whose first try is more than 24 hours old and not done.
+
+## R10. Existing M1 and M2 tests (D10)
+
+- Bookings created through `POST /api/bookings` are now `Pending`. A shared test helper `BookAndPayAsync`
+  books and pays through the simulator endpoints; tests about 004 behaviour that need an « À venir » booking
+  use it. Tests that seed rows directly with `Confirmed` keep working (no charge → no refund, price shown as
+  unknown).
+- Options: **A** (helper, tests updated where the flow changed, as SC-010 allows); B a test-only switch keeping
+  004's confirm-without-payment (fewer edits, but the tests would no longer cover the real flow).
+- **Proposed: A.**
