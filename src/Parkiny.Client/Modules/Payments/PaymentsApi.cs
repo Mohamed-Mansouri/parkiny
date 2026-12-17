@@ -1,0 +1,89 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.Extensions.Localization;
+using Parkiny.Client.Auth;
+using Parkiny.Client.Resources;
+using Parkiny.Shared.Payments;
+
+namespace Parkiny.Client.Modules.Payments;
+
+/// <summary>
+/// The outcome of one <c>/api/payments</c> call: the reply on success, otherwise the localized problem
+/// message and, for <c>validation</c>, each field's code (<see cref="RateRules.Errors"/>), so the page shows
+/// its own text next to the field.
+/// </summary>
+public sealed record PaymentsResult<T>(
+    T? Value,
+    HttpStatusCode Status,
+    string? Message = null,
+    IReadOnlyDictionary<string, string>? FieldErrors = null)
+{
+    public bool Succeeded => Message is null;
+}
+
+/// <summary>
+/// Typed client for M3's API (005 contracts/api.md). It uses the app's <see cref="HttpClient"/> (CSRF header,
+/// 401/403 handling by <see cref="ApiErrorHandler"/>). Server text is never shown: failures become messages
+/// from <c>UiText</c> (<c>Problem_&lt;code&gt;</c>). The user stories (US1–US6) add the calls.
+/// </summary>
+public sealed class PaymentsApi(HttpClient http, IStringLocalizer<UiText> localizer)
+{
+    public const string BaseUrl = "api/payments";
+
+    public const string OwnerUrl = BaseUrl + "/owner";
+
+    /// <summary>US1: the parking's space types with their hourly rates.</summary>
+    public async Task<PaymentsResult<RatesDto>> GetRatesAsync(Guid parkingId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync(RatesUrl(parkingId), cancellationToken);
+        return await ReadAsync<RatesDto>(response, cancellationToken);
+    }
+
+    /// <summary>US1: saves the rates sent (null clears one); the reply is the page as saved.</summary>
+    public async Task<PaymentsResult<RatesDto>> SaveRatesAsync(
+        Guid parkingId, IReadOnlyList<RateDto> rates, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PutAsJsonAsync(RatesUrl(parkingId), new SaveRatesRequest(rates), cancellationToken);
+        return await ReadAsync<RatesDto>(response, cancellationToken);
+    }
+
+    private static string RatesUrl(Guid parkingId) => $"{OwnerUrl}/parkings/{parkingId}/rates";
+
+    /// <summary>Turns a reply into a <see cref="PaymentsResult{T}"/>: the JSON body on success, else the localized problem.</summary>
+    private async Task<PaymentsResult<T>> ReadAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            var value = response.StatusCode == HttpStatusCode.NoContent
+                ? default
+                : await response.Content.ReadFromJsonAsync<T>(cancellationToken);
+            return new PaymentsResult<T>(value, response.StatusCode);
+        }
+
+        // The handler buffers the body, so it can be read again for the field codes.
+        var message = await ApiErrorHandler.GetMessageAsync(response, localizer, cancellationToken);
+        return new PaymentsResult<T>(default, response.StatusCode, message, await FieldErrorsAsync(response, cancellationToken));
+    }
+
+    /// <summary>A validation problem's <c>errors</c>, field → first code; empty for any other reply.</summary>
+    private static async Task<IReadOnlyDictionary<string, string>> FieldErrorsAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await response.Content.LoadIntoBufferAsync(cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            var problem = body.Length == 0 ? null : JsonSerializer.Deserialize<ValidationBody>(body, JsonSerializerOptions.Web);
+            return problem?.Errors?
+                .Where(e => e.Value is { Length: > 0 })
+                .ToDictionary(e => e.Key, e => e.Value[0], StringComparer.OrdinalIgnoreCase)
+                ?? new Dictionary<string, string>();
+        }
+        catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            return new Dictionary<string, string>();
+        }
+    }
+
+    private sealed record ValidationBody(Dictionary<string, string[]>? Errors);
+}

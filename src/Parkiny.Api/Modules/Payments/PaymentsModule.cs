@@ -47,6 +47,7 @@ public static class PaymentsModule
                     QueueLimit = 0,
                 })));
 
+        services.AddScoped<Pricing.RateService>(); // US1 « Tarifs »
         services.AddSingleton<IModuleEndpoints, PaymentsEndpoints>();
         return services;
     }

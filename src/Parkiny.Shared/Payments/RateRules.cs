@@ -105,6 +105,28 @@ public static class RateRules
         return RateInput.Ok;
     }
 
+    /// <summary><c>PUT …/rates</c>: the body's list (missing or null list).</summary>
+    public const string RatesField = "rates";
+
+    /// <summary><c>PUT …/rates</c>: the field of the <paramref name="index"/>-th rate of the body (contracts/api.md).</summary>
+    public static string RateField(int index) => $"rates[{index}]";
+
+    /// <summary>Codes in a <c>validation</c> problem's <c>errors</c> (the client shows its own text for each).</summary>
+    public static class Errors
+    {
+        /// <summary>No list in the body.</summary>
+        public const string Required = "required";
+
+        /// <summary>Below 100 or above 100 000 millimes per hour (FR-002).</summary>
+        public const string OutOfRange = "out_of_range";
+
+        /// <summary>The parking has no space of this type.</summary>
+        public const string TypeNotInParking = "type_not_in_parking";
+
+        /// <summary>The same type twice in one body.</summary>
+        public const string DuplicateType = "duplicate_type";
+    }
+
     /// <summary>A rate as the form shows it: TND with 3 decimals, no thousands separator (« 2,500 » / "2.500").</summary>
     public static string ToInput(int hourlyMillimes, CultureInfo culture) =>
         (hourlyMillimes / (decimal)MillimesPerTnd).ToString("0.000", culture);

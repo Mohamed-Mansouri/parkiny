@@ -117,8 +117,10 @@ the page shows the saved rate; another Owner can't open or change it.
    each empty or with its current rate, in TND per hour with 3 decimals.
 2. **Given** the « Tarifs » page, **When** the Owner enters a valid rate and saves, **Then** it is saved and
    shown; a message confirms the save.
-3. **Given** a rate that is empty, zero, negative, has more than 3 decimals or is above the maximum,
+3. **Given** a rate that is not a number, zero, negative, has more than 3 decimals or is above the maximum,
    **When** the Owner saves, **Then** it is refused with a message next to the field and nothing is changed.
+   A field left empty clears that type's rate (data-model.md `Rates`; the type then shows « Tarifs non
+   définis »).
 4. **Given** a parking with existing bookings, **When** the Owner changes a rate, **Then** the prices of the
    existing bookings (pending, paid or past) don't change; only bookings created after the change use the
    new rate.

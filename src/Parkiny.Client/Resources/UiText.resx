@@ -678,4 +678,25 @@
   <data name="Problem_payment_declined" xml:space="preserve"><value>Le paiement a été refusé.</value></data>
   <data name="Problem_booking_unpaid" xml:space="preserve"><value>Réservation non payée.</value></data>
   <data name="Problem_booking_expired" xml:space="preserve"><value>Réservation expirée.</value></data>
+  <data name="Payments_RatesPageTitle" xml:space="preserve"><value>Tarifs – Parkiny</value></data>
+  <data name="Payments_RatesHeading" xml:space="preserve"><value>Tarifs</value></data>
+  <data name="Payments_RatesBack" xml:space="preserve"><value>Détails du parking</value></data>
+  <data name="Payments_RatesIntro" xml:space="preserve"><value>Un prix par heure en TND pour chaque type de place du parking. Un changement s'applique aux nouvelles réservations seulement.</value></data>
+  <data name="Payments_RatesPerHour" xml:space="preserve"><value>Prix par heure</value></data>
+  <data name="Payments_RatesNote" xml:space="preserve"><value>De 0,100 à 100,000 TND, 3 décimales au plus. Laissez un champ vide pour retirer le tarif : ce type de place affiche alors « Tarifs non définis » et ne peut pas être réservé.</value></data>
+  <data name="Payments_RatesNoSpaces" xml:space="preserve"><value>Ce parking n'a encore aucune place : ajoutez des places dans l'éditeur pour définir leurs tarifs.</value></data>
+  <data name="Payments_RateNotSet" xml:space="preserve"><value>Tarif non défini</value></data>
+  <data name="Payments_PerHourUnit" xml:space="preserve"><value>TND / h</value></data>
+  <data name="Payments_RatesSave" xml:space="preserve"><value>Enregistrer les tarifs</value></data>
+  <data name="Payments_RatesSaving" xml:space="preserve"><value>Enregistrement…</value></data>
+  <data name="Payments_RatesSaved" xml:space="preserve"><value>Tarifs enregistrés.</value></data>
+  <data name="Payments_RateInvalid" xml:space="preserve"><value>Saisissez un montant en TND, par exemple 2,500.</value></data>
+  <data name="Payments_RateTooManyDecimals" xml:space="preserve"><value>3 décimales au plus.</value></data>
+  <data name="Payments_RateOutOfRange" xml:space="preserve"><value>Le tarif doit être entre 0,100 et 100,000 TND par heure.</value></data>
+  <data name="Payments_RateError_out_of_range" xml:space="preserve"><value>Le tarif doit être entre 0,100 et 100,000 TND par heure.</value></data>
+  <data name="Payments_RateError_type_not_in_parking" xml:space="preserve"><value>Ce parking n'a plus de place de ce type : rechargez la page.</value></data>
+  <data name="Payments_RateError_duplicate_type" xml:space="preserve"><value>Ce type de place est envoyé deux fois.</value></data>
+  <data name="Payments_RateError_required" xml:space="preserve"><value>Tarif manquant.</value></data>
+  <data name="Payments_RatesLink" xml:space="preserve"><value>Tarifs</value></data>
+  <data name="Payments_RatesLinkHint" xml:space="preserve"><value>Prix par heure de chaque type de place</value></data>
 </root>

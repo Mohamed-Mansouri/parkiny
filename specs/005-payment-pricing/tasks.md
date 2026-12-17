@@ -90,17 +90,17 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 **Independent Test**: An Owner saves 2,500 TND for Standard; the page shows it; another Owner gets 404.
 
-- [ ] T013 [US1] `RateService` (read with the parking's types from `GetSpaceTypesAsync`, ownership through
+- [x] T013 [US1] `RateService` (read with the parking's types from `GetSpaceTypesAsync`, ownership through
   `FindAsync`, save = upsert/delete per type, FR-002, FR-006) in `src/Parkiny.Api/Modules/Payments/Pricing/`
-- [ ] T014 [US1] Endpoints `GET` / `PUT /api/payments/owner/parkings/{parkingId}/rates` (contracts/api.md) in
+- [x] T014 [US1] Endpoints `GET` / `PUT /api/payments/owner/parkings/{parkingId}/rates` (contracts/api.md) in
   `src/Parkiny.Api/Modules/Payments/PaymentsEndpoints.cs`
-- [ ] T015 [P] [US1] Integration tests `tests/Parkiny.Tests/Integration/Payments/RatesEndpointsTests.cs`:
+- [x] T015 [P] [US1] Integration tests `tests/Parkiny.Tests/Integration/Payments/RatesEndpointsTests.cs`:
   save, read, validation codes per field, unknown type for the parking, other Owner 404, Driver 403, suspended
   Owner refused; authorization matrix entries
-- [ ] T016 [US1] Client: `PaymentsApi.cs`, page `src/Parkiny.Client/Modules/Payments/Pages/Rates.razor`
+- [x] T016 [US1] Client: `PaymentsApi.cs`, page `src/Parkiny.Client/Modules/Payments/Pages/Rates.razor`
   (`/mes-parkings/{id}/tarifs`, one field per type, TND, save message, errors next to fields), « Tarifs »
   button on M1's `ParkingDetailsPage.razor` (D6), `Payments_*` keys FR/EN
-- [ ] T017 [P] [US1] bUnit `tests/Parkiny.Tests/Components/Payments/RatesPageTests.cs` (only present types,
+- [x] T017 [P] [US1] bUnit `tests/Parkiny.Tests/Components/Payments/RatesPageTests.cs` (only present types,
   validation message, save)
 
 **Checkpoint**: rates can be set; nothing uses them yet.

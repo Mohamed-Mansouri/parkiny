@@ -1,0 +1,180 @@
+@page "/mes-parkings/{Id:guid}/tarifs"
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@using System.Globalization
+@using Parkiny.Shared.ParkingBuilder
+@using Parkiny.Shared.Payments
+@using Parkiny.Client.Modules.Payments
+@inject PaymentsApi Api
+@* 005 T016 (US1, FR-001–FR-003): « Tarifs », one hourly rate in TND per space type present in the parking
+   (the server lists them). Typed with at most 3 decimals in the UI language's format (« 2,500 » / "2.500");
+   an empty field clears the type's rate. RateRules checks each field before sending, and the server's codes
+   are shown next to their field too; nothing is saved while one field is wrong. Reached from M1's parking
+   details page (decision D6). *@
+
+<PageTitle>@L["Payments_RatesPageTitle"]</PageTitle>
+
+<div class="page parking-rates">
+    <MudButton Href="@($"/parkings/{Id}/details")" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Class="back-link">
+        @L["Payments_RatesBack"]
+    </MudButton>
+
+    <h1 class="page-title">@L["Payments_RatesHeading"]@(parkingName is null ? "" : $" · {parkingName}")</h1>
+    <p class="page-intro">@L["Payments_RatesIntro"]</p>
+
+    @if (savedMessage is not null)
+    {
+        <p class="alert-success" id="rates-saved" role="status">@savedMessage</p>
+    }
+
+    @if (loadError is not null)
+    {
+        <p class="alert-error" id="rates-load-error" role="alert">@loadError</p>
+    }
+    else if (fields is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else if (fields.Count == 0)
+    {
+        <p class="panel-note" id="rates-no-spaces">@L["Payments_RatesNoSpaces"]</p>
+    }
+    else
+    {
+        <form @onsubmit="SaveAsync" novalidate>
+            <section class="panel parking-section" aria-labelledby="rates-title">
+                <h2 id="rates-title" class="panel-title">@L["Payments_RatesPerHour"]</h2>
+                <p class="panel-note">@L["Payments_RatesNote"]</p>
+                <div class="parking-fields">
+                    @foreach (var field in fields)
+                    {
+                        <MudTextField T="string" @bind-Value="field.Text" @bind-Value:after="ClearSaved"
+                                      id="@($"rate-{field.Type.ToString().ToLowerInvariant()}")"
+                                      Label="@L[$"SpaceType_{field.Type}"]" Placeholder="@L["Payments_RateNotSet"]"
+                                      Adornment="Adornment.End" AdornmentText="@L["Payments_PerHourUnit"]"
+                                      InputMode="DecimalInput" Variant="Variant.Outlined" Disabled="saving" autocomplete="off"
+                                      Error="field.Error is not null" ErrorText="@field.Error" />
+                    }
+                </div>
+            </section>
+
+            @if (formError is not null)
+            {
+                <p class="alert-error" id="rates-error" role="alert">@formError</p>
+            }
+
+            <div class="panel-actions">
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="saving" id="rates-save">
+                    @(saving ? L["Payments_RatesSaving"] : L["Payments_RatesSave"])
+                </MudButton>
+            </div>
+        </form>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    /// <summary>One field of the form: the space type, the text typed and its error message.</summary>
+    private sealed class RateField(SpaceType type, string text)
+    {
+        public SpaceType Type { get; } = type;
+
+        public string? Text { get; set; } = text;
+
+        public string? Error { get; set; }
+    }
+
+    private static CultureInfo Culture => CultureInfo.CurrentCulture;
+
+    private const InputMode DecimalInput = InputMode.@decimal;
+
+    private List<RateField>? fields;
+    private string? parkingName;
+    private string? loadError;
+    private string? formError;
+    private string? savedMessage;
+    private bool saving;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        fields = null;
+        loadError = formError = savedMessage = null;
+        try
+        {
+            var result = await Api.GetRatesAsync(Id);
+            if (result is { Succeeded: true, Value: { } rates })
+            {
+                Show(rates);
+                return;
+            }
+
+            loadError = result.Message;
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    private void Show(RatesDto rates)
+    {
+        parkingName = rates.ParkingName;
+        fields = rates.Types
+            .Select(r => new RateField(r.Type, r.HourlyMillimes is { } m ? RateRules.ToInput(m, Culture) : ""))
+            .ToList();
+    }
+
+    private void ClearSaved() => savedMessage = null;
+
+    private async Task SaveAsync()
+    {
+        savedMessage = formError = null;
+        var rates = new List<RateDto>();
+        foreach (var field in fields!)
+        {
+            var input = RateRules.Parse(field.Text, Culture, out var millimes);
+            field.Error = input switch
+            {
+                RateInput.Invalid => L["Payments_RateInvalid"].Value,
+                RateInput.TooManyDecimals => L["Payments_RateTooManyDecimals"].Value,
+                RateInput.OutOfRange => L["Payments_RateOutOfRange"].Value,
+                _ => null,
+            };
+            rates.Add(new RateDto(field.Type, input == RateInput.Ok ? millimes : null));
+        }
+
+        if (fields!.Any(f => f.Error is not null))
+        {
+            return; // each wrong field says why; nothing is sent
+        }
+
+        saving = true;
+        try
+        {
+            var result = await Api.SaveRatesAsync(Id, rates);
+            if (result is { Succeeded: true, Value: { } saved })
+            {
+                Show(saved);
+                savedMessage = L["Payments_RatesSaved"];
+                return;
+            }
+
+            formError = result.Message;
+            for (var i = 0; i < fields!.Count; i++)
+            {
+                if (result.FieldErrors?.TryGetValue(RateRules.RateField(i), out var code) == true)
+                {
+                    fields[i].Error = L[$"Payments_RateError_{code}"];
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            formError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

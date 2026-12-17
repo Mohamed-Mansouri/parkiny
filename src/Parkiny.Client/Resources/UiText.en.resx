@@ -678,4 +678,25 @@
   <data name="Problem_payment_declined" xml:space="preserve"><value>The payment was declined.</value></data>
   <data name="Problem_booking_unpaid" xml:space="preserve"><value>Booking not paid.</value></data>
   <data name="Problem_booking_expired" xml:space="preserve"><value>Booking expired.</value></data>
+  <data name="Payments_RatesPageTitle" xml:space="preserve"><value>Rates – Parkiny</value></data>
+  <data name="Payments_RatesHeading" xml:space="preserve"><value>Rates</value></data>
+  <data name="Payments_RatesBack" xml:space="preserve"><value>Parking details</value></data>
+  <data name="Payments_RatesIntro" xml:space="preserve"><value>One price per hour in TND for each space type of the parking. A change applies to new bookings only.</value></data>
+  <data name="Payments_RatesPerHour" xml:space="preserve"><value>Price per hour</value></data>
+  <data name="Payments_RatesNote" xml:space="preserve"><value>From 0.100 to 100.000 TND, at most 3 decimals. Leave a field empty to remove the rate: that space type then shows "Rates not set" and can't be booked.</value></data>
+  <data name="Payments_RatesNoSpaces" xml:space="preserve"><value>This parking has no spaces yet: add spaces in the builder to set their rates.</value></data>
+  <data name="Payments_RateNotSet" xml:space="preserve"><value>Rate not set</value></data>
+  <data name="Payments_PerHourUnit" xml:space="preserve"><value>TND / h</value></data>
+  <data name="Payments_RatesSave" xml:space="preserve"><value>Save rates</value></data>
+  <data name="Payments_RatesSaving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="Payments_RatesSaved" xml:space="preserve"><value>Rates saved.</value></data>
+  <data name="Payments_RateInvalid" xml:space="preserve"><value>Enter an amount in TND, for example 2.500.</value></data>
+  <data name="Payments_RateTooManyDecimals" xml:space="preserve"><value>At most 3 decimals.</value></data>
+  <data name="Payments_RateOutOfRange" xml:space="preserve"><value>The rate must be between 0.100 and 100.000 TND per hour.</value></data>
+  <data name="Payments_RateError_out_of_range" xml:space="preserve"><value>The rate must be between 0.100 and 100.000 TND per hour.</value></data>
+  <data name="Payments_RateError_type_not_in_parking" xml:space="preserve"><value>This parking no longer has spaces of this type: reload the page.</value></data>
+  <data name="Payments_RateError_duplicate_type" xml:space="preserve"><value>This space type was sent twice.</value></data>
+  <data name="Payments_RateError_required" xml:space="preserve"><value>Missing rate.</value></data>
+  <data name="Payments_RatesLink" xml:space="preserve"><value>Rates</value></data>
+  <data name="Payments_RatesLinkHint" xml:space="preserve"><value>Price per hour of each space type</value></data>
 </root>

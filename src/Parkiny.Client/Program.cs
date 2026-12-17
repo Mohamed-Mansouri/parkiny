@@ -32,6 +32,7 @@ builder.Services.AddScoped(sp =>
 // M1 Parking Builder: typed client for /api/builder (uses the HttpClient above).
 builder.Services.AddScoped<BuilderApi>();
 builder.Services.AddScoped<BookingsApi>(); // 004 M2
+builder.Services.AddScoped<Parkiny.Client.Modules.Payments.PaymentsApi>(); // 005 M3
 
 // Design (specs/design/design.md): MudBlazor components and theme; UI text from Resources/UiText*.resx.
 builder.Services.AddMudServices();
