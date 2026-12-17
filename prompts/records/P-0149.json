@@ -1,0 +1,26 @@
+{
+  "id": "P-0149",
+  "timestamp": "2026-12-18T00:55:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "tasks",
+  "parent": "P-0140",
+  "raw_prompt": "[Autopilot for 008, step 4, run by the orchestrator on Med's instruction (see P-0140):] /speckit.tasks, /speckit.analyze and a prompt applying its fixes, then /jira-push (one Epic for 008). (stage \"tasks\")",
+  "sent_prompt": "Feature 008-pricing-ai, step 4a: task list.\n\nRun /speckit.tasks for 008 (specs/008-pricing-ai/tasks.md), from the spec, the plan and the decisions recorded in P-0148. Organise it by user story, with Setup & Foundation first and Polish last, and include the tests Med asked for: the input aggregation contains no personal data, output validation and clamping, the fallback rules, the apply and ignore flow and that applying goes through the rates service, ownership (only the parking's Owner), the timeout and invalid-output paths with the fake runner, and that M1, M2 and M3 tests still pass. Also include the README note on the claude -p lock-down and on the Development-only seeding command.\nDon't run /speckit.analyze yet: it is the next prompt.\nIn your answer, give the phases with their task ranges.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"tasks\", parent P-0140. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/008-pricing-ai/tasks.md",
+      "added": [
+        [
+          1,
+          277
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-18T01:00:00"
+}
