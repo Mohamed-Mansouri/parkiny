@@ -182,7 +182,10 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
     public static TheoryData<string> EndpointNames => new(Endpoints.Keys);
 
     /// <summary>The CSRF rule applies to every <c>/api</c> endpoint and to the logout.</summary>
-    public static TheoryData<string> CsrfEndpointNames => new(Endpoints.Keys.Where(k => k.Contains(" /api/") || k == "POST /bff/logout"));
+    public static TheoryData<string> CsrfEndpointNames => new(Endpoints.Keys.Where(k => (k.Contains(" /api/") && k != GatewayReturn) || k == "POST /bff/logout"));
+
+    /// <summary>The one /api call that needs no CSRF header (P-0136): the gateway's return is a navigation; see GatewayReturnCsrfTests.</summary>
+    private const string GatewayReturn = "GET /api/payments/return";
 
     private readonly ParkinyApiFactory _api = new(sql);
 

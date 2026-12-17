@@ -198,7 +198,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
   and check-in → `booking_unpaid`; paid at 10:10 → current and check-in ok
 - [x] T037 [US3] Client: `Pay.razor` (`/reservations/{id}/payer`: amount, time left counting down, « Payer »,
   error message and « Réessayer le paiement », late-refund message), `Simulator.razor`
-  (`/paiement/simulateur/{orderId}`: amount, « Payer », « Simuler un refus », no card fields), booking flow goes
+  (`/paiement/simulateur/{orderId}`: since P-0137 a card step and a code step, card data never sent), booking flow goes
   to `Pay.razor` after confirming; « Mes réservations » shows the late-refund message for
   `?info=late_refunded` (key `Payments_Info_late_refunded`); FR/EN keys
 - [x] T038 [P] [US3] bUnit `tests/Parkiny.Tests/Components/Payments/PayPagesTests.cs` (countdown, retry after
@@ -289,7 +289,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
   (existing `UiTextTests`), every new endpoint in the authorization matrix and `SecurityPassTests`
 - [x] T055 Responsive check of every M3 page and the changed M2 pages at 1536 × 730 and 360 px (CSS review;
   browser check by Med from quickstart.md), plus two browser checks in quickstart.md: from « Confirmer » to the
-  receipt in under 1 minute and at most 3 actions with the simulator (SC-001), and the receipt printing on one
+  receipt in under 1 minute and at most 5 actions with the simulator (SC-001), and the receipt printing on one
   page without menu or buttons in French and in English (SC-008)
 - [x] T056 Full test run in Debug (default + `Category=Slow`): M1, M2 and M3 suites all green (SC-010)
 - [x] T057 `validation.md`: what is tested automatically, what Med checks in the browser, decisions for Mohamed

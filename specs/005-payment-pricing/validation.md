@@ -15,8 +15,8 @@ From [quickstart.md](quickstart.md); run with the simulator (`Payments:Provider 
 | Tarifs | Owner → « Mes parkings » → a parking → « Tarifs »: only the parking's types show; 2,000 saves; 0, 200,000 and 1,2345 are refused next to the field | |
 | No rate | A parking with no rate shows « Tarifs non définis » in search and can't be booked | |
 | Price | 09:00–10:45 at 2,000/h = 3,500 TND; 22:00–01:30 = 7,000 TND; same price in search, summary and dialog | |
-| Pay, SC-001 | From « Confirmer » to the receipt in under 1 minute, at most 3 actions (Confirmer, Payer, Payer on the simulator) | |
-| Refused | « Simuler un refus » → payment page with the message and « Réessayer le paiement »; « Mes paiements » shows « Refusé » | |
+| Pay, SC-001 | From « Confirmer » to the receipt in under 1 minute, at most 5 actions (Confirmer, Payer, then « Payer » and « Valider » on the simulator) | |
+| Refused | A wrong code (not `0000`) or « Annuler » → payment page with the message and « Réessayer le paiement »; « Mes paiements » shows « Refusé » | |
 | Expiry | Confirm, wait 15 minutes: « Expirée », the space is free again | |
 | Check-in | A pending booking's code → « Réservation non payée »; an expired one is refused | |
 | Refunds | Cancel a paid booking starting in 3 h → dialog says full refund → « Remboursé » on the booking, receipt and « Mes paiements »; one starting in 1 h → no refund; Owner cancel → refunded | |
@@ -28,6 +28,14 @@ From [quickstart.md](quickstart.md); run with the simulator (`Payments:Provider 
 
 CSS review done in P-0135 (T055): « Revenus » had no styles and got them (wrapping filters, scrolling table, stacked
 filters below 480 px); the other M3 pages reuse existing classes; the receipt print rules were checked in P-0132.
+
+## Simulator card page (P-0137)
+
+The simulator now asks for a test card and a confirmation code (`0000` pays). Med checks it in the browser: step 1 shows the merchant,
+booking, amount and the test-page line; a badly formed number, expiry or name is refused next to the field; « Payer » opens the
+code step; `0000` lands on the receipt, another code or « Annuler » on the payment page with the refusal; the page in English and at 360 px.
+Automated (P-0137, only these classes were run, not the full suite): `SimulatorCardTests`, `SimulatorPageTests` (both steps and
+proof that no card value reaches the server), `PayPagesTests`, `PaymentFlowTests`, `AuthorizationMatrixTests`, `UiTextTests`.
 
 ## Automated coverage (passing, P-0135)
 

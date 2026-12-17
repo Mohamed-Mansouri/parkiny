@@ -1,0 +1,279 @@
+{
+  "id": "P-0137",
+  "timestamp": "2026-12-17T19:28:33",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "implement",
+  "raw_prompt": "Med's message: \"the error is fixed the worker saying hes doing a full test run or somthing no need for that let directly handle the payment screen task\" (the payment screen task is the previous message: a simulator page like ClicToPay with a card number, then a 4-digit code where only 0000 is valid).",
+  "sent_prompt": "Feature 005-payment-pricing, change to the payment simulator (parent P-0131).\n\nMed wants the simulator page to feel like the real ClicToPay page instead of two bare buttons. New flow, still a local test page with no real card handling:\n1. Step 1, « Paiement par carte »: shows the merchant (Parkiny), the booking and the amount, then a card number field, an expiry field and a name field, and a « Payer » button. Any well-formed test number is accepted (16 digits, spaces allowed). Show a clear line that this is a test page and that no real card must be entered.\n2. Step 2, « Code de confirmation »: after « Payer », a page asks for a 4-digit code (like the SMS code of a real 3-D Secure step). Only 0000 is valid: it settles the payment as Réussi and returns to the app. Any other 4 digits settle it as Refusé. Keep a « Annuler » link that also ends as Refusé.\n3. The card number, expiry and name are only checked in the browser for their format. They must never be sent to the server, stored, logged or put in a URL, a prompt record or a test fixture. Only the outcome (paid or refused) goes through the normal return path. This replaces the earlier \"no card field\" rule for the simulator page only: update spec.md (the simulator requirement), research.md, the README and validation.md so the wording stays true. ClicToPayGateway is unchanged.\n4. Keep the existing switch behaviour working: the test helper (D10) that pays through the simulator must still work, so give it the valid code 0000 and a fake number. FR and EN text for every new label, with the key-parity tests passing. Keep the MudBlazor look of the app.\n- Add or update tests: bUnit for both steps (valid code, wrong code, cancel, badly formed number), an integration test that a wrong code leaves the payment Refusé and the booking pending, and a check that no card field value reaches the server.\n- Do NOT run the full test suite this time (Med asked to skip it). Run only the tests you add or change plus the simulator, payment-flow and authorization-matrix test classes, in Debug (separate ignored build folder if Visual Studio locks Debug). Report which tests you ran.\n- The working tree still holds one uncommitted line in tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs: it fixes the test that failed in P-0136 (a97ad99). Keep it and include it in this commit; say so in the record.\n- Record: next number across all branches, \"feature\": \"005\", \"stage\": \"implement\", parent P-0131. One commit. Don't push. Tick nothing in Jira.\nIn your answer, give the record number, the commit, the test counts and the decisions you took.",
+  "enhanced": true,
+  "parent": "P-0131",
+  "note": "Also commits the one-line fix of AuthorizationMatrixTests left uncommitted after P-0136 (a97ad99): the CSRF theory skips GET /api/payments/return.",
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          203,
+          205
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/contracts/gateway.md",
+      "added": [
+        [
+          76,
+          78
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/plan.md",
+      "added": [
+        [
+          75,
+          75
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/quickstart.md",
+      "added": [
+        [
+          26,
+          26
+        ],
+        [
+          28,
+          29
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/005-payment-pricing/research.md",
+      "added": [
+        [
+          95,
+          96
+        ],
+        [
+          98,
+          98
+        ],
+        [
+          248,
+          266
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/005-payment-pricing/spec.md",
+      "added": [
+        [
+          51,
+          52
+        ],
+        [
+          179,
+          181
+        ],
+        [
+          397,
+          404
+        ],
+        [
+          475,
+          476
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "specs/005-payment-pricing/tasks.md",
+      "added": [
+        [
+          201,
+          201
+        ],
+        [
+          292,
+          292
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/005-payment-pricing/validation.md",
+      "added": [
+        [
+          18,
+          19
+        ],
+        [
+          32,
+          39
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          318,
+          322
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Payments/Pages/Simulator.razor",
+      "added": [
+        [
+          8,
+          14
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          37,
+          75
+        ],
+        [
+          81,
+          82
+        ],
+        [
+          88,
+          95
+        ],
+        [
+          117,
+          147
+        ]
+      ],
+      "deleted_lines": 15
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          715,
+          717
+        ],
+        [
+          771,
+          785
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          715,
+          717
+        ],
+        [
+          771,
+          785
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          1107,
+          1115
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Payments/SimulatorCard.cs",
+      "added": [
+        [
+          1,
+          41
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Payments/PayPagesTests.cs",
+      "added": [
+        [
+          114,
+          114
+        ],
+        [
+          125,
+          125
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Payments/SimulatorPageTests.cs",
+      "added": [
+        [
+          1,
+          296
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs",
+      "added": [
+        [
+          185,
+          188
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Payments/PaymentsTestHelper.cs",
+      "added": [
+        [
+          96,
+          100
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/SimulatorCardTests.cs",
+      "added": [
+        [
+          1,
+          80
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-17T19:55:00"
+}

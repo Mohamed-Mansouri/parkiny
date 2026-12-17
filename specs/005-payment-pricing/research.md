@@ -92,10 +92,10 @@ Calls used:
 
 - `ClicToPaySimulator : IPaymentGateway` keeps orders in `payments.Payments` itself (its "order id" is
   `SIM-<payment id>`), so it survives restarts and works with the sweep.
-- `Register` returns `formUrl = /paiement/simulateur/{orderId}`: a Blazor page showing the amount, « Payer » and
-  the switch « Simuler un refus ». The buttons call simulator-only endpoints (mapped only when
+- `Register` returns `formUrl = /paiement/simulateur/{orderId}`: a Blazor page that shows the amount and, since P-0137, a card step
+  and a code step (R17; at first « Payer » and a switch « Simuler un refus »). The buttons call simulator-only endpoints (mapped only when
   `Payments:Provider = Simulator`) that set the simulated order's state, then the page navigates to the
-  `returnUrl`, exactly like ClicToPay. No card fields.
+  `returnUrl`, exactly like ClicToPay. Since P-0137 the page has two steps and card fields (R17); before, two buttons and no fields.
 - `GetStatus` reads the simulated state; `Refund` marks it refunded at once. A test setting can make the next
   refund fail, to test retries.
 - Options: **A** Blazor page; B a server-rendered HTML page (closer to an external site, but needs its own
@@ -245,3 +245,22 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
 - **Same path**: « Simuler un refus », the late-payment, cancelled-meanwhile and duplicate redirects are all answers of this one
   endpoint, so the same fix covers them (tested: paid, refused, second return, unknown payment, anonymous).
 - **Not changed**: the paid redirect goes to the receipt (`/paiements/{id}/recu`), as decided in US3 and contracts/api.md.
+
+## R17. The simulator looks like ClicToPay (P-0137, parent P-0131)
+
+- **Page** (`Simulator.razor`, `/paiement/simulateur/{orderId}`): step 1 « Paiement par carte » (merchant « Parkiny », the
+  booking's parking, the amount, a test-page notice, then card number, expiry MM/AA, name and « Payer »); step 2 « Code de
+  confirmation » (4 digits, « Valider », and an « Annuler » link). MudBlazor fields, FR and EN keys `Payments_Sim*`.
+- **Formats** (`Parkiny.Shared/Payments/SimulatorCard`, tested): number = 16 digits, spaces allowed, any number accepted;
+  expiry `MM/YY` with a month 01–12 (not compared with today: test page); name not blank, at most 50 characters; code = 4 digits.
+  Only `0000` pays. A badly formed field shows its error and nothing happens; a code that isn't 4 digits is an error too.
+- **Never sent**: the three card fields are emptied as soon as step 2 opens, the code as soon as it is read, and the only
+  request that carries a choice is `POST /simulator/{orderId}` with `{ "decline": bool }` (unchanged API, so
+  `ClicToPayGateway`, the gateway contract and the test helper are unchanged). A bUnit test records every request the page
+  makes and searches them and the address for the typed values.
+- **The helper** (D10, `PayAsync(bookingId, decline)`) stands for « any fake number and the code 0000 » (or another code with
+  `decline: true`) and still posts the one boolean.
+- **The valid code is shown on the page** (« seul le code 0000 est accepté ») since it is a test page; the tests use obviously
+  fake numbers (`1234 5678 9012 3456`).
+- **SC-001** now counts 5 actions instead of 3 (the two simulator steps), still under 1 minute.
+- **Landing**: unchanged (a paid return goes to the receipt, `/paiements/{id}/recu`, as decided in US3).

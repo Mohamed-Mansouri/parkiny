@@ -48,7 +48,8 @@ a separate later feature (008)."
   simulator** with the same steps is the default; which one is used is a configuration setting. Merchant
   credentials are never stored in the repository.
 - **No card data** ever passes through or is stored by Parkiny: card details are typed only on the gateway's
-  page (ClicToPay) or not at all (the simulator has no card fields).
+  page (ClicToPay) or, on the simulator's test page, in fields that are checked for their format in the browser
+  and never sent, stored, logged or put in a URL (only the outcome, paid or refused, reaches the server).
 - M3's AI feature (constitution IV) is a **separate later feature** (008, owner Mohamed Chaouachi). This spec
   is its non-AI fallback.
 
@@ -175,9 +176,9 @@ Driver sees the receipt. Payment refused → the Driver can try again while the 
 **Why this priority**: payment at booking is the core of M3 and changes M2's flow; without it a booking can't
 reach « À venir ».
 
-**Independent Test**: With the simulator, book a space, pay with « Payer »: the booking is « À venir » with a
-QR code and a receipt. Book another, choose « Simuler un refus »: it stays pending with a retry; wait 15
-minutes (test clock): it is « Expirée » and its space is free.
+**Independent Test**: With the simulator, book a space, pay with a test card number and the code 0000: the booking is
+« À venir » with a QR code and a receipt. Book another and enter another code (or « Annuler »): it stays pending with a
+retry; wait 15 minutes (test clock): it is « Expirée » and its space is free.
 
 **Acceptance Scenarios**:
 
@@ -393,9 +394,14 @@ view shows 3,000 TND net for that day and that month.
   order's status with ClicToPay before marking the booking paid; it MUST support refunds. Its address defaults
   to ClicToPay's test environment; its merchant user name and password MUST come from secret configuration,
   never from the repository.
-- **FR-024**: The simulator MUST follow the same steps with its own payment page showing the amount, « Payer »
-  and a demo switch « Simuler un refus »; it MUST have no card fields. Its refunds are simulated.
-- **FR-025**: Parkiny MUST NOT receive, show or store card data.
+- **FR-024**: The simulator MUST follow the same steps with its own test payment page, in two steps like ClicToPay's:
+  « Paiement par carte » (merchant, booking, amount, a card number of 16 digits with spaces allowed, an expiry
+  MM/AA and a name, « Payer », and a clear line that it is a test page where no real card must be entered), then
+  « Code de confirmation » (a 4-digit code: only 0000 pays, any other 4 digits or « Annuler » is a refusal). Any
+  well-formed test number is accepted. Its refunds are simulated.
+- **FR-025**: Parkiny MUST NOT receive, show or store card data. The simulator's card number, expiry, name and
+  code are checked for their format in the browser only: they MUST NOT be sent to the server, stored, logged or put in a
+  URL; only the outcome (paid or refused) goes through the normal return.
 - **FR-026**: Each payment MUST have a unique reference and a status: « Réussi » / "Succeeded", « Refusé » /
   "Declined" or « Remboursé » / "Refunded", plus when it was made and its amount. A payment the gateway has
   not settled yet shows « En cours » / "In progress" in « Mes paiements » (no receipt yet).
@@ -466,7 +472,8 @@ view shows 3,000 TND net for that day and that month.
 ### Measurable Outcomes
 
 - **SC-001**: A Driver goes from confirming a booking to seeing its receipt in under 1 minute with the
-  simulator, in at most 3 actions.
+  simulator, in at most 5 actions (Confirmer, Payer on the payment page, then on the simulator's page « Payer » with
+  the card details and « Valider » with the code).
 - **SC-002**: 100% of prices in the tests match rate × duration by 15-minute steps to the millime, including
   slots over midnight and slots up to 24 hours.
 - **SC-003**: 100% of pending bookings not paid 15 minutes after confirmation are « Expirée » within 1 minute

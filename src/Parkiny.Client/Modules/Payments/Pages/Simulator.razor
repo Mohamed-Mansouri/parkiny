@@ -5,15 +5,18 @@
 @using Parkiny.Client.Modules.Payments.Components
 @inject PaymentsApi Api
 @inject NavigationManager Nav
-@* 005 T037 (US3, FR-024): the local stand-in for ClicToPay's page (default provider): the amount and two
-   buttons, « Payer » and « Simuler un refus ». No card field of any kind (FR-025). The choice is stored on the
-   server, then the browser goes to the same return address the real gateway would use. *@
+@* 005 T037 (US3, FR-024; P-0137): the local stand-in for ClicToPay's page (default provider), in two steps like the real
+   one. Step 1 « Paiement par carte »: merchant, booking, amount, then a card number, an expiry and a name. Step 2 « Code
+   de confirmation »: a 4-digit code (the SMS code of a 3-D Secure step): only 0000 pays, any other 4 digits or « Annuler »
+   is a refusal. The card number, expiry, name and code are checked for their format in this browser only, kept in
+   fields of this component (the card ones are emptied as soon as step 2 opens) and NEVER sent, stored, logged or put in
+   a URL: the only thing that reaches the server is the outcome (paid or refused), then the browser goes to the same
+   return address the real gateway would use. *@
 
 <PageTitle>@L["Payments_SimTitle"]</PageTitle>
 
 <div class="page page-narrow simulator-page">
-    <h1 class="page-title">@L["Payments_SimHeading"]</h1>
-    <p class="page-intro">@L["Payments_SimIntro"]</p>
+    <h1 class="page-title" id="sim-heading">@L[step == Step.Card ? "Payments_SimHeading" : "Payments_SimCodeTitle"]</h1>
 
     @if (error is not null)
     {
@@ -25,27 +28,71 @@
     }
     else
     {
+        <p class="alert-info" id="sim-test-notice" role="note">@L["Payments_SimIntro"]</p>
+
         <section class="panel" aria-labelledby="sim-title">
-            <h2 id="sim-title" class="panel-title">@order.ParkingName</h2>
+            <h2 id="sim-title" class="panel-title">@L["Payments_SimMerchant"]</h2>
+            <p class="booking-where" id="sim-booking">@string.Format(L["Payments_SimBooking"], order.ParkingName)</p>
             <p class="result-price" id="sim-amount"><Money Millimes="order.AmountMillimes" /></p>
-            <div class="panel-actions">
-                <MudButton id="sim-pay" Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="() => ChooseAsync(false)">
-                    @L["Payments_SimPay"]
-                </MudButton>
-                <MudButton id="sim-decline" Variant="Variant.Outlined" Color="Color.Error" Disabled="busy" OnClick="() => ChooseAsync(true)">
-                    @L["Payments_SimDecline"]
-                </MudButton>
-            </div>
+
+            @if (step == Step.Card)
+            {
+                <div class="parking-fields" id="sim-card-step">
+                    <MudTextField T="string" @bind-Value="number" id="sim-card-number" Label="@L["Payments_SimCardNumber"]"
+                                  Placeholder="1234 5678 9012 3456" InputMode="InputMode.numeric" Variant="Variant.Outlined"
+                                  Disabled="busy" autocomplete="off" MaxLength="23"
+                                  Error="numberError" ErrorText="@L["Payments_SimNumberInvalid"]" />
+                    <MudTextField T="string" @bind-Value="expiry" id="sim-expiry" Label="@L["Payments_SimExpiry"]"
+                                  Placeholder="@L["Payments_SimExpiryPlaceholder"]" Variant="Variant.Outlined"
+                                  Disabled="busy" autocomplete="off" MaxLength="5"
+                                  Error="expiryError" ErrorText="@L["Payments_SimExpiryInvalid"]" />
+                    <MudTextField T="string" @bind-Value="holder" id="sim-name" Label="@L["Payments_SimName"]"
+                                  Variant="Variant.Outlined" Disabled="busy" autocomplete="off" MaxLength="60"
+                                  Error="nameError" ErrorText="@L["Payments_SimNameInvalid"]" />
+                </div>
+                <div class="panel-actions">
+                    <MudButton id="sim-pay" Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="GoToCode">
+                        @L["Payments_SimPay"]
+                    </MudButton>
+                </div>
+            }
+            else
+            {
+                <p class="panel-note" id="sim-code-text">@L["Payments_SimCodeText"]</p>
+                <div class="parking-fields" id="sim-code-step">
+                    <MudTextField T="string" @bind-Value="code" id="sim-code" Label="@L["Payments_SimCode"]"
+                                  InputMode="InputMode.numeric" Variant="Variant.Outlined" Disabled="busy" autocomplete="off"
+                                  MaxLength="4" Error="codeError" ErrorText="@L["Payments_SimCodeInvalid"]" />
+                </div>
+                <div class="panel-actions">
+                    <MudButton id="sim-confirm" Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="ConfirmAsync">
+                        @L["Payments_SimConfirm"]
+                    </MudButton>
+                    <MudButton id="sim-cancel" Variant="Variant.Text" Color="Color.Error" Disabled="busy" OnClick="() => FinishAsync(decline: true)">
+                        @L["Payments_SimCancel"]
+                    </MudButton>
+                </div>
+            }
         </section>
     }
 </div>
 
 @code {
+    private enum Step { Card, Code }
+
     [Parameter] public string OrderId { get; set; } = "";
 
     private PayDto.SimulatorOrderDto? order;
     private string? error;
     private bool busy;
+    private Step step = Step.Card;
+
+    // Typed in this browser only (see the comment on top): never passed to Api.
+    private string? number;
+    private string? expiry;
+    private string? holder;
+    private string? code;
+    private bool numberError, expiryError, nameError, codeError;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -67,7 +114,37 @@
         }
     }
 
-    private async Task ChooseAsync(bool decline)
+    /// <summary>« Payer » of step 1: the format of the three fields, then step 2. Nothing leaves the browser.</summary>
+    private void GoToCode()
+    {
+        numberError = !PayDto.SimulatorCard.IsNumber(number);
+        expiryError = !PayDto.SimulatorCard.IsExpiry(expiry);
+        nameError = !PayDto.SimulatorCard.IsName(holder);
+        if (numberError || expiryError || nameError)
+        {
+            return;
+        }
+
+        number = expiry = holder = null; // not kept: only the outcome matters
+        step = Step.Code;
+    }
+
+    /// <summary>« Valider » of step 2: 0000 pays, any other 4 digits is a refusal, anything else is not a code.</summary>
+    private async Task ConfirmAsync()
+    {
+        codeError = !PayDto.SimulatorCard.IsCode(code);
+        if (codeError)
+        {
+            return;
+        }
+
+        var decline = !PayDto.SimulatorCard.Pays(code!);
+        code = null;
+        await FinishAsync(decline);
+    }
+
+    /// <summary>The outcome (and nothing else) goes to the server, then the browser returns like it does from ClicToPay.</summary>
+    private async Task FinishAsync(bool decline)
     {
         if (order is null)
         {

@@ -712,11 +712,10 @@
   <data name="Payments_PayRetry" xml:space="preserve"><value>Réessayer le paiement</value></data>
   <data name="Payments_PayCountdown" xml:space="preserve"><value>Temps restant pour payer : {0}</value></data>
   <data name="Payments_HoldLeft" xml:space="preserve"><value>À payer dans les {0} min : la place est retenue jusque-là.</value></data>
-  <data name="Payments_SimTitle" xml:space="preserve"><value>Paiement simulé – Parkiny</value></data>
-  <data name="Payments_SimHeading" xml:space="preserve"><value>Paiement simulé</value></data>
-  <data name="Payments_SimIntro" xml:space="preserve"><value>Page de test qui remplace celle de ClicToPay : aucune carte n'est demandée.</value></data>
+  <data name="Payments_SimTitle" xml:space="preserve"><value>Paiement par carte – Parkiny</value></data>
+  <data name="Payments_SimHeading" xml:space="preserve"><value>Paiement par carte</value></data>
+  <data name="Payments_SimIntro" xml:space="preserve"><value>Page de test qui remplace celle de ClicToPay : n'entrez aucune vraie carte bancaire. Ces informations restent dans votre navigateur : elles ne sont ni envoyées, ni conservées.</value></data>
   <data name="Payments_SimPay" xml:space="preserve"><value>Payer</value></data>
-  <data name="Payments_SimDecline" xml:space="preserve"><value>Simuler un refus</value></data>
   <data name="Payments_Info_late_refunded" xml:space="preserve"><value>Votre paiement est arrivé après l'expiration de la réservation : il est remboursé en totalité. Vous pouvez refaire une réservation.</value></data>
   <data name="Payments_Info_refunded" xml:space="preserve"><value>Cette réservation avait été annulée : votre paiement est remboursé en totalité.</value></data>
   <data name="Nav_MyPayments" xml:space="preserve"><value>Mes paiements</value></data>
@@ -769,4 +768,19 @@
   <data name="Payments_EarningsRefunded" xml:space="preserve"><value>Remboursé</value></data>
   <data name="Payments_EarningsNet" xml:space="preserve"><value>Net</value></data>
   <data name="Payments_EarningsTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="Payments_SimMerchant" xml:space="preserve"><value>Commerçant : Parkiny</value></data>
+  <data name="Payments_SimBooking" xml:space="preserve"><value>Réservation : {0}</value></data>
+  <data name="Payments_SimCardNumber" xml:space="preserve"><value>Numéro de carte</value></data>
+  <data name="Payments_SimExpiry" xml:space="preserve"><value>Date d'expiration</value></data>
+  <data name="Payments_SimExpiryPlaceholder" xml:space="preserve"><value>MM/AA</value></data>
+  <data name="Payments_SimName" xml:space="preserve"><value>Nom du titulaire</value></data>
+  <data name="Payments_SimNumberInvalid" xml:space="preserve"><value>Entrez 16 chiffres (les espaces sont acceptés).</value></data>
+  <data name="Payments_SimExpiryInvalid" xml:space="preserve"><value>Entrez la date au format MM/AA, avec un mois de 01 à 12.</value></data>
+  <data name="Payments_SimNameInvalid" xml:space="preserve"><value>Entrez le nom du titulaire (50 caractères au plus).</value></data>
+  <data name="Payments_SimCodeTitle" xml:space="preserve"><value>Code de confirmation</value></data>
+  <data name="Payments_SimCodeText" xml:space="preserve"><value>Saisissez le code à 4 chiffres reçu par SMS. Page de test : seul le code 0000 est accepté, tout autre code refuse le paiement.</value></data>
+  <data name="Payments_SimCode" xml:space="preserve"><value>Code de confirmation</value></data>
+  <data name="Payments_SimCodeInvalid" xml:space="preserve"><value>Entrez le code à 4 chiffres.</value></data>
+  <data name="Payments_SimConfirm" xml:space="preserve"><value>Valider</value></data>
+  <data name="Payments_SimCancel" xml:space="preserve"><value>Annuler</value></data>
 </root>

@@ -1104,3 +1104,12 @@ a.card.primary:hover, a.card.primary:focus-visible {
     .earnings-filters { flex-direction: column; align-items: stretch; }
     .earnings-table th, .earnings-table td { padding: 0.5rem 0.5rem; }
 }
+
+/* 005 (P-0137): the notice on the simulator's test card page. */
+.alert-info {
+    padding: 0.75rem 1rem;
+    border-radius: var(--pk-radius-control);
+    border-left: 4px solid var(--pk-primary);
+    background: var(--pk-primary-light);
+    color: var(--pk-text);
+}

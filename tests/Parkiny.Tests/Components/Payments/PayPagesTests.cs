@@ -111,7 +111,7 @@ public sealed class PayPagesTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task The_simulator_page_has_two_buttons_the_amount_and_no_card_field()
+    public async Task The_simulator_page_opens_on_the_card_step_with_the_amount_and_no_demo_switch()
     {
         var (booking, client) = await ArrangeAsync();
         var start = await client.PostAsJsonAsync($"/api/payments/bookings/{booking.Id}/start", new StartPaymentRequest("fr"));
@@ -122,9 +122,7 @@ public sealed class PayPagesTests : IAsyncDisposable
 
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#sim-pay")), Wait);
         Assert.Equal(T("Payments_SimPay"), page.Find("#sim-pay").TextContent.Trim());
-        Assert.Equal(T("Payments_SimDecline"), page.Find("#sim-decline").TextContent.Trim());
+        Assert.Empty(page.FindAll("#sim-decline")); // the two bare buttons are gone: see SimulatorPageTests for both steps
         Assert.Contains(Money.Format(4000, CultureInfo.CurrentCulture), page.Find("#sim-amount").TextContent);
-        Assert.Empty(page.FindAll("input"));
-        Assert.Empty(page.FindAll("textarea"));
     }
 }

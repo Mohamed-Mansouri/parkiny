@@ -93,7 +93,11 @@ public static class PaymentsTestHelper
         return (await driver.GetFromJsonAsync<BookingDto>($"/api/bookings/{booking.Id}"))!;
     }
 
-    /// <summary>Pays (or, with <paramref name="decline"/>, refuses) a pending booking on the simulator; returns the payment id.</summary>
+    /// <summary>Pays (or, with <paramref name="decline"/>, refuses) a pending booking on the simulator; returns the payment id.
+    /// On the simulator's page this is a fake test number (any 16 digits) and the confirmation code <c>0000</c> (any other
+    /// 4 digits, or « Annuler », is <paramref name="decline"/>); the page checks them in the browser and sends the server
+    /// only the outcome, so the helper sends the same: one boolean (P-0137, FR-025).
+    /// </summary>
     public static async Task<Guid> PayAsync(this HttpClient driver, Guid bookingId, bool decline = false)
     {
         var start = await driver.PostAsJsonAsync($"/api/payments/bookings/{bookingId}/start", new StartPaymentRequest("fr"));

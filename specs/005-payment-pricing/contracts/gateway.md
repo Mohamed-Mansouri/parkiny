@@ -73,4 +73,6 @@ startup with a clear message naming the missing settings (spec edge case).
 - Simulator-only endpoints (mapped only when the simulator is the provider; policy `Driver`, own payment):
   - `GET /api/payments/simulator/{orderId}` → amount, parking name, return URLs.
   - `POST /api/payments/simulator/{orderId}` `{ "decline": bool }` → sets `SimulatedOutcome`; the page then
-    navigates to the return URL, like ClicToPay.
+    navigates to the return URL, like ClicToPay. The page asks for a test card number, expiry and name, then a 4-digit
+    code (only `0000` pays; any other code or « Annuler » sends `decline: true`); those values are checked in the browser
+    only and never sent: the body is exactly the boolean (P-0137, FR-025).
