@@ -72,6 +72,9 @@ the AI badge style of 003 and 007 (« Proposé par l'IA » versus « Suggestion 
   suggestion for it? → A: Option A (Med, P-0145): no suggestion for that type. Its row says « Définissez
   d'abord un tarif » and points to the rate field; the other types still get theirs; if no type has a rate the
   button is disabled with that hint.
+- Q: If the Owner changes a rate by hand after a suggestion was made and then presses « Appliquer » on the
+  older suggestion, what happens? → A: Option A (Med, P-0146): refused with `409 rate_changed`. The row says
+  « Le tarif a changé depuis la suggestion : demandez-en une nouvelle » and « Appliquer » is disabled for it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,6 +115,10 @@ one and ignore another, and check the stored rates and the history.
 6a. **Given** a parking with a Standard rate and a PMR type that has no rate, **When** the Owner presses the
    button, **Then** Standard gets a suggestion and PMR shows « Définissez d'abord un tarif » with a link to its
    rate field; if neither has a rate the button is disabled with that hint.
+6b. **Given** a suggestion made from 2.000 TND and the Owner has since set the rate to 2.300 TND by hand,
+   **When** the Owner presses « Appliquer » on it, **Then** the answer is `409 rate_changed`, the rate stays
+   2.300 TND, the row says « Le tarif a changé depuis la suggestion : demandez-en une nouvelle » and
+   « Appliquer » is disabled for that row.
 7. **Given** a second request while one runs for the same Owner, **Then** it is refused (`409`) and the button
    is disabled while waiting.
 
@@ -205,7 +212,9 @@ running it again adds nothing; in a Production configuration it refuses.
   theirs. A parking with no rate at all: the button is disabled with that hint.
 - A type with no spaces in the parking is not shown (as on « Tarifs »).
 - The Owner changes a rate by hand after a suggestion was made: applying that suggestion is refused with
-  `409 rate_changed`, the row asks to ask again (the old rate no longer matches).
+  `409 rate_changed`; the row says « Le tarif a changé depuis la suggestion : demandez-en une nouvelle » and
+  « Appliquer » is disabled for it (« Ignorer » still works and records the decision). Nothing is written.
+  The same happens if the rate was changed in another tab, or removed.
 - The AI answer is not JSON, misses a type, names a type the parking has not, repeats a type, has a rate that
   is not a number, zero, negative, or more than three times / less than a third of the current rate, has more
   than 3 decimals, an unknown confidence, or an empty or over-long reason: the whole answer is rejected and the
@@ -278,7 +287,8 @@ running it again adds nothing; in a Production configuration it refuses.
   same M3 rates service as manual edits (same validation, same ownership rules); existing bookings keep the
   price stored with them (005 FR-006). Applying a rate equal to the current one is not offered.
 - **FR-010**: Applying MUST be refused when the current rate is no longer the one the suggestion was made
-  from (`409 rate_changed`), and a suggestion can be decided only once (`409 already_decided`).
+  from, including when it was changed by hand, in another tab or removed (`409 rate_changed`; the row says
+  « Le tarif a changé depuis la suggestion : demandez-en une nouvelle » and « Appliquer » is disabled), and a suggestion can be decided only once (`409 already_decided`).
 - **FR-011**: Every shown suggestion MUST be stored for the parking with its date, type, old rate, suggested
   rate, source (AI or automatic), reason code or text, confidence and decision (none yet, Applied, Ignored).
   The page MUST list the decided ones, newest first (date, type, old rate, suggested rate, source, decision).

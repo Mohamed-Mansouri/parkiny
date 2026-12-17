@@ -38,5 +38,7 @@
      `IDemoBookingSeeder` in M2's `Contracts`, added by 008, reviewed by Baha.
   3. ~~A type with no current rate~~ Resolved in clarify Q4 (P-0145): no suggestion, hint « Définissez d'abord un tarif ».
   4. ~~Occupancy definition~~ Resolved in clarify Q3 (P-0144): FR-002a; hour/weekday occupancy per parking.
-  5. History keeps only decided suggestions; undecided ones are replaced by the next request.
+  5. History keeps only decided suggestions; undecided ones are replaced by the next request (not asked: low impact).
+  6. ~~A rate changed by hand after a suggestion~~ Resolved in clarify Q5 (P-0146): `409 rate_changed`, Appliquer disabled.
+- Clarify closed after 5 questions (P-0141 to P-0146); the coverage summary is in the P-0146 answer.
 - The scope's FR/EN, 360 px and badge requirements are covered by FR-014, FR-016 and SC-006.
