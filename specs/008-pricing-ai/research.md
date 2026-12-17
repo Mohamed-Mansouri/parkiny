@@ -1,6 +1,6 @@
 # Research: 008 AI price suggestion
 
-Decisions taken while planning, each with the alternatives seen. The open decisions (D1–D6) are at the end.
+Decisions taken while planning, each with the alternatives seen. D1–D6 were open when the plan was written and were answered by Med in P-0148 (all the recommended options); they are recorded at the end.
 
 ## R1. The runner: what 008 reuses from 007
 
@@ -13,8 +13,8 @@ Decisions taken while planning, each with the alternatives seen. The open decisi
   temp folder and same wrapper reading, so 008 adds no second way of starting `claude`. The provider switch stays
   `Assistant:Provider` (one switch for both AI features); `IsAvailable` false → the rules answer.
 - **What M3 owns**: its own `PricingGate` (one run per Owner, cap) and `PricingAiOptions` (`TimeoutSeconds`,
-  `MaxConcurrent`) because the gate and options of 007 belong to M2's endpoint (see D1, D2).
-- **Alternatives**: move the runner to a shared folder (see D1 B); copy it (see D1 C, what 007 did with 003).
+  `MaxConcurrent`) because the gate and options of 007 belong to M2's endpoint (D1, D2).
+- **Alternatives**: move the runner to a shared folder (D1 option B); copy it (D1 option C, what 007 did with 003).
 
 ## R2. Input: numbers only (FR-002)
 
@@ -32,7 +32,7 @@ Decisions taken while planning, each with the alternatives seen. The open decisi
   `TestClock`). Hours of day and weekdays are in Tunisia local time (`TunisTime`, UTC+1, no DST), as everywhere in
   M2.
 - **Counts**: bookings whose start is inside the window, any state (threshold 10, shares of cancelled and
-  expired). **Hours**: the overlap of each counted booking with the window (see D3 for the alternatives).
+  expired). **Hours**: the overlap of each counted booking with the window (D3: clipped to the window).
 
 ## R4. Occupancy by M2 (FR-002a)
 
@@ -97,50 +97,56 @@ labelled bookings of that parking (plate `DEMO-nnnn`, a fixed demo driver id tha
 from the parking id so a second run gives the same rows. They are Confirmed or CheckedIn (past) and have no
 payment (they are not in « Revenus »). `PricingDemoCommand` (M3) calls it (see D5).
 
-## Open decisions
+## Decisions (D1–D6, answered by Med in P-0148: all the recommended options)
 
-### D1. How does M3 reuse 007's runner?
+Review note: **Baha Eddine Trabelsi (M2 owner) reviews the M2 part of 008 before it is merged**: the interfaces
+`IBookingStatistics` and `IDemoBookingSeeder`, their implementations `BookingStatistics` and `DemoBookingSeeder`,
+their registration in `BookingsModule` and their tests. Nothing else in M2 changes (D1).
 
-| Option | Description |
-|---|---|
-| **A (recommended)** | M3 injects M2's `IAssistant` as is; nothing is moved. One switch (`Assistant:Provider`) for both features; M3 keeps its own gate and options. Smallest change, no edit to M2's files, the same `FakeAssistant` works. Cost: M3 references a type in M2's `Assistant` namespace (a service seam, no table). |
-| B | Move `IAssistant`, `ClaudeCliAssistant`, `UnavailableAssistant` and the wrapper reading to `Modules/Core/Ai` (shared core), both modules use them. Cleaner ownership, but renames namespaces in M2's files and tests (Baha's code) late in the week. |
-| C | Copy the runner into M3 (what 007 did with 003). No coupling, but two copies of a security-sensitive lock-down. |
+### D1. How M3 reuses 007's runner: option A
 
-### D2. How many AI runs at once?
+M3 consumes 007's `IAssistant` as is; nothing moves, no file of M2's `Assistant` folder is edited (Baha's files stay
+untouched). One switch (`Assistant:Provider`) serves both features; M3 keeps its own gate and options (D2). `FakeAssistant`
+is the test double for both. Rejected: B (move the runner to `Modules/Core/Ai`: renames namespaces in M2's files and tests
+late in the week), C (a copy: two copies of a security-sensitive lock-down). If the team later wants a shared home, it is
+a rename that does not change behaviour.
 
-| Option | Description |
-|---|---|
-| **A (recommended)** | A separate gate for pricing: one run per Owner and at most 2 at once (`Pricing:Ai:MaxConcurrent`). Up to 4 `claude` processes in all if both features are busy; simple and independent. |
-| B | One shared cap of 2 for both features (needs M2's gate to become shared, so a change in M2 code). |
-| C | Separate gate with a cap of 1 for pricing (the Owner's button is rarely pressed). |
+### D2. How many AI runs at once: option A
 
-### D3. How is a booking that straddles the edge of the 30-day window cut?
+A separate `PricingGate` for pricing: one run per Owner and at most 2 at once (`Pricing:Ai:MaxConcurrent`, default 2).
+Together with 007's own cap of 2, at most 4 `claude` processes can run on the machine. A refused cap is not an error for
+the Owner: the rules answer with `aiNote = ai_busy`. Rejected: B (a shared cap needs M2's gate to change), C (cap 1).
 
-| Option | Description |
-|---|---|
-| **A (recommended)** | Count a booking by its start (inside the window); its hours are clipped to the window (a booking running now counts until now, one that began before the window counts from its start). Occupancy stays between 0 and 100 %. |
-| B | Count only bookings that lie fully inside the window (simplest, but drops the longest ones). |
-| C | Count the whole booking if it starts inside the window (can exceed 100 % on the last day). |
+### D3. A booking that straddles the 30-day window: option A
 
-### D4. Do out-of-service spaces count as available?
+A booking is counted by its start (it is in `Bookings`, `Cancelled` or `Expired` only if it starts inside the window). Its
+space-hours are clipped to the window `[now − 30 d, now]`: a booking running now counts until now, one that began before the
+window counts from the window's start. Occupancy therefore stays between 0 and 100 %. A booking starting in the future is
+outside the window. Rejected: B (only fully inside bookings: drops the longest), C (whole booking: can exceed 100 %).
 
-| Option | Description |
-|---|---|
-| **A (recommended)** | No: the count of spaces and the available space-hours use the spaces in service now (what `IParkingDirectory` returns flagged `OutOfService`), as the search does. Past outages are not tracked. |
-| B | Yes: every space counts, a faulty space lowers the occupancy. |
+### D4. Out-of-service spaces: option A
 
-### D5. Shape of the Development-only seeding command
+The count of spaces and the available space-hours use the spaces in service now (`PublishedSpace.OutOfService = false`),
+as the search does; a type with no space in service is left out of the occupancy and of the input. Past outages are not
+tracked. Rejected: B (every space counts, a faulty space lowers the occupancy).
 
-| Option | Description |
-|---|---|
-| **A (recommended)** | A start argument of the API host: `dotnet run --project src/Parkiny.Api -- seed-pricing-demo <parkingId>`; `Program.cs` builds the host, refuses unless the environment is Development, calls `IDemoBookingSeeder` and exits without serving. Reuses the DI and the connection string. |
-| B | A separate console project `tools/Parkiny.Seed` (own project and references, no risk to the app, more setup). |
-| C | A Development-only HTTP endpoint (easy to call, but it lives in the running app and needs an Owner session). |
+### D5. The seeding command: option A
 
-### D6. Should applying check the old rate atomically?
+A start argument of the API host: `dotnet run --project src/Parkiny.Api -- seed-pricing-demo <parkingId>`. `Program.cs`
+checks `args` before serving: when the first argument is `seed-pricing-demo` it builds the host, refuses unless the
+environment is Development (non-zero exit and a clear message, nothing changed), calls `IDemoBookingSeeder`
+(through `PricingDemoCommand`) and exits without starting the web server. Without that argument nothing runs, not at
+start-up and not in tests unless they call it. Rejected: B (a separate project), C (an endpoint in the running app).
 
-| Option | Description |
-|---|---|
-| **A (recommended)** | Check the current rate, then call `RateService.SaveAsync`, in one database transaction on the same context. A hand edit landing in those few milliseconds could be overwritten; accepted for the demo and documented. No change to 005's service. |
-| B | Add an optional "expected current rate" to `RateService.SaveAsync` and make the write conditional (fully atomic, but touches the 005 code and its tests). |
+### D6. Applying and the old rate: option A
+
+`ApplyAsync` reads the type's current rate, compares it with the row's old rate (`409 rate_changed` if different or
+removed), then calls `RateService.SaveAsync` and records the decision, all in one database transaction on the scoped
+`PaymentsDbContext`; `RateService` is not changed (005 code and tests untouched).
+
+**Known limit (the millisecond race)**: the transaction uses the default isolation and the rate row is not locked by the
+check. If the Owner saves the same rate by hand (another tab) in the few milliseconds between the check and the write,
+the suggestion overwrites that hand edit and the row is recorded as `Applied`; the Owner sees the new rate on the page
+and the history shows the old rate that was replaced. The window is a few milliseconds and needs two actions of the same
+Owner at once, so it is accepted for this demo. Rejected: B (an expected-rate parameter on `RateService.SaveAsync`, fully
+atomic: touches 005's code and tests); it stays the fix if the race ever matters.

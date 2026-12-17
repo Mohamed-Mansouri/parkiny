@@ -39,6 +39,11 @@ Rules:
   (7), bookings, cancelled share, expired share. Built from `IBookingStatistics`, `IParkingDirectory` and `RateService`.
 - **BookingStatisticsResult** (M2 → M3, [contracts/services.md](contracts/services.md)): aggregates only.
 
+## Notes from the decisions
+
+- D3/D4 only affect how M2 computes the aggregates, not what M3 stores.
+- D6: `Applied` and the rate write commit in one transaction; the row keeps the old rate it replaced (`OldMillimes`).
+
 ## Unchanged
 
 `Rate` (005): only `RateService` writes it. M2's `Booking`: only M2 reads and writes it; the demo bookings are ordinary

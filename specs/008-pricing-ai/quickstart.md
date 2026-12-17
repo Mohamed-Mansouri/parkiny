@@ -1,5 +1,7 @@
 # Quickstart: 008 AI price suggestion
 
+Review: Baha Eddine Trabelsi reviews the M2 interfaces (`IBookingStatistics`, `IDemoBookingSeeder`) before merge.
+
 Prerequisites: SQL Server Express and the API as in [005 quickstart](../005-payment-pricing/quickstart.md); for the AI,
 the Claude Code CLI signed in on this machine (`claude -p`). No API key.
 
@@ -12,7 +14,8 @@ the Claude Code CLI signed in on this machine (`claude -p`). No API key.
 3. Sign in as an Owner with a published parking and set rates on « Tarifs ».
 4. Seed demo bookings (Development only, never automatic):
    `dotnet run --project src/Parkiny.Api -- seed-pricing-demo <parkingId>` (the id is in the parking's address bar).
-   Running it again replaces the same labelled bookings (plate `DEMO-nnnn`). In any other environment it refuses.
+   It builds the host, seeds and exits without serving (D5). Running it again replaces the same labelled bookings
+   (plate `DEMO-nnnn`). In any other environment it refuses and changes nothing.
 
 ## Scenarios
 

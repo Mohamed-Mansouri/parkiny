@@ -42,7 +42,8 @@ reading). With an AI answer `aiNote` is null and every row has `source = "Ai"`. 
   replaced. If `IBookingStatistics` fails the call fails with `503 stats_unavailable` and stores nothing.
 - **apply**: undecided (`already_decided`), the type's current rate equals `oldMillimes` (`rate_changed`; also when the
   rate was removed), `suggestedMillimes` differs from the current one (`unchanged`), then `RateService.SaveAsync` for that
-  one type and the decision, in one transaction. Existing bookings keep their price (005 FR-006).
+  one type and the decision, in one transaction (D6: no change to `RateService`; the millisecond race with a simultaneous
+  hand edit is documented in research.md). Existing bookings keep their price (005 FR-006).
 - **ignore**: records the decision; nothing else changes.
 - Rate limit `pricing-suggest`: 5 POST runs per minute per Owner (`429`). The other calls are not limited.
 - Nothing in these calls logs the prompt, the numbers or the raw answer.

@@ -1,7 +1,7 @@
 # Implementation Plan: M3 AI price suggestion (Tarification IA)
 
 **Branch**: `008-pricing-ai` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
-**Owner**: Mohamed Chaouachi (M3) | **M2 review point**: Baha Eddine Trabelsi (the two interfaces in M2's `Contracts`)
+**Owner**: Mohamed Chaouachi (M3) | **M2 review point**: Baha Eddine Trabelsi reviews `IBookingStatistics` and `IDemoBookingSeeder` (interfaces, implementations, tests)
 
 ## Summary
 
@@ -41,7 +41,7 @@ M2's tables.
 
 | Principle | How this plan meets it | Status |
 |---|---|---|
-| I. Modular ownership | New table in M3's schema `payments` and `PaymentsDbContext`; no foreign key out. Bookings are read only through `IBookingStatistics` and written (demo) only through `IDemoBookingSeeder`, both in M2's `Contracts` folder and implemented by M2's classes (Baha reviews). Spaces and opening hours through M1's `IParkingDirectory`. Rates are written only by `RateService`. The runner is consumed as a service seam (`IAssistant`), not by reaching into M2's tables (research.md R1). | Pass |
+| I. Modular ownership | New table in M3's schema `payments` and `PaymentsDbContext`; no foreign key out. Bookings are read only through `IBookingStatistics` and written (demo) only through `IDemoBookingSeeder`, both in M2's `Contracts` folder and implemented by M2's classes (Baha reviews). Spaces and opening hours through M1's `IParkingDirectory`. Rates are written only by `RateService`. The runner is consumed as a service seam (`IAssistant`), not by reaching into M2's tables (research.md R1, D1). | Pass |
 | II. Security by default | Owner group (policy `ParkingOwner`, never `IsInRole`), ownership checked through `RateService`/`IParkingDirectory` (`404` otherwise), CSRF header on POSTs, rate limit 5 per minute per Owner. `claude` started with `ArgumentList`, no shell, prompt on **stdin**, no tools, no MCP, no saved session, empty temp folder (unchanged runner). The prompt holds no name, e-mail, plate, id or parking name. Nothing sent or received is logged. The seeding command refuses outside Development. | Pass |
 | III. FR/EN, accessible, responsive | All text in `UiText.resx` / `UiText.en.resx` (keys `Pricing_*`); the API returns codes. `aria-live` on the analysing line; rows readable at 360 px (stacked). | Pass |
 | IV. AI suggests, human decides, fallback | Nothing changes a rate except « Appliquer » + confirmation. The rule-based suggestion is the mandatory fallback with the same flow. Suggestions are visible to the parking's Owner only. | Pass |
@@ -74,7 +74,7 @@ src/Parkiny.Api/Modules/Bookings/                      # M2: two small additions
 src/Parkiny.Api/Modules/Payments/                      # M3
 ├── Pricing/Suggestions/
 │   ├── PricingAiOptions.cs        # section "Pricing:Ai": TimeoutSeconds 18, MaxConcurrent 2
-│   ├── PricingGate.cs             # one run per Owner, global cap (M3's own copy of 007's gate)
+│   ├── PricingGate.cs             # one run per Owner, cap 2 (M3's own gate, D2)
 │   ├── PricingInput.cs, PricingInputBuilder.cs   # numbers only, from IBookingStatistics + M1 + rates
 │   ├── PricingPrompt.cs, pricing-prompt.txt      # embedded prompt, filled with the numbers
 │   ├── PricingAnswerParser.cs     # strict JSON → validated answer or null
@@ -85,7 +85,7 @@ src/Parkiny.Api/Modules/Payments/                      # M3
 ├── Pricing/Demo/PricingDemoCommand.cs   # `seed-pricing-demo <parkingId>` (Development only)
 ├── Data/PriceSuggestion.cs, PaymentsDbContext.cs (+ DbSet), Migrations/…AddPriceSuggestions
 └── PaymentsModule.cs                    # registers options, gate, services, rate limit, endpoints
-src/Parkiny.Api/Program.cs               # runs the command when the first argument is seed-pricing-demo
+src/Parkiny.Api/Program.cs               # D5: runs the command and exits when the first argument is seed-pricing-demo
 
 src/Parkiny.Shared/Payments/PriceSuggestionDtos.cs, PricingRules.cs   # DTOs, codes, thresholds
 src/Parkiny.Client/Modules/Payments/
@@ -125,15 +125,18 @@ code in M2 is the two interfaces and their implementations.
 
 None.
 
-## Open decisions (answered in the next prompt)
+## Decisions (D1–D6 answered by Med in P-0148, all the recommended options)
 
-Each is detailed with options and a recommendation in [research.md](research.md) "Open decisions".
+Details in [research.md](research.md) "Decisions".
 
-| # | Decision | Recommendation |
+| # | Decision | Answer |
 |---|---|---|
-| D1 | How M3 reuses 007's runner: consume `IAssistant` as is, move it to a shared folder, or copy | A: consume `IAssistant` as is (nothing moved now) |
-| D2 | Concurrency cap: separate for pricing (2) or shared with 007's assistant (2 in all) | A: separate gate, 2 for pricing |
-| D3 | How a booking that straddles the 30-day window is cut | A: clip to the window (count by start, hours by overlap) |
-| D4 | Whether out-of-service spaces count in the available space-hours | A: exclude them |
-| D5 | Shape of the seeding command | A: a start argument of the API host |
-| D6 | Whether applying checks the old rate atomically | A: check, then save in one transaction (no change to 005's service) |
+| D1 | How M3 reuses 007's runner | A: consume `IAssistant` as is; nothing moves, M2's `Assistant` files untouched |
+| D2 | Concurrency cap | A: a separate `PricingGate`, 2 at once (4 `claude` processes at most with 007) |
+| D3 | A booking straddling the 30-day window | A: counted by its start, hours clipped to the window (occupancy stays within 0–100 %) |
+| D4 | Out-of-service spaces | A: excluded from the spaces and the available space-hours |
+| D5 | The seeding command | A: a start argument of the API host, Development only |
+| D6 | Applying and the old rate | A: check, then save, in one transaction; `RateService` unchanged; the millisecond race is documented in research.md D6 |
+
+**Review note**: Baha Eddine Trabelsi (M2 owner) reviews the M2 interfaces `IBookingStatistics` and `IDemoBookingSeeder`,
+their implementations and their tests before 008 is merged. They are the only M2 change.

@@ -2,7 +2,8 @@
 
 Both new interfaces live in M2's `Contracts` folder (`Parkiny.Api/Modules/Bookings/Contracts`), are implemented by M2
 classes on `BookingsDbContext` and registered by `BookingsModule` (`TryAddScoped`). They are the clarify Q1 decision;
-Baha Eddine Trabelsi reviews them.
+Baha Eddine Trabelsi reviews them (the interfaces, `BookingStatistics`, `DemoBookingSeeder`, their registration and
+tests) before 008 is merged; nothing else in M2 changes.
 
 ## IBookingStatistics (read-only)
 
@@ -22,8 +23,10 @@ public sealed record BookingStatisticsResult(
     IReadOnlyList<double> OccupancyByWeekday);           // 7 values, Monday first, 0.0–1.0
 ```
 
-Definition (spec FR-002a): occupancy = space-hours of Confirmed and CheckedIn bookings (clipped to the window, D3)
-÷ available space-hours (spaces in service × open hours of the parking in the window, D4). Returns aggregates only:
+Definition (spec FR-002a, decisions D3 and D4): occupancy = space-hours of Confirmed and CheckedIn bookings, **clipped to
+the window** `[fromUtc, toUtc]`, ÷ available space-hours (**spaces in service** × open hours of the parking in the
+window). `Bookings`, `Cancelled` and `Expired` count bookings whose **start** is inside the window, whatever their state;
+a type with no space in service has no entry in `OccupancyByType`. Returns aggregates only:
 no booking id, user id, plate or parking name. Reads opening hours and spaces through M1's `IParkingDirectory`
 (`GetPublishedAsync`, `GetSpacesAsync`). No write of any kind.
 

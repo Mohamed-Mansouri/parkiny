@@ -10,7 +10,7 @@ way: an empty temp folder removed afterwards; `claude -p --tools "" --output-for
 CLI → `AssistantUnavailableException`. Tests register the existing `FakeAssistant` (`Answer`, `Delay`, `Fails`,
 `LastPrompt`, `Calls`). The provider switch is `Assistant:Provider` (`None` default, `ClaudeCli`).
 
-M3's own part (`Pricing:Ai`): `TimeoutSeconds` (18; the endpoint links a token that cancels after it), `MaxConcurrent`
+M3's own part (`Pricing:Ai`, decisions D1 and D2: `IAssistant` is consumed as is, the gate is M3's own): `TimeoutSeconds` (18; the endpoint links a token that cancels after it), `MaxConcurrent`
 (2) and `PricingGate` (one run per Owner id, a global cap; a refused cap gives `ai_busy`, a second request from the same
 Owner gives `409 pricing_running`).
 
