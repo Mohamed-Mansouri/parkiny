@@ -43,10 +43,22 @@ the AI badge style of 003 and 007 (« Proposé par l'IA » versus « Suggestion 
   second way of starting `claude`. It is off by default; the screen then shows the automatic suggestion.
 - Rates are per space type and parking, in millimes, between 0.100 and 100.000 TND (005 FR-002). A type with
   no rate has nothing to compare with: it gets no suggestion (see Edge Cases).
-- M3 never reads M2's tables (constitution I): the booking statistics come through a read contract owned by M2,
-  and the space counts through M1's existing parking directory. The demo seeding writes bookings, so it goes
-  through M2 as well.
+- M3 never reads M2's tables (constitution I): the booking statistics come through `IBookingStatistics`, a
+  read contract in M2's `Contracts` folder, and the space counts through M1's existing parking directory. The
+  demo seeding writes bookings, so it goes through `IDemoBookingSeeder`, also in M2's `Contracts` folder.
+  008 adds both interfaces and their M2-side implementations; M3 calls only the interfaces (see Clarifications).
 - UI follows `specs/design/design.md`, FR (default) and EN from the resource files; the API returns codes.
+
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Who adds the M2 read contract for the 30-day booking aggregates and the M2 helper that creates the demo
+  bookings, and where does that code live? → A: Option A (Med, P-0142): 008 adds both to M2's `Contracts`
+  folder, each behind a small interface: `IBookingStatistics` (read-only aggregates of the last 30 days) and
+  `IDemoBookingSeeder` (labelled sample bookings, Development only). M3 calls only the interfaces.
+  **Review point**: Baha Eddine Trabelsi (M2 owner) reviews this M2 part (the two interfaces, their
+  implementations and tests) before 008 is merged.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -204,8 +216,10 @@ running it again adds nothing; in a Production configuration it refuses.
   weekday (7 values) for the parking, the number of bookings, and the share of cancelled and of expired
   bookings. It MUST NOT contain a name, an e-mail address, a plate, a user id, a booking id or a parking name
   or address.
-- **FR-003**: The booking figures MUST be read through a contract owned by M2 (constitution I) and never
-  from M2's tables; the space counts through M1's parking directory.
+- **FR-003**: The booking figures MUST be read through `IBookingStatistics` (read-only, in M2's `Contracts`
+  folder, constitution I) and never from M2's tables; the space counts through M1's parking directory. The
+  interface returns aggregates only (no booking, user or plate data). It is added by 008, with its M2-side
+  implementation and tests, and reviewed by M2's owner.
 - **FR-004**: The AI MUST be called like 003 and 007: the existing runner, `claude -p` with no tools, no MCP
   servers, project settings only, no saved session, a fixed prompt with the numbers as text on stdin, in an
   empty temp folder removed afterwards, killed at the server's time limit; one request at a time per Owner and
@@ -247,7 +261,8 @@ running it again adds nothing; in a Production configuration it refuses.
   (sans IA) » (the badge style of 003 and 007); the page MUST say that nothing is applied until the Owner
   decides.
 - **FR-015**: A Development-only seeding command, never run automatically (not at start-up, not by tests unless
-  they call it explicitly), MUST create clearly labelled sample past bookings, through M2, for one parking
+  they call it explicitly), MUST create clearly labelled sample past bookings, through `IDemoBookingSeeder`
+  (M2's `Contracts` folder, implemented in M2, Development only), for one parking
   given to it, with a believable pattern, without duplicates when re-run, and MUST refuse to run outside the
   Development environment. It MUST be documented in the README.
 - **FR-016**: All text MUST be in FR and EN from the resource files with the same keys in both; the API
@@ -289,8 +304,9 @@ running it again adds nothing; in a Production configuration it refuses.
 - Occupancy by hour of day and by weekday is for the whole parking (not per type) to keep the input small.
 - The suggestion is for the Owner of the parking and a parking has 1–3 types; no suggestion history is kept
   for archived parkings beyond what exists.
-- The M2 read contract and, if missing, the per-type space count from M1 are small additions made with their
-  owners (Baha Eddine Trabelsi for M2); the seeding command also relies on M2 to create the sample bookings
+- `IBookingStatistics` and `IDemoBookingSeeder` are small additions to M2 made by 008 and reviewed by Baha
+  Eddine Trabelsi (M2 owner); if missing, the per-type space count from M1 is a small addition made with its
+  owner; the seeding command relies on `IDemoBookingSeeder` to create the sample bookings
   and on sample Drivers labelled as demo accounts. The plan states them.
 - The AI is the developer's own Claude Code CLI as for 003 and 007, a university demo; its answers are checked
   but never trusted.

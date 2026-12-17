@@ -1,0 +1,53 @@
+{
+  "id": "P-0142",
+  "timestamp": "2026-12-17T22:10:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "clarify",
+  "parent": "P-0140",
+  "in_reply_to": "P-0141: Who adds the small M2 read contract for the 30-day booking aggregates and the M2 helper that creates the demo bookings, and where does that code live? Options: A (008 adds both to M2 Contracts, Baha reviews; recommended), B (Baha adds them first), C (only the read contract through M2, seeding in Bookings), Short",
+  "raw_prompt": "[Autopilot for 008, clarify Q1 answered by the orchestrator with the recommended option, on Med's instruction: \"you answer each question in its own worker prompt with the recommended option\"] Q1: A.",
+  "sent_prompt": "Feature 008, clarify: answer to Q1 (asked in P-0141).\n\nAnswer: A. 008 adds both to M2's Contracts folder, each behind a small interface: IBookingStatistics (read-only aggregates of the last 30 days) and IDemoBookingSeeder (labelled sample bookings, Development only). M3 calls only the interfaces. Baha Eddine Trabelsi reviews that part; note it in the spec as a review point.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). Then ask the next question (Q2), with its options and your recommendation, and stop. If no question is worth asking any more, close clarify with the coverage summary instead and say so.\nIn your answer, give the record number and the next question (or the coverage summary).\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"clarify\", parent P-0140, in_reply_to P-0141. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/008-pricing-ai/checklists/requirements.md",
+      "added": [
+        [
+          38,
+          39
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/008-pricing-ai/spec.md",
+      "added": [
+        [
+          46,
+          49
+        ],
+        [
+          52,
+          62
+        ],
+        [
+          219,
+          222
+        ],
+        [
+          264,
+          265
+        ],
+        [
+          307,
+          309
+        ]
+      ],
+      "deleted_lines": 8
+    }
+  ],
+  "completed": "2026-12-17T22:20:00"
+}

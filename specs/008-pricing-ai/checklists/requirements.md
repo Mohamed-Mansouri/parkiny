@@ -35,8 +35,8 @@
   1. « Out-of-range » AI output: a rate beyond ±30 % or outside 0.100–100.000 TND is **clamped**; only a rate
      that is not a positive number, or is more than 3× / less than ⅓ of the current rate, rejects the whole
      answer (FR-005, FR-006).
-  2. Who may write the demo bookings (constitution I): the seeding command goes through an M2 contract and
-     takes the parking id as an argument (FR-015, Assumptions).
+  2. ~~Who may write the demo bookings~~ Resolved in clarify Q1 (P-0142): `IBookingStatistics` and
+     `IDemoBookingSeeder` in M2's `Contracts`, added by 008, reviewed by Baha.
   3. A type with no current rate gets no suggestion (nothing to clamp against).
   4. Occupancy definition and which booking states count (Assumptions), and whether hour/weekday occupancy is
      per parking or per type.
