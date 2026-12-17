@@ -53,6 +53,10 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Parkiny", sql.ConnectionString);
+
+        // 005: the simulator, no background sweep (tests call PaymentsSweep.RunOnceAsync with the clock).
+        builder.UseSetting("Payments:Provider", "Simulator");
+        builder.UseSetting("Payments:WorkerEnabled", "false");
         if (BookingPermitsPerMinute is { } permits)
         {
             builder.UseSetting(Parkiny.Api.Modules.Bookings.BookingsModule.PermitsSetting, permits.ToString(System.Globalization.CultureInfo.InvariantCulture));

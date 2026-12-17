@@ -97,7 +97,7 @@ Started ──gateway paid──▶ Succeeded ──refund requested──▶ (R
 |---|---|
 | `BookingState` | + `Pending`, + `Expired` |
 | `Booking.PaymentDueUtc` | `datetime2?`; set to creation + 15 min for `Pending` bookings; null otherwise |
-| "Active" | `Confirmed`, `CheckedIn`, `Pending`; the three filtered indexes become `[Status] NOT IN ('Cancelled','Expired')` |
+| "Active" | `Confirmed`, `CheckedIn`, `Pending`; the three filtered indexes become `[Status] <> 'Cancelled' AND [Status] <> 'Expired'` (SQL Server's filtered indexes don't accept `NOT IN`) |
 | Index | `IX_Bookings_Pending_Due` (`PaymentDueUtc`) filtered `[Status] = 'Pending'`, for the sweep |
 | `BookingStatus` (derived) | + `AwaitingPayment` (group upcoming), + `Expired` (group past) |
 | `CheckInState` | + `Unpaid`, + `Expired` |

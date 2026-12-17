@@ -52,6 +52,12 @@ public sealed class Booking
 
     public BookingState Status { get; set; }
 
+    /// <summary>
+    /// 005 (data-model.md "M2 changes": <c>Booking.PaymentDueUtc</c>, UTC): the end of the payment hold of a
+    /// <see cref="BookingState.Pending"/> booking (creation + 15 minutes); null otherwise.
+    /// </summary>
+    public DateTime? PaymentDueUtc { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? CheckedInAt { get; set; }

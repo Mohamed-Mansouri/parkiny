@@ -668,4 +668,14 @@
   <data name="Search_ReasonNearest" xml:space="preserve"><value>Le plus proche ({0})</value></data>
   <data name="Search_ReasonMostFree" xml:space="preserve"><value>Le plus de places libres</value></data>
   <data name="Search_ReasonPmr" xml:space="preserve"><value>places PMR libres</value></data>
+  <!-- 005 M3 Paiement & Tarification (PaymentProblemTypes) -->
+  <data name="Problem_rates_not_set" xml:space="preserve"><value>Tarifs non définis : cette place ne peut pas encore être réservée.</value></data>
+  <data name="Problem_payment_not_pending" xml:space="preserve"><value>Cette réservation n'attend plus de paiement.</value></data>
+  <data name="Problem_hold_expired" xml:space="preserve"><value>Le délai de 15 minutes est dépassé : la réservation a expiré.</value></data>
+  <data name="Problem_charge_missing" xml:space="preserve"><value>Le prix de cette réservation est introuvable : elle ne peut pas être payée.</value></data>
+  <data name="Problem_gateway_unavailable" xml:space="preserve"><value>Paiement indisponible, réessayez.</value></data>
+  <data name="Problem_gateway_refused" xml:space="preserve"><value>Le service de paiement a refusé la demande, réessayez.</value></data>
+  <data name="Problem_payment_declined" xml:space="preserve"><value>Le paiement a été refusé.</value></data>
+  <data name="Problem_booking_unpaid" xml:space="preserve"><value>Réservation non payée.</value></data>
+  <data name="Problem_booking_expired" xml:space="preserve"><value>Réservation expirée.</value></data>
 </root>

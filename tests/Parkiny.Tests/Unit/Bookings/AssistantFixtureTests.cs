@@ -2,6 +2,7 @@ using System.Text.Json;
 using Parkiny.Api.Modules.Bookings.Assistant;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Shared.Bookings;
+using Parkiny.Shared.ParkingBuilder;
 using Xunit.Abstractions;
 
 namespace Parkiny.Tests.Unit.Bookings;
@@ -162,5 +163,7 @@ public sealed class AssistantFixtureTests(ITestOutputHelper output)
         public Task<IReadOnlyList<ParkingReference>> GetOwnedAsync(Guid ownerId, CancellationToken ct = default) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<PublishedLevel>?> GetLevelsAsync(Guid parkingId, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<IReadOnlySet<SpaceType>?> GetSpaceTypesAsync(Guid parkingId, CancellationToken ct = default) => throw new NotSupportedException();
     }
 }

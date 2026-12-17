@@ -28,11 +28,11 @@ public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory di
     {
         var nowUtc = time.GetUtcNow().UtcDateTime;
         var active = await db.Bookings.AsNoTracking()
-            .Where(b => b.DriverId == driverId && b.Status != BookingState.Cancelled && b.EndUtc > nowUtc)
+            .Where(b => b.DriverId == driverId && b.Status != BookingState.Cancelled && b.Status != BookingState.Expired && b.EndUtc > nowUtc)
             .OrderBy(b => b.StartUtc)
             .ToListAsync(ct);
         var past = await db.Bookings.AsNoTracking()
-            .Where(b => b.DriverId == driverId && (b.Status == BookingState.Cancelled || b.EndUtc <= nowUtc))
+            .Where(b => b.DriverId == driverId && (b.Status == BookingState.Cancelled || b.Status == BookingState.Expired || b.EndUtc <= nowUtc))
             .OrderByDescending(b => b.StartUtc)
             .Take(MaxPast)
             .ToListAsync(ct);

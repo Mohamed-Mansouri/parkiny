@@ -32,10 +32,13 @@ public static class BookingRules
     /// <summary>
     /// What a booking is at <paramref name="nowUtc"/> (R7): cancelled; checked in until its end, then
     /// ended; otherwise upcoming, current, or no-show once it is over. Checked in wins over current.
+    /// 005: awaiting payment until paid or expired, even after its start (spec edge case, P-0126 M7); expired.
     /// </summary>
     public static BookingStatus StatusAt(BookingState state, DateTime startUtc, DateTime endUtc, DateTime nowUtc) => state switch
     {
         BookingState.Cancelled => BookingStatus.Cancelled,
+        BookingState.Pending => BookingStatus.AwaitingPayment,
+        BookingState.Expired => BookingStatus.Expired,
         BookingState.CheckedIn => nowUtc < endUtc ? BookingStatus.CheckedIn : BookingStatus.Ended,
         _ when nowUtc < startUtc => BookingStatus.Upcoming,
         _ when nowUtc < endUtc => BookingStatus.Current,
@@ -45,7 +48,7 @@ public static class BookingRules
     /// <summary>The group of « Mes réservations » (spec US3): checked in during its slot counts as current.</summary>
     public static MyBookingsGroup GroupOf(BookingStatus status) => status switch
     {
-        BookingStatus.Upcoming => MyBookingsGroup.Upcoming,
+        BookingStatus.Upcoming or BookingStatus.AwaitingPayment => MyBookingsGroup.Upcoming,
         BookingStatus.Current or BookingStatus.CheckedIn => MyBookingsGroup.Current,
         _ => MyBookingsGroup.Past,
     };

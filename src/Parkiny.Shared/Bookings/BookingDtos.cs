@@ -10,6 +10,12 @@ public enum BookingState
     Confirmed,
     CheckedIn,
     Cancelled,
+
+    /// <summary>005: created, held for payment until <c>Booking.PaymentDueUtc</c> (« En attente de paiement »).</summary>
+    Pending,
+
+    /// <summary>005: not paid in time; no longer holds its space (« Expirée »).</summary>
+    Expired,
 }
 
 /// <summary>Who cancelled a booking (data-model.md <c>Booking.CancelledBy</c>).</summary>
@@ -33,6 +39,22 @@ public enum BookingStatus
     Ended,
     NoShow,
     Cancelled,
+
+    /// <summary>005: « En attente de paiement » (group upcoming).</summary>
+    AwaitingPayment,
+
+    /// <summary>005: « Expirée » (group past).</summary>
+    Expired,
+}
+
+/// <summary>005: a booking's payment as M2's lists show it (contracts/api.md, <c>BookingDto.payment</c>).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PaymentDisplayState>))]
+public enum PaymentDisplayState
+{
+    None,
+    Paid,
+    RefundInProgress,
+    Refunded,
 }
 
 /// <summary>Price shown by M2 until M3 exists: always this code (« Prix : fixé par M3 »).</summary>

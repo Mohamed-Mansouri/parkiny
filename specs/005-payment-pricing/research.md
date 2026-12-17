@@ -106,8 +106,8 @@ Calls used:
 
 - `BookingState` gains `Pending` and `Expired` (both ≤ 10 characters, the column stays `nvarchar(10)`).
 - "Active" (holds a space, counts in the limit and for M1) = `Confirmed`, `CheckedIn`, `Pending`; not
-  `Cancelled`, not `Expired`. `BookingQueries.Active()` and the filtered indexes (`[Status] NOT IN
-  ('Cancelled','Expired')`) change in one M2 migration, which also adds `PaymentDueUtc` (nullable).
+  `Cancelled`, not `Expired`. `BookingQueries.Active()` and the filtered indexes (`[Status] <> 'Cancelled' AND [Status] <>
+  'Expired'`; SQL Server's filtered indexes don't accept `NOT IN`) change in one M2 migration, which also adds `PaymentDueUtc` (nullable).
 - `BookingStatus` (derived) gains `AwaitingPayment` (group « À venir ») and `Expired` (group « Passées »).
 - Check-in: `CheckInState` gains `Unpaid` and `Expired` (problem codes `booking_unpaid`, `booking_expired`);
   the conditional update already requires `Confirmed`, so a pending booking can never be checked in (FR-016).

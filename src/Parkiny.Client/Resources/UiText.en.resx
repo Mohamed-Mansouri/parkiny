@@ -668,4 +668,14 @@
   <data name="Search_ReasonNearest" xml:space="preserve"><value>The nearest ({0})</value></data>
   <data name="Search_ReasonMostFree" xml:space="preserve"><value>The most free spaces</value></data>
   <data name="Search_ReasonPmr" xml:space="preserve"><value>free PMR spaces</value></data>
+  <!-- 005 M3 Paiement & Tarification (PaymentProblemTypes) -->
+  <data name="Problem_rates_not_set" xml:space="preserve"><value>Rates not set: this space can't be booked yet.</value></data>
+  <data name="Problem_payment_not_pending" xml:space="preserve"><value>This booking is no longer awaiting payment.</value></data>
+  <data name="Problem_hold_expired" xml:space="preserve"><value>The 15-minute hold has run out: the booking has expired.</value></data>
+  <data name="Problem_charge_missing" xml:space="preserve"><value>This booking's price can't be found: it can't be paid.</value></data>
+  <data name="Problem_gateway_unavailable" xml:space="preserve"><value>Payment unavailable, try again.</value></data>
+  <data name="Problem_gateway_refused" xml:space="preserve"><value>The payment service refused the request, try again.</value></data>
+  <data name="Problem_payment_declined" xml:space="preserve"><value>The payment was declined.</value></data>
+  <data name="Problem_booking_unpaid" xml:space="preserve"><value>Booking not paid.</value></data>
+  <data name="Problem_booking_expired" xml:space="preserve"><value>Booking expired.</value></data>
 </root>

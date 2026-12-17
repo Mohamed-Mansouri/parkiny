@@ -74,6 +74,12 @@ public static class BookingsModule
         // US6: M1 asks M2 for real (FR-022); replaces M1's NoFutureBookings (contracts/services.md).
         services.Replace(ServiceDescriptor.Scoped<IFutureBookings, FutureBookings>());
 
+        // 005 (contracts/services.md, D5): M2's ports to M3 with harmless defaults (no prices, no hold, no
+        // refunds); M3's module replaces them. IBookingStates is M2's service for M3's payment flow.
+        services.TryAddScoped<IBookingPricing, NoPricing>();
+        services.TryAddScoped<IBookingPayments, NoPayments>();
+        services.AddScoped<IBookingStates, BookingStates>();
+
         var permits = config.GetValue(PermitsSetting, PermitsPerMinute);
 
         services.AddRateLimiter(o =>

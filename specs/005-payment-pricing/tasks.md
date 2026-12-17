@@ -38,45 +38,45 @@ pending or failed bookings refused at check-in, and M1/M2 tests still passing).
 rule, the gateway contract and the simulator, the test infrastructure. Nothing changes for users yet: M2 still
 confirms bookings without payment (`NoPricing.HoldFor = null`).
 
-- [ ] T001 [P] Shared types in `src/Parkiny.Shared/Payments/`: `PaymentDtos.cs` (contracts/api.md DTOs),
+- [x] T001 [P] Shared types in `src/Parkiny.Shared/Payments/`: `PaymentDtos.cs` (contracts/api.md DTOs),
   `PaymentProblemTypes.cs` (codes of contracts/api.md), `RateRules.cs` (data-model.md `Rates.HourlyMillimes`:
   100–100 000, TND input with ≤ 3 decimals ↔ millimes), `Money.cs` (millimes → « 3,500 TND » / "3.500 TND")
-- [ ] T002 [P] Unit tests `tests/Parkiny.Tests/Unit/Payments/RateRulesTests.cs` and `MoneyTests.cs` (limits,
+- [x] T002 [P] Unit tests `tests/Parkiny.Tests/Unit/Payments/RateRulesTests.cs` and `MoneyTests.cs` (limits,
   decimals, parsing FR/EN, formatting both cultures)
-- [ ] T003 Entities `Rate`, `BookingCharge`, `Payment` and `PaymentsDbContext` (schema `payments`, own history
+- [x] T003 Entities `Rate`, `BookingCharge`, `Payment` and `PaymentsDbContext` (schema `payments`, own history
   table) in `src/Parkiny.Api/Modules/Payments/Data/`; migration `InitialPayments`. Columns and indexes as in
   data-model.md: `Rates.HourlyMillimes`, `Rates.SpaceType`; `BookingCharges.Quarters`,
   `BookingCharges.AmountMillimes`, `BookingCharges.SpaceType`; `Payments.Reference`, `Payments.GatewayOrderId`
   (unique when set), `Payments.Provider`, `Payments.State`, `Payments.RefundState`, `Payments.RefundReason`,
   `Payments.RefundLastError`, `Payments.SimulatedOutcome`, and the filtered unique index of
   data-model.md `payments.Payments` (one `Succeeded` payment with `RefundState = 'None'` per booking)
-- [ ] T004 `PaymentsModule.cs` (`AddPayments`, options section `Payments`, endpoints groups owner / driver /
+- [x] T004 `PaymentsModule.cs` (`AddPayments`, options section `Payments`, endpoints groups owner / driver /
   admin, rate limit `payments-start`), `Program.cs` migrates `PaymentsDbContext`, `appsettings.json` `Payments`
   defaults (contracts/gateway.md "Configuration"), `SqlServerFixture.ResetAsync` clears the `payments` tables
-- [ ] T005 M2 states (D4, R7): `BookingState.Pending` / `Expired`, `Booking.PaymentDueUtc` (data-model.md
+- [x] T005 M2 states (D4, R7): `BookingState.Pending` / `Expired`, `Booking.PaymentDueUtc` (data-model.md
   "M2 changes": `Booking.PaymentDueUtc`, `BookingState`), `BookingQueries.Active()`
   and the three filtered indexes exclude `Expired`, index `IX_Bookings_Pending_Due`; M2 migration
   `PaymentStates`; `BookingStatus.AwaitingPayment` / `Expired` in `BookingRules.StatusAt` and `GroupOf`
   (`src/Parkiny.Shared/Bookings/`, `src/Parkiny.Api/Modules/Bookings/Data/`)
-- [ ] T006 [P] Unit tests for the new states in `tests/Parkiny.Tests/Unit/Bookings/BookingRulesTests.cs`
+- [x] T006 [P] Unit tests for the new states in `tests/Parkiny.Tests/Unit/Bookings/BookingStatusTests.cs`
   (Pending → AwaitingPayment / upcoming group, Expired → past group)
-- [ ] T007 M2 ports (D5, contracts/services.md): `IBookingPricing`, `IBookingPayments` with defaults `NoPricing`
+- [x] T007 M2 ports (D5, contracts/services.md): `IBookingPricing`, `IBookingPayments` with defaults `NoPricing`
   (no rates, `HoldFor = null`) and `NoPayments`, registered in `BookingsModule`; `IBookingStates` implemented by
   M2's `BookingStates` (`GetForPaymentAsync`, `MarkPaidAsync`, `ExpireDueAsync`, `GetForReceiptAsync`) in
   `src/Parkiny.Api/Modules/Bookings/Contracts/`
-- [ ] T008 [P] Integration tests `tests/Parkiny.Tests/Integration/Bookings/BookingStatesTests.cs`:
+- [x] T008 [P] Integration tests `tests/Parkiny.Tests/Integration/Bookings/BookingStatesTests.cs`:
   `MarkPaidAsync` only from Pending before the deadline; `ExpireDueAsync` with `TestClock`; FutureBookings and
   the 3-booking count include Pending and exclude Expired (FR-017, FR-018)
-- [ ] T009 [P] M1 addition (D6): `IParkingDirectory.GetSpaceTypesAsync` in
+- [x] T009 [P] M1 addition (D6): `IParkingDirectory.GetSpaceTypesAsync` in
   `src/Parkiny.Api/Modules/ParkingBuilder/Contracts/` (drafts included, removed spaces excluded) with a test in
   `tests/Parkiny.Tests/Integration/ParkingBuilder/`
-- [ ] T010 [P] `PriceRules` in `src/Parkiny.Api/Modules/Payments/Pricing/PriceRules.cs` (R2: quarters, half-up
+- [x] T010 [P] `PriceRules` in `src/Parkiny.Api/Modules/Payments/Pricing/PriceRules.cs` (R2: quarters, half-up
   rounding) with `tests/Parkiny.Tests/Unit/Payments/PriceRulesTests.cs`: 15-minute steps (1 to 96 quarters),
   overnight slots (22:00–01:30), 24 h, rounding examples of R2, max value
-- [ ] T011 Gateway contract and simulator (D9, contracts/gateway.md): `IPaymentGateway` and its records,
+- [x] T011 Gateway contract and simulator (D9, contracts/gateway.md): `IPaymentGateway` and its records,
   `ClicToPaySimulator`, provider choice by `Payments:Provider`, startup failure for `ClicToPay` without
   credentials, in `src/Parkiny.Api/Modules/Payments/Gateways/`
-- [ ] T012 Test infrastructure: `ParkinyApiFactory` sets `Payments:WorkerEnabled = false` and the simulator;
+- [x] T012 Test infrastructure: `ParkinyApiFactory` sets `Payments:WorkerEnabled = false` and the simulator;
   `tests/Parkiny.Tests/Integration/Payments/PaymentsTestHelper.cs` with `SeedRatesAsync` and
   `BookAndPayAsync` (books through `POST /api/bookings`, pays through the simulator endpoints; D10)
 

@@ -180,7 +180,7 @@ public static class BookingTestData
 
     /// <summary>
     /// Stores a booking directly (no rule is checked), for the stories that read or change bookings.
-    /// Times are UTC.
+    /// Times are UTC; <paramref name="paymentDueUtc"/> is the payment deadline of a pending booking (005).
     /// </summary>
     public static async Task<Booking> SeedBookingAsync(
         this ParkinyApiFactory api,
@@ -191,7 +191,8 @@ public static class BookingTestData
         DateTime endUtc,
         BookingState status = BookingState.Confirmed,
         int vehicle = 0,
-        string plate = "123TU4567")
+        string plate = "123TU4567",
+        DateTime? paymentDueUtc = null)
     {
         var booking = new Booking
         {
@@ -210,6 +211,7 @@ public static class BookingTestData
             StartUtc = DateTime.SpecifyKind(startUtc, DateTimeKind.Utc),
             EndUtc = DateTime.SpecifyKind(endUtc, DateTimeKind.Utc),
             Status = status,
+            PaymentDueUtc = paymentDueUtc is { } due ? DateTime.SpecifyKind(due, DateTimeKind.Utc) : null,
             CreatedAt = DateTimeOffset.UtcNow,
         };
         await using var db = api.Sql.CreateBookingsDbContext();

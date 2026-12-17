@@ -32,6 +32,12 @@ public interface IParkingDirectory
     /// image), for the Driver's read-only view (004 D5). Null when the parking is not published.
     /// </summary>
     Task<IReadOnlyList<PublishedLevel>?> GetLevelsAsync(Guid parkingId, CancellationToken ct = default);
+
+    /// <summary>
+    /// 005 (M3's « Tarifs », decision D6): the space types present in a parking, drafts included, removed
+    /// spaces and spaces of removed levels excluded. Null when the parking doesn't exist.
+    /// </summary>
+    Task<IReadOnlySet<SpaceType>?> GetSpaceTypesAsync(Guid parkingId, CancellationToken ct = default);
 }
 
 /// <summary>
