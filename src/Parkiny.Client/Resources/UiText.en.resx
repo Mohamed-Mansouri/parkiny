@@ -753,4 +753,20 @@
   <data name="Payments_FailedRefundsBooking" xml:space="preserve"><value>Booking</value></data>
   <data name="Payments_FailedRefundsSince" xml:space="preserve"><value>Requested on</value></data>
   <data name="Payments_FailedRefundsTries" xml:space="preserve"><value>{0} try(ies)</value></data>
+  <data name="Nav_Earnings" xml:space="preserve"><value>Earnings</value></data>
+  <data name="Payments_EarningsPageTitle" xml:space="preserve"><value>Earnings – Parkiny</value></data>
+  <data name="Payments_EarningsHeading" xml:space="preserve"><value>Earnings</value></data>
+  <data name="Payments_EarningsIntro" xml:space="preserve"><value>The payments received and the refunds made on your parkings, per day or per month (Tunisia time). A refund counts on the day it is made.</value></data>
+  <data name="Payments_EarningsYear" xml:space="preserve"><value>Year</value></data>
+  <data name="Payments_EarningsMonth" xml:space="preserve"><value>Month</value></data>
+  <data name="Payments_EarningsWholeYear" xml:space="preserve"><value>Whole year</value></data>
+  <data name="Payments_EarningsParking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Payments_EarningsAllParkings" xml:space="preserve"><value>All parkings</value></data>
+  <data name="Payments_EarningsEmpty" xml:space="preserve"><value>No payment or refund in this period.</value></data>
+  <data name="Payments_EarningsDayCol" xml:space="preserve"><value>Day</value></data>
+  <data name="Payments_EarningsMonthCol" xml:space="preserve"><value>Month</value></data>
+  <data name="Payments_EarningsPaid" xml:space="preserve"><value>Received</value></data>
+  <data name="Payments_EarningsRefunded" xml:space="preserve"><value>Refunded</value></data>
+  <data name="Payments_EarningsNet" xml:space="preserve"><value>Net</value></data>
+  <data name="Payments_EarningsTotal" xml:space="preserve"><value>Total</value></data>
 </root>

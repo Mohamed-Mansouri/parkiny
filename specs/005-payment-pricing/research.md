@@ -205,3 +205,17 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
   échec » for the Administrator, policy Administrator.
 - **Client**: the Driver's cancel dialog appends « Vous serez remboursé intégralement. » or « Aucun remboursement… » from the
   preview (only when the booking has a payment); `BookingCard` shows « Remboursement en cours » / « Remboursé ».
+
+## R14. Implementation decisions of US6 (P-0134, to review)
+
+- **Parkings of the Owner**: not `GetOwnedAsync` (it hides archived parkings, so their history would vanish from « Revenus »).
+  The service reads the payments of the period, then asks M1's `FindAsync` for each distinct parking and keeps those whose
+  `OwnerId` is the caller (archived included). With `parkingId`, `FindAsync` must return the caller's parking, else `404`.
+- **What counts**: paid = `Succeeded` payments by `SettledAt` (a payment whose refund is still `Requested` is paid and not yet
+  refunded); refunded = payments with `RefundState = Refunded` by `RefundedAt`. Declined and `Started` payments never count.
+  A later refund therefore never changes an earlier day (Q4); a day or month can have a negative net.
+- **Buckets**: `EarningsDays` (pure): Tunisia day `yyyy-MM-dd` / month `yyyy-MM`; the UTC range of a month or a year comes from
+  `TunisTime.DayToUtc`. `year` is 2000–2100, `month` 1–12 (`400 validation` otherwise); `year` defaults to the current Tunisia year.
+- **Rows**: only periods with activity, by parking name then period; no zero rows (the client doesn't fill gaps).
+- **Client** (`/revenus`, Owner menu « Revenus » after « Réservations »): native selects for year, month (« Toute l'année » = per
+  month) and parking; the parking choices are those with activity in the unfiltered view; a table per parking with a total row.

@@ -265,14 +265,14 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 **Independent Test**: 3,000 + 2,000 paid on one day, 2,000 refunded → net 3,000 that day.
 
-- [ ] T049 [US6] `EarningsService` (Q4: payments by `Payments.SettledAt`, refunds by `Payments.RefundedAt`,
+- [x] T049 [US6] `EarningsService` (Q4: payments by `Payments.SettledAt`, refunds by `Payments.RefundedAt`,
   Tunisia days; Owner's parkings via `GetOwnedAsync` + `FindAsync`) and `GET /api/payments/owner/earnings` in
   `src/Parkiny.Api/Modules/Payments/Earnings/`; the day and month bucketing is a pure helper
   `Earnings/EarningsDays.cs` with `tests/Parkiny.Tests/Unit/Payments/EarningsDaysTests.cs` (23:59 and 00:00
   Tunisia time, month ends, a refund on another day than its payment)
-- [ ] T050 [P] [US6] Tests `tests/Parkiny.Tests/Integration/Payments/EarningsTests.cs`: day and month totals,
+- [x] T050 [P] [US6] Tests `tests/Parkiny.Tests/Integration/Payments/EarningsTests.cs`: day and month totals,
   refund on its own day (30 Nov / 1 Dec), Tunisia midnight boundary, parking filter, other Owner's parking 404
-- [ ] T051 [US6] Client `Earnings.razor` (`/revenus`, month/year switch, parking filter, table per parking),
+- [x] T051 [US6] Client `Earnings.razor` (`/revenus`, month/year switch, parking filter, table per parking),
   menu « Revenus » (Owner group), FR/EN keys; bUnit test
 
 **Checkpoint**: all six stories work.

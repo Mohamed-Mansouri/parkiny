@@ -1,0 +1,214 @@
+{
+  "id": "P-0134",
+  "timestamp": "2026-12-17T18:11:36",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "implement",
+  "raw_prompt": "[Autopilot for 005, step 5, run by the orchestrator on Med's instruction:] Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit. (stage \"implement\") This prompt: US6 Owner's earnings (PARK-141).",
+  "sent_prompt": "Feature 005-payment-pricing, implementation: US6 Owner's earnings (PARK-141, tasks T049–T051).\n\nImplement the tasks of this phase from specs/005-payment-pricing/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. \n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-141 to In Review (never Done).\n- Record: next number across all branches, \"feature\": \"005\", \"stage\": \"implement\", parent P-0115. One commit. Don't push.\nIn your answer, give the record number, the commit, the test counts and any decisions you took.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/contracts/api.md",
+      "added": [
+        [
+          23,
+          23
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/research.md",
+      "added": [
+        [
+          208,
+          221
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/tasks.md",
+      "added": [
+        [
+          268,
+          268
+        ],
+        [
+          273,
+          273
+        ],
+        [
+          275,
+          275
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Earnings/EarningsDays.cs",
+      "added": [
+        [
+          1,
+          36
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Earnings/EarningsService.cs",
+      "added": [
+        [
+          1,
+          110
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/PaymentsEndpoints.cs",
+      "added": [
+        [
+          6,
+          7
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          52,
+          64
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/PaymentsModule.cs",
+      "added": [
+        [
+          57,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Payments/Pages/Earnings.razor",
+      "added": [
+        [
+          1,
+          168
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Payments/PaymentsApi.cs",
+      "added": [
+        [
+          100,
+          108
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          756,
+          771
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          756,
+          771
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          39,
+          39
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Payments/EarningsPageTests.cs",
+      "added": [
+        [
+          1,
+          139
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs",
+      "added": [
+        [
+          172,
+          174
+        ],
+        [
+          264,
+          264
+        ],
+        [
+          266,
+          266
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Payments/EarningsTests.cs",
+      "added": [
+        [
+          1,
+          227
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          34,
+          34
+        ],
+        [
+          38,
+          38
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/EarningsDaysTests.cs",
+      "added": [
+        [
+          1,
+          81
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-17T18:22:30"
+}

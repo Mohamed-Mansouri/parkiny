@@ -753,4 +753,20 @@
   <data name="Payments_FailedRefundsBooking" xml:space="preserve"><value>Réservation</value></data>
   <data name="Payments_FailedRefundsSince" xml:space="preserve"><value>Demandé le</value></data>
   <data name="Payments_FailedRefundsTries" xml:space="preserve"><value>{0} essai(s)</value></data>
+  <data name="Nav_Earnings" xml:space="preserve"><value>Revenus</value></data>
+  <data name="Payments_EarningsPageTitle" xml:space="preserve"><value>Revenus – Parkiny</value></data>
+  <data name="Payments_EarningsHeading" xml:space="preserve"><value>Revenus</value></data>
+  <data name="Payments_EarningsIntro" xml:space="preserve"><value>Les paiements reçus et les remboursements de vos parkings, jour par jour ou mois par mois (heure de Tunisie). Un remboursement compte le jour où il est effectué.</value></data>
+  <data name="Payments_EarningsYear" xml:space="preserve"><value>Année</value></data>
+  <data name="Payments_EarningsMonth" xml:space="preserve"><value>Mois</value></data>
+  <data name="Payments_EarningsWholeYear" xml:space="preserve"><value>Toute l'année</value></data>
+  <data name="Payments_EarningsParking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Payments_EarningsAllParkings" xml:space="preserve"><value>Tous les parkings</value></data>
+  <data name="Payments_EarningsEmpty" xml:space="preserve"><value>Aucun paiement ni remboursement sur cette période.</value></data>
+  <data name="Payments_EarningsDayCol" xml:space="preserve"><value>Jour</value></data>
+  <data name="Payments_EarningsMonthCol" xml:space="preserve"><value>Mois</value></data>
+  <data name="Payments_EarningsPaid" xml:space="preserve"><value>Encaissé</value></data>
+  <data name="Payments_EarningsRefunded" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Payments_EarningsNet" xml:space="preserve"><value>Net</value></data>
+  <data name="Payments_EarningsTotal" xml:space="preserve"><value>Total</value></data>
 </root>

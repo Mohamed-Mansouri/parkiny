@@ -169,6 +169,9 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         ["POST /api/payments/simulator/{orderId}"] = new("POST", _ => "/api/payments/simulator/SIM-unknown",
             _ => new { decline = false }, HttpStatusCode.NotFound, Drivers),
 
+        // 005 M3 earnings (US6): policy ParkingOwner, the caller's own parkings only.
+        ["GET /api/payments/owner/earnings"] = new("GET", _ => "/api/payments/owner/earnings?year=2026", _ => null, HttpStatusCode.OK, Owners),
+
         // 005 M3 refunds (US5): policy Administrator.
         ["GET /api/payments/admin/failed-refunds"] = new("GET", _ => "/api/payments/admin/failed-refunds", _ => null, HttpStatusCode.OK, Admins),
     };
@@ -258,9 +261,9 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout.
         // 003 contracts/api.md: 5 level image + 2 detection.
         // 005 contracts/api.md: 2 rates + 5 payment (start, pay page, return, simulator page and choice) + 2 (receipt,
-        // « Mes paiements ») + 1 (failed refunds); the other
+        // « Mes paiements ») + 1 (failed refunds) + 1 (earnings); the other
         // M3 endpoints come with their user stories.
-        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1, Endpoints.Count);
+        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

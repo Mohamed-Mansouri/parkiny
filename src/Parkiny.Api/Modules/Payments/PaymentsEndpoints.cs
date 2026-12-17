@@ -3,6 +3,8 @@ using Microsoft.Extensions.Options;
 using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Payments.Admin;
+using Parkiny.Api.Modules.Payments.Earnings;
+using Parkiny.Shared.Bookings;
 using Parkiny.Api.Modules.Payments.Checkout;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Api.Modules.Payments.Pricing;
@@ -27,6 +29,7 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
         var owner = endpoints.MapOwnerPaymentsGroup();
         owner.MapGet(RatesPath, GetRatesAsync);
         owner.MapPut(RatesPath, SaveRatesAsync);
+        owner.MapGet("/earnings", EarningsAsync);
 
         var driver = endpoints.MapDriverPaymentsGroup();
         driver.MapPost(StartPath, StartAsync).RequireRateLimiting(PaymentsModule.StartLimit);
@@ -44,6 +47,19 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
         }
 
         endpoints.MapAdminPaymentsGroup().MapGet("/failed-refunds", FailedRefundsAsync);
+    }
+
+    /// <summary>US6 (T049): the Owner's paid, refunded and net amounts per day of a month or per month of a year.</summary>
+    private static async Task<IResult> EarningsAsync(
+        int? year, int? month, Guid? parkingId, EarningsService earnings, TimeProvider time, CancellationToken ct)
+    {
+        var result = await earnings.GetAsync(year ?? TunisTime.LocalNow(time).Year, month, parkingId, ct);
+        return result.Outcome switch
+        {
+            EarningsOutcome.Done => Results.Ok(result.Earnings),
+            EarningsOutcome.Invalid => Results.ValidationProblem(result.Errors!, type: ProblemTypes.Validation),
+            _ => NotFound(),
+        };
     }
 
     /// <summary>US5 (T046): refunds still failing 24 hours after their first try (Administrator).</summary>

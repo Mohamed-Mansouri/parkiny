@@ -97,6 +97,15 @@ public sealed class PaymentsApi(HttpClient http, IStringLocalizer<UiText> locali
         return await ReadAsync<IReadOnlyList<FailedRefundDto>>(response, cancellationToken);
     }
 
+    /// <summary>US6 (Owner): paid, refunded and net per day of <paramref name="month"/>, or per month of the year when it is null.</summary>
+    public async Task<PaymentsResult<EarningsDto>> GetEarningsAsync(
+        int year, int? month, Guid? parkingId, CancellationToken cancellationToken = default)
+    {
+        var url = $"{BaseUrl}/owner/earnings?year={year}" + (month is { } m ? $"&month={m}" : "") + (parkingId is { } p ? $"&parkingId={p}" : "");
+        using var response = await http.GetAsync(url, cancellationToken);
+        return await ReadAsync<EarningsDto>(response, cancellationToken);
+    }
+
     private static string RatesUrl(Guid parkingId) => $"{OwnerUrl}/parkings/{parkingId}/rates";
 
     /// <summary>Turns a reply into a <see cref="PaymentsResult{T}"/>: the JSON body on success, else the localized problem.</summary>
