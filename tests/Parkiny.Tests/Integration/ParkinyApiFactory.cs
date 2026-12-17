@@ -49,6 +49,12 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>004 US6: keeps M2's real <c>FutureBookings</c> instead of <see cref="FutureBookings"/> (the fake).</summary>
     public bool RealFutureBookings { get; init; }
 
+    /// <summary>005 US3: replaces the payment gateway (e.g. one that can't be reached); null keeps the simulator.</summary>
+    public Func<IServiceProvider, Parkiny.Api.Modules.Payments.Gateways.IPaymentGateway>? Gateway { get; init; }
+
+    /// <summary>005: makes every simulated refund fail (<c>Payments:Simulator:FailRefunds</c>).</summary>
+    public bool FailRefunds { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -57,6 +63,11 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
         // 005: the simulator, no background sweep (tests call PaymentsSweep.RunOnceAsync with the clock).
         builder.UseSetting("Payments:Provider", "Simulator");
         builder.UseSetting("Payments:WorkerEnabled", "false");
+        if (FailRefunds)
+        {
+            builder.UseSetting("Payments:Simulator:FailRefunds", "true");
+        }
+
         if (BookingPermitsPerMinute is { } permits)
         {
             builder.UseSetting(Parkiny.Api.Modules.Bookings.BookingsModule.PermitsSetting, permits.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -91,6 +102,11 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
             services.AddSingleton<Parkiny.Api.Modules.Bookings.Assistant.IAssistant>(Assistant);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+            if (Gateway is { } gateway)
+            {
+                services.RemoveAll<Parkiny.Api.Modules.Payments.Gateways.IPaymentGateway>();
+                services.AddScoped(gateway);
+            }
         });
     }
 

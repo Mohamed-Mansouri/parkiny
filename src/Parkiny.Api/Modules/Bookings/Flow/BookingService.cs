@@ -184,6 +184,9 @@ public sealed class BookingService(
             return new CreateResult(null, PaymentProblemTypes.RatesNotSet); // M1 changed the type meanwhile
         }
 
+        // 005 (FR-012): with a payment module the booking is held for payment (Pending) until its deadline.
+        var hold = rates is not null ? pricing.HoldFor : null;
+        var createdAt = time.GetUtcNow();
         var booking = new Booking
         {
             Id = Guid.NewGuid(),
@@ -200,8 +203,9 @@ public sealed class BookingService(
             PmrCardConfirmed = current.Type == SpaceType.Pmr && request.PmrCardConfirmed,
             StartUtc = startUtc,
             EndUtc = endUtc,
-            Status = BookingState.Confirmed,
-            CreatedAt = time.GetUtcNow(),
+            Status = hold is null ? BookingState.Confirmed : BookingState.Pending,
+            PaymentDueUtc = hold is null ? null : createdAt.UtcDateTime + hold.Value,
+            CreatedAt = createdAt,
         };
 
         db.Bookings.Add(booking);

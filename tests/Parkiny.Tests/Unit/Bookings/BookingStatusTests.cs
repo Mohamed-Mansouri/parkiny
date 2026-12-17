@@ -39,8 +39,8 @@ public sealed class BookingStatusTests
         Assert.Equal(group, BookingRules.GroupOf(status));
 
     [Fact]
-    public void Only_upcoming_bookings_can_be_cancelled() =>
+    public void Only_upcoming_or_awaiting_payment_bookings_can_be_cancelled() =>
         Assert.Equal(
-            [BookingStatus.Upcoming],
+            [BookingStatus.Upcoming, BookingStatus.AwaitingPayment],
             Enum.GetValues<BookingStatus>().Where(BookingRules.CanCancel));
 }

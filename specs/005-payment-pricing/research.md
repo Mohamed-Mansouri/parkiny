@@ -154,3 +154,22 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
 - Options: **A** (helper, tests updated where the flow changed, as SC-010 allows); B a test-only switch keeping
   004's confirm-without-payment (fewer edits, but the tests would no longer cover the real flow).
 - **Decided: A** (P-0123).
+
+## R11. Implementation decisions of US3 (P-0131, to review)
+
+- **Amount mismatch**: if the gateway says « paid » for another amount than the payment's, nothing is confirmed;
+  the payment stays `Started` (logged as an error) and is asked again by the sweep.
+- **Claim first**: a confirmed payment is claimed with one conditional update (`Started` → `Succeeded`), then the
+  booking is confirmed through `IBookingStates.MarkPaidAsync`; if that fails (hold ended, cancelled) the payment
+  is switched to `RefundState = Requested` at once. For a short moment it is `Succeeded` + `None`. A late,
+  cancelled or already-paid booking is detected before the claim whenever possible, so the payment is then
+  written `Succeeded` + `Requested` in one update.
+- **Pay page and start**: a pending booking past its deadline, and an `Expired` one, both answer `409 hold_expired`
+  (the page shows the expiry message); `payment_not_pending` is for paid, checked-in and cancelled bookings.
+- **Return redirects**: late → `/mes-reservations?info=late_refunded`; cancelled meanwhile →
+  `?info=refunded`; duplicate success → `/mes-reservations`; gateway can't tell yet → pay page with
+  `erreur=gateway_unavailable`.
+- **Cancel**: a `Pending` booking can be cancelled by the Driver or the Owner whatever its start time (no refund,
+  nothing was paid); the Confirmed rule (start in the future) is unchanged.
+- **Failed registration** (gateway down or refusing): the `Payments` row is deleted, the booking stays pending.
+- **Rate limit** `payments-start` applies to `POST /bookings/{id}/start` only.

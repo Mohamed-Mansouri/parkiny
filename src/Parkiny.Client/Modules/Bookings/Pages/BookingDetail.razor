@@ -44,6 +44,15 @@
         <section class="panel booking-detail-card">
             <BookingCard Booking="booking" />
 
+            @if (booking.Status == BookingStatus.AwaitingPayment)
+            {
+                <div class="panel-actions">
+                    <MudButton id="booking-pay" Variant="Variant.Filled" Color="Color.Primary" Href="@($"/reservations/{booking.Id}/payer")">
+                        @L["Payments_PayNow"]
+                    </MudButton>
+                </div>
+            }
+
             @if (booking is { Status: BookingStatus.Upcoming or BookingStatus.Current, QrSvg: { } qr })
             {
                 <div class="qr-view" id="booking-qr">

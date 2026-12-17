@@ -59,7 +59,8 @@ public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory di
         }
 
         var dto = (await ToDtosAsync([booking], time.GetUtcNow().UtcDateTime, ct))[0];
-        return withQr ? dto with { QrSvg = QrImage.Svg(booking.Code) } : dto;
+        // No QR while the booking awaits payment (FR-016): it can't be checked in.
+        return withQr && dto.Status != BookingStatus.AwaitingPayment ? dto with { QrSvg = QrImage.Svg(booking.Code) } : dto;
     }
 
     /// <summary>
@@ -71,7 +72,8 @@ public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory di
         var now = time.GetUtcNow();
         var nowUtc = now.UtcDateTime;
         var changed = await db.Bookings
-            .Where(b => b.Id == bookingId && b.DriverId == driverId && b.Status == BookingState.Confirmed && b.StartUtc > nowUtc)
+            .Where(b => b.Id == bookingId && b.DriverId == driverId
+                && ((b.Status == BookingState.Confirmed && b.StartUtc > nowUtc) || b.Status == BookingState.Pending)) // 005: a held booking can always be given up
             .ExecuteUpdateAsync(
                 s => s.SetProperty(b => b.Status, BookingState.Cancelled)
                     .SetProperty(b => b.CancelledBy, CancelledBy.Driver)
@@ -119,5 +121,8 @@ public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory di
         b.CancelledBy == CancelledBy.Owner ? b.CancelReason : null,
         b.CheckedInAt,
         payment is null ? PriceNote.SetByM3 : PriceNote.Price,
-        PriceMillimes: payment?.AmountMillimes);
+        PriceMillimes: payment?.AmountMillimes,
+        PaymentDueUtc: b.Status == BookingState.Pending ? b.PaymentDueUtc : null,
+        Payment: payment?.Payment ?? PaymentDisplayState.None,
+        PaymentReference: payment?.PaymentReference);
 }

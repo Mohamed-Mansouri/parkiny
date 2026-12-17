@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Payments.Data;
@@ -50,6 +51,10 @@ public static class PaymentsModule
                 })));
 
         services.AddScoped<Pricing.RateService>(); // US1 « Tarifs »
+        services.AddScoped<Checkout.RefundService>(); // US3: full refunds, retried by the sweep
+        services.AddScoped<Checkout.PaymentService>();
+        services.AddScoped<Checkout.PaymentsSweep>();
+        services.AddHostedService<Checkout.PaymentsWorker>(); // does nothing when Payments:WorkerEnabled is false
 
         // M2's ports (contracts/services.md): prices and payment facts come from M3 now (US2).
         services.Replace(ServiceDescriptor.Scoped<IBookingPricing, Pricing.BookingPricing>());
@@ -86,10 +91,13 @@ public static class PaymentsModule
                 + $"to '{PaymentsOptions.SimulatorProvider}'.");
         }
 
-        // The real gateway (typed HttpClient) is US3's task T028; until then ClicToPay can't be selected.
-        throw new InvalidOperationException(
-            $"The {PaymentsOptions.ClicToPayProvider} gateway is not built yet (005 tasks.md T028): set Payments:Provider to "
-            + $"'{PaymentsOptions.SimulatorProvider}'.");
+        // One typed HttpClient for the real gateway (research.md D8); the timeout comes from the settings.
+        services.AddHttpClient<IPaymentGateway, ClicToPayGateway>((sp, client) =>
+        {
+            var settings = sp.GetRequiredService<IOptions<PaymentsOptions>>().Value.ClicToPay;
+            client.BaseAddress = new Uri(settings.BaseUrl.EndsWith('/') ? settings.BaseUrl : settings.BaseUrl + "/");
+            client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
+        });
     }
 
     /// <summary>The Owner group: policy <c>ParkingOwner</c> (« Tarifs », « Revenus »); ownership checked per parking.</summary>

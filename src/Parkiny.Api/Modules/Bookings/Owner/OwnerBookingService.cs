@@ -69,7 +69,7 @@ public sealed class OwnerBookingService(BookingsDbContext db, IParkingDirectory 
         var now = time.GetUtcNow();
         var nowUtc = now.UtcDateTime;
         var changed = await db.Bookings
-            .Where(b => b.Id == bookingId && b.Status == BookingState.Confirmed && b.StartUtc > nowUtc)
+            .Where(b => b.Id == bookingId && ((b.Status == BookingState.Confirmed && b.StartUtc > nowUtc) || b.Status == BookingState.Pending))
             .ExecuteUpdateAsync(
                 s => s.SetProperty(b => b.Status, BookingState.Cancelled)
                     .SetProperty(b => b.CancelledBy, CancelledBy.Owner)

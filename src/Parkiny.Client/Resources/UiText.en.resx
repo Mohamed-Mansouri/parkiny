@@ -702,4 +702,21 @@
   <data name="Payments_PriceFromPrefix" xml:space="preserve"><value>from</value></data>
   <data name="Payments_RatesNotSet" xml:space="preserve"><value>Rates not set</value></data>
   <data name="Payments_TypePrices" xml:space="preserve"><value>Price of the slot by space type</value></data>
+  <data name="BookingStatus_AwaitingPayment" xml:space="preserve"><value>Awaiting payment</value></data>
+  <data name="BookingStatus_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="CheckInState_Unpaid" xml:space="preserve"><value>This booking isn't paid yet: check-in isn't possible.</value></data>
+  <data name="CheckInState_Expired" xml:space="preserve"><value>This booking expired without payment: check-in isn't possible.</value></data>
+  <data name="Payments_PayPageTitle" xml:space="preserve"><value>Payment – Parkiny</value></data>
+  <data name="Payments_PayHeading" xml:space="preserve"><value>Pay for my booking</value></data>
+  <data name="Payments_PayNow" xml:space="preserve"><value>Pay</value></data>
+  <data name="Payments_PayRetry" xml:space="preserve"><value>Try the payment again</value></data>
+  <data name="Payments_PayCountdown" xml:space="preserve"><value>Time left to pay: {0}</value></data>
+  <data name="Payments_HoldLeft" xml:space="preserve"><value>To pay within {0} min: the space is held until then.</value></data>
+  <data name="Payments_SimTitle" xml:space="preserve"><value>Simulated payment – Parkiny</value></data>
+  <data name="Payments_SimHeading" xml:space="preserve"><value>Simulated payment</value></data>
+  <data name="Payments_SimIntro" xml:space="preserve"><value>Test page that replaces ClicToPay's: no card is asked for.</value></data>
+  <data name="Payments_SimPay" xml:space="preserve"><value>Pay</value></data>
+  <data name="Payments_SimDecline" xml:space="preserve"><value>Simulate a refusal</value></data>
+  <data name="Payments_Info_late_refunded" xml:space="preserve"><value>Your payment arrived after the booking expired: it is refunded in full. You can book again.</value></data>
+  <data name="Payments_Info_refunded" xml:space="preserve"><value>This booking had been cancelled: your payment is refunded in full.</value></data>
 </root>

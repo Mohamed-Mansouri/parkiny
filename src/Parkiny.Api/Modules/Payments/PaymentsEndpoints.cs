@@ -1,3 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Parkiny.Api.Modules.Bookings.Contracts;
+using Parkiny.Api.Modules.Core.Auth;
+using Parkiny.Api.Modules.Payments.Checkout;
+using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Api.Modules.Payments.Pricing;
 using Parkiny.Shared.Core;
 using Parkiny.Shared.Payments;
@@ -20,9 +26,105 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
         owner.MapGet(RatesPath, GetRatesAsync);
         owner.MapPut(RatesPath, SaveRatesAsync);
 
-        endpoints.MapDriverPaymentsGroup();
+        var driver = endpoints.MapDriverPaymentsGroup();
+        driver.MapPost(StartPath, StartAsync).RequireRateLimiting(PaymentsModule.StartLimit);
+        driver.MapGet(PayPath, PayPageAsync);
+        driver.MapGet("/return", ReturnAsync);
+
+        // The simulator's page and its choice exist only when it is the provider (contracts/gateway.md).
+        var provider = endpoints.ServiceProvider.GetRequiredService<IOptions<PaymentsOptions>>().Value.Provider;
+        if (string.Equals(provider, PaymentsOptions.SimulatorProvider, StringComparison.OrdinalIgnoreCase))
+        {
+            driver.MapGet("/simulator/{orderId}", SimulatorOrderAsync);
+            driver.MapPost("/simulator/{orderId}", SimulatorPayAsync);
+        }
+
         endpoints.MapAdminPaymentsGroup();
     }
+
+    /// <summary>US3 (T027), under the Driver group.</summary>
+    public const string StartPath = "/bookings/{bookingId:guid}/start";
+
+    public const string PayPath = "/bookings/{bookingId:guid}/pay";
+
+    private static async Task<IResult> StartAsync(
+        Guid bookingId, StartPaymentRequest? request, ICurrentUser user, PaymentService payments, HttpContext context, CancellationToken ct)
+    {
+        var baseUri = new Uri($"{context.Request.Scheme}://{context.Request.Host}");
+        var result = await payments.StartAsync(user.UserId!.Value, bookingId, request?.Language, baseUri, ct);
+        return result.Started is { } started ? Results.Ok(started) : Problem(result);
+    }
+
+    private static async Task<IResult> PayPageAsync(Guid bookingId, ICurrentUser user, PaymentService payments, CancellationToken ct)
+    {
+        var result = await payments.GetPayPageAsync(user.UserId!.Value, bookingId, ct);
+        return result.Page is { } page ? Results.Ok(page) : Problem(result);
+    }
+
+    /// <summary>
+    /// Where the gateway sends the Driver back (never trusted: the gateway is asked what happened). Answers
+    /// a redirect to the receipt, the payment page, or « Mes réservations » for a refunded payment.
+    /// </summary>
+    private static async Task<IResult> ReturnAsync(Guid paymentId, ICurrentUser user, PaymentsDbContext db, PaymentService payments, CancellationToken ct)
+    {
+        var payment = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.Id == paymentId && p.DriverId == user.UserId!.Value, ct);
+        if (payment is null)
+        {
+            return NotFound();
+        }
+
+        var outcome = await payments.SettleAsync(paymentId, fromReturn: true, ct);
+        var pay = $"/reservations/{payment.BookingId:D}/payer";
+        return Results.Redirect(outcome switch
+        {
+            SettleOutcome.Paid => $"/paiements/{payment.Id:D}/recu",
+            SettleOutcome.LateRefunded => "/mes-reservations?info=" + LateRefundedInfo,
+            SettleOutcome.CancelledRefunded => "/mes-reservations?info=" + RefundedInfo,
+            SettleOutcome.DuplicateRefunded => "/mes-reservations",
+            SettleOutcome.Unsettled => $"{pay}?erreur={PaymentProblemTypes.GatewayUnavailable}",
+            _ => $"{pay}?erreur={PaymentProblemTypes.PaymentDeclined}",
+        });
+    }
+
+    /// <summary>Information codes of <c>/mes-reservations?info=</c> (not problems).</summary>
+    public const string LateRefundedInfo = "late_refunded";
+
+    public const string RefundedInfo = "refunded";
+
+    private static async Task<IResult> SimulatorOrderAsync(
+        string orderId, ICurrentUser user, PaymentsDbContext db, IBookingStates bookings, CancellationToken ct)
+    {
+        var payment = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.GatewayOrderId == orderId && p.DriverId == user.UserId!.Value, ct);
+        if (payment is null)
+        {
+            return NotFound();
+        }
+
+        var booking = await bookings.GetForPaymentAsync(payment.DriverId, payment.BookingId, ct);
+        return Results.Ok(new SimulatorOrderDto(payment.AmountMillimes, booking?.ParkingName ?? "", $"{PaymentsModule.BasePath}/return?paymentId={payment.Id:D}"));
+    }
+
+    private static async Task<IResult> SimulatorPayAsync(
+        string orderId, SimulatorPayRequest? request, ICurrentUser user, PaymentsDbContext db, CancellationToken ct)
+    {
+        var payment = await db.Payments.FirstOrDefaultAsync(p => p.GatewayOrderId == orderId && p.DriverId == user.UserId!.Value, ct);
+        if (payment is null || request is null)
+        {
+            return NotFound();
+        }
+
+        if (payment.State != PaymentState.Started)
+        {
+            return Results.Problem(statusCode: StatusCodes.Status409Conflict, type: PaymentProblemTypes.PaymentNotPending);
+        }
+
+        payment.SimulatedOutcome = request.Decline ? SimulatedOutcome.Declined : SimulatedOutcome.Paid;
+        await db.SaveChangesAsync(ct);
+        return Results.NoContent();
+    }
+
+    private static IResult Problem(StartResult result) =>
+        result.Status == StatusCodes.Status404NotFound ? NotFound() : Results.Problem(statusCode: result.Status, type: result.Problem);
 
     private static async Task<IResult> GetRatesAsync(Guid parkingId, RateService rates, CancellationToken ct) =>
         await rates.GetAsync(parkingId, ct) is { } dto ? Results.Ok(dto) : NotFound();

@@ -48,6 +48,34 @@ public sealed class PaymentsApi(HttpClient http, IStringLocalizer<UiText> locali
         return await ReadAsync<RatesDto>(response, cancellationToken);
     }
 
+    /// <summary>US3: the payment page of a pending booking (amount, deadline, last attempt).</summary>
+    public async Task<PaymentsResult<PayPageDto>> GetPayPageAsync(Guid bookingId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{BaseUrl}/bookings/{bookingId}/pay", cancellationToken);
+        return await ReadAsync<PayPageDto>(response, cancellationToken);
+    }
+
+    /// <summary>US3: registers the payment at the gateway; the reply says where to send the Driver.</summary>
+    public async Task<PaymentsResult<StartPaymentResponse>> StartAsync(Guid bookingId, string language, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync($"{BaseUrl}/bookings/{bookingId}/start", new StartPaymentRequest(language), cancellationToken);
+        return await ReadAsync<StartPaymentResponse>(response, cancellationToken);
+    }
+
+    /// <summary>US3 (simulator only): the order the simulator's page shows.</summary>
+    public async Task<PaymentsResult<SimulatorOrderDto>> GetSimulatorOrderAsync(string orderId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{BaseUrl}/simulator/{Uri.EscapeDataString(orderId)}", cancellationToken);
+        return await ReadAsync<SimulatorOrderDto>(response, cancellationToken);
+    }
+
+    /// <summary>US3 (simulator only): « Payer » (false) or « Simuler un refus » (true).</summary>
+    public async Task<PaymentsResult<object>> SimulatorPayAsync(string orderId, bool decline, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync($"{BaseUrl}/simulator/{Uri.EscapeDataString(orderId)}", new SimulatorPayRequest(decline), cancellationToken);
+        return await ReadAsync<object>(response, cancellationToken);
+    }
+
     private static string RatesUrl(Guid parkingId) => $"{OwnerUrl}/parkings/{parkingId}/rates";
 
     /// <summary>Turns a reply into a <see cref="PaymentsResult{T}"/>: the JSON body on success, else the localized problem.</summary>

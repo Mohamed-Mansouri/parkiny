@@ -211,7 +211,7 @@ public sealed class BookingPagesTests : IAsyncDisposable
 
         page.Find("#booking-confirm").Click();
 
-        page.WaitForAssertion(() => Assert.Matches(@"/bookings/[0-9a-f-]{36}\?new=1$", Nav.Uri), Wait);
+        page.WaitForAssertion(() => Assert.Matches(@"/reservations/[0-9a-f-]{36}/payer$", Nav.Uri), Wait);
         await using var db = _api.Sql.CreateBookingsDbContext();
         var saved = await db.Bookings.SingleAsync(b => b.ParkingId == parking.Id);
         Assert.Equal(("A07", true), (saved.SpaceCode, saved.PmrCardConfirmed));

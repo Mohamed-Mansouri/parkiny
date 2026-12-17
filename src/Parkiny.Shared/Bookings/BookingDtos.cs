@@ -175,7 +175,10 @@ public sealed record BookingDto(
     DateTimeOffset? CheckedInAt,
     string PriceNote,
     string? QrSvg = null,
-    int? PriceMillimes = null);
+    int? PriceMillimes = null,
+    DateTime? PaymentDueUtc = null,
+    PaymentDisplayState Payment = PaymentDisplayState.None,
+    string? PaymentReference = null);
 
 /// <summary>A Driver's bookings, grouped (contracts/api.md <c>GET /api/bookings/mine</c>).</summary>
 public sealed record MyBookings(IReadOnlyList<BookingDto> Upcoming, IReadOnlyList<BookingDto> Current, IReadOnlyList<BookingDto> Past);
@@ -208,6 +211,12 @@ public enum CheckInState
     Already,
     Cancelled,
     DriverSuspended,
+
+    /// <summary>005: awaiting payment (FR-016).</summary>
+    Unpaid,
+
+    /// <summary>005: the payment hold ran out (FR-016).</summary>
+    Expired,
 }
 
 /// <summary>The scanner's lookup answer.</summary>

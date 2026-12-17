@@ -177,18 +177,17 @@ public sealed class BookingStatesTests : IDisposable
     }
 
     [Fact]
-    public async Task Without_M3_the_ports_keep_the_004_behaviour()
+    public async Task Without_M3_the_default_ports_keep_the_004_behaviour()
     {
-        // Until 005's user stories replace them, M2's defaults give no price, no hold and no payment facts.
-        var hold = await WithAsync<IBookingPricing, TimeSpan?>(p => Task.FromResult(p.HoldFor));
-        Assert.Null(hold);
-        Assert.Empty(await WithAsync<IBookingPricing, IReadOnlyDictionary<Guid, IReadOnlyDictionary<Parkiny.Shared.ParkingBuilder.SpaceType, int>>>(
-            p => p.RatesAsync([Guid.NewGuid()])));
-        Assert.Empty(await WithAsync<IBookingPayments, IReadOnlyDictionary<Guid, BookingPaymentInfo>>(p => p.GetAsync([Guid.NewGuid()])));
+        // M2's own defaults (what runs when no payment module is registered): no price, no hold, no payment facts,
+        // so a booking is confirmed at once. With M3 registered the real ports hold the booking (PaymentFlowTests).
+        IBookingPricing pricing = new NoPricing();
+        Assert.False(pricing.Enabled);
+        Assert.Null(pricing.HoldFor);
+        Assert.Empty(await pricing.RatesAsync([Guid.NewGuid()]));
+        Assert.Empty(await new NoPayments().GetAsync([Guid.NewGuid()]));
 
-        var (parking, driver) = await ArrangeAsync();
-        var response = await _api.CreateUserClient(driver.Id)
-            .PostAsJsonAsync("/api/bookings", Request(parking.Id, parking.Space("A01").Id, driver.VehicleIds[0]));
-        Assert.Equal(BookingStatus.Upcoming, (await response.Content.ReadFromJsonAsync<BookingDto>())!.Status);
+        // With M3 registered the hold is the configured 15 minutes.
+        Assert.Equal(TimeSpan.FromMinutes(15), await WithAsync<IBookingPricing, TimeSpan?>(p => Task.FromResult(p.HoldFor)));
     }
 }

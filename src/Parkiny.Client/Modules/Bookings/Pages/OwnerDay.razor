@@ -75,7 +75,7 @@
                                     <MudButton Class="owner-checkin" Variant="Variant.Outlined" Color="Color.Primary" Disabled="busy"
                                                OnClick="() => CheckInAsync(booking)">@L["Owner_CheckIn"]</MudButton>
                                 }
-                                @if (booking.Status == BookingStatus.Upcoming)
+                                @if (booking.Status is BookingStatus.Upcoming or BookingStatus.AwaitingPayment)
                                 {
                                     <MudButton Class="owner-cancel" Variant="Variant.Text" Color="Color.Error" Disabled="busy"
                                                OnClick="() => CancelAsync(booking)">@L["OwnerDay_Cancel"]</MudButton>

@@ -21,9 +21,9 @@ Rate limit `payments-start`: 10 per minute per Driver on `POST .../start`.
 | `GET /owner/parkings/{parkingId}/rates` | — | `RatesDto { parkingId, parkingName, types: [{ type, hourlyMillimes? }] }` (types present in the parking) | `404` |
 | `PUT /owner/parkings/{parkingId}/rates` | `{ rates: [{ type, hourlyMillimes? }] }` (null = clear) | `RatesDto` | `400 validation` (`rates[i]`: out of range, type not in parking), `404` |
 | `GET /owner/earnings` | `year`, `month?`, `parkingId?` | `EarningsDto { rows: [{ parkingId, parkingName, period, paidMillimes, refundedMillimes, netMillimes }] }` (days of `month`, or months of `year`) | `400 validation`, `404` (not their parking) |
-| `POST /bookings/{bookingId}/start` | `{ language }` | `{ paymentId, redirectUrl }` | `404`; `409 payment_not_pending` (paid, cancelled, expired); `409 hold_expired`; `409 charge_missing`; `502 gateway_refused`; `503 gateway_unavailable` |
-| `GET /return` | `paymentId` | `302` to `/paiements/{paymentId}/recu` (paid), `/reservations/{bookingId}/payer?erreur=<code>` (declined, not yet) or `/mes-reservations?info=late_refunded` (late payment) | `404` |
-| `GET /bookings/{bookingId}/pay` | — | `PayPageDto { bookingId, parking, slot, amountMillimes, dueUtc, secondsLeft, lastAttempt? }` | `404`, `409 payment_not_pending` |
+| `POST /bookings/{bookingId}/start` | `{ language }` | `{ paymentId, redirectUrl }` | `404`; `409 payment_not_pending` (paid, checked in, cancelled); `409 hold_expired` (deadline passed, or already expired); `409 charge_missing`; `502 gateway_refused`; `503 gateway_unavailable` |
+| `GET /return` | `paymentId` | `302` to `/paiements/{paymentId}/recu` (paid), `/reservations/{bookingId}/payer?erreur=payment_declined` (declined, abandoned) or `?erreur=gateway_unavailable` (the gateway can't tell yet), `/mes-reservations?info=late_refunded` (late payment), `/mes-reservations?info=refunded` (booking cancelled meanwhile) or `/mes-reservations` (duplicate success, already paid) | `404` |
+| `GET /bookings/{bookingId}/pay` | — | `PayPageDto { bookingId, parking, slot, amountMillimes, dueUtc, secondsLeft, lastAttempt? }` | `404`, `409 payment_not_pending` (paid, checked in, cancelled), `409 hold_expired` (deadline passed or expired: the page says so), `409 charge_missing` |
 | `GET /mine` | `page?` | `MyPaymentDto[] { id, reference, bookingId, parkingName, amountMillimes, state, refund, settledAt }` newest first, 50 per page | — |
 | `GET /{paymentId}/receipt` | — | `ReceiptDto { reference, parking, address, level, space, slot, plate, amountMillimes, paidAt, state, refund? { amountMillimes, at, inProgress } }` | `404` (other Driver, not succeeded) |
 | `GET /admin/failed-refunds` | — | `FailedRefundDto[] { paymentId, reference, bookingId, driverName, amountMillimes, requestedAt, tries, lastError }` | — |
@@ -47,8 +47,9 @@ All endpoints are mapped in `src/Parkiny.Api/Modules/Payments/PaymentsEndpoints.
 | `gateway_refused` | `POST /bookings/{id}/start`: `502` when the gateway answers the registration with an error code (`clictopay_<n>`), as opposed to `503 gateway_unavailable` when it can't be reached |
 | `payment_declined` | `GET /return`: the `erreur=` code of the redirect to the payment page when the gateway says declined or not paid |
 
-Information code (not a problem): `late_refunded` in `/mes-reservations?info=late_refunded`, shown with the
-key `Payments_Info_late_refunded` in both resource files (US3 scenario 10).
+Information codes (not problems): `late_refunded` and `refunded` in `/mes-reservations?info=…`, shown with the
+keys `Payments_Info_late_refunded` and `Payments_Info_refunded` in both resource files (US3 scenario 10).
+`/mes-reservations` is a second address of « Mes réservations » (`/bookings`).
 
 ## Changes to M2's API (004 contracts/api.md, for Baha)
 

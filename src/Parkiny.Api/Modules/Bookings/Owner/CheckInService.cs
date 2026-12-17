@@ -4,6 +4,7 @@ using Parkiny.Api.Modules.Core.Users;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Shared.Bookings;
 using Parkiny.Shared.Core;
+using Parkiny.Shared.Payments;
 
 namespace Parkiny.Api.Modules.Bookings.Owner;
 
@@ -25,6 +26,8 @@ public sealed class CheckInService(BookingsDbContext db, IParkingDirectory direc
     public static CheckInState StateOf(Booking b, bool driverSuspended, DateTime nowUtc) =>
         b.Status == BookingState.Cancelled ? CheckInState.Cancelled
         : b.Status == BookingState.CheckedIn ? CheckInState.Already
+        : b.Status == BookingState.Expired ? CheckInState.Expired // 005 (FR-016)
+        : b.Status == BookingState.Pending ? CheckInState.Unpaid
         : nowUtc < b.StartUtc - OpensBefore ? CheckInState.TooEarly
         : nowUtc >= b.EndUtc ? CheckInState.Ended
         : driverSuspended ? CheckInState.DriverSuspended
@@ -38,6 +41,8 @@ public sealed class CheckInService(BookingsDbContext db, IParkingDirectory direc
         CheckInState.Already => BookingProblemTypes.AlreadyCheckedIn,
         CheckInState.Cancelled => BookingProblemTypes.BookingCancelled,
         CheckInState.DriverSuspended => BookingProblemTypes.DriverSuspended,
+        CheckInState.Unpaid => PaymentProblemTypes.BookingUnpaid,
+        CheckInState.Expired => PaymentProblemTypes.BookingExpired,
         _ => null,
     };
 

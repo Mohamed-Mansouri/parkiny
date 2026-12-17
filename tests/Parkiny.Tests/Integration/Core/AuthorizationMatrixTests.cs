@@ -54,6 +54,10 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
 
     private static readonly Caller[] Owners = [Caller.ParkingOwner];
 
+    private static readonly Caller[] Drivers = [Caller.Driver];
+
+    private static readonly Guid UnknownId = Guid.Parse("00000000-0000-0000-0000-00000000f005");
+
     private static readonly object ParkingBody = new
     {
         name = "Parking Matrix",
@@ -150,6 +154,17 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         ["GET /api/payments/owner/parkings/{id}/rates"] = new("GET", RatesPath, _ => null, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
         ["PUT /api/payments/owner/parkings/{id}/rates"] = new("PUT", RatesPath,
             _ => new { rates = new[] { new { type = "Standard", hourlyMillimes = (int?)2500 } } }, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+
+        // 005 M3 payment (US3): policy Driver, the caller's own booking or payment only. The ids are unknown, so a Driver
+        // reaches the endpoint and gets 404 not_found (the success of a valid call is in PaymentFlowTests); every other
+        // caller is refused by the policy before that.
+        ["POST /api/payments/bookings/{id}/start"] = new("POST", _ => $"/api/payments/bookings/{UnknownId}/start",
+            _ => new { language = "fr" }, HttpStatusCode.NotFound, Drivers),
+        ["GET /api/payments/bookings/{id}/pay"] = new("GET", _ => $"/api/payments/bookings/{UnknownId}/pay", _ => null, HttpStatusCode.NotFound, Drivers),
+        ["GET /api/payments/return"] = new("GET", _ => $"/api/payments/return?paymentId={UnknownId}", _ => null, HttpStatusCode.NotFound, Drivers),
+        ["GET /api/payments/simulator/{orderId}"] = new("GET", _ => "/api/payments/simulator/SIM-unknown", _ => null, HttpStatusCode.NotFound, Drivers),
+        ["POST /api/payments/simulator/{orderId}"] = new("POST", _ => "/api/payments/simulator/SIM-unknown",
+            _ => new { decline = false }, HttpStatusCode.NotFound, Drivers),
     };
 
     /// <summary>The builder endpoints that work on one parking.</summary>
@@ -236,8 +251,9 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // 001 contracts/api.md: 3 BFF + 1 onboarding + 3 profile + 4 vehicles + 4 administration.
         // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout.
         // 003 contracts/api.md: 5 level image + 2 detection.
-        // 005 contracts/api.md: 2 rates (the other M3 endpoints come with their user stories).
-        Assert.Equal(15 + 13 + 7 + 2, Endpoints.Count);
+        // 005 contracts/api.md: 2 rates + 5 payment (start, pay page, return, simulator page and choice); the other
+        // M3 endpoints come with their user stories.
+        Assert.Equal(15 + 13 + 7 + 2 + 5, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

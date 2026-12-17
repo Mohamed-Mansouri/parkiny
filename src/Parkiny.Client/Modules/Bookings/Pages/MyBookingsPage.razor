@@ -1,4 +1,5 @@
 @page "/bookings"
+@page "/mes-reservations"
 @attribute [Authorize(Roles = nameof(Role.Driver))]
 @* T041 (US3, FR-014–FR-016): « Mes réservations » in three groups: upcoming (soonest first), current,
    past (most recent first; ended, no-show and cancelled). Each opens its detail (QR code, cancel). With
@@ -17,6 +18,11 @@
             @L["MyBookings_Find"]
         </MudButton>
     </div>
+
+    @if (Info is "late_refunded" or "refunded")
+    {
+        <p class="alert-success" role="status" id="my-bookings-info">@L[$"Payments_Info_{Info}"]</p>
+    }
 
     @if (error is not null)
     {
@@ -51,9 +57,9 @@
                             <li class="card result-card booking-item" data-booking="@booking.Id">
                                 <BookingCard Booking="booking" />
                                 <div class="result-actions">
-                                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="@($"/bookings/{booking.Id}")"
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="@(booking.Status == BookingStatus.AwaitingPayment ? $"/reservations/{booking.Id}/payer" : $"/bookings/{booking.Id}")"
                                                aria-label="@string.Format(L["MyBookings_OpenAria"], booking.SpaceCode)">
-                                        @L[BookingRules.CanCancel(booking.Status) || booking.Status == BookingStatus.Current ? "MyBookings_OpenQr" : "MyBookings_Open"]
+                                        @L[booking.Status == BookingStatus.AwaitingPayment ? "Payments_PayNow" : BookingRules.CanCancel(booking.Status) || booking.Status == BookingStatus.Current ? "MyBookings_OpenQr" : "MyBookings_Open"]
                                     </MudButton>
                                 </div>
                             </li>
@@ -66,6 +72,9 @@
 </div>
 
 @code {
+    /// <summary>005: <c>?info=late_refunded</c> after a payment that arrived too late and was refunded (US3 scenario 10).</summary>
+    [SupplyParameterFromQuery(Name = "info")] public string? Info { get; set; }
+
     private MyBookings? mine;
     private string? error;
 

@@ -146,9 +146,9 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 **Independent Test**: book, pay on the simulator → « À venir » + receipt; refuse → retry; 15 minutes (test clock)
 → « Expirée », space free.
 
-- [ ] T025 [US3] Turn the hold on: `BookingPricing.HoldFor = Payments:HoldMinutes` (15); M2 creates `Pending` with
+- [x] T025 [US3] Turn the hold on: `BookingPricing.HoldFor = Payments:HoldMinutes` (15); M2 creates `Pending` with
   `PaymentDueUtc` (FR-012) in `Flow/BookingService.cs`
-- [ ] T026 [US3] `PaymentService` (`src/Parkiny.Api/Modules/Payments/Checkout/`): start (checks Pending, deadline,
+- [x] T026 [US3] `PaymentService` (`src/Parkiny.Api/Modules/Payments/Checkout/`): start (checks Pending, deadline,
   charge; creates `Payment` Started with a new `Payments.Reference` per data-model.md (unique, `PK-` + 9
   random base-32 characters, retried on collision); `RegisterAsync` stores `Payments.GatewayOrderId`; returns
   `formUrl`), settle (one method used by the return and the sweep: `GetStatusAsync`, amount check, sets
@@ -157,51 +157,51 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
   `Payments.RefundReason` `Late` / `Cancelled` / `Duplicate`, written with `State = Succeeded` and
   `Payments.RefundState = Requested` in one update (Q2, FR-021); minimal `RefundService.RequestAsync` +
   immediate try, failures stored in `Payments.RefundLastError`
-- [ ] T027 [US3] Endpoints `POST /bookings/{id}/start`, `GET /return`, `GET /bookings/{id}/pay`, simulator
+- [x] T027 [US3] Endpoints `POST /bookings/{id}/start`, `GET /return`, `GET /bookings/{id}/pay`, simulator
   `GET`/`POST /simulator/{orderId}` (simulator only), rate limit `payments-start`, in
   `src/Parkiny.Api/Modules/Payments/PaymentsEndpoints.cs`
-- [ ] T028 [US3] `ClicToPayGateway` + `ClicToPayOptions` (typed `HttpClient`, D8, contracts/gateway.md table)
-- [ ] T029 [P] [US3] Unit tests `tests/Parkiny.Tests/Unit/Payments/ClicToPayGatewayTests.cs` with a fake
+- [x] T028 [US3] `ClicToPayGateway` + `ClicToPayOptions` (typed `HttpClient`, D8, contracts/gateway.md table)
+- [x] T029 [P] [US3] Unit tests `tests/Parkiny.Tests/Unit/Payments/ClicToPayGatewayTests.cs` with a fake
   `HttpMessageHandler`: `register.do` form fields (amount in millimes, currency 788, URLs, language), success and
   error answers, `getOrderStatusExtended.do` status mapping and amount, `refund.do` ok / error, HTTP 500,
   malformed JSON, timeout → `gateway_unavailable`, credentials never logged
-- [ ] T030 [US3] `PaymentsSweep.RunOnceAsync`, in this order (R9): settle `Started` payments older than
+- [x] T030 [US3] `PaymentsSweep.RunOnceAsync`, in this order (R9): settle `Started` payments older than
   5 minutes (D7; `NotPaid` stays `Started` and is asked again next run; it becomes `Declined` only once the
   booking's hold has expired plus the gateway page lifetime, `HoldMinutes + 10` minutes after `StartedAt`; a
   `Paid` found after the hold follows the late-payment rule), then expire due holds via `ExpireDueAsync`, then
   retry refunds; and `PaymentsWorker` (`PeriodicTimer` 30 s, off when `WorkerEnabled = false`)
-- [ ] T031 [US3] M2 check-in: `CheckInState.Unpaid` / `Expired`, problem codes `booking_unpaid`,
+- [x] T031 [US3] M2 check-in: `CheckInState.Unpaid` / `Expired`, problem codes `booking_unpaid`,
   `booking_expired` in `Owner/CheckInService.cs`; scanner and day view show them
-- [ ] T032 [US3] M2 lists: Pending shows time left and « Payer », no QR (`qrSvg` null); Expired in past; Owner day
+- [x] T032 [US3] M2 lists: Pending shows time left and « Payer », no QR (`qrSvg` null); Expired in past; Owner day
   view shows « En attente de paiement »; Driver and Owner cancel accept Pending (nothing to refund)
   (`MyBookingsService.cs`, `OwnerBookingService.cs`, `BookingEndpoints.cs`)
-- [ ] T033 [US3] Update every test under `tests/Parkiny.Tests/Integration/Bookings/` to the new flow (D10):
+- [x] T033 [US3] Update every test under `tests/Parkiny.Tests/Integration/Bookings/` to the new flow (D10):
   `POST /api/bookings` answers `AwaitingPayment`; tests needing « À venir » use `BookAndPayAsync`; at least
   `BookingTestData`, `BookingEndpointsTests`, `MyBookingsEndpointsTests`, `ConcurrentBookingTests`,
   `FutureBookingsTests`, `CheckInEndpointsTests`, `OwnerDayEndpointsTests`, `SearchEndpointsTests`,
   `BookingsAuthorizationTests` and `AssistEndpointsTests`
-- [ ] T034 [P] [US3] Integration tests `tests/Parkiny.Tests/Integration/Payments/PaymentFlowTests.cs`: pay →
+- [x] T034 [P] [US3] Integration tests `tests/Parkiny.Tests/Integration/Payments/PaymentFlowTests.cs`: pay →
   Confirmed + Succeeded; decline → stays Pending, retry works; forged or replayed return changes nothing
   (FR-014, SC-004); start after the deadline → `hold_expired`; late payment → refunded `Late`, stays Expired
   (Q2); two successes on one booking (two tabs) → the second is saved and refunded `Duplicate`; booking
   cancelled while a payment is open, then the gateway confirms it → refunded `Cancelled`; 3-booking limit with
   a Pending (Q5); suspended Driver can't start a payment; gateway failing on register (fake gateway) →
   `503 gateway_unavailable`, booking stays Pending; authorization of every endpoint
-- [ ] T035 [P] [US3] Integration tests `tests/Parkiny.Tests/Integration/Payments/PaymentsSweepTests.cs` with
+- [x] T035 [P] [US3] Integration tests `tests/Parkiny.Tests/Integration/Payments/PaymentsSweepTests.cs` with
   `TestClock`: hold expires at 15 min (not at 14:59), space bookable again, unreturned paid order settled
   after 5 minutes and before its hold is expired in the same run, `NotPaid` order still `Started` at 6 and
   24 minutes and `Declined` at 25 minutes (`HoldMinutes + 10`), an order found `Paid` after the hold →
   refunded `Late`, one failing step doesn't stop the others
-- [ ] T036 [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs`:
+- [x] T036 [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs`:
   pending → `booking_unpaid`, expired → `booking_expired`, declined-and-pending → `booking_unpaid`, paid → ok;
   a slot starting within its hold (booked at 10:00 for 10:00–11:00): at 10:05 still « En attente de paiement »
   and check-in → `booking_unpaid`; paid at 10:10 → current and check-in ok
-- [ ] T037 [US3] Client: `Pay.razor` (`/reservations/{id}/payer`: amount, time left counting down, « Payer »,
+- [x] T037 [US3] Client: `Pay.razor` (`/reservations/{id}/payer`: amount, time left counting down, « Payer »,
   error message and « Réessayer le paiement », late-refund message), `Simulator.razor`
   (`/paiement/simulateur/{orderId}`: amount, « Payer », « Simuler un refus », no card fields), booking flow goes
   to `Pay.razor` after confirming; « Mes réservations » shows the late-refund message for
   `?info=late_refunded` (key `Payments_Info_late_refunded`); FR/EN keys
-- [ ] T038 [P] [US3] bUnit `tests/Parkiny.Tests/Components/Payments/PayPagesTests.cs` (countdown, retry after
+- [x] T038 [P] [US3] bUnit `tests/Parkiny.Tests/Components/Payments/PayPagesTests.cs` (countdown, retry after
   decline, expired message, simulator has no input for card data)
 
 **Checkpoint**: MVP: rates, prices and paid bookings work end to end with the simulator.

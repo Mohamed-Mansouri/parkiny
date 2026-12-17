@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Shared.ParkingBuilder;
@@ -12,11 +13,12 @@ namespace Parkiny.Api.Modules.Payments.Pricing;
 /// <see cref="NoPricing"/> in <see cref="PaymentsModule"/>. <see cref="HoldFor"/> stays null until US3 turns
 /// the payment step on (T025).
 /// </summary>
-public sealed class BookingPricing(PaymentsDbContext db, TimeProvider time) : IBookingPricing
+public sealed class BookingPricing(PaymentsDbContext db, TimeProvider time, IOptions<PaymentsOptions> options) : IBookingPricing
 {
     public bool Enabled => true;
 
-    public TimeSpan? HoldFor => null;
+    /// <summary>The payment hold of a new booking (FR-012, FR-013): <c>Payments:HoldMinutes</c>.</summary>
+    public TimeSpan? HoldFor => TimeSpan.FromMinutes(options.Value.HoldMinutes);
 
     public async Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<SpaceType, int>>> RatesAsync(
         IReadOnlyCollection<Guid> parkingIds, CancellationToken ct = default)

@@ -1,0 +1,99 @@
+@page "/paiement/simulateur/{OrderId}"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@using PayDto = Parkiny.Shared.Payments
+@using Parkiny.Client.Modules.Payments
+@using Parkiny.Client.Modules.Payments.Components
+@inject PaymentsApi Api
+@inject NavigationManager Nav
+@* 005 T037 (US3, FR-024): the local stand-in for ClicToPay's page (default provider): the amount and two
+   buttons, « Payer » and « Simuler un refus ». No card field of any kind (FR-025). The choice is stored on the
+   server, then the browser goes to the same return address the real gateway would use. *@
+
+<PageTitle>@L["Payments_SimTitle"]</PageTitle>
+
+<div class="page page-narrow simulator-page">
+    <h1 class="page-title">@L["Payments_SimHeading"]</h1>
+    <p class="page-intro">@L["Payments_SimIntro"]</p>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" id="sim-error" role="alert">@error</p>
+    }
+    else if (order is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else
+    {
+        <section class="panel" aria-labelledby="sim-title">
+            <h2 id="sim-title" class="panel-title">@order.ParkingName</h2>
+            <p class="result-price" id="sim-amount"><Money Millimes="order.AmountMillimes" /></p>
+            <div class="panel-actions">
+                <MudButton id="sim-pay" Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="() => ChooseAsync(false)">
+                    @L["Payments_SimPay"]
+                </MudButton>
+                <MudButton id="sim-decline" Variant="Variant.Outlined" Color="Color.Error" Disabled="busy" OnClick="() => ChooseAsync(true)">
+                    @L["Payments_SimDecline"]
+                </MudButton>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public string OrderId { get; set; } = "";
+
+    private PayDto.SimulatorOrderDto? order;
+    private string? error;
+    private bool busy;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            var reply = await Api.GetSimulatorOrderAsync(OrderId);
+            if (reply.Succeeded)
+            {
+                order = reply.Value;
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private async Task ChooseAsync(bool decline)
+    {
+        if (order is null)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+        try
+        {
+            var reply = await Api.SimulatorPayAsync(OrderId, decline);
+            if (reply.Succeeded)
+            {
+                Nav.NavigateTo(order.ReturnUrl, forceLoad: true); // the API settles it and redirects
+                return;
+            }
+
+            error = reply.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

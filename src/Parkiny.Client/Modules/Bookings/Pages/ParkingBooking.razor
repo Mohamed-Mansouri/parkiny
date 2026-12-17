@@ -456,8 +456,11 @@
                 dto.StartDate, dto.Start, dto.EndDate, dto.End, wanted.Type == SpaceType.Pmr && pmrCard));
             if (reply.Succeeded && reply.Value is { } created)
             {
+                // 005 (FR-012): a held booking goes to payment; without a payment module it is confirmed at once.
                 var note = picked && created.SpaceCode != wanted.Code ? "&changed=1" : "";
-                Nav.NavigateTo($"/bookings/{created.Id}?new=1{note}");
+                Nav.NavigateTo(created.Status == BookingStatus.AwaitingPayment
+                    ? $"/reservations/{created.Id}/payer"
+                    : $"/bookings/{created.Id}?new=1{note}");
                 return;
             }
 

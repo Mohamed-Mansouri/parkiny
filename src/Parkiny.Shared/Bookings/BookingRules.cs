@@ -53,8 +53,10 @@ public static class BookingRules
         _ => MyBookingsGroup.Past,
     };
 
-    /// <summary>Only an upcoming booking can be cancelled (FR-017, FR-021a).</summary>
-    public static bool CanCancel(BookingStatus status) => status == BookingStatus.Upcoming;
+    /// <summary>
+    /// Only an upcoming booking, or one still awaiting payment (005 FR-012), can be cancelled (FR-017, FR-021a).
+    /// </summary>
+    public static bool CanCancel(BookingStatus status) => status is BookingStatus.Upcoming or BookingStatus.AwaitingPayment;
 }
 
 /// <summary>The three groups of « Mes réservations ».</summary>
