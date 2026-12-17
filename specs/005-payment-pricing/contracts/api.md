@@ -54,10 +54,10 @@ key `Payments_Info_late_refunded` in both resource files (US3 scenario 10).
 
 | Endpoint | Change |
 |---|---|
-| `GET /api/bookings/search` | `ParkingResult` + `priceFromMillimes?` (null = « Tarifs non définis »), `priceVaries` (« à partir de ») ; `priceNote` becomes `rates_not_set` / `price` |
-| `GET /api/bookings/parkings/{id}/availability` | + `prices: { type: millimes? }` for the slot; spaces of unrated types are `Unavailable` with reason `rates_not_set` |
+| `GET /api/bookings/search` | `ParkingResult` + `priceFromMillimes?` (null = « Tarifs non définis »), `priceVaries` (« à partir de ») ; `priceNote` becomes `rates_not_set` / `price` (`set_by_m3` only when no pricing module is registered). The price is the slot at the lowest rate among the rated types with free spaces (all in-service spaces for a full parking). « Recommandé » (007) skips results with `priceNote = rates_not_set` |
+| `GET /api/bookings/parkings/{id}/availability` | + `prices: { type: millimes? }` for the slot, one entry per type present (null = no rate); spaces of unrated types are `Unavailable` (the client derives the reason from `prices`); `priceNote` = `price` when any type is rated, else `rates_not_set` |
 | `POST /api/bookings` | `201` booking with `status = AwaitingPayment`, `priceMillimes`, `paymentDueUtc`; new `409 rates_not_set` |
-| `GET /api/bookings/mine`, `/{id}` | `BookingDto` + `priceMillimes?`, `paymentDueUtc?`, `payment` (`None`, `Paid`, `RefundInProgress`, `Refunded`), `paymentReference?`; no `qrSvg` while `AwaitingPayment`; new statuses `AwaitingPayment`, `Expired` |
+| `GET /api/bookings/mine`, `/{id}` | `BookingDto` + `priceMillimes?` (the price fixed at booking time; null for a booking with no stored price, then `priceNote = set_by_m3` and no amount is shown), `paymentDueUtc?`, `payment` (`None`, `Paid`, `RefundInProgress`, `Refunded`), `paymentReference?`; no `qrSvg` while `AwaitingPayment`; new statuses `AwaitingPayment`, `Expired` |
 | `POST /api/bookings/{id}/cancel`, Owner cancel | also accept `AwaitingPayment`; answer + `refund` (`None`, `Full`) so the dialog's promise is visible |
 | `GET /api/bookings/{id}/cancel-preview` (new) | `{ refund: "Full" | "None" }` for the Driver's dialog (FR-030) |
 | Check-in lookup / check-in | new states `Unpaid`, `Expired` → `409 booking_unpaid`, `409 booking_expired` |

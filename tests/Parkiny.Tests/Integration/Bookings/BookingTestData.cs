@@ -5,6 +5,7 @@ using Parkiny.Api.Modules.ParkingBuilder.Data;
 using Parkiny.Shared.Bookings;
 using Parkiny.Shared.Core;
 using Parkiny.Shared.ParkingBuilder;
+using Parkiny.Tests.Integration.Payments;
 
 namespace Parkiny.Tests.Integration.Bookings;
 
@@ -126,7 +127,8 @@ public static class BookingTestData
         double longitude = LacLongitude,
         IReadOnlyList<DayPeriod>? openingPeriods = null,
         IReadOnlyList<string>? levelNames = null,
-        IReadOnlyList<SpaceSeed>? spaces = null)
+        IReadOnlyList<SpaceSeed>? spaces = null,
+        bool withRates = true)
     {
         levelNames ??= ["Niveau 0"];
         spaces ??= P1Spaces;
@@ -175,7 +177,16 @@ public static class BookingTestData
         await using var db = api.Sql.CreateBuilderDbContext();
         db.Parkings.Add(parking);
         await db.SaveChangesAsync();
-        return new TestParking(parking.Id, ownerId, seeded);
+        var seededParking = new TestParking(parking.Id, ownerId, seeded);
+
+        // 005 (T021): without a rate nothing can be booked, so test parkings get the default rate for each of
+        // their types (PaymentsTestHelper.DefaultHourlyMillimes); tests of « Tarifs non définis » pass withRates: false.
+        if (withRates)
+        {
+            await api.SeedRatesAsync(seededParking, spaces.Select(s => s.Type).Distinct().Select(t => (t, PaymentsTestHelper.DefaultHourlyMillimes)).ToArray());
+        }
+
+        return seededParking;
     }
 
     /// <summary>

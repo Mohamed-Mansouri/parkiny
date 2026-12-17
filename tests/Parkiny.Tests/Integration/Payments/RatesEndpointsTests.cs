@@ -40,7 +40,7 @@ public sealed class RatesEndpointsTests : IAsyncDisposable
     public async Task An_owner_saves_a_rate_and_reads_it_back_with_only_the_types_of_the_parking()
     {
         var owner = await _api.SeedOwnerAsync();
-        var parking = await _api.SeedBookingParkingAsync(owner, name: "Parking Tarifs", spaces: StandardAndPmr);
+        var parking = await _api.SeedBookingParkingAsync(owner, name: "Parking Tarifs", spaces: StandardAndPmr, withRates: false);
         var client = _api.CreateUserClient(owner);
 
         var empty = await client.GetFromJsonAsync<RatesDto>(Url(parking.Id));
@@ -64,7 +64,7 @@ public sealed class RatesEndpointsTests : IAsyncDisposable
     public async Task A_save_changes_or_clears_the_types_sent_and_keeps_the_others()
     {
         var owner = await _api.SeedOwnerAsync();
-        var parking = await _api.SeedBookingParkingAsync(owner); // Standard, PMR and electric spaces
+        var parking = await _api.SeedBookingParkingAsync(owner, withRates: false); // Standard, PMR and electric spaces
         await _api.SeedRatesAsync(parking, (SpaceType.Standard, 2000), (SpaceType.Pmr, 1500), (SpaceType.Electric, 3000));
         var client = _api.CreateUserClient(owner);
 
@@ -85,7 +85,7 @@ public sealed class RatesEndpointsTests : IAsyncDisposable
     public async Task A_draft_parking_has_its_rates_page_too()
     {
         var owner = await _api.SeedOwnerAsync();
-        var parking = await _api.SeedBookingParkingAsync(owner, ParkingStatus.Draft, spaces: [new("B01", SpaceType.Electric)]);
+        var parking = await _api.SeedBookingParkingAsync(owner, ParkingStatus.Draft, spaces: [new("B01", SpaceType.Electric)], withRates: false);
 
         var response = await _api.CreateUserClient(owner).PutAsJsonAsync(Url(parking.Id), Save((SpaceType.Electric, 4250)));
 
@@ -97,7 +97,7 @@ public sealed class RatesEndpointsTests : IAsyncDisposable
     public async Task Each_wrong_rate_is_refused_on_its_own_field_and_nothing_is_saved()
     {
         var owner = await _api.SeedOwnerAsync();
-        var parking = await _api.SeedBookingParkingAsync(owner, spaces: StandardAndPmr);
+        var parking = await _api.SeedBookingParkingAsync(owner, spaces: StandardAndPmr, withRates: false);
         await _api.SeedRatesAsync(parking, (SpaceType.Standard, 2000));
         var client = _api.CreateUserClient(owner);
 
@@ -134,8 +134,8 @@ public sealed class RatesEndpointsTests : IAsyncDisposable
     public async Task Another_owners_an_archived_or_an_unknown_parking_is_not_found_and_unchanged()
     {
         var owner = await _api.SeedOwnerAsync();
-        var foreign = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync(), spaces: StandardAndPmr);
-        var archived = await _api.SeedBookingParkingAsync(owner, ParkingStatus.Archived, spaces: StandardAndPmr);
+        var foreign = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync(), spaces: StandardAndPmr, withRates: false);
+        var archived = await _api.SeedBookingParkingAsync(owner, ParkingStatus.Archived, spaces: StandardAndPmr, withRates: false);
         var client = _api.CreateUserClient(owner);
 
         foreach (var parkingId in new[] { foreign.Id, archived.Id, Guid.NewGuid() })
@@ -153,7 +153,7 @@ public sealed class RatesEndpointsTests : IAsyncDisposable
     public async Task A_driver_and_a_suspended_owner_are_refused()
     {
         var owner = await _api.SeedUserAsync([Role.ParkingOwner], UserStatus.Suspended);
-        var parking = await _api.SeedBookingParkingAsync(owner, spaces: StandardAndPmr);
+        var parking = await _api.SeedBookingParkingAsync(owner, spaces: StandardAndPmr, withRates: false);
         var driver = await _api.SeedDriverAsync();
 
         var suspended = _api.CreateUserClient(owner);

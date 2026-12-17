@@ -699,4 +699,7 @@
   <data name="Payments_RateError_required" xml:space="preserve"><value>Tarif manquant.</value></data>
   <data name="Payments_RatesLink" xml:space="preserve"><value>Tarifs</value></data>
   <data name="Payments_RatesLinkHint" xml:space="preserve"><value>Prix par heure de chaque type de place</value></data>
+  <data name="Payments_PriceFromPrefix" xml:space="preserve"><value>à partir de</value></data>
+  <data name="Payments_RatesNotSet" xml:space="preserve"><value>Tarifs non définis</value></data>
+  <data name="Payments_TypePrices" xml:space="preserve"><value>Prix du créneau par type de place</value></data>
 </root>

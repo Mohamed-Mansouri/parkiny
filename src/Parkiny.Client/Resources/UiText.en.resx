@@ -699,4 +699,7 @@
   <data name="Payments_RateError_required" xml:space="preserve"><value>Missing rate.</value></data>
   <data name="Payments_RatesLink" xml:space="preserve"><value>Rates</value></data>
   <data name="Payments_RatesLinkHint" xml:space="preserve"><value>Price per hour of each space type</value></data>
+  <data name="Payments_PriceFromPrefix" xml:space="preserve"><value>from</value></data>
+  <data name="Payments_RatesNotSet" xml:space="preserve"><value>Rates not set</value></data>
+  <data name="Payments_TypePrices" xml:space="preserve"><value>Price of the slot by space type</value></data>
 </root>

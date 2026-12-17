@@ -52,7 +52,7 @@ public sealed class BookingEndpointsTests : IDisposable
         Assert.Equal(Utc(1, 10), booking.StartUtc);
         Assert.Matches("^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$", booking.Code);
         Assert.Equal((parking.Id, "Parking Lac 1"), (booking.Parking.Id, booking.Parking.Name));
-        Assert.Equal(PriceNote.SetByM3, booking.PriceNote);
+        Assert.Equal((PriceNote.Price, 4000), (booking.PriceNote, booking.PriceMillimes)); // 2 h at 2,000 TND/h (005)
         Assert.Equal($"/api/bookings/{booking.Id}", response.Headers.Location?.OriginalString);
     }
 

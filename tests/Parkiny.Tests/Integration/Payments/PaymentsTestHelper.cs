@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Shared.Bookings;
 using Parkiny.Shared.ParkingBuilder;
@@ -18,8 +19,8 @@ public static class PaymentsTestHelper
     public const int DefaultHourlyMillimes = 2000;
 
     /// <summary>
-    /// Stores rates for a parking directly in <c>payments.Rates</c>. Without <paramref name="rates"/>, every
-    /// space type gets <see cref="DefaultHourlyMillimes"/>.
+    /// Stores rates for a parking directly in <c>payments.Rates</c> (a type that already has one is changed).
+    /// Without <paramref name="rates"/>, every space type gets <see cref="DefaultHourlyMillimes"/>.
     /// </summary>
     public static async Task SeedRatesAsync(
         this ParkinyApiFactory api, TestParking parking, params (SpaceType Type, int HourlyMillimes)[] rates)
@@ -29,15 +30,47 @@ public static class PaymentsTestHelper
             : Enum.GetValues<SpaceType>().Select(t => (Type: t, HourlyMillimes: DefaultHourlyMillimes)).ToArray();
 
         await using var db = api.Sql.CreatePaymentsDbContext();
-        db.Rates.AddRange(chosen.Select(r => new Rate
+        var existing = await db.Rates.Where(r => r.ParkingId == parking.Id).ToListAsync();
+        foreach (var (type, millimes) in chosen)
         {
-            ParkingId = parking.Id,
-            SpaceType = r.Type,
-            HourlyMillimes = r.HourlyMillimes,
-            UpdatedAt = DateTimeOffset.UtcNow,
-            UpdatedBy = parking.OwnerId,
-        }));
+            var rate = existing.FirstOrDefault(r => r.SpaceType == type);
+            if (rate is null)
+            {
+                rate = new Rate { ParkingId = parking.Id, SpaceType = type };
+                db.Rates.Add(rate);
+            }
+
+            rate.HourlyMillimes = millimes;
+            rate.UpdatedAt = DateTimeOffset.UtcNow;
+            rate.UpdatedBy = parking.OwnerId;
+        }
+
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Stores the price of a booking seeded directly (<c>SeedBookingAsync</c> doesn't go through M2's service, so
+    /// nothing fixed its price): <c>BookingCharges</c> at the given hourly rate, as M3 would have stored it.
+    /// </summary>
+    public static async Task<int> SeedChargeAsync(
+        this ParkinyApiFactory api, TestParking parking, Api.Modules.Bookings.Data.Booking booking, int hourlyMillimes = DefaultHourlyMillimes)
+    {
+        var quarters = Api.Modules.Payments.Pricing.PriceRules.Quarters(booking.StartUtc, booking.EndUtc);
+        var amount = Api.Modules.Payments.Pricing.PriceRules.Price(hourlyMillimes, quarters);
+        await using var db = api.Sql.CreatePaymentsDbContext();
+        db.BookingCharges.Add(new BookingCharge
+        {
+            BookingId = booking.Id,
+            DriverId = booking.DriverId,
+            ParkingId = parking.Id,
+            SpaceType = booking.SpaceType,
+            HourlyMillimes = hourlyMillimes,
+            Quarters = quarters,
+            AmountMillimes = amount,
+            CreatedAt = DateTimeOffset.UtcNow,
+        });
+        await db.SaveChangesAsync();
+        return amount;
     }
 
     /// <summary>

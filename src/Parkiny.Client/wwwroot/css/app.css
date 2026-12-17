@@ -637,6 +637,29 @@ a.card.primary:hover, a.card.primary:focus-visible {
     color: var(--pk-text-muted);
 }
 
+/* 005: prices (T023) — an amount reads stronger than the placeholder it replaces. */
+.money {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.result-price .money, .booking-price .money {
+    color: var(--pk-text-primary, inherit);
+}
+
+.booking-prices {
+    list-style: none;
+    margin: 0.5rem 0;
+    padding: 0;
+}
+
+.booking-prices li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--pk-text-secondary);
+}
+
 .badge {
     display: inline-block;
     padding: 0.15rem 0.6rem;

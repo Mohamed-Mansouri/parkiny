@@ -57,10 +57,18 @@ public enum PaymentDisplayState
     Refunded,
 }
 
-/// <summary>Price shown by M2 until M3 exists: always this code (« Prix : fixé par M3 »).</summary>
+/// <summary>
+/// What a price field means (<c>priceNote</c>): <see cref="Price"/> an amount is given, <see cref="RatesNotSet"/>
+/// « Tarifs non définis » (005 FR-005), <see cref="SetByM3"/> M2's placeholder when no pricing module is
+/// registered (« Prix : fixé par M3 »).
+/// </summary>
 public static class PriceNote
 {
     public const string SetByM3 = "set_by_m3";
+
+    public const string Price = "price";
+
+    public const string RatesNotSet = "rates_not_set";
 }
 
 /// <summary>A slot as the API takes it: Tunisia dates (<c>yyyy-MM-dd</c>) and times (<c>HH:mm</c>), both explicit (D6).</summary>
@@ -70,6 +78,9 @@ public sealed record SlotDto(string StartDate, string Start, string EndDate, str
 /// One parking of a search (contracts/api.md <c>ParkingResult</c>). <see cref="DistanceKm"/> is null when
 /// the search had no place (the list is then sorted by name, spec US1 scenario 8). 007:
 /// <see cref="FreePmrSpaces"/>, the free PMR spaces for the slot (same rule as <see cref="FreeSpaces"/>).
+/// 005 (FR-009): <see cref="PriceFromMillimes"/>, the slot's price at the lowest rate among the rated types with
+/// free spaces (null = « Tarifs non définis »); <see cref="PriceVaries"/> when those types have different
+/// rates (« à partir de »).
 /// </summary>
 public sealed record ParkingResult(
     Guid Id,
@@ -83,7 +94,9 @@ public sealed record ParkingResult(
     bool AlwaysOpen,
     IReadOnlyList<OpeningPeriodDto> OpeningHours,
     string PriceNote,
-    int FreePmrSpaces = 0);
+    int FreePmrSpaces = 0,
+    int? PriceFromMillimes = null,
+    bool PriceVaries = false);
 
 /// <summary>A search's answer: at most 20 parkings, whether more matched, and the « Recommandé » one (007, null when none).</summary>
 public sealed record SearchResponse(IReadOnlyList<ParkingResult> Results, bool More, Recommendation? Recommended = null);
@@ -102,7 +115,9 @@ public sealed record AvailabilityLevel(Guid Id, string Name, LevelLayout Layout,
 
 /// <summary>
 /// The booking page of a parking for a slot. <see cref="OpenForSlot"/> is false when the opening hours
-/// don't cover the whole slot (the page then can't book, FR-013).
+/// don't cover the whole slot (the page then can't book, FR-013). 005: <see cref="Prices"/> is the slot's
+/// price for each space type of the parking (null = « Tarifs non définis »: its spaces are
+/// <see cref="SpaceAvailability.Unavailable"/> and can't be booked); null when no pricing module is registered.
 /// </summary>
 public sealed record ParkingAvailability(
     Guid Id,
@@ -112,7 +127,8 @@ public sealed record ParkingAvailability(
     IReadOnlyList<OpeningPeriodDto> OpeningHours,
     bool OpenForSlot,
     IReadOnlyList<AvailabilityLevel> Levels,
-    string PriceNote);
+    string PriceNote,
+    IReadOnlyDictionary<SpaceType, int?>? Prices = null);
 
 /// <summary>
 /// A booking request (contracts/api.md <c>POST /api/bookings</c>). With <see cref="PickForMe"/>,
@@ -138,6 +154,8 @@ public sealed record BookingParking(Guid Id, string Name, string Address);
 /// A booking as its Driver sees it (contracts/api.md <c>Booking</c>). <see cref="QrSvg"/> is the QR code
 /// as inline SVG, only in <c>GET /api/bookings/{id}</c> (null in lists, create and cancel replies): an
 /// <c>&lt;img&gt;</c> request can't send the CSRF header, so there is no separate image URL (P-0101).
+/// 005: <see cref="PriceMillimes"/> is the price fixed when the booking was made (FR-010), null when none
+/// was stored (<see cref="PriceNote"/> then says why).
 /// </summary>
 public sealed record BookingDto(
     Guid Id,
@@ -156,7 +174,8 @@ public sealed record BookingDto(
     string? CancelReason,
     DateTimeOffset? CheckedInAt,
     string PriceNote,
-    string? QrSvg = null);
+    string? QrSvg = null,
+    int? PriceMillimes = null);
 
 /// <summary>A Driver's bookings, grouped (contracts/api.md <c>GET /api/bookings/mine</c>).</summary>
 public sealed record MyBookings(IReadOnlyList<BookingDto> Upcoming, IReadOnlyList<BookingDto> Current, IReadOnlyList<BookingDto> Past);

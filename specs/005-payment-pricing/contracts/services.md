@@ -23,6 +23,10 @@ namespace Parkiny.Api.Modules.Bookings.Contracts;
 // Prices for search, the parking page and booking (FR-005, FR-007–FR-010).
 public interface IBookingPricing
 {
+    // False for M2's default NoPricing (no module prices anything: M2 keeps its placeholder and refuses nothing);
+    // true for M3. Added in US2 (P-0130): without it M2 can't tell "no rates yet" from "no pricing module".
+    bool Enabled { get; }
+
     // Rates of these parkings by space type (null type = no rate). One call per search.
     Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<SpaceType, int>>> RatesAsync(
         IReadOnlyCollection<Guid> parkingIds, CancellationToken ct = default);
@@ -54,8 +58,8 @@ public sealed record BookingPaymentInfo(int AmountMillimes, string? PaymentRefer
     PaymentDisplayState Payment /* None, Paid, RefundInProgress, Refunded */);
 ```
 
-- Defaults in M2: `NoPricing` (empty rates → placeholder price, `HoldFor = null` → bookings created
-  `Confirmed` as in 004) and `NoPayments` (nothing known, `OnCancelledAsync` does nothing). M3 replaces both.
+- Defaults in M2: `NoPricing` (`Enabled = false` → placeholder price, no rate check, `HoldFor = null` → bookings
+  created `Confirmed` as in 004) and `NoPayments` (nothing known, `OnCancelledAsync` does nothing). M3 replaces both.
 - **Booking with prices** (M2's `BookingService`): before the transaction, refuse with `409 rates_not_set` when
   the chosen space's type (or, with « Choisir pour moi », every candidate) has no rate; « Choisir pour moi »
   only picks spaces of rated types. After the commit, `ChargeAsync`. If it fails, the booking stays `Pending`

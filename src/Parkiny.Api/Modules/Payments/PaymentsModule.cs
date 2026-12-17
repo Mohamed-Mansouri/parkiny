@@ -1,5 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Api.Modules.Payments.Gateways;
@@ -48,6 +50,10 @@ public static class PaymentsModule
                 })));
 
         services.AddScoped<Pricing.RateService>(); // US1 « Tarifs »
+
+        // M2's ports (contracts/services.md): prices and payment facts come from M3 now (US2).
+        services.Replace(ServiceDescriptor.Scoped<IBookingPricing, Pricing.BookingPricing>());
+        services.Replace(ServiceDescriptor.Scoped<IBookingPayments, Pricing.BookingPayments>());
         services.AddSingleton<IModuleEndpoints, PaymentsEndpoints>();
         return services;
     }

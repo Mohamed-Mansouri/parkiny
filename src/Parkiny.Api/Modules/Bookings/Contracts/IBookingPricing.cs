@@ -9,6 +9,12 @@ namespace Parkiny.Api.Modules.Bookings.Contracts;
 /// </summary>
 public interface IBookingPricing
 {
+    /// <summary>
+    /// False for <see cref="NoPricing"/>: no module prices anything, so M2 keeps its placeholder and doesn't
+    /// refuse unrated spaces. True once M3 is registered: a space whose type has no rate can't be booked (FR-005).
+    /// </summary>
+    bool Enabled { get; }
+
     /// <summary>Rates of these parkings by space type (a type without a rate is absent). One call per search.</summary>
     Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<SpaceType, int>>> RatesAsync(
         IReadOnlyCollection<Guid> parkingIds, CancellationToken ct = default);
@@ -35,6 +41,8 @@ public sealed class NoPricing : IBookingPricing
 {
     private static readonly IReadOnlyDictionary<Guid, IReadOnlyDictionary<SpaceType, int>> None =
         new Dictionary<Guid, IReadOnlyDictionary<SpaceType, int>>();
+
+    public bool Enabled => false;
 
     public TimeSpan? HoldFor => null;
 

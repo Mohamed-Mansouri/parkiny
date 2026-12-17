@@ -50,7 +50,7 @@ public sealed class RatesPageTests : IAsyncDisposable
     private async Task<(TestParking Parking, IRenderedComponent<Rates> Page)> ArrangeAsync(params (SpaceType Type, int HourlyMillimes)[] rates)
     {
         var owner = await _api.SeedOwnerAsync();
-        var parking = await _api.SeedBookingParkingAsync(owner, name: "Parking Tarifs", spaces: StandardAndPmr);
+        var parking = await _api.SeedBookingParkingAsync(owner, name: "Parking Tarifs", spaces: StandardAndPmr, withRates: false);
         if (rates.Length > 0)
         {
             await _api.SeedRatesAsync(parking, rates);

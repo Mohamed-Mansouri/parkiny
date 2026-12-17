@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Bookings.Qr;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
@@ -16,9 +17,10 @@ public enum DriverCancelOutcome
 
 /// <summary>
 /// « Mes réservations » (004 US3; FR-016, FR-017; research.md R7): a Driver's own bookings only, statuses
-/// derived from the server's "now", and cancelling an upcoming booking.
+/// derived from the server's "now", and cancelling an upcoming booking. 005 (FR-009, FR-010): each booking
+/// carries the price M3 fixed when it was made (<see cref="IBookingPayments"/>).
 /// </summary>
-public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory directory, TimeProvider time)
+public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory directory, IBookingPayments payments, TimeProvider time)
 {
     /// <summary>Past bookings shown at most (most recent first).</summary>
     public const int MaxPast = 50;
@@ -92,10 +94,15 @@ public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory di
             parkings[id] = new BookingParking(id, reference?.Name ?? "", reference?.Address ?? "");
         }
 
-        return bookings.Select(b => ToDto(b, parkings[b.ParkingId], nowUtc)).ToList();
+        var facts = await payments.GetAsync(bookings.Select(b => b.Id).ToList(), ct);
+        return bookings.Select(b => ToDto(b, parkings[b.ParkingId], nowUtc, facts.GetValueOrDefault(b.Id))).ToList();
     }
 
-    public static BookingDto ToDto(Booking b, BookingParking parking, DateTime nowUtc) => new(
+    /// <summary>
+    /// A booking as its Driver sees it. <paramref name="payment"/> is what M3 knows (null: no price stored,
+    /// then the placeholder note and no amount).
+    /// </summary>
+    public static BookingDto ToDto(Booking b, BookingParking parking, DateTime nowUtc, BookingPaymentInfo? payment = null) => new(
         b.Id,
         CheckInCode.Display(b.Code),
         parking,
@@ -111,5 +118,6 @@ public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory di
         b.CancelledBy,
         b.CancelledBy == CancelledBy.Owner ? b.CancelReason : null,
         b.CheckedInAt,
-        PriceNote.SetByM3);
+        payment is null ? PriceNote.SetByM3 : PriceNote.Price,
+        PriceMillimes: payment?.AmountMillimes);
 }

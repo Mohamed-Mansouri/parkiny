@@ -43,13 +43,13 @@ public sealed class SearchEndpointsTests : IDisposable
         + (radius is { } r ? $"&radiusKm={r}" : "");
 
     private Task<TestParking> SeedAtAsync(double km, string name, ParkingStatus status = ParkingStatus.Published,
-        IReadOnlyList<DayPeriod>? hours = null, IReadOnlyList<SpaceSeed>? spaces = null) =>
-        SeedAtAsync(null, km, name, status, hours, spaces);
+        IReadOnlyList<DayPeriod>? hours = null, IReadOnlyList<SpaceSeed>? spaces = null, bool withRates = true) =>
+        SeedAtAsync(null, km, name, status, hours, spaces, withRates);
 
     private async Task<TestParking> SeedAtAsync(Guid? owner, double km, string name, ParkingStatus status = ParkingStatus.Published,
-        IReadOnlyList<DayPeriod>? hours = null, IReadOnlyList<SpaceSeed>? spaces = null) =>
+        IReadOnlyList<DayPeriod>? hours = null, IReadOnlyList<SpaceSeed>? spaces = null, bool withRates = true) =>
         await _api.SeedBookingParkingAsync(
-            owner ?? await _api.SeedOwnerAsync(), status, name, _lat + (km * OneKmLatitude), _lng, hours, spaces: spaces);
+            owner ?? await _api.SeedOwnerAsync(), status, name, _lat + (km * OneKmLatitude), _lng, hours, spaces: spaces, withRates: withRates);
 
     private async Task<SearchResponse> SearchAsync(HttpClient client, string url)
     {
@@ -74,7 +74,9 @@ public sealed class SearchEndpointsTests : IDisposable
         Assert.False(result.More);
         var first = result.Results[0];
         Assert.InRange(first.DistanceKm!.Value, 0.95, 1.05);
-        Assert.Equal((9, false, true, PriceNote.SetByM3), (first.FreeSpaces, first.Full, first.AlwaysOpen, first.PriceNote));
+        // 005: every type is rated 2,000 TND/h (seeding), so the 2 h slot costs 4,000 TND for all of them.
+        Assert.Equal((9, false, true, PriceNote.Price, 4000, false),
+            (first.FreeSpaces, first.Full, first.AlwaysOpen, first.PriceNote, first.PriceFromMillimes, first.PriceVaries));
     }
 
     [Fact]
@@ -194,6 +196,32 @@ public sealed class SearchEndpointsTests : IDisposable
         var result = await SearchAsync(await DriverAsync(), Url() + "&pmr=true");
 
         Assert.Equal(new Recommendation(pmr.Id, AssistRules.ReasonNearest, true), result.Recommended);
+    }
+
+    // ---- 005 US2 (T024): « Recommandé » skips parkings without rates ----
+
+    [Fact]
+    public async Task A_parking_without_rates_is_listed_with_no_price_but_never_recommended()
+    {
+        var unrated = await SeedAtAsync(1, "Nearest, no rates", withRates: false);
+        var near = await SeedAtAsync(2, "Near");
+        await SeedAtAsync(3, "Far");
+
+        var result = await SearchAsync(await DriverAsync(), Url());
+
+        var first = result.Results[0];
+        Assert.Equal((unrated.Id, PriceNote.RatesNotSet, (int?)null, false), (first.Id, first.PriceNote, first.PriceFromMillimes, first.PriceVaries));
+        Assert.Equal(9, first.FreeSpaces); // still listed and visible
+        Assert.Equal(new Recommendation(near.Id, AssistRules.ReasonNearest, false), result.Recommended);
+    }
+
+    [Fact]
+    public async Task Without_two_rated_parkings_with_free_spaces_nothing_is_recommended()
+    {
+        await SeedAtAsync(1, "No rates", withRates: false);
+        await SeedAtAsync(2, "Rated");
+
+        Assert.Null((await SearchAsync(await DriverAsync(), Url())).Recommended);
     }
 
     [Fact]

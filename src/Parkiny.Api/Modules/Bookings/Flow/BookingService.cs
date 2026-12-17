@@ -1,6 +1,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Bookings.Search;
 using Parkiny.Api.Modules.Core.Locks;
@@ -9,6 +10,7 @@ using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Shared.Bookings;
 using Parkiny.Shared.Core;
 using Parkiny.Shared.ParkingBuilder;
+using Parkiny.Shared.Payments;
 
 namespace Parkiny.Api.Modules.Bookings.Flow;
 
@@ -24,12 +26,17 @@ public sealed record CreateResult(Booking? Booking, string? Problem = null, IRea
 /// space at a time, also with « Choisir pour moi »), then the vehicle lock, then the Driver lock, so two
 /// requests can never both pass the overlap, vehicle or limit checks, and never wait for each other in
 /// a cycle. M1 holds the same space locks when it removes a space or puts it out of service (D7).
+/// 005 (FR-005, FR-010): a space whose type has no rate is refused with <c>rates_not_set</c> (« Choisir pour
+/// moi » only picks rated types), and the price is fixed through <see cref="IBookingPricing.ChargeAsync"/> once
+/// the booking is saved.
 /// </summary>
 public sealed class BookingService(
     BookingsDbContext db,
     IParkingDirectory directory,
     IVehicleService vehicles,
-    TimeProvider time)
+    IBookingPricing pricing,
+    TimeProvider time,
+    ILogger<BookingService> logger)
 {
     /// <summary>How many times a new check-in code is drawn when the unique index refuses one.</summary>
     private const int CodeAttempts = 5;
@@ -70,11 +77,18 @@ public sealed class BookingService(
 
         var (startUtc, endUtc) = (TunisTime.ToUtc(slot.StartLocal), TunisTime.ToUtc(slot.EndLocal));
         var spaces = check.Spaces!;
+
+        // The parking's rates (null without a pricing module: 004 behaviour, nothing refused for want of a rate).
+        var rates = pricing.Enabled
+            ? (await pricing.RatesAsync([request.ParkingId], ct)).GetValueOrDefault(request.ParkingId) ?? new Dictionary<SpaceType, int>()
+            : null;
+        var pickFrom = rates is null ? spaces : spaces.Where(s => rates.ContainsKey(s.Type)).ToList();
+
         List<PublishedSpace> candidates;
         if (request.PickForMe)
         {
             var taken = await db.TakenSpacesAsync([request.ParkingId], startUtc, endUtc, ct);
-            var order = BookingRules.PickOrder(PickCandidates(spaces), taken, request.Pmr).Select(c => c.Id).ToList();
+            var order = BookingRules.PickOrder(PickCandidates(pickFrom), taken, request.Pmr).Select(c => c.Id).ToList();
             if (request.SpaceId is { } preferred && order.Remove(preferred))
             {
                 order.Insert(0, preferred); // the space the summary named, if still a candidate
@@ -83,7 +97,10 @@ public sealed class BookingService(
             candidates = order.Select(id => spaces.First(s => s.Id == id)).ToList();
             if (candidates.Count == 0)
             {
-                return new CreateResult(null, BookingProblemTypes.NoSpaceFits);
+                // Spaces would fit if their type had a rate: say so rather than "no space fits" (FR-005).
+                return new CreateResult(null, rates is not null && BookingRules.PickOrder(PickCandidates(spaces), taken, request.Pmr).Any()
+                    ? PaymentProblemTypes.RatesNotSet
+                    : BookingProblemTypes.NoSpaceFits);
             }
         }
         else
@@ -92,6 +109,11 @@ public sealed class BookingService(
             if (space is null || space.OutOfService)
             {
                 return new CreateResult(null, BookingProblemTypes.SpaceUnavailable);
+            }
+
+            if (rates is not null && !rates.ContainsKey(space.Type))
+            {
+                return new CreateResult(null, PaymentProblemTypes.RatesNotSet); // « Tarifs non définis » (Q1)
             }
 
             candidates = [space];
@@ -156,6 +178,12 @@ public sealed class BookingService(
             return new CreateResult(null, BookingProblemTypes.PmrCardRequired); // M1 changed the type meanwhile
         }
 
+        var hourly = 0;
+        if (rates is not null && !rates.TryGetValue(current.Type, out hourly))
+        {
+            return new CreateResult(null, PaymentProblemTypes.RatesNotSet); // M1 changed the type meanwhile
+        }
+
         var booking = new Booking
         {
             Id = Guid.NewGuid(),
@@ -191,7 +219,29 @@ public sealed class BookingService(
         }
 
         await transaction.CommitAsync(ct);
+        if (rates is not null)
+        {
+            await ChargeAsync(booking, hourly, ct);
+        }
+
         return new CreateResult(booking);
+    }
+
+    /// <summary>
+    /// Fixes the price right after the commit (FR-010). If M3 fails, the booking stays and shows no price: it is
+    /// logged, never thrown into the Driver's request (contracts/services.md).
+    /// </summary>
+    private async Task ChargeAsync(Booking booking, int hourlyMillimes, CancellationToken ct)
+    {
+        try
+        {
+            await pricing.ChargeAsync(
+                new BookingCharge(booking.Id, booking.DriverId, booking.ParkingId, booking.SpaceType, hourlyMillimes, booking.StartUtc, booking.EndUtc), ct);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            logger.LogError(e, "The price of booking {BookingId} could not be stored.", booking.Id);
+        }
     }
 
     /// <summary>The parking must be published, open for the whole slot, and have its spaces (FR-012, FR-013).</summary>

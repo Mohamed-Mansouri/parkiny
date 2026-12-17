@@ -113,24 +113,24 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 **Independent Test**: Standard 2,000 TND/h, search 09:00–10:30 → 3,000 TND; the confirmation shows it.
 
-- [ ] T018 [US2] M3's `BookingPricing : IBookingPricing` (`RatesAsync` in one query, `Price` from `PriceRules`,
+- [x] T018 [US2] M3's `BookingPricing : IBookingPricing` (`RatesAsync` in one query, `Price` from `PriceRules`,
   `ChargeAsync` writes `BookingCharges`; `HoldFor` still null in this phase) replacing `NoPricing` in
   `PaymentsModule`
-- [ ] T019 [US2] M2 search and parking page: `ParkingResult.priceFromMillimes` / `priceVaries` (lowest rated type
+- [x] T019 [US2] M2 search and parking page: `ParkingResult.priceFromMillimes` / `priceVaries` (lowest rated type
   with free spaces, FR-009), availability `prices` per type and unrated spaces `Unavailable` (`rates_not_set`);
   `SearchService.cs`, `AvailabilityService.cs`, `BookingDtos.cs`
-- [ ] T020 [US2] M2 booking: refuse `409 rates_not_set` for an unrated space, « Choisir pour moi » picks rated
+- [x] T020 [US2] M2 booking: refuse `409 rates_not_set` for an unrated space, « Choisir pour moi » picks rated
   types only, `ChargeAsync` after commit (contracts/services.md) in `Flow/BookingService.cs`; `BookingDto`
   gets `priceMillimes` from `IBookingPayments.GetAsync` (M3 `BookingPayments`, price part)
-- [ ] T021 [US2] Update M2 test seeding so test parkings have rates (`PaymentsTestHelper.SeedRatesAsync` in the
+- [x] T021 [US2] Update M2 test seeding so test parkings have rates (`PaymentsTestHelper.SeedRatesAsync` in the
   existing booking fixtures); M2 tests that asserted `priceNote = set_by_m3` now assert the price
-- [ ] T022 [P] [US2] Integration tests `tests/Parkiny.Tests/Integration/Payments/PricingTests.cs`: search price
+- [x] T022 [P] [US2] Integration tests `tests/Parkiny.Tests/Integration/Payments/PricingTests.cs`: search price
   and « à partir de », no-rate parking, partial rates (Q1), overnight slot price, price fixed after a rate change
   (FR-006, FR-010), `rates_not_set` on booking
-- [ ] T023 [US2] Client: `Money.razor` component; price in `Search.razor` results, `ParkingBooking.razor` summary
+- [x] T023 [US2] Client: `Money.razor` component; price in `Search.razor` results, `ParkingBooking.razor` summary
   and dialog, `MyBookingsPage.razor`, `BookingDetail.razor`; « Tarifs non définis » texts; bUnit updates in
   `tests/Parkiny.Tests/Components/Bookings/`
-- [ ] T024 [US2] 007's recommendation skips parkings without rates (spec Assumptions):
+- [x] T024 [US2] 007's recommendation skips parkings without rates (spec Assumptions):
   `RecommendationRules.Pick` in `src/Parkiny.Api/Modules/Bookings/Search/RecommendationRules.cs` ignores results
   with `priceFromMillimes == null`; tests in `tests/Parkiny.Tests/Integration/Bookings/SearchEndpointsTests.cs`
   (an unrated parking is never « Recommandé ») and `AssistEndpointsTests.cs`

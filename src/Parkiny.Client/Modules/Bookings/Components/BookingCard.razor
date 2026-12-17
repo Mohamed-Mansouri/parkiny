@@ -1,6 +1,6 @@
 @* T041 (US3): one booking in « Mes réservations » and on its detail page: parking, address, level, space,
    plate, date and times, status (« Annulée par le propriétaire » with the reason when the Owner
-   cancelled) and the price placeholder. *@
+   cancelled) and the price fixed when it was made (005 FR-010; none for a booking made before prices existed). *@
 
 <div class="booking-card-body">
     <div class="result-head">
@@ -21,7 +21,10 @@
     {
         <p class="booking-reason">@string.Format(L["MyBookings_OwnerReason"], reason)</p>
     }
-    <p class="result-price">@L["Booking_PriceNote"]</p>
+    @if (Booking.PriceMillimes is { } price)
+    {
+        <p class="result-price booking-price"><Money Millimes="price" /></p>
+    }
 </div>
 
 @code {
