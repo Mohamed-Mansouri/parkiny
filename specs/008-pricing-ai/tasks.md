@@ -27,11 +27,14 @@ M1, M2 and M3 tests still pass).
   before 008 is merged**. No file of M1 changes (M1 already gives the per-type space count) and 007's `Assistant`
   files are not edited (D1)
 - Each phase ends with its tests in Debug; the M1, M2 and M3 (005) suites must stay green at every checkpoint
-- Jira: pushed later with `/jira-push` (one Epic, one Story per phase); never moved to Done by Claude
+- Jira: Epic PARK-144 "008 M3 Tarification IA". One Story per phase (PARK-145 to PARK-151, key on each phase header),
+  unassigned, labels `m3-pricing-ai`, `owner-mohamed-chaouachi` and the phase label. Each Story holds its tasks as a
+  checklist, ticked when done; a Story whose tasks are all done moves to In Review (never Done: a human does that).
+  The Polish and US5 Stories note that Baha Eddine Trabelsi reviews the M2 tasks
 
 ---
 
-## Phase 1: Setup & Foundation
+## Phase 1: Setup & Foundation [PARK-145]
 
 **Purpose**: shared types, the pure price logic (limits, rules), the new table, M2's read contract, the gate, the input
 builder and the module wiring. Nothing is visible to users yet: no endpoint is mapped before Phase 2.
@@ -86,7 +89,7 @@ builder and the module wiring. Nothing is visible to users yet: no endpoint is m
 
 ---
 
-## Phase 2: User Story 1 - Get an AI price suggestion and decide (P1) 🎯 MVP
+## Phase 2: User Story 1 - Get an AI price suggestion and decide (P1) 🎯 MVP [PARK-146]
 
 **Goal**: « Suggérer un prix » returns an AI suggestion per type with a rate; the Owner applies (after a confirmation) or
 ignores each row; nothing changes a rate by itself.
@@ -154,7 +157,7 @@ check the stored rates and the decisions.
 
 ---
 
-## Phase 3: User Story 2 - Automatic suggestion when the AI cannot answer (P1)
+## Phase 3: User Story 2 - Automatic suggestion when the AI cannot answer (P1) [PARK-147]
 
 **Goal**: whatever goes wrong with the AI (off, busy, slow, failing, rejected), the same screen shows the rule-based
 suggestion labelled « Suggestion automatique (sans IA) », with the same apply and ignore flow.
@@ -183,7 +186,7 @@ appear and apply and ignore work.
 
 ---
 
-## Phase 4: User Story 3 - Not enough data (P2)
+## Phase 4: User Story 3 - Not enough data (P2) [PARK-148]
 
 **Goal**: under 10 bookings in 30 days the AI is not called; the Owner is told and sees only the automatic rows.
 
@@ -202,7 +205,7 @@ appear and apply and ignore work.
 
 ---
 
-## Phase 5: User Story 4 - History of suggestions (P2)
+## Phase 5: User Story 4 - History of suggestions (P2) [PARK-149]
 
 **Goal**: a small list of decided suggestions on the Tarifs page.
 
@@ -218,7 +221,7 @@ appear and apply and ignore work.
 
 ---
 
-## Phase 6: User Story 5 - Demo data (P3)
+## Phase 6: User Story 5 - Demo data (P3) [PARK-150]
 
 **Goal**: a Development-only command that fills one parking with labelled sample bookings so the feature can be shown.
 
@@ -243,7 +246,7 @@ any other environment refuses.
 
 ---
 
-## Phase 7: Polish & Cross-Cutting
+## Phase 7: Polish & Cross-Cutting [PARK-151]
 
 - [ ] T044 [P] README « Tarification IA (008) »: what the button does, the human-validated rule, `Assistant:Provider` and
   `Pricing:Ai`, **the `claude -p` lock-down** as for 003 and 007 (no tools, no MCP servers, project settings only, no

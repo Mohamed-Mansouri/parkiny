@@ -1,0 +1,54 @@
+{
+  "id": "P-0152",
+  "timestamp": "2026-12-18T02:20:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "tasks",
+  "parent": "P-0140",
+  "raw_prompt": "[Autopilot for 008, step 4d, run by the orchestrator on Med's instruction (see P-0140):] /jira-push (one Epic for 008).",
+  "sent_prompt": "Feature 008-pricing-ai, step 4d: Jira.\n\nRun /jira-push for 008: one Epic « 008 M3 Tarification IA », with one Story per phase of tasks.md (Setup & Foundation, US1 to US5, Polish), each holding its tasks as a checklist, as for 005. Leave the Stories unassigned with the labels m3-pricing-ai and owner-mohamed-chaouachi (Jira stays Med's account only). Note in the Polish or US5 Story that Baha Eddine Trabelsi reviews the M2 tasks. Write the keys on the phase headers of tasks.md.\nIn your answer, give the Epic and Story keys.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"tasks\", parent P-0140. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/008-pricing-ai/tasks.md",
+      "added": [
+        [
+          30,
+          33
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          92,
+          92
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          189,
+          189
+        ],
+        [
+          208,
+          208
+        ],
+        [
+          224,
+          224
+        ],
+        [
+          249,
+          249
+        ]
+      ],
+      "deleted_lines": 8
+    }
+  ],
+  "completed": "2026-12-18T02:25:00"
+}
