@@ -29,7 +29,9 @@ Indexes: `IX_PriceSuggestions_Parking_Created (ParkingId, CreatedAt)`, and a fil
 for the replacement of undecided rows.
 
 Rules:
-- A request deletes the parking's rows with `Decision = None` and inserts one row per type that has a current rate.
+- A request deletes the parking's rows with `Decision = None` and inserts one row per type that has a current rate, in one
+  serializable transaction (two requests never leave two sets). An unpublished parking gets `Rules` rows with
+  `InsufficientData = true` and `OccupancyPercent = 0`.
 - A row is decided once (`None` → `Applied` or `Ignored`); `Applied` only through `RateService.SaveAsync`.
 - The history shows rows with `Decision <> None`, newest `DecidedAt` first, at most 20.
 

@@ -41,4 +41,7 @@
   5. History keeps only decided suggestions; undecided ones are replaced by the next request (not asked: low impact).
   6. ~~A rate changed by hand after a suggestion~~ Resolved in clarify Q5 (P-0146): `409 rate_changed`, Appliquer disabled.
 - Clarify closed after 5 questions (P-0141 to P-0146); the coverage summary is in the P-0146 answer.
+- Analysis fixes A1–A16 (P-0150) applied in P-0151: window clipping and spaces in service in FR-002/FR-002a, the gate
+  only before the AI call, unpublished parking = insufficient data, `503 stats_unavailable`, suspended Owner `403`,
+  `ai_busy` instead of `503 pricing_busy`, history size, entity fields, demo driver id.
 - The scope's FR/EN, 360 px and badge requirements are covered by FR-014, FR-016 and SC-006.

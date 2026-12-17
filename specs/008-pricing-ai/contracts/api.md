@@ -36,19 +36,24 @@ reading). With an AI answer `aiNote` is null and every row has `source = "Ai"`. 
 
 ## Behaviour
 
-- **POST (run)**: ownership, then `422 no_rate` when no type has a rate, then the per-Owner gate (`409 pricing_running`),
-  then the aggregates, then the AI (when 10+ bookings and available and not busy) or the rules. The answer is always `200`
+- **POST (run)**, in this order: ownership (`404`), `422 no_rate` when no type has a rate, the aggregates (`503
+  stats_unavailable` if M2's contract fails, nothing stored), then the rules at once when there are fewer than 10
+  bookings (`insufficient_data`; an unpublished parking has none) or the AI is off (`ai_off`), **no gate taken**; only
+  then the gate, taken **just before the AI call**: the Owner already has an AI run → `409 pricing_running`, the
+  global cap of 2 is reached → the rules with `ai_busy`; then the AI. The answer is always `200`
   with rows, within `Pricing:Ai:TimeoutSeconds` (18) plus the rules. The previous undecided rows of the parking are
-  replaced. If `IBookingStatistics` fails the call fails with `503 stats_unavailable` and stores nothing.
+  replaced in one serializable transaction (delete the undecided rows, insert the new ones), so two runs never leave two
+  sets. `pricing_running` therefore covers only AI runs.
 - **apply**: undecided (`already_decided`), the type's current rate equals `oldMillimes` (`rate_changed`; also when the
   rate was removed), `suggestedMillimes` differs from the current one (`unchanged`), then `RateService.SaveAsync` for that
   one type and the decision, in one transaction (D6: no change to `RateService`; the millisecond race with a simultaneous
   hand edit is documented in research.md). Existing bookings keep their price (005 FR-006).
 - **ignore**: records the decision; nothing else changes.
-- Rate limit `pricing-suggest`: 5 POST runs per minute per Owner (`429`). The other calls are not limited.
+- Rate limit `pricing-suggest`: 5 POST runs per minute per Owner; the 6th inside the minute is `429` (tested). The
+  other calls are not limited.
 - Nothing in these calls logs the prompt, the numbers or the raw answer.
 
 ## Authorization matrix additions
 
-All four calls: anonymous `401`, Driver `403`, suspended Owner `403`, other Owner `404`, owner of the parking OK;
+All four calls: anonymous `401`, Driver `403`, suspended Owner `403`, other Owner or archived parking `404`, owner of the parking OK;
 CSRF header missing on a POST `403`.

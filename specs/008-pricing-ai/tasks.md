@@ -45,7 +45,8 @@ builder and the module wiring. Nothing is visible to users yet: no endpoint is m
   100–100 000 millimes (005 `RateRules`), half-up rounding, the `Limited` result (`Percent`, `Range`, `None`) as in
   contracts/pricing-ai.md "Limits"
 - [ ] T003 [P] Unit tests `tests/Parkiny.Tests/Unit/Payments/Suggestions/PriceLimitsTests.cs` (clamping at +30 % and −30 %,
-  the absolute range at both ends, rounding to the millime, `Limited` flag, a value already inside)
+  the absolute range at both ends, rounding to the millime, `Limited` flag, a value already inside, and **every result
+  satisfies 005's `RateRules.IsValid`**, so applying an out-of-range value cannot happen)
 - [ ] T004 [P] `RuleBasedSuggester.cs` (same folder): occupancy strictly above 80 % → +10 %, strictly below 30 % → −10 %,
   otherwise unchanged; millime rounding, then `PriceLimits`; reason code and occupancy percent (R6)
 - [ ] T005 [P] Unit tests `RuleBasedSuggesterTests.cs`: 29 %, 30 %, 50 %, 80 %, 81 % (SC-005), results clamped to the
@@ -75,9 +76,9 @@ builder and the module wiring. Nothing is visible to users yet: no endpoint is m
 - [ ] T012 [P] Unit tests `PricingInputBuilderTests.cs`: types without a rate are left out, percents and weekday order,
   the window uses the clock, and **no personal data** (SC-003): bookings with recognisable names, e-mails and plates are
   put in the fake statistics source and none of those strings is found in the serialised input
-- [ ] T013 `PaymentsModule.cs`: register `PricingAiOptions`, `PricingGate`, `PricingInputBuilder` (services of Phase 2 are
-  added with them), the rate limit `pricing-suggest` (5 per minute per Owner) and the endpoint mapping; the AI uses the
-  existing `IAssistant` without touching M2's `Assistant` files (D1)
+- [ ] T013 `PaymentsModule.cs`: register `PricingAiOptions`, `PricingGate`, `PricingInputBuilder` and the rate limit
+  `pricing-suggest` (5 per minute per Owner) only; the services and the endpoint mapping are registered in Phase 2
+  (T020, T022); the AI uses the existing `IAssistant` without touching M2's `Assistant` files (D1)
 - [ ] T014 [P] Test infrastructure: `ParkinyApiFactory` gets `PricingTimeoutSeconds` (like `AssistTimeoutSeconds`) and a
   helper `PricingTestData` that sets rates and writes past bookings of known states, types and times for a parking
   (tests may write M2's tables directly; the app never does)
@@ -103,42 +104,52 @@ check the stored rates and the decisions.
   marked `Percent`) and at the absolute range; rejected: not JSON, text around the object, a type missing, repeated or
   unknown, a rate that is a string, zero, negative, with 4 decimals, above 3× or below ⅓ of the current rate, an unknown
   confidence, a missing, empty or 201-character reason; extra fields ignored; confidence case-insensitive
-- [ ] T020 [US1] `PriceSuggestionService.SuggestAsync` (AI path): ownership and rates through `RateService.GetAsync`,
-  `422 no_rate`, the Owner's gate (`409 pricing_running`), the input, `IAssistant.AskAsync` under the linked 18 s token,
-  the parser, replacement of the parking's undecided rows, one stored row per type (no prompt, numbers or raw answer
-  stored or logged, FR-004); `GetAsync` returns `pending` and the last 20 decided rows
+- [ ] T020 [US1] `PriceSuggestionService.SuggestAsync` (AI path), in the order of contracts/api.md: ownership and rates
+  through `RateService.GetAsync`, `422 no_rate`, the input (an `IBookingStatistics` failure is `503 stats_unavailable`,
+  nothing stored), then **the gate, taken only just before the AI call** (the Owner's lease `409 pricing_running`),
+  `IAssistant.AskAsync` under the linked 18 s token, the parser, replacement of the parking's undecided rows in one
+  serializable transaction, one stored row per type (no prompt, numbers or raw answer stored or logged, FR-004);
+  `GetAsync` returns `pending` and the last 20 decided rows; registers `PriceSuggestionService` in `PaymentsModule`
 - [ ] T021 [US1] `PriceSuggestionService.ApplyAsync` and `IgnoreAsync` (R8, D6): ownership, undecided
   (`already_decided`), the type's current rate equals the row's old rate (`rate_changed`, also when removed), the new
   rate differs (`unchanged`), then `RateService.SaveAsync` for that type and the decision in one transaction on the
   scoped `PaymentsDbContext`; `RateService` is not changed; ignore only records the decision
 - [ ] T022 [US1] `PriceSuggestionEndpoints.cs`: the four calls of contracts/api.md in the Owner group, rate limit on the
-  run, status mapping of the service outcomes; mapped from `PaymentsEndpoints`
+  run, status mapping of the service outcomes (including `stats_unavailable`); mapped from `PaymentsEndpoints` and
+  registered there, not in T013
 - [ ] T023 [US1] Integration tests `tests/Parkiny.Tests/Integration/Payments/PriceSuggestionEndpointsTests.cs` (AI path,
   `FakeAssistant` scripted): the run returns an AI row per type with a rate, **no rate changed** and nothing in the
   fake's `LastPrompt` beyond the numbers; a clamped answer is stored clamped with `Limited`; apply writes the rate **through
   `RateService`** (the `Rates` row changes with `UpdatedBy` and `UpdatedAt`, the types not sent are untouched, an
-  existing `BookingCharges` price is unchanged, an apply with an out-of-range value cannot happen); ignore records the
+  existing `BookingCharges` price is unchanged); ignore records the
   decision and changes no rate; `rate_changed` after a hand edit and when the rate was removed; `already_decided` on a
-  second apply or ignore; `unchanged`; `no_rate`; a second concurrent run `pricing_running`; the previous undecided rows
-  are replaced and decided ones stay
+  second apply or ignore; `unchanged`; `no_rate`; a second concurrent **AI** run `pricing_running`; the previous
+  undecided rows are replaced and decided ones stay; `IBookingStatistics` failing gives `503 stats_unavailable` and
+  stores nothing; **privacy of what is kept (FR-004)**: with a capturing logger and the fake runner, no log line holds
+  the prompt, the number block or the raw answer, and the stored rows hold only the validated fields
 - [ ] T024 [US1] Ownership and access in the same file and in the authorization matrix tests: each of the four calls with
   anonymous (401), a Driver (403), a suspended Owner (403), another Owner (404, for the parking and for a suggestion id),
-  the Owner (200); a POST without the CSRF header (403); an archived parking (404)
+  the Owner (200); a POST without the CSRF header (403); an archived parking (404); **the rate limit**: a sixth run of
+  the same Owner inside a minute is `429` (use the no-AI path so no runner is involved)
 - [ ] T025 [P] [US1] Client `PaymentsApi.cs`: the four calls; `PriceSuggestions.razor` (button, `aria-live` status,
   rows with current and suggested rate, reason in the page language, confidence Faible / Moyenne / Élevée, badge
   « Proposé par l'IA » with `.ai-suggestion`, « Limité à ±30 % » / « Limité à la plage autorisée », « Appliquer » /
   « Ignorer », the ConfirmDialog with « old → new », the `rate_changed` and `already_decided` messages, a type without a
   rate shown as « Définissez d'abord un tarif » with a link to its field, the button disabled when no type has a rate,
+  the calm message for `503 stats_unavailable` and for `409 pricing_running`,
   « Tarif inchangé » without « Appliquer »); hosted by `Rates.razor` under the form; the page refreshes its rate fields
   after an apply
 - [ ] T026 [P] [US1] FR and EN keys `Pricing_*` for this story in `UiText.resx` and `UiText.en.resx` (plan.md list:
   heading, intro, button, analysing and slow lines, AI badge, current, suggested, confidences, limits, unchanged, no
-  rate, apply, ignore, dialog texts, applied, ignored, rate changed, already decided, running, reasons) and the
+  rate, apply, ignore, dialog texts, applied, ignored, rate changed, already decided, running, stats unavailable,
+  reasons) and the
   styles in `app.css` (row layout, stacked at 360 px)
 - [ ] T027 [US1] bUnit tests `tests/Parkiny.Tests/Components/Payments/PriceSuggestionsTests.cs`: rows and badge, the
   dialog shows the old and the new rate, cancelling it changes nothing and calls nothing, confirming calls apply and
   refreshes, ignore, the rate-changed message disables « Appliquer », a type without a rate and the disabled button,
-  unchanged rows without « Appliquer », the reason follows the language toggle
+  unchanged rows without « Appliquer », the reason follows the language toggle, the « Analyse… » line while waiting, the
+  calm line after 5 s (fake timer), the button disabled while waiting, the line saying nothing is applied until you
+  decide (FR-014), and the `stats_unavailable` and `pricing_running` messages
 - [ ] T028 [US1] Checkpoint: T017, T019, T023, T024 and T027 in Debug; the M3 (005) suite still green
 
 ---
@@ -152,7 +163,7 @@ suggestion labelled « Suggestion automatique (sans IA) », with the same apply 
 appear and apply and ignore work.
 
 - [ ] T029 [US2] `PriceSuggestionService.SuggestAsync` failure paths: `IAssistant.IsAvailable` false → `ai_off`; a refused
-  gate cap → `ai_busy`; the linked token cancelled by the 18 s limit (and not by the client) → `ai_timeout`;
+  gate cap (the gate is taken just before the AI call, after the insufficient-data and `ai_off` checks) → `ai_busy`; the linked token cancelled by the 18 s limit (and not by the client) → `ai_timeout`;
   `AssistantUnavailableException` or a parser rejection → `ai_failed`; each stores `Rules` rows from `RuleBasedSuggester`
   with the `AiNote`, never a mix of AI and rules; only the client leaving cancels the request
 - [ ] T030 [US2] Integration tests (same file as T023, or `PriceSuggestionFallbackTests.cs`) with `FakeAssistant`:
@@ -179,10 +190,12 @@ appear and apply and ignore work.
 **Independent Test**: 9 bookings → notice and automatic rows, the fake never called; 10 → the AI is called.
 
 - [ ] T034 [US3] `SuggestAsync`: fewer than `PricingRules.MinBookings` bookings (any state, by start, from
-  `IBookingStatistics`) → `Rules` rows, `InsufficientData = true`, `aiNote = insufficient_data`, no gate and no call to
-  the runner; zero bookings gives occupancy 0 % (−10 %) with the same notice
+  `IBookingStatistics`) → `Rules` rows, `InsufficientData = true`, `aiNote = insufficient_data`, **no gate taken** and no call
+  to the runner; zero bookings gives occupancy 0 % (−10 %) with the same notice; an unpublished parking is the same case
 - [ ] T035 [US3] Integration tests: 9 bookings (the fake's `Calls` is 0, the notice flag and automatic rows), exactly 10
-  (the AI is called), 0 bookings, and cancelled and expired bookings counting toward the 10
+  (the AI is called), 0 bookings, cancelled and expired bookings counting toward the 10, **an unpublished parking**
+  (notice and automatic rows with 0 %, the fake's `Calls` is 0) and two simultaneous no-AI presses (neither is refused,
+  one set of rows remains)
 - [ ] T036 [P] [US3] Client notice « Pas assez de réservations (moins de 10 sur 30 jours)… » and keys
   `Pricing_NoteInsufficient` in both resource files; bUnit test of the notice with only automatic rows
 - [ ] T037 [US3] Checkpoint: T035 and T036's test in Debug

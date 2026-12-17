@@ -28,7 +28,7 @@ existing `FakeAssistant`, bUnit component tests. No evaluation script (numbers, 
 **Target Platform**: the existing API + WASM client.
 **Project Type**: web application (modular monolith): `Parkiny.Api` module Payments (+ two small additions in
 Bookings), `Parkiny.Client` module Payments, `Parkiny.Shared/Payments`.
-**Performance Goals**: the server answers within 20 s in every case; the AI call is killed at 18 s
+**Performance Goals**: the server answers within 20 s in every case (the gate is taken just before the AI call, R12); the AI call is killed at 18 s
 (`Pricing:Ai:TimeoutSeconds`), then the rules answer; the page shows « Analyse… » and a calm line after 5 s.
 **Constraints**: constitution IV (AI suggests, human decides, fallback), no personal data to the AI (FR-002), one
 request at a time per Owner and at most 2 AI runs at once (FR-004), FR/EN resources, 360 px, M3 never touches
@@ -74,7 +74,7 @@ src/Parkiny.Api/Modules/Bookings/                      # M2: two small additions
 src/Parkiny.Api/Modules/Payments/                      # M3
 ├── Pricing/Suggestions/
 │   ├── PricingAiOptions.cs        # section "Pricing:Ai": TimeoutSeconds 18, MaxConcurrent 2
-│   ├── PricingGate.cs             # one run per Owner, cap 2 (M3's own gate, D2)
+│   ├── PricingGate.cs             # one AI run per Owner, cap 2, taken just before the AI call (M3's own gate, D2, R12)
 │   ├── PricingInput.cs, PricingInputBuilder.cs   # numbers only, from IBookingStatistics + M1 + rates
 │   ├── PricingPrompt.cs, pricing-prompt.txt      # embedded prompt, filled with the numbers
 │   ├── PricingAnswerParser.cs     # strict JSON → validated answer or null
@@ -132,7 +132,7 @@ Details in [research.md](research.md) "Decisions".
 | # | Decision | Answer |
 |---|---|---|
 | D1 | How M3 reuses 007's runner | A: consume `IAssistant` as is; nothing moves, M2's `Assistant` files untouched |
-| D2 | Concurrency cap | A: a separate `PricingGate`, 2 at once (4 `claude` processes at most with 007) |
+| D2 | Concurrency cap | A: a separate `PricingGate`, 2 AI runs at once (4 `claude` processes at most with 007), taken only just before the AI call: the insufficient-data and `ai_off` paths need none and `pricing_running` covers only AI runs (P-0151) |
 | D3 | A booking straddling the 30-day window | A: counted by its start, hours clipped to the window (occupancy stays within 0–100 %) |
 | D4 | Out-of-service spaces | A: excluded from the spaces and the available space-hours |
 | D5 | The seeding command | A: a start argument of the API host, Development only |

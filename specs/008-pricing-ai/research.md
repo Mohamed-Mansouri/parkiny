@@ -43,7 +43,8 @@ Decisions taken while planning, each with the alternatives seen. D1–D6 were op
   day, from `PublishedParking.OpeningPeriods` / `AlwaysOpen` (the midnight rule of `OpeningHours`);
 - by hour of day (24) and by weekday (7): the same two sums over all types, cut per hour of day / weekday.
 - A parking that is not published (draft) has no published spaces and no bookings: the statistics are all zero
-  with `Bookings = 0`, so the answer is « pas assez de données » (see data-model.md).
+  with `Bookings = 0`, so the answer is « pas assez de données » (insufficient data: the notice and only the
+  automatic rows with an occupancy of 0 %, the AI is not called; spec edge case, T035).
 - Ratios are returned as 0.0–1.0 doubles; M3 turns them into whole percents.
 
 ## R5. The prompt and the answer
@@ -78,8 +79,9 @@ decision. Both are allowed once.
 
 `POST …/price-suggestions` always returns `200` with the rows; a field `aiNote` says why the rows are
 automatic: `insufficient_data`, `ai_off`, `ai_busy` (cap reached), `ai_timeout`, `ai_failed` (process error or
-unreadable answer), or none for an AI answer. Only a second request from the same Owner is an error
-(`409 pricing_running`); no rate at all is `422 no_rate`.
+unreadable answer), or none for an AI answer. Only a second **AI** run of the same Owner is an error
+(`409 pricing_running`, the gate being taken just before the AI call, see R12); no rate at all is `422 no_rate`; an
+M2 failure is `503 stats_unavailable`.
 
 ## R10. Client
 
@@ -97,6 +99,19 @@ labelled bookings of that parking (plate `DEMO-nnnn`, a fixed demo driver id tha
 from the parking id so a second run gives the same rows. They are Confirmed or CheckedIn (past) and have no
 payment (they are not in « Revenus »). `PricingDemoCommand` (M3) calls it (see D5).
 
+## R12. Consistency fixes after the analysis (P-0150, applied in P-0151)
+
+- **Gate order (A4)**: ownership → `no_rate` → aggregates → insufficient data or `ai_off` (rules, no gate) → gate (Owner
+  lease `409 pricing_running`, global cap → `ai_busy`) → AI. A press that needs no AI call is never refused; two such
+  presses at once are harmless because the replacement of the undecided rows is one serializable transaction.
+- **Unpublished parking (A5)**: insufficient data, rules only.
+- **`503 stats_unavailable` (A8)**: nothing stored, calm message, no fallback (the numbers are missing).
+- **Logging and storage (A6)**: a test captures the logs and the stored rows while the fake runner answers and finds no
+  prompt text, number block or raw answer.
+- **Rate limit (A16)**: 5 runs per minute per Owner stays; the 6th is `429` and is tested.
+- **Spec alignment (A1, A9, A11, A13, A14)**: D3 and D4 are now in spec FR-002 and FR-002a, the demo driver is a fixed id
+  without a user row, the pricing cap is 2 pricing runs (007 has its own), the history shows at most 20.
+
 ## Decisions (D1–D6, answered by Med in P-0148: all the recommended options)
 
 Review note: **Baha Eddine Trabelsi (M2 owner) reviews the M2 part of 008 before it is merged**: the interfaces
@@ -113,7 +128,7 @@ a rename that does not change behaviour.
 
 ### D2. How many AI runs at once: option A
 
-A separate `PricingGate` for pricing: one run per Owner and at most 2 at once (`Pricing:Ai:MaxConcurrent`, default 2).
+A separate `PricingGate` for pricing: one AI run per Owner and at most 2 AI runs at once (`Pricing:Ai:MaxConcurrent`, default 2).
 Together with 007's own cap of 2, at most 4 `claude` processes can run on the machine. A refused cap is not an error for
 the Owner: the rules answer with `aiNote = ai_busy`. Rejected: B (a shared cap needs M2's gate to change), C (cap 1).
 

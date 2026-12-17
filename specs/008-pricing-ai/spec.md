@@ -110,8 +110,9 @@ one and ignore another, and check the stored rates and the history.
 5a. **Given** the AI suggests a rate that is not a positive number, or more than 3 times or less than a third
    of the current rate (e.g. 7.000 for 2.000, or 0.500), **Then** the whole answer is rejected and the
    automatic suggestion is shown for every type (US2).
-6. **Given** a parking that is not the Owner's (or an Owner who is suspended), **When** the suggestion or its
-   decision is requested, **Then** it looks as if the parking did not exist (`404`).
+6. **Given** a parking that is not the Owner's (or an archived one), **When** the suggestion or its decision is
+   requested, **Then** it looks as if the parking did not exist (`404`); a suspended Owner is refused with `403`
+   and an anonymous caller with `401`.
 6a. **Given** a parking with a Standard rate and a PMR type that has no rate, **When** the Owner presses the
    button, **Then** Standard gets a suggestion and PMR shows « Définissez d'abord un tarif » with a link to its
    rate field; if neither has a rate the button is disabled with that hint.
@@ -119,8 +120,9 @@ one and ignore another, and check the stored rates and the history.
    **When** the Owner presses « Appliquer » on it, **Then** the answer is `409 rate_changed`, the rate stays
    2.300 TND, the row says « Le tarif a changé depuis la suggestion : demandez-en une nouvelle » and
    « Appliquer » is disabled for that row.
-7. **Given** a second request while one runs for the same Owner, **Then** it is refused (`409`) and the button
-   is disabled while waiting.
+7. **Given** an AI run in progress for the same Owner, **When** a second one is asked, **Then** it is refused
+   (`409 pricing_running`); the button is disabled while waiting. Requests that need no AI call (not enough
+   data, AI off) are not refused.
 
 ---
 
@@ -211,6 +213,9 @@ running it again adds nothing; in a Production configuration it refuses.
   input; its row says « Définissez d'abord un tarif » and points to its rate field. The other types still get
   theirs. A parking with no rate at all: the button is disabled with that hint.
 - A type with no spaces in the parking is not shown (as on « Tarifs »).
+- A parking that is not published (a draft) has no published spaces and no bookings: it is treated as not enough
+  data (the notice of US3 is shown and only the automatic rows, computed with an occupancy of 0 %); the AI is
+  not called.
 - The Owner changes a rate by hand after a suggestion was made: applying that suggestion is refused with
   `409 rate_changed`; the row says « Le tarif a changé depuis la suggestion : demandez-en une nouvelle » and
   « Appliquer » is disabled for it (« Ignorer » still works and records the decision). Nothing is written.
@@ -230,11 +235,12 @@ running it again adds nothing; in a Production configuration it refuses.
 - The Owner's session ends or the role is lost while waiting: the answer is discarded (`401`/`403`/`404` as
   usual) and nothing is stored.
 - Two Owners (or one in two tabs) ask at the same time: each Owner's request is independent; the same Owner
-  gets `409 pricing_running` for the second one.
-- The server already runs the maximum number of AI requests: `503 pricing_busy` is not shown as an error:
-  the automatic suggestion is shown with a line saying the AI is busy.
-- The bookings read contract is down or errors: the suggestion fails with a calm message (no automatic
-  suggestion is possible without the numbers); nothing is stored.
+  gets `409 pricing_running` for the second **AI** run (a request that needs no AI call is never refused).
+- The server already runs the maximum number of AI runs for pricing (2): this is not an error; the request
+  answers `200` with the automatic suggestion and `aiNote = ai_busy`, and the page shows a line saying the AI
+  is busy.
+- The bookings read contract is down or errors: the request fails with `503 stats_unavailable` and the page
+  shows a calm message (no automatic suggestion is possible without the numbers); nothing is stored.
 
 ## Requirements *(mandatory)*
 
@@ -244,25 +250,27 @@ running it again adds nothing; in a Production configuration it refuses.
   button. Pressing it MUST NOT change any rate. A parking whose types have no rate at all MUST have the
   button disabled with the hint « Définissez d'abord un tarif ».
 - **FR-002**: The input of a suggestion MUST be aggregated numbers only, built by the API for one parking:
-  the number of spaces per type (Standard, PMR, Électrique), the current hourly rate per type, and from the
+  the number of spaces in service per type (Standard, PMR, Électrique), the current hourly rate per type, and from the
   last 30 days of bookings: the occupancy rate per type, the occupancy by hour of day (24 values) and by
   weekday (7 values) for the parking, the number of bookings, and the share of cancelled and of expired
   bookings. It MUST NOT contain a name, an e-mail address, a plate, a user id, a booking id or a parking name
   or address. Occupancy MUST be computed as in FR-002a.
-- **FR-002a**: **Occupancy** over the last 30 days (Tunisia time) is the booked space-hours of bookings that took
-  place or are confirmed (not cancelled, not expired) divided by the available space-hours, that is the spaces of
-  the type × the parking's opening hours in the period. The occupancy by hour of day and by weekday uses the same
+- **FR-002a**: **Occupancy** over the last 30 days (Tunisia time, the window ending now) is the booked space-hours of
+  bookings that took place or are confirmed (not cancelled, not expired) divided by the available space-hours,
+  that is the spaces **in service** of the type × the parking's opening hours in the period. A booking that
+  straddles the edge of the window counts for its hours inside it only (clipped), so occupancy stays between 0
+  and 100 %; out-of-service spaces are left out of the available space-hours, as in the search. The occupancy by hour of day and by weekday uses the same
   rule for the whole parking (all types together). A booking still waiting for payment does not count. The
-  number of bookings and the shares of cancelled and expired bookings are taken over all bookings of the
-  period, whatever their state. `IBookingStatistics` returns these figures.
+  number of bookings and the shares of cancelled and expired bookings are taken over all bookings **starting**
+  in the period, whatever their state. `IBookingStatistics` returns these figures.
 - **FR-003**: The booking figures MUST be read through `IBookingStatistics` (read-only, in M2's `Contracts`
   folder, constitution I) and never from M2's tables; the space counts through M1's parking directory. The
   interface returns aggregates only (no booking, user or plate data). It is added by 008, with its M2-side
   implementation and tests, and reviewed by M2's owner.
 - **FR-004**: The AI MUST be called like 003 and 007: the existing runner, `claude -p` with no tools, no MCP
   servers, project settings only, no saved session, a fixed prompt with the numbers as text on stdin, in an
-  empty temp folder removed afterwards, killed at the server's time limit; one request at a time per Owner and
-  at most 2 running at once on the server. The prompt, the numbers sent and the raw answer MUST NOT be logged
+  empty temp folder removed afterwards, killed at the server's time limit; one AI run at a time per Owner and
+  at most 2 pricing runs at once on the server (007's assistant has its own cap). The prompt, the numbers sent and the raw answer MUST NOT be logged
   or stored; only the validated suggestion is.
 - **FR-005**: The answer MUST be read strictly as JSON with, for each space type of the parking that has a current rate, a suggested
   hourly rate in TND with at most 3 decimals, a reason in French, a reason in English (each 1–200
@@ -291,7 +299,8 @@ running it again adds nothing; in a Production configuration it refuses.
   « Le tarif a changé depuis la suggestion : demandez-en une nouvelle » and « Appliquer » is disabled), and a suggestion can be decided only once (`409 already_decided`).
 - **FR-011**: Every shown suggestion MUST be stored for the parking with its date, type, old rate, suggested
   rate, source (AI or automatic), reason code or text, confidence and decision (none yet, Applied, Ignored).
-  The page MUST list the decided ones, newest first (date, type, old rate, suggested rate, source, decision).
+  The page MUST list the decided ones, newest first, at most 20 (date, type, old rate, suggested rate, source,
+  decision).
   The list is visible only to the parking's Owner.
 - **FR-012**: Access: every endpoint of this feature MUST be allowed only to an active Parking Owner who owns
   the parking (authorization policy, never `IsInRole`), with the CSRF header; for any other parking the answer
@@ -318,8 +327,9 @@ running it again adds nothing; in a Production configuration it refuses.
 
 - **Pricing input** (not stored): one parking's aggregates (FR-002) sent to the AI or to the rules.
 - **Price suggestion** (stored, new, M3): parking, space type, old rate (millimes), suggested rate
-  (millimes), source (AI or automatic), reason (code or short text, FR and EN), confidence, whether it was
-  limited, created at, decision (none, Applied, Ignored), decided at, decided by.
+  (millimes), source (AI or automatic), reason (code and occupancy percent for automatic rows, short text in FR
+  and EN for AI rows), confidence, whether it was limited (and by which limit), whether the data was
+  insufficient, why it is automatic (the AI note), created at, decision (none, Applied, Ignored), decided at, decided by.
 - **Rate** (005, unchanged): the hourly rate per parking and space type, written only by the rates service.
 
 ## Success Criteria *(mandatory)*
@@ -340,14 +350,13 @@ running it again adds nothing; in a Production configuration it refuses.
 ## Assumptions
 
 - Booking counts and occupancy cover the last 30 days (Tunisia time); the definition is FR-002a (clarify Q3).
-  Hour-of-day and weekday occupancy are for the whole parking (not per type) to keep the input small. The
-  plan fixes how a booking that straddles the window's edge is cut.
+  Hour-of-day and weekday occupancy are for the whole parking (not per type) to keep the input small.
 - The suggestion is for the Owner of the parking and a parking has 1–3 types; no suggestion history is kept
   for archived parkings beyond what exists.
 - `IBookingStatistics` and `IDemoBookingSeeder` are small additions to M2 made by 008 and reviewed by Baha
-  Eddine Trabelsi (M2 owner); if missing, the per-type space count from M1 is a small addition made with its
-  owner; the seeding command relies on `IDemoBookingSeeder` to create the sample bookings
-  and on sample Drivers labelled as demo accounts. The plan states them.
+  Eddine Trabelsi (M2 owner); M1 already gives the per-type space count (no M1 change); the seeding command
+  relies on `IDemoBookingSeeder` to create the sample bookings, labelled by their plate and by a fixed demo
+  driver id that has no user row.
 - The AI is the developer's own Claude Code CLI as for 003 and 007, a university demo; its answers are checked
   but never trusted.
 - Amounts are shown with the app's money format (3 decimals, TND); rates are stored in millimes.

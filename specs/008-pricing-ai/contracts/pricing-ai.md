@@ -11,8 +11,9 @@ CLI → `AssistantUnavailableException`. Tests register the existing `FakeAssist
 `LastPrompt`, `Calls`). The provider switch is `Assistant:Provider` (`None` default, `ClaudeCli`).
 
 M3's own part (`Pricing:Ai`, decisions D1 and D2: `IAssistant` is consumed as is, the gate is M3's own): `TimeoutSeconds` (18; the endpoint links a token that cancels after it), `MaxConcurrent`
-(2) and `PricingGate` (one run per Owner id, a global cap; a refused cap gives `ai_busy`, a second request from the same
-Owner gives `409 pricing_running`).
+(2) and `PricingGate` (one AI run per Owner id, a global cap). The gate is taken **only just before the AI call**, after the
+aggregates and after the insufficient-data and `ai_off` checks: a refused cap gives `ai_busy` (rules), a second AI run of
+the same Owner gives `409 pricing_running`; requests that need no AI call never touch the gate.
 
 ## What is sent (`pricing-prompt.txt`, an embedded resource)
 
