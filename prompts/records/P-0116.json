@@ -1,0 +1,16 @@
+{
+  "id": "P-0116",
+  "timestamp": "2026-12-17T11:45:22",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "clarify",
+  "raw_prompt": "[Autopilot for 005, step 2, run by the orchestrator on Med's instruction (see P-0115):] /speckit.clarify, one question at a time: the worker asks, you answer each question in its own worker prompt with the recommended option (one record per answer, with parent and in_reply_to set, stage \"clarify\").",
+  "sent_prompt": "Feature 005-payment-pricing, step 2: clarification.\n\nRun /speckit.clarify on specs/005-payment-pricing/spec.md. Ask ONE question only (the most important one first), with its options and your recommendation, then stop and wait for the answer in the next prompt. The six defaults you listed in P-0115 (partial rates, the \"à partir de\" price, failed refunds, late or duplicate payments, the earnings day, rate limits and pending bookings in the 3-booking limit) are good candidates.\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"clarify\", parent P-0115. Commit the record. Don't push.\nIn your answer, give the record number and the question.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "question_asked": "Q1: When a parking has rates for only some of its space types, what can Drivers book? A (recommended): only spaces whose type has a rate; B: nothing until every type in the parking has a rate; C: types without a rate use the Standard rate.",
+  "changes": [],
+  "completed": "2026-12-17T11:45:40"
+}
