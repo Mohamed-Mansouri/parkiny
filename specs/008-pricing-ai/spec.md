@@ -1,0 +1,299 @@
+# Feature Specification: M3 AI price suggestion (Tarification IA)
+
+**Feature Branch**: `008-pricing-ai`
+
+**Created**: 2026-12-17
+
+**Status**: Draft
+
+**Owner**: Mohamed Chaouachi (M3 Paiement & Tarification)
+
+**Input**: User description (Med, P-0140): "The AI proposes, the human validates, for prices. On the Owner's
+« Tarifs » page (005), a « Suggérer un prix » button per parking; it never changes a rate by itself. The input is
+aggregated numbers only (no names, e-mails, plates or user ids): for the parking, the space count per type
+(Standard / PMR / Électrique), the current hourly rate per type and, from the last 30 days of bookings (read
+through an M2 interface, not M2's tables), the occupancy rate per type, the occupancy by hour of day and by
+weekday, the number of bookings and the share of cancelled and expired bookings. The output is validated
+strictly: for each space type a suggested hourly rate in TND (3 decimals), a short reason in French (and
+English) and a confidence (Faible / Moyenne / Élevée), clamped to ±30 % of the current rate and to a sane
+minimum and maximum; invalid or out-of-range output is rejected and counts as a failure. `claude -p` is called
+and locked down exactly like 003 and 007 (no tools, text through stdin, temp folder, timeouts, one request at a
+time per user, at most 2 concurrent), reusing the existing runner and its fake; the data sent is never logged
+or recorded beyond the aggregate numbers. Mandatory non-AI fallback when Claude is unavailable, times out or
+returns invalid output: a rule-based suggestion labelled « Suggestion automatique (sans IA) » (occupancy above
+80 % → +10 %, below 30 % → −10 %, otherwise unchanged), same screen and same accept/ignore flow. For each type
+the Owner can « Appliquer » (through the same M3 rates service as manual edits; existing bookings keep their
+price; a ConfirmDialog shows the old and the new rate) or « Ignorer ». Fewer than 10 bookings in 30 days: say
+so and show only the clearly marked fallback. A small history of past suggestions (date, type, old rate,
+suggested rate, source IA or automatique, decision Appliquée or Ignorée) on the Tarifs page. A
+Development-only seeding command (never run automatically) creates clearly labelled sample past bookings for
+one demo parking, documented in the README. FR/EN, desktop-first, responsive at 360 px, per design.md, with
+the AI badge style of 003 and 007 (« Proposé par l'IA » versus « Suggestion automatique »)."
+
+## Context
+
+- This is M3's AI feature (constitution IV), after 005 as 003 follows 002 and 007 follows 004. It replaces
+  nothing: manual rate editing on « Tarifs » (005 FR-001–FR-006) stays the way to set a price and is also the
+  non-AI path for the task.
+- The AI only **suggests numbers**. Nothing is saved, applied or shown to anyone but the parking's Owner until
+  the Owner presses « Appliquer » and confirms. « Ignorer » changes nothing.
+- The AI runs as in 003 and 007: the developer's own signed-in Claude Code CLI (`claude -p`), no tools, no MCP
+  servers, no saved session, text on stdin, in an empty temp folder, killed at a time limit. The existing runner
+  (007's `IAssistant` / `ClaudeCliAssistant`, with its scripted `FakeAssistant` for tests) is reused; 008 adds no
+  second way of starting `claude`. It is off by default; the screen then shows the automatic suggestion.
+- Rates are per space type and parking, in millimes, between 0.100 and 100.000 TND (005 FR-002). A type with
+  no rate has nothing to compare with: it gets no suggestion (see Edge Cases).
+- M3 never reads M2's tables (constitution I): the booking statistics come through a read contract owned by M2,
+  and the space counts through M1's existing parking directory. The demo seeding writes bookings, so it goes
+  through M2 as well.
+- UI follows `specs/design/design.md`, FR (default) and EN from the resource files; the API returns codes.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Get an AI price suggestion and decide (Priority: P1)
+
+An Owner opens « Tarifs » for a parking with a few weeks of bookings and presses « Suggérer un prix ». After a few
+seconds a panel shows, per space type, the current rate, a suggested rate, a short reason, a confidence and
+the badge « Proposé par l'IA ». The Owner reads the Standard suggestion (+8 %), presses « Appliquer »,
+sees the old and the new rate in a confirmation, confirms, and the rate on the page changes. For the PMR
+suggestion the Owner presses « Ignorer » and nothing changes.
+
+**Why this priority**: it is the whole feature: AI proposes, the human validates.
+
+**Independent Test**: with the fake runner scripted to answer, press the button, check each type's row, apply
+one and ignore another, and check the stored rates and the history.
+
+**Acceptance Scenarios**:
+
+1. **Given** a parking with Standard at 2.000 TND and 40 bookings in the last 30 days, **When** the Owner
+   presses « Suggérer un prix », **Then** the screen shows « Analyse… », then one row per space type present
+   with a rate to compare with, each with the suggested rate (3 decimals), the reason in the page language,
+   the confidence and « Proposé par l'IA »; no rate has changed.
+2. **Given** a suggestion of 2.160 TND for Standard, **When** the Owner presses « Appliquer », **Then** a
+   confirmation shows « 2.000 TND → 2.160 TND »; on « Confirmer » the Standard rate becomes 2.160 TND through
+   the rates service, the row shows « Appliquée », and bookings made before keep their price.
+3. **Given** a suggestion, **When** the Owner presses « Ignorer », **Then** the rate is unchanged and the row
+   shows « Ignorée ».
+4. **Given** the confirmation dialog, **When** the Owner cancels it, **Then** nothing changes and the row can
+   still be applied or ignored.
+5. **Given** a suggestion beyond ±30 % of the current rate or outside 0.100–100.000 TND, **Then** the shown
+   value is the clamped one and the row says it was limited.
+6. **Given** a parking that is not the Owner's (or an Owner who is suspended), **When** the suggestion or its
+   decision is requested, **Then** it looks as if the parking did not exist (`404`).
+7. **Given** a second request while one runs for the same Owner, **Then** it is refused (`409`) and the button
+   is disabled while waiting.
+
+---
+
+### User Story 2 - Automatic suggestion when the AI cannot answer (Priority: P1)
+
+Claude is not installed, times out, or answers something unusable. The same screen shows, per type, a
+suggestion computed by simple rules, with the badge « Suggestion automatique (sans IA) » and a calm line saying
+the AI was not available. The Owner applies or ignores it exactly as in US1.
+
+**Why this priority**: constitution IV makes the fallback mandatory; the feature must work with the AI off.
+
+**Independent Test**: script the fake runner to fail, to time out and to answer invalid text; each time the
+rule-based rows appear and apply/ignore work.
+
+**Acceptance Scenarios**:
+
+1. **Given** Standard occupancy of 85 % over 30 days and a rate of 2.000 TND, **When** the AI is unavailable,
+   **Then** the suggestion is 2.200 TND (+10 %), with a reason that says the occupancy is above 80 %.
+2. **Given** an occupancy of 25 %, **Then** the suggestion is −10 %; at 50 % it is the current rate and the row
+   says « Tarif inchangé » with « Appliquer » disabled.
+3. **Given** exactly 80 % or exactly 30 %, **Then** the rate is unchanged (the thresholds are strict).
+4. **Given** the AI times out, fails to start, exits with an error, or answers text that is not the expected
+   JSON, **Then** the automatic suggestion is shown, labelled « Suggestion automatique (sans IA) », within the
+   time limit; no half-AI, half-rules mix.
+5. **Given** the AI is switched off in the configuration, **Then** the button still works and returns the
+   automatic suggestion at once, with a line saying the AI is off.
+6. **Given** the result of the rules is outside 0.100–100.000 TND, **Then** it is clamped like an AI value.
+
+---
+
+### User Story 3 - Not enough data (Priority: P2)
+
+For a new parking with fewer than 10 bookings in the last 30 days the Owner presses « Suggérer un prix » and
+sees « Pas assez de réservations (moins de 10 sur 30 jours) pour une suggestion fiable » and only the
+automatic suggestion, clearly marked; the AI is not called.
+
+**Independent Test**: seed 9 bookings → only the fallback and the notice; 10 bookings → the AI is called.
+
+**Acceptance Scenarios**:
+
+1. **Given** 9 bookings in the last 30 days, **Then** the AI is not called, the notice is shown and the rows
+   are « Suggestion automatique (sans IA) ».
+2. **Given** exactly 10, **Then** the AI is called.
+3. **Given** no booking at all, **Then** the rules see an occupancy of 0 % (−10 % suggested), shown with the
+   same notice.
+
+---
+
+### User Story 4 - History of suggestions (Priority: P2)
+
+Below the rates, a small list shows past suggestions of that parking: date, space type, old rate, suggested
+rate, source (« IA » or « Automatique ») and decision (« Appliquée » or « Ignorée »), newest first.
+
+**Independent Test**: apply one suggestion and ignore another; both appear with the right decision.
+
+**Acceptance Scenarios**:
+
+1. **Given** decided suggestions, **Then** each shows its date, type, old rate, suggested rate, source and
+   decision; nothing from the data sent to the AI is shown.
+2. **Given** a suggestion never decided, **Then** it is not in the list (it has no decision yet).
+3. **Given** another Owner's parking, **Then** the history is not reachable (`404`).
+4. **Given** no decided suggestion, **Then** the list says so in one line.
+
+---
+
+### User Story 5 - Demo data (Priority: P3)
+
+A developer runs a seeding command in Development against one demo parking: it adds clearly labelled sample
+past bookings (about 30 days, busy on weekday mornings and Friday evenings, quiet at night) so the
+suggestion can be shown with realistic occupancy. The command is never run automatically and refuses to run
+in any other environment.
+
+**Independent Test**: run it in Development: the parking has more than 10 bookings with a visible pattern;
+running it again adds nothing; in a Production configuration it refuses.
+
+**Acceptance Scenarios**:
+
+1. **Given** the Development environment and an existing parking, **When** the command is run with its id,
+   **Then** sample bookings labelled as demo data are created for it through M2, and the suggestion works.
+2. **Given** a second run, **Then** no duplicates are made.
+3. **Given** any other environment, or no parking id, **Then** it refuses with a clear message and changes
+   nothing.
+4. **Given** normal start-up of the API in any environment, **Then** the command does not run.
+
+### Edge Cases
+
+- A space type with no current rate: no suggestion for it; the row says « Définissez d'abord un tarif » and
+  links to the field above. A parking with no rate at all: the button is disabled with that hint.
+- A type with no spaces in the parking is not shown (as on « Tarifs »).
+- The Owner changes a rate by hand after a suggestion was made: applying that suggestion is refused with
+  `409 rate_changed`, the row asks to ask again (the old rate no longer matches).
+- The AI answer is not JSON, misses a type, names a type the parking has not, repeats a type, has a rate that
+  is not a number, zero, negative, or more than three times / less than a third of the current rate, has more
+  than 3 decimals, an unknown confidence, or an empty or over-long reason: the whole answer is rejected and the
+  automatic suggestion is shown (one failure, no partial use).
+- A rate beyond ±30 % or outside 0.100–100.000 TND that is otherwise valid is clamped, not rejected.
+- The suggested rate equals the current one (AI or rules): « Tarif inchangé », no « Appliquer »; « Ignorer »
+  still records it.
+- The Owner presses the button again: the previous undecided suggestions of that parking are replaced; decided
+  ones stay in the history.
+- The Owner leaves the page with undecided rows: nothing is applied; asking again produces new ones.
+- The Owner's session ends or the role is lost while waiting: the answer is discarded (`401`/`403`/`404` as
+  usual) and nothing is stored.
+- Two Owners (or one in two tabs) ask at the same time: each Owner's request is independent; the same Owner
+  gets `409 pricing_running` for the second one.
+- The server already runs the maximum number of AI requests: `503 pricing_busy` is not shown as an error:
+  the automatic suggestion is shown with a line saying the AI is busy.
+- The bookings read contract is down or errors: the suggestion fails with a calm message (no automatic
+  suggestion is possible without the numbers); nothing is stored.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The Owner's « Tarifs » page MUST show, for each of the Owner's parkings, a « Suggérer un prix »
+  button. Pressing it MUST NOT change any rate.
+- **FR-002**: The input of a suggestion MUST be aggregated numbers only, built by the API for one parking:
+  the number of spaces per type (Standard, PMR, Électrique), the current hourly rate per type, and from the
+  last 30 days of bookings: the occupancy rate per type, the occupancy by hour of day (24 values) and by
+  weekday (7 values) for the parking, the number of bookings, and the share of cancelled and of expired
+  bookings. It MUST NOT contain a name, an e-mail address, a plate, a user id, a booking id or a parking name
+  or address.
+- **FR-003**: The booking figures MUST be read through a contract owned by M2 (constitution I) and never
+  from M2's tables; the space counts through M1's parking directory.
+- **FR-004**: The AI MUST be called like 003 and 007: the existing runner, `claude -p` with no tools, no MCP
+  servers, project settings only, no saved session, a fixed prompt with the numbers as text on stdin, in an
+  empty temp folder removed afterwards, killed at the server's time limit; one request at a time per Owner and
+  at most 2 running at once on the server. The prompt, the numbers sent and the raw answer MUST NOT be logged
+  or stored; only the validated suggestion is.
+- **FR-005**: The answer MUST be read strictly as JSON with, for each space type of the parking, a suggested
+  hourly rate in TND with at most 3 decimals, a reason in French, a reason in English (each 1–200
+  characters) and a confidence among Faible, Moyenne, Élevée (low, medium, high). Anything else (extra or
+  missing type, wrong kinds, a rate that is not a positive number or is more than three times or less than a
+  third of the current rate, unknown confidence, empty or over-long reason, text around the JSON) MUST
+  reject the whole answer as a failure.
+- **FR-006**: A valid suggested rate MUST be clamped to ±30 % of the current rate and to 0.100–100.000 TND,
+  and rounded to the millime; the response MUST say when a value was limited.
+- **FR-007**: When the AI is off, unavailable, too slow, fails or is rejected (FR-005), the API MUST return
+  instead a rule-based suggestion for every type: occupancy strictly above 80 % → current rate +10 %,
+  strictly below 30 % → −10 %, otherwise unchanged; rounded to the millime and clamped like FR-006. It MUST be
+  labelled « Suggestion automatique (sans IA) » with a reason built from the rule and the occupancy, and be
+  decided on with the same actions as an AI suggestion.
+- **FR-008**: With fewer than 10 bookings (any state) in the last 30 days the API MUST NOT call the AI; it
+  MUST return only the rule-based suggestion with a flag that the data is insufficient, and the page MUST
+  say so.
+- **FR-009**: For each type the Owner MUST be able to « Appliquer » or « Ignorer ». « Appliquer » MUST first
+  show a ConfirmDialog with the old and the new rate and, on confirmation, write the new rate through the
+  same M3 rates service as manual edits (same validation, same ownership rules); existing bookings keep the
+  price stored with them (005 FR-006). Applying a rate equal to the current one is not offered.
+- **FR-010**: Applying MUST be refused when the current rate is no longer the one the suggestion was made
+  from (`409 rate_changed`), and a suggestion can be decided only once (`409 already_decided`).
+- **FR-011**: Every shown suggestion MUST be stored for the parking with its date, type, old rate, suggested
+  rate, source (AI or automatic), reason code or text, confidence and decision (none yet, Applied, Ignored).
+  The page MUST list the decided ones, newest first (date, type, old rate, suggested rate, source, decision).
+  The list is visible only to the parking's Owner.
+- **FR-012**: Access: every endpoint of this feature MUST be allowed only to an active Parking Owner who owns
+  the parking (authorization policy, never `IsInRole`), with the CSRF header; for any other parking the answer
+  is `404`. The parking must not be archived.
+- **FR-013**: The page MUST show « Analyse… » while waiting, a calm line after 5 s, and the response of the
+  server within its time limit (AI call stops at the limit, then the rules answer). Buttons are disabled while
+  waiting.
+- **FR-014**: AI rows MUST carry the badge « Proposé par l'IA » and automatic rows « Suggestion automatique
+  (sans IA) » (the badge style of 003 and 007); the page MUST say that nothing is applied until the Owner
+  decides.
+- **FR-015**: A Development-only seeding command, never run automatically (not at start-up, not by tests unless
+  they call it explicitly), MUST create clearly labelled sample past bookings, through M2, for one parking
+  given to it, with a believable pattern, without duplicates when re-run, and MUST refuse to run outside the
+  Development environment. It MUST be documented in the README.
+- **FR-016**: All text MUST be in FR and EN from the resource files with the same keys in both; the API
+  returns codes. The reasons written by the AI come in both languages and the page shows the one of the
+  current language; the reasons of the rules come from resource keys.
+- **FR-017**: The README MUST document the `claude -p` lock-down of this feature, as it does for 003 and 007.
+- **FR-018**: The feature MUST use M3's own schema `payments` and the same DbContext as 005, with a new
+  migration for the suggestion history; no other module's table is changed.
+
+### Key Entities
+
+- **Pricing input** (not stored): one parking's aggregates (FR-002) sent to the AI or to the rules.
+- **Price suggestion** (stored, new, M3): parking, space type, old rate (millimes), suggested rate
+  (millimes), source (AI or automatic), reason (code or short text, FR and EN), confidence, whether it was
+  limited, created at, decision (none, Applied, Ignored), decided at, decided by.
+- **Rate** (005, unchanged): the hourly rate per parking and space type, written only by the rates service.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: The Owner gets a suggestion for a parking within 20 s of pressing the button in every case
+  (AI answer, or rule-based fallback), tested with the fake runner for success, failure, timeout and invalid
+  answers.
+- **SC-002**: No rate ever changes without the Owner confirming « Appliquer » (tested: asking, ignoring,
+  cancelling the dialog and failing answers leave every rate as it was).
+- **SC-003**: The data sent contains no personal data: a test builds the input from bookings that have
+  recognisable names, e-mails and plates and finds none of them in the text sent.
+- **SC-004**: Every accepted AI suggestion is within ±30 % of the current rate and within 0.100–100.000 TND
+  (tested on boundary and wild answers).
+- **SC-005**: The rule-based thresholds behave exactly as stated at 29 %, 30 %, 50 %, 80 % and 81 % (tested).
+- **SC-006**: The page, the dialog and the history are usable at 360 px and at 1536 × 730.
+- **SC-007**: The M1, M2, M3 (005) and 003/007 tests still pass.
+
+## Assumptions
+
+- Booking counts and occupancy cover bookings starting in the last 30 days (Tunisia time); occupancy is the
+  share of the type's available space-hours (spaces × opening hours of the parking) that were booked by
+  bookings that took place (not cancelled, not expired); the share of cancelled and expired bookings is
+  taken over all bookings of the period. The exact definition is fixed with M2's owner in the plan.
+- Occupancy by hour of day and by weekday is for the whole parking (not per type) to keep the input small.
+- The suggestion is for the Owner of the parking and a parking has 1–3 types; no suggestion history is kept
+  for archived parkings beyond what exists.
+- The M2 read contract and, if missing, the per-type space count from M1 are small additions made with their
+  owners (Baha Eddine Trabelsi for M2); the seeding command also relies on M2 to create the sample bookings
+  and on sample Drivers labelled as demo accounts. The plan states them.
+- The AI is the developer's own Claude Code CLI as for 003 and 007, a university demo; its answers are checked
+  but never trusted.
+- Amounts are shown with the app's money format (3 decimals, TND); rates are stored in millimes.
+- Reasons from the AI are shown as given (plain text, no markup); they are stored with the suggestion.
+- No notification, scheduling, automatic repricing or per-hour rates: out of scope.
