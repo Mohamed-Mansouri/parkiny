@@ -53,6 +53,7 @@ public static class PaymentsModule
         services.AddScoped<Pricing.RateService>(); // US1 « Tarifs »
         services.AddScoped<Checkout.RefundService>(); // US3: full refunds, retried by the sweep
         services.AddScoped<Checkout.PaymentService>();
+        services.AddScoped<Receipts.ReceiptService>(); // US4 receipts and « Mes paiements »
         services.AddScoped<Checkout.PaymentsSweep>();
         services.AddHostedService<Checkout.PaymentsWorker>(); // does nothing when Payments:WorkerEnabled is false
 

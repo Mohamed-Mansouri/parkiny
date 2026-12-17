@@ -719,4 +719,28 @@
   <data name="Payments_SimDecline" xml:space="preserve"><value>Simulate a refusal</value></data>
   <data name="Payments_Info_late_refunded" xml:space="preserve"><value>Your payment arrived after the booking expired: it is refunded in full. You can book again.</value></data>
   <data name="Payments_Info_refunded" xml:space="preserve"><value>This booking had been cancelled: your payment is refunded in full.</value></data>
+  <data name="Nav_MyPayments" xml:space="preserve"><value>My payments</value></data>
+  <data name="Payments_ReceiptPageTitle" xml:space="preserve"><value>Receipt – Parkiny</value></data>
+  <data name="Payments_ReceiptBack" xml:space="preserve"><value>My payments</value></data>
+  <data name="Payments_ReceiptHeading" xml:space="preserve"><value>Payment receipt</value></data>
+  <data name="Payments_ReceiptReference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Payments_ReceiptDate" xml:space="preserve"><value>Payment date</value></data>
+  <data name="Payments_ReceiptParking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Payments_ReceiptSpace" xml:space="preserve"><value>Space</value></data>
+  <data name="Payments_ReceiptSlot" xml:space="preserve"><value>Slot</value></data>
+  <data name="Payments_ReceiptPlate" xml:space="preserve"><value>Plate</value></data>
+  <data name="Payments_ReceiptAmount" xml:space="preserve"><value>Amount paid</value></data>
+  <data name="Payments_Refunded" xml:space="preserve"><value>Refunded</value></data>
+  <data name="Payments_RefundInProgress" xml:space="preserve"><value>Refund in progress</value></data>
+  <data name="Payments_Print" xml:space="preserve"><value>Print</value></data>
+  <data name="Payments_MyPaymentsPageTitle" xml:space="preserve"><value>My payments – Parkiny</value></data>
+  <data name="Payments_MyPaymentsHeading" xml:space="preserve"><value>My payments</value></data>
+  <data name="Payments_MyPaymentsIntro" xml:space="preserve"><value>Your payments, newest first. A successful payment opens its receipt.</value></data>
+  <data name="Payments_MyPaymentsEmpty" xml:space="preserve"><value>You haven't made any payment yet.</value></data>
+  <data name="Payments_State_Started" xml:space="preserve"><value>In progress</value></data>
+  <data name="Payments_State_Succeeded" xml:space="preserve"><value>Succeeded</value></data>
+  <data name="Payments_State_Declined" xml:space="preserve"><value>Declined</value></data>
+  <data name="Payments_Refund_InProgress" xml:space="preserve"><value>Refund in progress</value></data>
+  <data name="Payments_Refund_Refunded" xml:space="preserve"><value>Refunded</value></data>
+  <data name="Payments_OpenReceipt" xml:space="preserve"><value>View receipt</value></data>
 </root>

@@ -5,6 +5,7 @@ using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Payments.Checkout;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Api.Modules.Payments.Pricing;
+using Parkiny.Api.Modules.Payments.Receipts;
 using Parkiny.Shared.Core;
 using Parkiny.Shared.Payments;
 
@@ -30,6 +31,8 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
         driver.MapPost(StartPath, StartAsync).RequireRateLimiting(PaymentsModule.StartLimit);
         driver.MapGet(PayPath, PayPageAsync);
         driver.MapGet("/return", ReturnAsync);
+        driver.MapGet("/mine", MineAsync);
+        driver.MapGet("/{paymentId:guid}/receipt", ReceiptAsync);
 
         // The simulator's page and its choice exist only when it is the provider (contracts/gateway.md).
         var provider = endpoints.ServiceProvider.GetRequiredService<IOptions<PaymentsOptions>>().Value.Provider;
@@ -122,6 +125,14 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
         await db.SaveChangesAsync(ct);
         return Results.NoContent();
     }
+
+    /// <summary>US4 (T039): the Driver's payments, newest first.</summary>
+    private static async Task<IResult> MineAsync(int? page, ICurrentUser user, ReceiptService receipts, CancellationToken ct) =>
+        Results.Ok(await receipts.GetMineAsync(user.UserId!.Value, page ?? 1, ct));
+
+    /// <summary>US4 (T039): the receipt of a successful payment; another Driver's or an unsuccessful one is <c>404</c>.</summary>
+    private static async Task<IResult> ReceiptAsync(Guid paymentId, ICurrentUser user, ReceiptService receipts, CancellationToken ct) =>
+        await receipts.GetReceiptAsync(user.UserId!.Value, paymentId, ct) is { } receipt ? Results.Ok(receipt) : NotFound();
 
     private static IResult Problem(StartResult result) =>
         result.Status == StatusCodes.Status404NotFound ? NotFound() : Results.Problem(statusCode: result.Status, type: result.Problem);

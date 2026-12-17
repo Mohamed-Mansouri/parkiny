@@ -163,6 +163,8 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         ["GET /api/payments/bookings/{id}/pay"] = new("GET", _ => $"/api/payments/bookings/{UnknownId}/pay", _ => null, HttpStatusCode.NotFound, Drivers),
         ["GET /api/payments/return"] = new("GET", _ => $"/api/payments/return?paymentId={UnknownId}", _ => null, HttpStatusCode.NotFound, Drivers),
         ["GET /api/payments/simulator/{orderId}"] = new("GET", _ => "/api/payments/simulator/SIM-unknown", _ => null, HttpStatusCode.NotFound, Drivers),
+        ["GET /api/payments/mine"] = new("GET", _ => "/api/payments/mine", _ => null, HttpStatusCode.OK, Drivers),
+        ["GET /api/payments/{id}/receipt"] = new("GET", _ => $"/api/payments/{UnknownId}/receipt", _ => null, HttpStatusCode.NotFound, Drivers),
         ["POST /api/payments/simulator/{orderId}"] = new("POST", _ => "/api/payments/simulator/SIM-unknown",
             _ => new { decline = false }, HttpStatusCode.NotFound, Drivers),
     };
@@ -251,9 +253,10 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // 001 contracts/api.md: 3 BFF + 1 onboarding + 3 profile + 4 vehicles + 4 administration.
         // 002 contracts/api.md: 7 parkings + 4 levels + 2 layout.
         // 003 contracts/api.md: 5 level image + 2 detection.
-        // 005 contracts/api.md: 2 rates + 5 payment (start, pay page, return, simulator page and choice); the other
+        // 005 contracts/api.md: 2 rates + 5 payment (start, pay page, return, simulator page and choice) + 2 (receipt,
+        // « Mes paiements »); the other
         // M3 endpoints come with their user stories.
-        Assert.Equal(15 + 13 + 7 + 2 + 5, Endpoints.Count);
+        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

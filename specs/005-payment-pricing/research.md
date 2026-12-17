@@ -173,3 +173,17 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
   nothing was paid); the Confirmed rule (start in the future) is unchanged.
 - **Failed registration** (gateway down or refusing): the `Payments` row is deleted, the booking stays pending.
 - **Rate limit** `payments-start` applies to `POST /bookings/{id}/start` only.
+
+## R12. Implementation decisions of US4 (P-0132, to review)
+
+- **Receipt access**: `GET /{paymentId}/receipt` answers `404` for another Driver's payment and for any payment that is
+  not `Succeeded` (started, declined). A succeeded payment keeps its receipt after a refund, with the refund line
+  (`inProgress` or amount and date, FR-034).
+- **Receipt fields**: `slot` is `"<start local> → <end local>"` (`yyyy-MM-ddTHH:mm`), formatted by the client; `paidAt` is
+  `SettledAt`. The parking name and address come from M2's `GetForReceiptAsync`, so archived parkings still print.
+- **« Mes paiements »**: the parking name comes from M1's directory per distinct parking; refunded display is `InProgress`
+  for `Requested` and `Refunded` for `Refunded`.
+- **Booking payment state** (`BookingPayments.GetAsync`): from the booking's successful payment (the one that is not a
+  late/cancelled/duplicate refund first); `Paid`, `RefundInProgress`, `Refunded`; a refused or unsettled attempt shows `None`.
+- **Print**: `@media print` hides `.topbar`, `.sidebar`, `.backdrop`, `.no-print`; the receipt avoids page breaks on A4.
+- **Menu**: « Mes paiements » (`/mes-paiements`) added to the Driver group after « Mes réservations ».

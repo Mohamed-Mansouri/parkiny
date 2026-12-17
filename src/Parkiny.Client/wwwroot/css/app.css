@@ -1072,3 +1072,18 @@ a.card.primary:hover, a.card.primary:focus-visible {
             flex: 1 1 100%;
         }
 }
+
+
+/* 005 US4 (FR-028): the receipt prints alone, on one page: no menu, top bar, buttons or links around it. */
+.receipt-fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 1rem 0; }
+.receipt-fields dt { font-weight: 600; }
+.receipt-fields dd { margin: 0; }
+.receipt-refund { font-weight: 600; }
+
+@media print {
+    .topbar, .sidebar, .backdrop, .no-print, .public-header { display: none !important; }
+    .shell, .content, .page { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .receipt { box-shadow: none !important; border: 1px solid #000 !important; break-inside: avoid; page-break-inside: avoid; }
+    body { background: #fff !important; }
+    @page { size: A4; margin: 15mm; }
+}

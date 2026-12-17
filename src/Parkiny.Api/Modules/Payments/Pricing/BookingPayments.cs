@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Shared.Bookings;
+using Parkiny.Shared.Payments;
 
 namespace Parkiny.Api.Modules.Payments.Pricing;
 
@@ -26,7 +27,23 @@ public sealed class BookingPayments(PaymentsDbContext db) : IBookingPayments
             .Select(c => new { c.BookingId, c.AmountMillimes })
             .ToListAsync(ct);
 
-        return charges.ToDictionary(c => c.BookingId, c => new BookingPaymentInfo(c.AmountMillimes, null, PaymentDisplayState.None));
+        // The booking's successful payment, if any (a refused attempt shows nothing; a duplicate or late success
+        // is refunded and the booking's own payment, when there is one, comes first).
+        var paid = (await db.Payments.AsNoTracking()
+                .Where(p => ids.Contains(p.BookingId) && p.State == PaymentState.Succeeded)
+                .Select(p => new { p.BookingId, p.Reference, p.RefundState, p.RefundReason, p.SettledAt })
+                .ToListAsync(ct))
+            .GroupBy(p => p.BookingId)
+            .ToDictionary(g => g.Key, g => g.OrderBy(p => p.RefundReason is null ? 0 : 1).ThenByDescending(p => p.SettledAt).First());
+
+        return charges.ToDictionary(c => c.BookingId, c => paid.TryGetValue(c.BookingId, out var p)
+            ? new BookingPaymentInfo(c.AmountMillimes, p.Reference, p.RefundState switch
+            {
+                RefundState.Requested => PaymentDisplayState.RefundInProgress,
+                RefundState.Refunded => PaymentDisplayState.Refunded,
+                _ => PaymentDisplayState.Paid,
+            })
+            : new BookingPaymentInfo(c.AmountMillimes, null, PaymentDisplayState.None));
     }
 
     public Task OnCancelledAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default) =>

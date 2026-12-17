@@ -76,6 +76,20 @@ public sealed class PaymentsApi(HttpClient http, IStringLocalizer<UiText> locali
         return await ReadAsync<object>(response, cancellationToken);
     }
 
+    /// <summary>US4: the receipt of a successful payment.</summary>
+    public async Task<PaymentsResult<ReceiptDto>> GetReceiptAsync(Guid paymentId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{BaseUrl}/{paymentId}/receipt", cancellationToken);
+        return await ReadAsync<ReceiptDto>(response, cancellationToken);
+    }
+
+    /// <summary>US4: « Mes paiements », newest first, 50 per page.</summary>
+    public async Task<PaymentsResult<IReadOnlyList<MyPaymentDto>>> GetMyPaymentsAsync(int page = 1, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{BaseUrl}/mine?page={page}", cancellationToken);
+        return await ReadAsync<IReadOnlyList<MyPaymentDto>>(response, cancellationToken);
+    }
+
     private static string RatesUrl(Guid parkingId) => $"{OwnerUrl}/parkings/{parkingId}/rates";
 
     /// <summary>Turns a reply into a <see cref="PaymentsResult{T}"/>: the JSON body on success, else the localized problem.</summary>

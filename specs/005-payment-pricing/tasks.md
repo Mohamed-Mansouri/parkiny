@@ -214,16 +214,16 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 **Independent Test**: pay; the receipt shows every field and prints alone; « Mes paiements » lists it.
 
-- [ ] T039 [US4] `ReceiptService` (with `IBookingStates.GetForReceiptAsync`) and `MyPaymentsService` in
+- [x] T039 [US4] `ReceiptService` (with `IBookingStates.GetForReceiptAsync`) and `MyPaymentsService` in
   `src/Parkiny.Api/Modules/Payments/Receipts/`; endpoints `GET /{paymentId}/receipt`, `GET /mine`; M3's
   `BookingPayments.GetAsync` gives the payment state and reference to M2's lists
-- [ ] T040 [P] [US4] Integration tests `tests/Parkiny.Tests/Integration/Payments/ReceiptEndpointsTests.cs`
+- [x] T040 [P] [US4] Integration tests `tests/Parkiny.Tests/Integration/Payments/ReceiptEndpointsTests.cs`
   (fields, refund block, other Driver 404, declined payment has no receipt, list order and states)
-- [ ] T041 [US4] Client: `Receipt.razor` (`/paiements/{id}/recu`, « Imprimer »), `@media print` rules in
+- [x] T041 [US4] Client: `Receipt.razor` (`/paiements/{id}/recu`, « Imprimer »), `@media print` rules in
   `wwwroot/css/app.css` (only the receipt, one page), `MyPayments.razor` (`/mes-paiements`; a `Started`
   payment shows « En cours » / "In progress", no receipt link), menu entry « Mes paiements » (Driver group),
   FR/EN keys
-- [ ] T042 [P] [US4] bUnit `tests/Parkiny.Tests/Components/Payments/ReceiptPagesTests.cs` (fields, refund line,
+- [x] T042 [P] [US4] bUnit `tests/Parkiny.Tests/Components/Payments/ReceiptPagesTests.cs` (fields, refund line,
   print class on non-receipt parts, list states)
 
 **Checkpoint**: Drivers can prove and review their payments.
