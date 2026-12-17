@@ -40,12 +40,17 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 - [ ] T002 [P] Unit tests `tests/Parkiny.Tests/Unit/Payments/RateRulesTests.cs` and `MoneyTests.cs` (limits,
   decimals, parsing FR/EN, formatting both cultures)
 - [ ] T003 Entities `Rate`, `BookingCharge`, `Payment` and `PaymentsDbContext` (schema `payments`, own history
-  table, indexes of data-model.md `payments.Rates`, `payments.BookingCharges`, `payments.Payments`) in
-  `src/Parkiny.Api/Modules/Payments/Data/`; migration `InitialPayments`
+  table) in `src/Parkiny.Api/Modules/Payments/Data/`; migration `InitialPayments`. Columns and indexes as in
+  data-model.md: `Rates.HourlyMillimes`, `Rates.SpaceType`; `BookingCharges.Quarters`,
+  `BookingCharges.AmountMillimes`, `BookingCharges.SpaceType`; `Payments.Reference`, `Payments.GatewayOrderId`
+  (unique when set), `Payments.Provider`, `Payments.State`, `Payments.RefundState`, `Payments.RefundReason`,
+  `Payments.RefundLastError`, `Payments.SimulatedOutcome`, and the filtered unique index of
+  data-model.md `payments.Payments` (one `Succeeded` payment with `RefundState = 'None'` per booking)
 - [ ] T004 `PaymentsModule.cs` (`AddPayments`, options section `Payments`, endpoints groups owner / driver /
   admin, rate limit `payments-start`), `Program.cs` migrates `PaymentsDbContext`, `appsettings.json` `Payments`
   defaults (contracts/gateway.md "Configuration"), `SqlServerFixture.ResetAsync` clears the `payments` tables
-- [ ] T005 M2 states (D4, R7): `BookingState.Pending` / `Expired`, `Booking.PaymentDueUtc`, `BookingQueries.Active()`
+- [ ] T005 M2 states (D4, R7): `BookingState.Pending` / `Expired`, `Booking.PaymentDueUtc` (data-model.md
+  "M2 changes": `Booking.PaymentDueUtc`, `BookingState`), `BookingQueries.Active()`
   and the three filtered indexes exclude `Expired`, index `IX_Bookings_Pending_Due`; M2 migration
   `PaymentStates`; `BookingStatus.AwaitingPayment` / `Expired` in `BookingRules.StatusAt` and `GroupOf`
   (`src/Parkiny.Shared/Bookings/`, `src/Parkiny.Api/Modules/Bookings/Data/`)
@@ -83,7 +88,8 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 - [ ] T013 [US1] `RateService` (read with the parking's types from `GetSpaceTypesAsync`, ownership through
   `FindAsync`, save = upsert/delete per type, FR-002, FR-006) in `src/Parkiny.Api/Modules/Payments/Pricing/`
-- [ ] T014 [US1] Endpoints `GET` / `PUT /api/payments/owner/parkings/{parkingId}/rates` (contracts/api.md)
+- [ ] T014 [US1] Endpoints `GET` / `PUT /api/payments/owner/parkings/{parkingId}/rates` (contracts/api.md) in
+  `src/Parkiny.Api/Modules/Payments/PaymentsEndpoints.cs`
 - [ ] T015 [P] [US1] Integration tests `tests/Parkiny.Tests/Integration/Payments/RatesEndpointsTests.cs`:
   save, read, validation codes per field, unknown type for the parking, other Owner 404, Driver 403, suspended
   Owner refused; authorization matrix entries
@@ -120,6 +126,10 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 - [ ] T023 [US2] Client: `Money.razor` component; price in `Search.razor` results, `ParkingBooking.razor` summary
   and dialog, `MyBookingsPage.razor`, `BookingDetail.razor`; « Tarifs non définis » texts; bUnit updates in
   `tests/Parkiny.Tests/Components/Bookings/`
+- [ ] T024 [US2] 007's recommendation skips parkings without rates (spec Assumptions):
+  `RecommendationRules.Pick` in `src/Parkiny.Api/Modules/Bookings/Search/RecommendationRules.cs` ignores results
+  with `priceFromMillimes == null`; tests in `tests/Parkiny.Tests/Integration/Bookings/SearchEndpointsTests.cs`
+  (an unrated parking is never « Recommandé ») and `AssistEndpointsTests.cs`
 
 **Checkpoint**: prices visible everywhere; bookings still confirmed without payment.
 
@@ -132,43 +142,62 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 **Independent Test**: book, pay on the simulator → « À venir » + receipt; refuse → retry; 15 minutes (test clock)
 → « Expirée », space free.
 
-- [ ] T024 [US3] Turn the hold on: `BookingPricing.HoldFor = Payments:HoldMinutes` (15); M2 creates `Pending` with
+- [ ] T025 [US3] Turn the hold on: `BookingPricing.HoldFor = Payments:HoldMinutes` (15); M2 creates `Pending` with
   `PaymentDueUtc` (FR-012) in `Flow/BookingService.cs`
-- [ ] T025 [US3] `PaymentService` (`src/Parkiny.Api/Modules/Payments/Checkout/`): start (checks Pending, deadline,
-  charge; creates `Payment` Started; `RegisterAsync`; returns `formUrl`), settle (one method used by the return
-  and the sweep: `GetStatusAsync`, amount check, `Succeeded`/`Declined`, `MarkPaidAsync`), late and duplicate
-  payments → full refund request (Q2, FR-021); minimal `RefundService.RequestAsync` + immediate try
-- [ ] T026 [US3] Endpoints `POST /bookings/{id}/start`, `GET /return`, `GET /bookings/{id}/pay`, simulator
-  `GET`/`POST /simulator/{orderId}` (simulator only), rate limit `payments-start`
-- [ ] T027 [US3] `ClicToPayGateway` + `ClicToPayOptions` (typed `HttpClient`, D8, contracts/gateway.md table)
-- [ ] T028 [P] [US3] Unit tests `tests/Parkiny.Tests/Unit/Payments/ClicToPayGatewayTests.cs` with a fake
+- [ ] T026 [US3] `PaymentService` (`src/Parkiny.Api/Modules/Payments/Checkout/`): start (checks Pending, deadline,
+  charge; creates `Payment` Started with a new `Payments.Reference` per data-model.md (unique, `PK-` + 9
+  random base-32 characters, retried on collision); `RegisterAsync` stores `Payments.GatewayOrderId`; returns
+  `formUrl`), settle (one method used by the return and the sweep: `GetStatusAsync`, amount check, sets
+  `Payments.State` and `Payments.SettledAt`, `MarkPaidAsync`; on the Driver's return `NotPaid` → `Declined`,
+  in the sweep it stays `Started`, R5), late, cancelled and duplicate payments → full refund request with
+  `Payments.RefundReason` `Late` / `Cancelled` / `Duplicate`, written with `State = Succeeded` and
+  `Payments.RefundState = Requested` in one update (Q2, FR-021); minimal `RefundService.RequestAsync` +
+  immediate try, failures stored in `Payments.RefundLastError`
+- [ ] T027 [US3] Endpoints `POST /bookings/{id}/start`, `GET /return`, `GET /bookings/{id}/pay`, simulator
+  `GET`/`POST /simulator/{orderId}` (simulator only), rate limit `payments-start`, in
+  `src/Parkiny.Api/Modules/Payments/PaymentsEndpoints.cs`
+- [ ] T028 [US3] `ClicToPayGateway` + `ClicToPayOptions` (typed `HttpClient`, D8, contracts/gateway.md table)
+- [ ] T029 [P] [US3] Unit tests `tests/Parkiny.Tests/Unit/Payments/ClicToPayGatewayTests.cs` with a fake
   `HttpMessageHandler`: `register.do` form fields (amount in millimes, currency 788, URLs, language), success and
   error answers, `getOrderStatusExtended.do` status mapping and amount, `refund.do` ok / error, HTTP 500,
   malformed JSON, timeout → `gateway_unavailable`, credentials never logged
-- [ ] T029 [US3] `PaymentsSweep.RunOnceAsync` (expire due holds via `ExpireDueAsync`; settle `Started` payments
-  older than 5 minutes, D7) and `PaymentsWorker` (`PeriodicTimer` 30 s, off when `WorkerEnabled = false`)
-- [ ] T030 [US3] M2 check-in: `CheckInState.Unpaid` / `Expired`, problem codes `booking_unpaid`,
+- [ ] T030 [US3] `PaymentsSweep.RunOnceAsync`, in this order (R9): settle `Started` payments older than
+  5 minutes (D7; `NotPaid` stays `Started` and is asked again next run; it becomes `Declined` only once the
+  booking's hold has expired plus the gateway page lifetime, `HoldMinutes + 10` minutes after `StartedAt`; a
+  `Paid` found after the hold follows the late-payment rule), then expire due holds via `ExpireDueAsync`, then
+  retry refunds; and `PaymentsWorker` (`PeriodicTimer` 30 s, off when `WorkerEnabled = false`)
+- [ ] T031 [US3] M2 check-in: `CheckInState.Unpaid` / `Expired`, problem codes `booking_unpaid`,
   `booking_expired` in `Owner/CheckInService.cs`; scanner and day view show them
-- [ ] T031 [US3] M2 lists: Pending shows time left and « Payer », no QR (`qrSvg` null); Expired in past; Owner day
+- [ ] T032 [US3] M2 lists: Pending shows time left and « Payer », no QR (`qrSvg` null); Expired in past; Owner day
   view shows « En attente de paiement »; Driver and Owner cancel accept Pending (nothing to refund)
   (`MyBookingsService.cs`, `OwnerBookingService.cs`, `BookingEndpoints.cs`)
-- [ ] T032 [US3] Update existing M2 tests to the new flow (D10): `POST /api/bookings` answers `AwaitingPayment`;
-  tests needing « À venir » use `BookAndPayAsync`; `BookingEndpointsTests`, `MyBookingsEndpointsTests`,
-  `ConcurrentBookingTests`, `FutureBookingsTests`, check-in tests
-- [ ] T033 [P] [US3] Integration tests `tests/Parkiny.Tests/Integration/Payments/PaymentFlowTests.cs`: pay →
+- [ ] T033 [US3] Update every test under `tests/Parkiny.Tests/Integration/Bookings/` to the new flow (D10):
+  `POST /api/bookings` answers `AwaitingPayment`; tests needing « À venir » use `BookAndPayAsync`; at least
+  `BookingTestData`, `BookingEndpointsTests`, `MyBookingsEndpointsTests`, `ConcurrentBookingTests`,
+  `FutureBookingsTests`, `CheckInEndpointsTests`, `OwnerDayEndpointsTests`, `SearchEndpointsTests`,
+  `BookingsAuthorizationTests` and `AssistEndpointsTests`
+- [ ] T034 [P] [US3] Integration tests `tests/Parkiny.Tests/Integration/Payments/PaymentFlowTests.cs`: pay →
   Confirmed + Succeeded; decline → stays Pending, retry works; forged or replayed return changes nothing
-  (FR-014, SC-004); start after the deadline → `hold_expired`; late payment → refunded, stays Expired (Q2);
-  duplicate payment → second refunded; 3-booking limit with a Pending (Q5); authorization of every endpoint
-- [ ] T034 [P] [US3] Integration tests `tests/Parkiny.Tests/Integration/Payments/PaymentsSweepTests.cs` with
+  (FR-014, SC-004); start after the deadline → `hold_expired`; late payment → refunded `Late`, stays Expired
+  (Q2); two successes on one booking (two tabs) → the second is saved and refunded `Duplicate`; booking
+  cancelled while a payment is open, then the gateway confirms it → refunded `Cancelled`; 3-booking limit with
+  a Pending (Q5); suspended Driver can't start a payment; gateway failing on register (fake gateway) →
+  `503 gateway_unavailable`, booking stays Pending; authorization of every endpoint
+- [ ] T035 [P] [US3] Integration tests `tests/Parkiny.Tests/Integration/Payments/PaymentsSweepTests.cs` with
   `TestClock`: hold expires at 15 min (not at 14:59), space bookable again, unreturned paid order settled
-  after 5 minutes, one failing step doesn't stop the others
-- [ ] T035 [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs`:
-  pending → `booking_unpaid`, expired → `booking_expired`, declined-and-pending → `booking_unpaid`, paid → ok
-- [ ] T036 [US3] Client: `Pay.razor` (`/reservations/{id}/payer`: amount, time left counting down, « Payer »,
+  after 5 minutes and before its hold is expired in the same run, `NotPaid` order still `Started` at 6 and
+  24 minutes and `Declined` at 25 minutes (`HoldMinutes + 10`), an order found `Paid` after the hold →
+  refunded `Late`, one failing step doesn't stop the others
+- [ ] T036 [P] [US3] Integration tests in `tests/Parkiny.Tests/Integration/Bookings/CheckInEndpointsTests.cs`:
+  pending → `booking_unpaid`, expired → `booking_expired`, declined-and-pending → `booking_unpaid`, paid → ok;
+  a slot starting within its hold (booked at 10:00 for 10:00–11:00): at 10:05 still « En attente de paiement »
+  and check-in → `booking_unpaid`; paid at 10:10 → current and check-in ok
+- [ ] T037 [US3] Client: `Pay.razor` (`/reservations/{id}/payer`: amount, time left counting down, « Payer »,
   error message and « Réessayer le paiement », late-refund message), `Simulator.razor`
   (`/paiement/simulateur/{orderId}`: amount, « Payer », « Simuler un refus », no card fields), booking flow goes
-  to `Pay.razor` after confirming; FR/EN keys
-- [ ] T037 [P] [US3] bUnit `tests/Parkiny.Tests/Components/Payments/PayPagesTests.cs` (countdown, retry after
+  to `Pay.razor` after confirming; « Mes réservations » shows the late-refund message for
+  `?info=late_refunded` (key `Payments_Info_late_refunded`); FR/EN keys
+- [ ] T038 [P] [US3] bUnit `tests/Parkiny.Tests/Components/Payments/PayPagesTests.cs` (countdown, retry after
   decline, expired message, simulator has no input for card data)
 
 **Checkpoint**: MVP: rates, prices and paid bookings work end to end with the simulator.
@@ -181,15 +210,16 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 **Independent Test**: pay; the receipt shows every field and prints alone; « Mes paiements » lists it.
 
-- [ ] T038 [US4] `ReceiptService` (with `IBookingStates.GetForReceiptAsync`) and `MyPaymentsService` in
+- [ ] T039 [US4] `ReceiptService` (with `IBookingStates.GetForReceiptAsync`) and `MyPaymentsService` in
   `src/Parkiny.Api/Modules/Payments/Receipts/`; endpoints `GET /{paymentId}/receipt`, `GET /mine`; M3's
   `BookingPayments.GetAsync` gives the payment state and reference to M2's lists
-- [ ] T039 [P] [US4] Integration tests `tests/Parkiny.Tests/Integration/Payments/ReceiptEndpointsTests.cs`
+- [ ] T040 [P] [US4] Integration tests `tests/Parkiny.Tests/Integration/Payments/ReceiptEndpointsTests.cs`
   (fields, refund block, other Driver 404, declined payment has no receipt, list order and states)
-- [ ] T040 [US4] Client: `Receipt.razor` (`/paiements/{id}/recu`, « Imprimer »), `@media print` rules in
-  `wwwroot/css/app.css` (only the receipt, one page), `MyPayments.razor` (`/mes-paiements`), menu entry
-  « Mes paiements » (Driver group), FR/EN keys
-- [ ] T041 [P] [US4] bUnit `tests/Parkiny.Tests/Components/Payments/ReceiptPagesTests.cs` (fields, refund line,
+- [ ] T041 [US4] Client: `Receipt.razor` (`/paiements/{id}/recu`, « Imprimer »), `@media print` rules in
+  `wwwroot/css/app.css` (only the receipt, one page), `MyPayments.razor` (`/mes-paiements`; a `Started`
+  payment shows « En cours » / "In progress", no receipt link), menu entry « Mes paiements » (Driver group),
+  FR/EN keys
+- [ ] T042 [P] [US4] bUnit `tests/Parkiny.Tests/Components/Payments/ReceiptPagesTests.cs` (fields, refund line,
   print class on non-receipt parts, list states)
 
 **Checkpoint**: Drivers can prove and review their payments.
@@ -202,21 +232,23 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 **Independent Test**: cancel paid bookings starting in 3 h and 1 h → refunded / not; Owner cancel → refunded.
 
-- [ ] T042 [US5] Pure refund rule `RefundRules.Decide(by, startUtc, nowUtc)` in
+- [ ] T043 [US5] Pure refund rule `RefundRules.Decide(by, startUtc, nowUtc)` in
   `src/Parkiny.Api/Modules/Payments/Checkout/RefundRules.cs` with
   `tests/Parkiny.Tests/Unit/Payments/RefundRulesTests.cs`: Driver at 2 h 01 → full, exactly 2 h → none, 1 h →
   none, Owner always full, no-show never (FR-030–FR-032)
-- [ ] T043 [US5] `BookingPayments.OnCancelledAsync` applies the rule and requests the refund (one per payment,
+- [ ] T044 [US5] `BookingPayments.OnCancelledAsync` applies the rule and requests the refund (one per payment,
   conditional on `RefundState = None`); `RefundService` retries with back-off (R9) in `PaymentsSweep`
-- [ ] T044 [US5] M2: call `OnCancelledAsync` after Driver and Owner cancels; new
+- [ ] T045 [US5] M2: call `OnCancelledAsync` after Driver and Owner cancels; new
   `GET /api/bookings/{id}/cancel-preview` (`Full` / `None`); cancel answers carry `refund`
-- [ ] T045 [US5] Failed refunds (FR-033a): `FailedRefundsService`, `GET /api/payments/admin/failed-refunds`, page
-  `FailedRefunds.razor` (Administrator menu « Remboursements en échec »)
-- [ ] T046 [P] [US5] Integration tests `tests/Parkiny.Tests/Integration/Payments/RefundTests.cs` with
+- [ ] T046 [US5] Failed refunds (FR-033a): `src/Parkiny.Api/Modules/Payments/Admin/FailedRefundsService.cs`,
+  `GET /api/payments/admin/failed-refunds` in `PaymentsEndpoints.cs`, page
+  `src/Parkiny.Client/Modules/Payments/Pages/FailedRefunds.razor` (Administrator menu « Remboursements en
+  échec »)
+- [ ] T047 [P] [US5] Integration tests `tests/Parkiny.Tests/Integration/Payments/RefundTests.cs` with
   `TestClock` and the simulator: the four rules end to end, refund visible on booking / receipt / list,
   `FailRefunds` → « Remboursement en cours » then retried, listed after 24 h, refunded once only, preview
   matches the outcome; authorization of the admin endpoint
-- [ ] T047 [US5] Client: the Driver's cancel `ConfirmDialog` says full refund / no refund (from the preview);
+- [ ] T048 [US5] Client: the Driver's cancel `ConfirmDialog` says full refund / no refund (from the preview);
   refund states on `MyBookingsPage.razor`, `BookingDetail.razor`, receipt and « Mes paiements »; bUnit updates
 
 **Checkpoint**: cancellations move money correctly.
@@ -229,12 +261,14 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 **Independent Test**: 3,000 + 2,000 paid on one day, 2,000 refunded → net 3,000 that day.
 
-- [ ] T048 [US6] `EarningsService` (Q4: payments by `SettledAt`, refunds by `RefundedAt`, Tunisia days; Owner's
-  parkings via `GetOwnedAsync` + `FindAsync`) and `GET /api/payments/owner/earnings` in
-  `src/Parkiny.Api/Modules/Payments/Earnings/`
-- [ ] T049 [P] [US6] Tests `tests/Parkiny.Tests/Integration/Payments/EarningsTests.cs`: day and month totals,
+- [ ] T049 [US6] `EarningsService` (Q4: payments by `Payments.SettledAt`, refunds by `Payments.RefundedAt`,
+  Tunisia days; Owner's parkings via `GetOwnedAsync` + `FindAsync`) and `GET /api/payments/owner/earnings` in
+  `src/Parkiny.Api/Modules/Payments/Earnings/`; the day and month bucketing is a pure helper
+  `Earnings/EarningsDays.cs` with `tests/Parkiny.Tests/Unit/Payments/EarningsDaysTests.cs` (23:59 and 00:00
+  Tunisia time, month ends, a refund on another day than its payment)
+- [ ] T050 [P] [US6] Tests `tests/Parkiny.Tests/Integration/Payments/EarningsTests.cs`: day and month totals,
   refund on its own day (30 Nov / 1 Dec), Tunisia midnight boundary, parking filter, other Owner's parking 404
-- [ ] T050 [US6] Client `Earnings.razor` (`/revenus`, month/year switch, parking filter, table per parking),
+- [ ] T051 [US6] Client `Earnings.razor` (`/revenus`, month/year switch, parking filter, table per parking),
   menu « Revenus » (Owner group), FR/EN keys; bUnit test
 
 **Checkpoint**: all six stories work.
@@ -243,16 +277,18 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ## Phase 8: Polish & Cross-Cutting
 
-- [ ] T051 README section « Paiement & Tarification (005) »: simulator default, ClicToPay setup with
+- [ ] T052 README section « Paiement & Tarification (005) »: simulator default, ClicToPay setup with
   user-secrets and IP whitelisting, the check of field names against SMT's documentation, refund rules
-- [ ] T052 `specs/design/design.md`: « Tarifs », payment page, simulator, receipt (print), payment status chips;
+- [ ] T053 `specs/design/design.md`: « Tarifs », payment page, simulator, receipt (print), payment status chips;
   004 `contracts/api.md`: the M2 changes listed in this feature's contracts/api.md
-- [ ] T053 [P] Resource parity and problem-code coverage: every `Payments_*` and `Problem_<code>` key in FR and EN
+- [ ] T054 [P] Resource parity and problem-code coverage: every `Payments_*` and `Problem_<code>` key in FR and EN
   (existing `UiTextTests`), every new endpoint in the authorization matrix and `SecurityPassTests`
-- [ ] T054 Responsive check of every M3 page and the changed M2 pages at 1536 × 730 and 360 px (CSS review;
-  browser check by Med from quickstart.md)
-- [ ] T055 Full test run in Debug (default + `Category=Slow`): M1, M2 and M3 suites all green (SC-010)
-- [ ] T056 `validation.md`: what is tested automatically, what Med checks in the browser, decisions for Mohamed
+- [ ] T055 Responsive check of every M3 page and the changed M2 pages at 1536 × 730 and 360 px (CSS review;
+  browser check by Med from quickstart.md), plus two browser checks in quickstart.md: from « Confirmer » to the
+  receipt in under 1 minute and at most 3 actions with the simulator (SC-001), and the receipt printing on one
+  page without menu or buttons in French and in English (SC-008)
+- [ ] T056 Full test run in Debug (default + `Category=Slow`): M1, M2 and M3 suites all green (SC-010)
+- [ ] T057 `validation.md`: what is tested automatically, what Med checks in the browser, decisions for Mohamed
   Chaouachi and the reviews for Baha (M2) and Med (M1)
 
 ---
@@ -262,14 +298,14 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 - Phase 1 blocks everything. T005 → T007 → T008; T003 → T004; T010 and T011 are independent.
 - US1 (Phase 2) before US2 (rates must exist to price). US2 before US3 (the hold needs a charge).
 - US3 before US4 and US5 (receipts and refunds need payments). US6 needs US3 (and shows refunds from US5).
-- Within US3: T024 → T025 → T026; T027–T028 in parallel; T029 after T025; T032 right after T024 (the M2 suite
+- Within US3: T025 → T026 → T027; T028–T029 in parallel; T030 after T026; T033 right after T025 (the M2 suite
   must be green again before the phase ends).
 - Polish last.
 
 ## Parallel examples
 
 - Phase 1: T001 + T002, T009, T010, T011 together.
-- US3: T027–T028 (ClicToPay) while T029–T031 are done; T033–T035 test files in parallel.
+- US3: T028–T029 (ClicToPay) while T030–T032 are done; T034–T036 test files in parallel.
 - US5 and US4 can run side by side once US3 is done.
 
 ## Implementation Strategy

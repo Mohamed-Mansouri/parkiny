@@ -24,15 +24,16 @@
 3. **Price**: search 09:00–10:45 → 3,500 TND (Standard 2,000/h); open the parking, pick a space: same price in
    the summary and the dialog; 22:00–01:30 → 7,000 TND.
 4. **Pay**: confirm → payment page with the amount and the time left → « Payer » on the simulator → receipt;
-   « Mes réservations » shows « À venir » with the QR code.
+   « Mes réservations » shows « À venir » with the QR code. Timed (SC-001): from « Confirmer » to the receipt in
+   under 1 minute and at most 3 actions (Confirmer, Payer on the payment page, Payer on the simulator).
 5. **Refused**: « Simuler un refus » → back on the payment page with the message and « Réessayer le paiement »;
-   « Mes paiements » lists the attempt « Refusé ».
+   « Mes paiements » lists the attempt « Refusé » (an attempt still open at the gateway shows « En cours »).
 6. **Expiry**: confirm and wait 15 minutes (or set the server clock in a test): « Expirée » in past, the space is
    free again. Pending bookings count in the 3-booking limit meanwhile (Q5).
 7. **Check-in**: scanning a pending booking's code → « Réservation non payée »; an expired one → refused.
 8. **Refunds**: cancel a paid booking starting in 3 h → dialog says full refund → « Remboursé » on the booking,
    the receipt and « Mes paiements »; one starting in 1 h → no refund; Owner cancels a paid one → refunded.
-9. **Receipt print**: Ctrl+P on the receipt → one page, no menu or buttons, FR and EN.
+9. **Receipt print** (SC-008): Ctrl+P on the receipt → one page, no menu or buttons, in French and in English.
 10. **Earnings**: Owner → « Revenus »: paid, refunded and net per day and month; a refund shows on its own day (Q4).
 11. **Failed refunds**: with `Payments:Simulator:FailRefunds = true`, cancel a paid booking → « Remboursement en
     cours »; after 24 h (test clock) it appears for the Administrator in « Remboursements en échec ».

@@ -28,6 +28,9 @@ public sealed record GatewayRefund(bool Ok, string? ErrorCode);
 
 - Network errors and timeouts are returned as `ErrorCode = "gateway_unavailable"`, never thrown to the
   endpoint; the caller decides (payment page message, retry later).
+- What the caller does with `NotPaid` (research.md R5): on the Driver's return → payment `Declined`; in the
+  sweep → stays `Started` and is asked again, until `StartedAt + HoldMinutes + 10 min` (hold plus the gateway
+  page lifetime), then `Declined`. `Paid` after the hold → late payment, refunded (`RefundReason = Late`).
 - Chosen once at startup by `Payments:Provider` (`Simulator` default, or `ClicToPay`); registered as a
   singleton (`ClicToPayGateway` through `AddHttpClient<ClicToPayGateway>`).
 
@@ -44,7 +47,7 @@ public sealed record GatewayRefund(bool Ok, string? ErrorCode);
 
 `Payments:ClicToPay:UserName` and `Password` come only from user-secrets (or environment variables on a
 server); never in `appsettings*.json`. With `Provider = ClicToPay` and either missing, the app fails at
-startup with a clear message (spec edge case).
+startup with a clear message naming the missing settings (spec edge case).
 
 ## ClicToPayGateway
 

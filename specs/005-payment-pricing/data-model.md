@@ -56,7 +56,7 @@ One row per payment attempt of a booking (a refused attempt stays as « Refusé 
 | `StartedAt` | `datetimeoffset` | |
 | `SettledAt` | `datetimeoffset?` | when it became `Succeeded` or `Declined`; **the earnings day of the payment** (Q4) |
 | `RefundState` | `nvarchar(10)` | `None`, `Requested`, `Refunded` |
-| `RefundReason` | `nvarchar(12)?` | `Driver`, `Owner`, `Late`, `Duplicate` |
+| `RefundReason` | `nvarchar(12)?` | `Driver`, `Owner`, `Late` (booking expired), `Cancelled` (booking cancelled while this payment was open), `Duplicate` |
 | `RefundRequestedAt` | `datetimeoffset?` | first request; the 24-hour limit of FR-033a counts from here |
 | `RefundedAt` | `datetimeoffset?` | gateway success; **the earnings day of the refund** (Q4) |
 | `RefundTries` | `int` | 0 at first |
@@ -68,8 +68,10 @@ Indexes: `IX_Payments_Reference` (unique), `IX_Payments_GatewayOrderId` (unique,
 `IX_Payments_Booking` (`BookingId`), `IX_Payments_Driver_Started` (`DriverId`, `StartedAt`),
 `IX_Payments_Parking_Settled` (`ParkingId`, `SettledAt`), `IX_Payments_Refund_Due` (`RefundState`,
 `RefundNextTryAt`) filtered `RefundState = 'Requested'`. A filtered unique index on `BookingId` where
-`State = 'Succeeded' AND RefundState <> 'Refunded'` keeps one live successful payment per booking; a second
-success is refunded as `Duplicate` (spec edge case, FR-021).
+`State = 'Succeeded' AND RefundState = 'None'` keeps one live successful payment per booking. A late,
+cancelled or duplicate success is written with `State = 'Succeeded'` and `RefundState = 'Requested'` in one
+update, so it is outside the filter and can be stored next to the live one, then refunded (spec edge case,
+FR-021).
 
 ### Payment states and what the Driver sees
 
@@ -77,7 +79,14 @@ success is refunded as `Duplicate` (spec edge case, FR-021).
 Started ──gateway paid──▶ Succeeded ──refund requested──▶ (Requested) ──gateway ok──▶ Refunded
    │                         « Réussi »                  « Remboursement en cours »    « Remboursé »
    └──gateway declined / abandoned──▶ Declined « Refusé »
+ « En cours »
 ```
+
+- `Started` shows « En cours » / "In progress" in « Mes paiements » (no receipt).
+- "Abandoned" (research.md R5): the Driver came back and the gateway says not paid → `Declined` at once; the
+  Driver never came back → the sweep keeps asking, and the payment stays `Started` until `StartedAt +
+  HoldMinutes + 10 min` (hold plus the gateway page lifetime), then `Declined`. A `Paid` answer after the hold
+  is a late payment (refunded, reason `Late`).
 
 - `Succeeded` with `RefundState = Requested` shows « Remboursement en cours »; with `Refunded`, « Remboursé ».
 - No card data in any column (FR-025).
@@ -102,10 +111,13 @@ POST /api/bookings ─▶ Pending ──paid (M3, before PaymentDueUtc)──▶
                         Confirmed ──cancel before start──▶ Cancelled (+ refund rule, M3)
 ```
 
+A `Pending` booking whose start passes during its hold stays `Pending` (shown « En attente de paiement »,
+check-in refused as `Unpaid`) until it is paid (then `Confirmed`, current as in 004) or expires.
+
 ## Derived values
 
 - **Price quote** (search, parking page): from `Rates` and the slot, never stored.
-- **Earnings** (FR-035): per parking and Tunisia day/month: paid = Σ `AmountMillimes` of `Succeeded` payments by
+- **Earnings** (FR-035; bucketing in the pure helper `EarningsDays`): per parking and Tunisia day/month: paid = Σ `AmountMillimes` of `Succeeded` payments by
   `SettledAt`; refunded = Σ of `Refunded` by `RefundedAt`; net = paid − refunded.
 - **Refund rule** (FR-030–FR-032): Driver cancel with `start − now > 2 h` → full; ≤ 2 h → none; Owner cancel →
-  full; no-show → none; late or duplicate payment → full.
+  full; no-show → none; late, cancelled-while-open or duplicate payment → full.

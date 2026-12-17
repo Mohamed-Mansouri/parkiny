@@ -229,7 +229,8 @@ payment reference and date. « Mes paiements » lists all their payments with li
    buttons), on one page, in the chosen language.
 3. **Given** a refunded booking, **Then** its receipt shows the refund (« Remboursé », amount and date).
 4. **Given** « Mes paiements », **Then** the Driver sees their payments, newest first, with date, parking,
-   amount, status (Réussi / Refusé / Remboursé) and reference, and opens each receipt.
+   amount, status (Réussi / Refusé / Remboursé, or « En cours » while the gateway hasn't settled it) and
+   reference, and opens each receipt.
 5. **Given** another Driver's receipt or payment, **Then** it is refused by the server.
 
 ---
@@ -312,8 +313,12 @@ view shows 3,000 TND net for that day and that month.
   bookings (FR-018), so M1 refuses as for paid ones until they expire or are cancelled.
 - **3-booking limit** (004): pending bookings count while held; expired and cancelled ones don't
   (clarification Q5).
-- **The real gateway is configured without credentials**: the server refuses to start the payment and logs
-  it; the simulator must be selected instead.
+- **The real gateway is configured without credentials**: the server fails at startup with a clear message
+  naming the missing settings; the credentials must be added or the simulator selected.
+- **Slot starting within its hold** (booked at 10:00 for 10:00–11:00): until it is paid the booking stays
+  « En attente de paiement » even after its start, and check-in is refused as unpaid; once paid within the
+  hold it follows 004 (current, then ended or no-show); unpaid, it expires at the end of the hold like any
+  other.
 
 ## Requirements *(mandatory)*
 
@@ -361,8 +366,8 @@ view shows 3,000 TND net for that day and that month.
   gateway has confirmed the payment to the server; what the browser reports on return is never enough.
 - **FR-015**: A refused or abandoned payment MUST leave the booking pending; the Driver MAY try again while
   the hold lasts.
-- **FR-016**: Only paid bookings MUST be checked in; pending, expired, refused and cancelled bookings MUST be
-  refused at check-in with a matching message.
+- **FR-016**: Only paid bookings MUST be checked in; pending bookings (including those whose payment was
+  refused), expired and cancelled bookings MUST be refused at check-in with a matching message.
 - **FR-017**: A pending booking MUST count toward the Driver's 3 upcoming or current bookings (004) while its
   15-minute hold lasts; expired and cancelled ones MUST NOT. There is no separate limit on pending bookings
   (clarification Q5).
@@ -390,7 +395,8 @@ view shows 3,000 TND net for that day and that month.
   and a demo switch « Simuler un refus »; it MUST have no card fields. Its refunds are simulated.
 - **FR-025**: Parkiny MUST NOT receive, show or store card data.
 - **FR-026**: Each payment MUST have a unique reference and a status: « Réussi » / "Succeeded", « Refusé » /
-  "Declined" or « Remboursé » / "Refunded", plus when it was made and its amount.
+  "Declined" or « Remboursé » / "Refunded", plus when it was made and its amount. A payment the gateway has
+  not settled yet shows « En cours » / "In progress" in « Mes paiements » (no receipt yet).
 
 **Receipt and « Mes paiements » (US4)**
 
@@ -444,13 +450,13 @@ view shows 3,000 TND net for that day and that month.
 - **Rate** (owned by M3): a parking, a space type, an hourly amount in TND (3 decimals), when it was last
   changed and by whom.
 - **Booking price** (owned by M3, linked to an M2 booking): the booking, the amount fixed at confirmation, the
-  hourly rate and number of quarter-hours used, and the deadline of the 15-minute hold.
+  hourly rate and number of quarter-hours used.
 - **Payment** (owned by M3): the booking and its Driver, the amount, the gateway used, the order number and
   reference, the status (Réussi / Refusé / Remboursé), when it was made; for a refund, its amount, date,
   whether it is still in progress, when it was first tried, the number of tries and the last error code
   (clarification Q3). No card data.
 - **Booking** (owned by M2, changed through M2's services): gains the « En attente de paiement » and
-  « Expirée » states.
+  « Expirée » states and the payment deadline (the end of the 15-minute hold) of a pending booking.
 - **Parking, Space type, Owner** (owned by M1 / shared core, read only).
 
 ## Success Criteria *(mandatory)*

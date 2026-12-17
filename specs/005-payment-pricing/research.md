@@ -79,6 +79,11 @@ Calls used:
 - Settling is idempotent: a second return, or the sweep, finds the payment already settled.
 - A Driver who pays and closes the tab never returns: the sweep asks the gateway for every `Started` payment
   older than 5 minutes and settles it the same way (then late-payment rule if the hold is over).
+- `NotPaid` (P-0126): when the Driver comes back and the gateway says not paid, the payment is `Declined` at
+  once (US3 scenario 3). In the sweep, a `NotPaid` payment stays `Started` and is asked again at the next run,
+  because the Driver may still be on the gateway's page; it becomes `Declined` only once the hold has expired
+  plus the gateway page lifetime, i.e. `StartedAt + HoldMinutes + 10 min`. A `Paid` answer found after the
+  hold follows the late-payment rule (full refund, booking stays `Expired`).
 - Options: **A** (sweep settles unreturned payments); B only the Driver's return settles (a paid order could
   stay unknown and unrefunded).
 - **Decided: A** (P-0123).
@@ -130,8 +135,9 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
 ## R9. Background work and the fake clock
 
 - `PaymentsWorker : BackgroundService` with a `PeriodicTimer` (30 s) creates a scope and calls
-  `PaymentsSweep.RunOnceAsync(ct)`, which does, in order: expire due holds; settle `Started` payments older than
-  5 minutes; retry refunds whose next try is due (back-off 1, 5, 15, 60 minutes, then every hour). Each step
+  `PaymentsSweep.RunOnceAsync(ct)`, which does, in order: settle `Started` payments older than 5 minutes (R5);
+  then expire due holds, so a payment made in time but never returned confirms its booking before the hold is
+  expired in the same run (P-0126); then retry refunds whose next try is due (back-off 1, 5, 15, 60 minutes, then every hour). Each step
   catches and logs its own errors so one failure doesn't stop the others.
 - `Payments:WorkerEnabled` (default true) is false in the test host; tests call `RunOnceAsync` with `TestClock`.
 - Refund retries: a refund is requested in the database first (`RefundState = Requested`), then tried; only a

@@ -25,8 +25,9 @@ get an earnings view; Administrators see refunds that keep failing.
 - **M2 changes** (through ports, like M1's `IFutureBookings`): two new booking states `Pending` and `Expired`,
   a payment deadline on the booking, check-in refused when unpaid, the price instead of the placeholder, and a
   refund hook on cancel ([contracts/services.md](contracts/services.md), research.md R7–R8).
-- **Background**: one hosted `PaymentsWorker` every 30 s runs `PaymentsSweep.RunOnceAsync()`: expire overdue
-  holds, settle payments whose Driver never came back, retry refunds. Tests call `RunOnceAsync` directly with
+- **Background**: one hosted `PaymentsWorker` every 30 s runs `PaymentsSweep.RunOnceAsync()`: settle payments
+  whose Driver never came back (a `NotPaid` one stays `Started` until the hold plus 10 minutes), then expire
+  overdue holds, then retry refunds. Tests call `RunOnceAsync` directly with
   the fake clock; the worker is off in tests (research.md R9).
 
 ## Technical Context
@@ -96,7 +97,7 @@ specs/005-payment-pricing/
 │   ├── services.md      # ports between M1, M2 and M3
 │   └── gateway.md       # IPaymentGateway, ClicToPay calls, simulator
 ├── checklists/requirements.md
-└── tasks.md             # Phase 2 (/speckit-tasks), not yet
+└── tasks.md             # Phase 2 (/speckit-tasks, P-0124; analysis fixes P-0126)
 ```
 
 ### Source Code (repository root)
@@ -104,7 +105,8 @@ specs/005-payment-pricing/
 ```text
 src/
 ├── Parkiny.Api/Modules/Payments/
-│   ├── PaymentsModule.cs                 # DbContext, provider choice, Replace(ports), worker, endpoints, rate limit
+│   ├── PaymentsModule.cs                 # DbContext, provider choice, Replace(ports), worker, rate limit
+│   ├── PaymentsEndpoints.cs              # all /api/payments endpoints (contracts/api.md)
 │   ├── Data/Rate.cs, BookingCharge.cs, Payment.cs, PaymentsDbContext.cs, Migrations/
 │   ├── Pricing/PriceRules.cs             # quarters, rounding (pure, unit-tested)
 │   ├── Pricing/RateService.cs            # « Tarifs » read/save (Owner)
@@ -115,7 +117,7 @@ src/
 │   ├── Checkout/PaymentsWorker.cs        # BackgroundService, PeriodicTimer 30 s
 │   ├── Gateways/IPaymentGateway.cs, ClicToPayGateway.cs, ClicToPayOptions.cs, ClicToPaySimulator.cs
 │   ├── Receipts/ReceiptService.cs, MyPaymentsService.cs
-│   ├── Earnings/EarningsService.cs
+│   ├── Earnings/EarningsService.cs, EarningsDays.cs   # EarningsDays: Tunisia day/month bucketing (pure)
 │   ├── Admin/FailedRefundsService.cs
 │   └── Contracts/BookingPayments.cs      # M2's IBookingPayments (price, payment and refund facts)
 ├── Parkiny.Api/Modules/Bookings/         # M2 changes (contracts/services.md, for Baha's approval)
@@ -123,7 +125,7 @@ src/
 │   ├── Data/Booking.cs (+ PaymentDueUtc), BookingsDbContext.cs (filters), Migrations/
 │   ├── Flow/BookingService.cs (Pending + hold), MyBookingsService.cs (cancel Pending/Confirmed, refund hook)
 │   ├── Owner/CheckInService.cs (Unpaid, Expired), OwnerBookingService.cs (refund hook)
-│   └── Search/SearchService.cs, Flow/AvailabilityService.cs (prices)
+│   └── Search/SearchService.cs, Flow/AvailabilityService.cs (prices), Search/RecommendationRules.cs (skip unrated)
 ├── Parkiny.Api/Modules/ParkingBuilder/Contracts/   # + GetSpaceTypesAsync (decision D6, Med)
 ├── Parkiny.Client/Modules/Payments/
 │   ├── Pages/Rates.razor, Pay.razor, Simulator.razor, Receipt.razor, MyPayments.razor, Earnings.razor,
