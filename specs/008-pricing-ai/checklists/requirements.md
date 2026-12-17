@@ -36,7 +36,7 @@
      whole answer only for a non-positive rate or one beyond 3× / ⅓ of the current rate (FR-005, FR-006).
   2. ~~Who may write the demo bookings~~ Resolved in clarify Q1 (P-0142): `IBookingStatistics` and
      `IDemoBookingSeeder` in M2's `Contracts`, added by 008, reviewed by Baha.
-  3. A type with no current rate gets no suggestion (nothing to clamp against).
+  3. ~~A type with no current rate~~ Resolved in clarify Q4 (P-0145): no suggestion, hint « Définissez d'abord un tarif ».
   4. ~~Occupancy definition~~ Resolved in clarify Q3 (P-0144): FR-002a; hour/weekday occupancy per parking.
   5. History keeps only decided suggestions; undecided ones are replaced by the next request.
 - The scope's FR/EN, 360 px and badge requirements are covered by FR-014, FR-016 and SC-006.

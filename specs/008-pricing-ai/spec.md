@@ -68,6 +68,10 @@ the AI badge style of 003 and 007 (« Proposé par l'IA » versus « Suggestion 
   (Med, P-0144): occupancy is the booked space-hours of bookings that took place or are confirmed (not
   cancelled, not expired) divided by the available space-hours (spaces of the type × the parking's opening
   hours) over the last 30 days; hour-of-day and weekday occupancy use the same rule for the whole parking.
+- Q: When a space type in the parking has no current rate, should « Suggérer un prix » still produce a
+  suggestion for it? → A: Option A (Med, P-0145): no suggestion for that type. Its row says « Définissez
+  d'abord un tarif » and points to the rate field; the other types still get theirs; if no type has a rate the
+  button is disabled with that hint.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,6 +109,9 @@ one and ignore another, and check the stored rates and the history.
    automatic suggestion is shown for every type (US2).
 6. **Given** a parking that is not the Owner's (or an Owner who is suspended), **When** the suggestion or its
    decision is requested, **Then** it looks as if the parking did not exist (`404`).
+6a. **Given** a parking with a Standard rate and a PMR type that has no rate, **When** the Owner presses the
+   button, **Then** Standard gets a suggestion and PMR shows « Définissez d'abord un tarif » with a link to its
+   rate field; if neither has a rate the button is disabled with that hint.
 7. **Given** a second request while one runs for the same Owner, **Then** it is refused (`409`) and the button
    is disabled while waiting.
 
@@ -193,8 +200,9 @@ running it again adds nothing; in a Production configuration it refuses.
 
 ### Edge Cases
 
-- A space type with no current rate: no suggestion for it; the row says « Définissez d'abord un tarif » and
-  links to the field above. A parking with no rate at all: the button is disabled with that hint.
+- A space type with no current rate: no suggestion for it, from the AI or the rules, and it is left out of the
+  input; its row says « Définissez d'abord un tarif » and points to its rate field. The other types still get
+  theirs. A parking with no rate at all: the button is disabled with that hint.
 - A type with no spaces in the parking is not shown (as on « Tarifs »).
 - The Owner changes a rate by hand after a suggestion was made: applying that suggestion is refused with
   `409 rate_changed`, the row asks to ask again (the old rate no longer matches).
@@ -224,7 +232,8 @@ running it again adds nothing; in a Production configuration it refuses.
 ### Functional Requirements
 
 - **FR-001**: The Owner's « Tarifs » page MUST show, for each of the Owner's parkings, a « Suggérer un prix »
-  button. Pressing it MUST NOT change any rate.
+  button. Pressing it MUST NOT change any rate. A parking whose types have no rate at all MUST have the
+  button disabled with the hint « Définissez d'abord un tarif ».
 - **FR-002**: The input of a suggestion MUST be aggregated numbers only, built by the API for one parking:
   the number of spaces per type (Standard, PMR, Électrique), the current hourly rate per type, and from the
   last 30 days of bookings: the occupancy rate per type, the occupancy by hour of day (24 values) and by
@@ -246,7 +255,7 @@ running it again adds nothing; in a Production configuration it refuses.
   empty temp folder removed afterwards, killed at the server's time limit; one request at a time per Owner and
   at most 2 running at once on the server. The prompt, the numbers sent and the raw answer MUST NOT be logged
   or stored; only the validated suggestion is.
-- **FR-005**: The answer MUST be read strictly as JSON with, for each space type of the parking, a suggested
+- **FR-005**: The answer MUST be read strictly as JSON with, for each space type of the parking that has a current rate, a suggested
   hourly rate in TND with at most 3 decimals, a reason in French, a reason in English (each 1–200
   characters) and a confidence among Faible, Moyenne, Élevée (low, medium, high). Anything else (extra or
   missing type, wrong kinds, a rate that is not a positive number or is more than three times or less than a
