@@ -60,6 +60,10 @@ a separate later feature (008)."
   book? → A: Option A (P-0117): each space type stands on its own. Only spaces whose type has a rate can be
   booked; spaces of a type with no rate show « Tarifs non définis » / "Rates not set"; a parking with no rate
   at all shows « Tarifs non définis » in search and can't be booked.
+- Q: The gateway confirms a payment after the booking's 15-minute hold has already expired. What should
+  Parkiny do with that payment and booking? → A: Option A (P-0118): the late payment is always refunded in
+  full, automatically; the booking stays « Expirée » (it is never revived, even if its space is still free),
+  and the Driver sees a message saying the hold ran out and they were refunded.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -166,6 +170,10 @@ minutes (test clock): it is « Expirée » and its space is free.
    hold, the receipt and refunds behave the same way.
 9. **Given** the Driver comes back from the payment page claiming success, **Then** Parkiny marks the booking
    paid only after the gateway itself confirms the payment; a forged or replayed return changes nothing.
+10. **Given** a booking that became « Expirée », **When** the gateway then confirms a payment for it, **Then**
+    the payment is refunded in full automatically, the booking stays « Expirée » (even if its space is still
+    free), and the Driver sees « Le délai de 15 minutes était dépassé : votre paiement a été remboursé » /
+    "The 15-minute hold had run out: your payment was refunded" (clarification Q2).
 
 ---
 
@@ -244,8 +252,9 @@ view shows 3,000 TND net for that day and that month.
 ### Edge Cases
 
 - **Payment confirmed after the hold expired** (the Driver paid at the last second and came back late): the
-  booking is already « Expirée » and its space may be taken; the payment is refunded in full automatically
-  and the Driver sees a message.
+  booking is already « Expirée » and its space may be taken; the payment is always refunded in full
+  automatically, the booking stays « Expirée » even if the space is still free, and the Driver sees a
+  message that the hold ran out and they were refunded (clarification Q2).
 - **Two payments for one booking** (two tabs): only one successful payment is kept; any second success is
   refunded automatically.
 - **Rate changed while a booking is pending**: the pending booking keeps the price fixed at confirmation.
@@ -322,7 +331,9 @@ view shows 3,000 TND net for that day and that month.
   « En attente de paiement ».
 - **FR-020**: A Driver MAY cancel a pending booking; it is cancelled at once with nothing to refund.
 - **FR-021**: A payment confirmed for a booking that is no longer pending (expired, cancelled or already paid)
-  MUST be refunded in full automatically.
+  MUST be refunded in full automatically. An expired booking MUST stay « Expirée » (it is never revived, even
+  if its space is still free), and the Driver MUST see a message that the hold ran out and they were
+  refunded (clarification Q2).
 
 **Gateway (US3)**
 
