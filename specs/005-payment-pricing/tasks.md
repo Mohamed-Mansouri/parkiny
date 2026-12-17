@@ -236,23 +236,23 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 **Independent Test**: cancel paid bookings starting in 3 h and 1 h → refunded / not; Owner cancel → refunded.
 
-- [ ] T043 [US5] Pure refund rule `RefundRules.Decide(by, startUtc, nowUtc)` in
-  `src/Parkiny.Api/Modules/Payments/Checkout/RefundRules.cs` with
+- [x] T043 [US5] Pure refund rule `RefundRules.Decide(by, startUtc, nowUtc)` in
+  `src/Parkiny.Shared/Payments/RefundRules.cs` (Shared, so M2, the client and the tests use it) with
   `tests/Parkiny.Tests/Unit/Payments/RefundRulesTests.cs`: Driver at 2 h 01 → full, exactly 2 h → none, 1 h →
   none, Owner always full, no-show never (FR-030–FR-032)
-- [ ] T044 [US5] `BookingPayments.OnCancelledAsync` applies the rule and requests the refund (one per payment,
+- [x] T044 [US5] `BookingPayments.OnCancelledAsync` applies the rule and requests the refund (one per payment,
   conditional on `RefundState = None`); `RefundService` retries with back-off (R9) in `PaymentsSweep`
-- [ ] T045 [US5] M2: call `OnCancelledAsync` after Driver and Owner cancels; new
+- [x] T045 [US5] M2: call `OnCancelledAsync` after Driver and Owner cancels; new
   `GET /api/bookings/{id}/cancel-preview` (`Full` / `None`); cancel answers carry `refund`
-- [ ] T046 [US5] Failed refunds (FR-033a): `src/Parkiny.Api/Modules/Payments/Admin/FailedRefundsService.cs`,
+- [x] T046 [US5] Failed refunds (FR-033a): `src/Parkiny.Api/Modules/Payments/Admin/FailedRefundsService.cs`,
   `GET /api/payments/admin/failed-refunds` in `PaymentsEndpoints.cs`, page
   `src/Parkiny.Client/Modules/Payments/Pages/FailedRefunds.razor` (Administrator menu « Remboursements en
   échec »)
-- [ ] T047 [P] [US5] Integration tests `tests/Parkiny.Tests/Integration/Payments/RefundTests.cs` with
+- [x] T047 [P] [US5] Integration tests `tests/Parkiny.Tests/Integration/Payments/RefundTests.cs` with
   `TestClock` and the simulator: the four rules end to end, refund visible on booking / receipt / list,
   `FailRefunds` → « Remboursement en cours » then retried, listed after 24 h, refunded once only, preview
   matches the outcome; authorization of the admin endpoint
-- [ ] T048 [US5] Client: the Driver's cancel `ConfirmDialog` says full refund / no refund (from the preview);
+- [x] T048 [US5] Client: the Driver's cancel `ConfirmDialog` says full refund / no refund (from the preview);
   refund states on `MyBookingsPage.razor`, `BookingDetail.razor`, receipt and « Mes paiements »; bUnit updates
 
 **Checkpoint**: cancellations move money correctly.

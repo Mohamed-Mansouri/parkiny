@@ -50,8 +50,12 @@ public interface IBookingPayments
     Task<IReadOnlyDictionary<Guid, BookingPaymentInfo>> GetAsync(
         IReadOnlyCollection<Guid> bookingIds, CancellationToken ct = default);
 
-    // Called by M2 after a cancellation is committed; M3 applies the refund rule.
-    Task OnCancelledAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default);
+    // Called by M2 after a cancellation is committed; M3 applies the refund rule and answers what it decided
+    // (`Full` when a refund was requested, else `None`), which M2 puts in the cancel answer (`refund`).
+    Task<RefundOutcome> OnCancelledAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default);
+
+    // What cancelling now would do, for the Driver's dialog (same rule, nothing is changed).
+    Task<RefundOutcome> PreviewCancelAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default);
 }
 
 public sealed record BookingPaymentInfo(int AmountMillimes, string? PaymentReference,
@@ -66,6 +70,8 @@ public sealed record BookingPaymentInfo(int AmountMillimes, string? PaymentRefer
   without a charge and can't be paid; it expires (logged).
 - `OnCancelledAsync` must not throw into M2's endpoint: M3 records the refund request and tries it; failures
   are retried by the sweep (FR-033).
+  An unexpected error is logged and answers `None`. `RefundRules` (`Decide(by, startUtc, nowUtc)`) lives in
+  `Parkiny.Shared/Payments` so M2, the client and the tests share it.
 
 ## Service owned by M2, used by M3
 

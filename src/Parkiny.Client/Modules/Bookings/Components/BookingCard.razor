@@ -21,6 +21,10 @@
     {
         <p class="booking-reason">@string.Format(L["MyBookings_OwnerReason"], reason)</p>
     }
+    @if (Booking.Payment is PaymentDisplayState.RefundInProgress or PaymentDisplayState.Refunded)
+    {
+        <p class="payment-refund" id="booking-refund">@L[Booking.Payment == PaymentDisplayState.Refunded ? "Payments_Refund_Refunded" : "Payments_Refund_InProgress"]</p>
+    }
     @if (Booking is { Status: BookingStatus.AwaitingPayment, PaymentDueUtc: { } due })
     {
         <p class="booking-hold" id="booking-hold">@string.Format(L["Payments_HoldLeft"], Math.Max(0, (int)Math.Ceiling((due - DateTime.UtcNow).TotalMinutes)))</p>

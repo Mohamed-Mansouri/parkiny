@@ -18,6 +18,7 @@ public static class BookingEndpoints
         group.MapGet("/mine", MineAsync);
         group.MapGet("/{id:guid}", GetAsync);
         group.MapPost("/{id:guid}/cancel", CancelAsync);
+        group.MapGet("/{id:guid}/cancel-preview", CancelPreviewAsync);
         return group;
     }
 
@@ -71,6 +72,15 @@ public static class BookingEndpoints
 
         context.Response.Headers.CacheControl = "private, no-store";
         return Results.Ok(booking);
+    }
+
+    /// <summary>005 (FR-030): « Remboursement intégral » or none, before the Driver confirms.</summary>
+    private static async Task<IResult> CancelPreviewAsync(Guid id, ICurrentUser user, MyBookingsService mine, CancellationToken ct)
+    {
+        var (refund, cancellable) = await mine.PreviewCancelAsync(user.UserId!.Value, id, ct);
+        return refund is null ? BookingProblems.NotFound()
+            : cancellable ? Results.Ok(new CancelPreviewDto(refund.Value))
+            : BookingProblems.Conflict(BookingProblemTypes.NotCancellable);
     }
 
     private static async Task<IResult> CancelAsync(Guid id, ICurrentUser user, MyBookingsService mine, CancellationToken ct)

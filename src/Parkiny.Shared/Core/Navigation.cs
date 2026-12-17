@@ -38,6 +38,7 @@ public static class Navigation
         new("Nav_OwnerBookings", "/owner/bookings", [Role.ParkingOwner]),
         new("Nav_Scanner", "/owner/scanner", [Role.ParkingOwner]),
         new("Nav_Users", "/admin/users", [Role.Administrator]),
+        new("Nav_FailedRefunds", "/admin/remboursements", [Role.Administrator]),
     ];
 
     /// <summary>Role groups in menu order, with their title keys (contracts/navigation.md "Menu groups").</summary>

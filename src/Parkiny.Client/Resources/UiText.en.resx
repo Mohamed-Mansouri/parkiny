@@ -743,4 +743,14 @@
   <data name="Payments_Refund_InProgress" xml:space="preserve"><value>Refund in progress</value></data>
   <data name="Payments_Refund_Refunded" xml:space="preserve"><value>Refunded</value></data>
   <data name="Payments_OpenReceipt" xml:space="preserve"><value>View receipt</value></data>
+  <data name="Nav_FailedRefunds" xml:space="preserve"><value>Failed refunds</value></data>
+  <data name="Payments_CancelRefundFull" xml:space="preserve"><value>You will be refunded in full.</value></data>
+  <data name="Payments_CancelRefundNone" xml:space="preserve"><value>No refund: the cancellation is less than 2 hours before the start.</value></data>
+  <data name="Payments_FailedRefundsPageTitle" xml:space="preserve"><value>Failed refunds – Parkiny</value></data>
+  <data name="Payments_FailedRefundsHeading" xml:space="preserve"><value>Failed refunds</value></data>
+  <data name="Payments_FailedRefundsIntro" xml:space="preserve"><value>Refunds the gateway still has not accepted 24 hours after they were requested. They keep being retried automatically.</value></data>
+  <data name="Payments_FailedRefundsEmpty" xml:space="preserve"><value>No failed refunds.</value></data>
+  <data name="Payments_FailedRefundsBooking" xml:space="preserve"><value>Booking</value></data>
+  <data name="Payments_FailedRefundsSince" xml:space="preserve"><value>Requested on</value></data>
+  <data name="Payments_FailedRefundsTries" xml:space="preserve"><value>{0} try(ies)</value></data>
 </root>

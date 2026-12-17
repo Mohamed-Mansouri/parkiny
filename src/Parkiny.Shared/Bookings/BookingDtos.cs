@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Parkiny.Shared.Payments;
 using Parkiny.Shared.ParkingBuilder;
 
 namespace Parkiny.Shared.Bookings;
@@ -178,7 +179,11 @@ public sealed record BookingDto(
     int? PriceMillimes = null,
     DateTime? PaymentDueUtc = null,
     PaymentDisplayState Payment = PaymentDisplayState.None,
-    string? PaymentReference = null);
+    string? PaymentReference = null,
+    RefundOutcome? Refund = null);
+
+/// <summary>005 (FR-030): what cancelling would do to the money, shown in the Driver's cancel dialog.</summary>
+public sealed record CancelPreviewDto(RefundOutcome Refund);
 
 /// <summary>A Driver's bookings, grouped (contracts/api.md <c>GET /api/bookings/mine</c>).</summary>
 public sealed record MyBookings(IReadOnlyList<BookingDto> Upcoming, IReadOnlyList<BookingDto> Current, IReadOnlyList<BookingDto> Past);
@@ -196,7 +201,8 @@ public sealed record OwnerBookingDto(
     BookingStatus Status,
     DateTimeOffset? CheckedInAt,
     CancelledBy? CancelledBy,
-    string? CancelReason);
+    string? CancelReason,
+    RefundOutcome? Refund = null);
 
 /// <summary>One parking's bookings in the Owner's day view.</summary>
 public sealed record OwnerDayParking(BookingParking Parking, IReadOnlyList<OwnerBookingDto> Bookings);

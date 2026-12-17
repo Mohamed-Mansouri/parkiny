@@ -743,4 +743,14 @@
   <data name="Payments_Refund_InProgress" xml:space="preserve"><value>Remboursement en cours</value></data>
   <data name="Payments_Refund_Refunded" xml:space="preserve"><value>Remboursé</value></data>
   <data name="Payments_OpenReceipt" xml:space="preserve"><value>Voir le reçu</value></data>
+  <data name="Nav_FailedRefunds" xml:space="preserve"><value>Remboursements en échec</value></data>
+  <data name="Payments_CancelRefundFull" xml:space="preserve"><value>Vous serez remboursé intégralement.</value></data>
+  <data name="Payments_CancelRefundNone" xml:space="preserve"><value>Aucun remboursement : l'annulation a lieu moins de 2 heures avant le début.</value></data>
+  <data name="Payments_FailedRefundsPageTitle" xml:space="preserve"><value>Remboursements en échec – Parkiny</value></data>
+  <data name="Payments_FailedRefundsHeading" xml:space="preserve"><value>Remboursements en échec</value></data>
+  <data name="Payments_FailedRefundsIntro" xml:space="preserve"><value>Remboursements que la passerelle n'a pas encore acceptés 24 heures après la demande. Ils sont réessayés automatiquement.</value></data>
+  <data name="Payments_FailedRefundsEmpty" xml:space="preserve"><value>Aucun remboursement en échec.</value></data>
+  <data name="Payments_FailedRefundsBooking" xml:space="preserve"><value>Réservation</value></data>
+  <data name="Payments_FailedRefundsSince" xml:space="preserve"><value>Demandé le</value></data>
+  <data name="Payments_FailedRefundsTries" xml:space="preserve"><value>{0} essai(s)</value></data>
 </root>

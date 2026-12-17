@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Core.Auth;
+using Parkiny.Api.Modules.Payments.Admin;
 using Parkiny.Api.Modules.Payments.Checkout;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Api.Modules.Payments.Pricing;
@@ -42,8 +43,12 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
             driver.MapPost("/simulator/{orderId}", SimulatorPayAsync);
         }
 
-        endpoints.MapAdminPaymentsGroup();
+        endpoints.MapAdminPaymentsGroup().MapGet("/failed-refunds", FailedRefundsAsync);
     }
+
+    /// <summary>US5 (T046): refunds still failing 24 hours after their first try (Administrator).</summary>
+    private static async Task<IResult> FailedRefundsAsync(FailedRefundsService failed, CancellationToken ct) =>
+        Results.Ok(await failed.ListAsync(ct));
 
     /// <summary>US3 (T027), under the Driver group.</summary>
     public const string StartPath = "/bookings/{bookingId:guid}/start";

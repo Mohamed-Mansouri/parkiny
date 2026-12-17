@@ -1,4 +1,5 @@
 using Parkiny.Shared.Bookings;
+using Parkiny.Shared.Payments;
 
 namespace Parkiny.Api.Modules.Bookings.Contracts;
 
@@ -13,10 +14,13 @@ public interface IBookingPayments
         IReadOnlyCollection<Guid> bookingIds, CancellationToken ct = default);
 
     /// <summary>
-    /// Called by M2 after a cancellation is committed; M3 applies the refund rule. Must not throw into M2's
-    /// endpoint: M3 records the refund request and retries it in the background (FR-033).
+    /// Called by M2 after a cancellation is committed; M3 applies the refund rule and answers what it decided. Must
+    /// not throw into M2's endpoint: M3 records the refund request and retries it in the background (FR-033).
     /// </summary>
-    Task OnCancelledAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default);
+    Task<RefundOutcome> OnCancelledAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default);
+
+    /// <summary>What cancelling now would do (FR-030): <c>Full</c> only if the booking is paid and the rule says so. Changes nothing.</summary>
+    Task<RefundOutcome> PreviewCancelAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default);
 }
 
 /// <summary>A booking's price, its payment reference (when paid) and what the Driver sees.</summary>
@@ -30,6 +34,9 @@ public sealed class NoPayments : IBookingPayments
     public Task<IReadOnlyDictionary<Guid, BookingPaymentInfo>> GetAsync(
         IReadOnlyCollection<Guid> bookingIds, CancellationToken ct = default) => Task.FromResult(None);
 
-    public Task OnCancelledAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default) =>
-        Task.CompletedTask;
+    public Task<RefundOutcome> OnCancelledAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default) =>
+        Task.FromResult(RefundOutcome.None);
+
+    public Task<RefundOutcome> PreviewCancelAsync(Guid bookingId, CancelledBy by, DateTime startUtc, CancellationToken ct = default) =>
+        Task.FromResult(RefundOutcome.None);
 }

@@ -187,3 +187,21 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
   late/cancelled/duplicate refund first); `Paid`, `RefundInProgress`, `Refunded`; a refused or unsettled attempt shows `None`.
 - **Print**: `@media print` hides `.topbar`, `.sidebar`, `.backdrop`, `.no-print`; the receipt avoids page breaks on A4.
 - **Menu**: « Mes paiements » (`/mes-paiements`) added to the Driver group after « Mes réservations ».
+
+## R13. Implementation decisions of US5 (P-0133, to review)
+
+- **Where the rule lives**: `RefundRules` and `RefundOutcome` are in `Parkiny.Shared/Payments` (not `Api/.../Checkout`), so M2,
+  the client and the unit tests share one rule. `Decide(by, startUtc, nowUtc)`: Owner → `Full`; Driver → `Full` only when
+  strictly more than 2 hours remain (exactly 2 h → `None`). A no-show never reaches it (there is no cancel).
+- **Port change**: `IBookingPayments.OnCancelledAsync` now returns the `RefundOutcome`, and `PreviewCancelAsync` is new
+  (contracts/services.md); `NoPayments` answers `None`. M2's Driver and Owner cancel answers carry `refund`.
+- **Preview**: `GET /api/bookings/{id}/cancel-preview` is `Full` only when the booking has a live successful payment; a
+  pending (unpaid) booking previews `None`. `404` for another Driver's or an unknown booking, `409 not_cancellable` when it
+  can't be cancelled. The decision at confirmation uses the time of the cancel call, so a preview at 2 h 01 can turn into
+  `None` if the Driver waits.
+- **Pending bookings** can still be cancelled by the Driver and the Owner (no payment, so nothing to refund).
+- **Failed refunds**: a payment is listed when its refund is still `Requested` and was asked for at least 24 hours ago,
+  oldest first (`FailedRefundsService`); the sweep keeps retrying it. Page `/admin/remboursements`, menu « Remboursements en
+  échec » for the Administrator, policy Administrator.
+- **Client**: the Driver's cancel dialog appends « Vous serez remboursé intégralement. » or « Aucun remboursement… » from the
+  preview (only when the booking has a payment); `BookingCard` shows « Remboursement en cours » / « Remboursé ».

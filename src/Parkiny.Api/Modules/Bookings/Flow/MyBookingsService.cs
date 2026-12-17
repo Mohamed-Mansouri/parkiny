@@ -4,6 +4,7 @@ using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Bookings.Qr;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Shared.Bookings;
+using Parkiny.Shared.Payments;
 
 namespace Parkiny.Api.Modules.Bookings.Flow;
 
@@ -80,10 +81,35 @@ public sealed class MyBookingsService(BookingsDbContext db, IParkingDirectory di
                     .SetProperty(b => b.CancelledAt, now),
                 ct);
 
+        var refund = RefundOutcome.None;
+        if (changed == 1)
+        {
+            // After the commit (FR-033): the refund is M3's, a failure there never undoes the cancellation.
+            var start = await db.Bookings.AsNoTracking().Where(b => b.Id == bookingId).Select(b => b.StartUtc).FirstAsync(ct);
+            refund = await payments.OnCancelledAsync(bookingId, CancelledBy.Driver, start, ct);
+        }
+
         var booking = await GetAsync(driverId, bookingId, ct);
         return booking is null ? (DriverCancelOutcome.NotFound, null)
-            : changed == 1 ? (DriverCancelOutcome.Cancelled, booking)
+            : changed == 1 ? (DriverCancelOutcome.Cancelled, booking with { Refund = refund })
             : (DriverCancelOutcome.NotCancellable, booking);
+    }
+
+    /// <summary>
+    /// What cancelling would do to the money, for the dialog (FR-030): null when the booking isn't the Driver's,
+    /// <c>NotCancellable</c> through <paramref name="cancellable"/> when it can't be cancelled any more.
+    /// </summary>
+    public async Task<(RefundOutcome? Refund, bool Cancellable)> PreviewCancelAsync(Guid driverId, Guid bookingId, CancellationToken ct = default)
+    {
+        var booking = await db.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == bookingId && b.DriverId == driverId, ct);
+        if (booking is null)
+        {
+            return (null, false);
+        }
+
+        var nowUtc = time.GetUtcNow().UtcDateTime;
+        var cancellable = (booking.Status == BookingState.Confirmed && booking.StartUtc > nowUtc) || booking.Status == BookingState.Pending;
+        return (cancellable ? await payments.PreviewCancelAsync(bookingId, CancelledBy.Driver, booking.StartUtc, ct) : RefundOutcome.None, cancellable);
     }
 
     /// <summary>Booking rows → the Driver's view, with each parking's name and address from M1 (archived included).</summary>

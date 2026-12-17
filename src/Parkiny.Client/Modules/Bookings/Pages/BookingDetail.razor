@@ -113,10 +113,30 @@
     private async Task CancelAsync()
     {
         actionError = null;
-        if (booking is null || !await ConfirmDialog.ShowNamedAsync(
+        if (booking is null)
+        {
+            return;
+        }
+
+        // 005 (FR-030): the dialog says whether the money comes back, as the server will decide it.
+        var refundText = "";
+        try
+        {
+            var preview = await Api.GetCancelPreviewAsync(booking.Id);
+            if (preview.Succeeded && preview.Value is { } p && booking.Payment != PaymentDisplayState.None)
+            {
+                refundText = " " + L[p.Refund == Parkiny.Shared.Payments.RefundOutcome.Full ? "Payments_CancelRefundFull" : "Payments_CancelRefundNone"].Value;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            // no preview: the dialog still works, the server decides at confirmation
+        }
+
+        if (!await ConfirmDialog.ShowNamedAsync(
                 Dialogs,
                 L["BookingDetail_CancelTitle"],
-                string.Format(L["BookingDetail_CancelText"], booking.Parking.Name, BookingText.Slot(booking.StartLocal, booking.EndLocal)),
+                string.Format(L["BookingDetail_CancelText"], booking.Parking.Name, BookingText.Slot(booking.StartLocal, booking.EndLocal)) + refundText,
                 booking.SpaceCode,
                 L["BookingDetail_Cancel"],
                 L["BookingDetail_CancelBack"]))

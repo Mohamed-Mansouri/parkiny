@@ -21,7 +21,8 @@ public enum OwnerCancelOutcome
 /// parking (by name) and start time; Driver names only, never email or phone. An upcoming booking can be
 /// cancelled with a reason of 1–200 characters; the Driver then sees « Annulée par le propriétaire ».
 /// </summary>
-public sealed class OwnerBookingService(BookingsDbContext db, IParkingDirectory directory, ICoreUserService users, TimeProvider time)
+public sealed class OwnerBookingService(
+    BookingsDbContext db, IParkingDirectory directory, ICoreUserService users, Contracts.IBookingPayments payments, TimeProvider time)
 {
     public async Task<IReadOnlyList<OwnerDayParking>> GetDayAsync(Guid ownerId, DateOnly day, Guid? parkingId, CancellationToken ct = default)
     {
@@ -77,9 +78,12 @@ public sealed class OwnerBookingService(BookingsDbContext db, IParkingDirectory 
                     .SetProperty(b => b.CancelledAt, now),
                 ct);
 
+        var refund = changed == 1
+            ? await payments.OnCancelledAsync(bookingId, CancelledBy.Owner, booking.StartUtc, ct) // always in full (FR-031)
+            : Parkiny.Shared.Payments.RefundOutcome.None;
         var after = await db.Bookings.AsNoTracking().FirstAsync(b => b.Id == bookingId, ct);
         var names = await users.GetDisplayNamesAsync([after.DriverId], ct);
-        var dto = OwnerBookings.ToDto(after, names.GetValueOrDefault(after.DriverId, ""), nowUtc);
+        var dto = OwnerBookings.ToDto(after, names.GetValueOrDefault(after.DriverId, ""), nowUtc) with { Refund = changed == 1 ? refund : null };
         return (changed == 1 ? OwnerCancelOutcome.Cancelled : OwnerCancelOutcome.NotCancellable, dto);
     }
 }
