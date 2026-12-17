@@ -1,0 +1,49 @@
+{
+  "id": "P-0121",
+  "timestamp": "2026-12-17T11:49:34",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "clarify",
+  "raw_prompt": "[Autopilot for 005, clarify Q5 answered by the orchestrator with the recommended option, on Med's instruction: \"you answer each question in its own worker prompt with the recommended option\"] Q5: A, the recommended option.",
+  "sent_prompt": "Feature 005, clarify: answer to Q5 (asked in P-0120).\n\nAnswer: A, the recommended option. A booking awaiting payment counts toward the Driver's limit of 3 upcoming or current bookings while its 15-minute hold lasts; expired and cancelled ones don't.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). This was the last question: close clarify with the coverage summary. Don't run /speckit.plan yet; it is the next prompt.\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"clarify\", parent P-0115, in_reply_to P-0120. One commit. Don't push.\nIn your answer, give the record number and the next question (or the coverage summary).",
+  "enhanced": true,
+  "parent": "P-0115",
+  "in_reply_to": "P-0120 Q5: Do bookings awaiting payment count toward the Driver's limit of 3 upcoming or current bookings (004)? A (recommended): yes, while the 15-minute hold lasts; B: no, only paid bookings count; C: yes, plus only one pending booking at a time.",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/checklists/requirements.md",
+      "added": [
+        [
+          41,
+          42
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/spec.md",
+      "added": [
+        [
+          74,
+          97
+        ],
+        [
+          208,
+          210
+        ],
+        [
+          313,
+          314
+        ],
+        [
+          366,
+          368
+        ]
+      ],
+      "deleted_lines": 3
+    }
+  ],
+  "completed": "2026-12-17T11:50:03"
+}

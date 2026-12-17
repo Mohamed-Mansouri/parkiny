@@ -71,6 +71,30 @@ a separate later feature (008)."
 - Q: On which day should payments and refunds count in the Owner's earnings view? → A: Option A (P-0120):
   payments count on the day they succeeded and refunds on the day they were made (Tunisia days), like a bank
   statement; past totals never change.
+- Q: Do bookings awaiting payment count toward the Driver's limit of 3 upcoming or current bookings (004)?
+  → A: Option A (P-0121): yes, a booking awaiting payment counts while its 15-minute hold lasts; expired and
+  cancelled ones don't. There is no separate limit on pending bookings.
+
+### Coverage summary (clarify done, P-0121)
+
+| Category | Status |
+|---|---|
+| Functional scope and behavior | Resolved (Q1 partial rates, Q2 late payment, Q5 pending in the limit) |
+| Domain and data model | Resolved (Q3 refund tries and last error, Q4 payment and refund days) |
+| Interaction and UX flow | Clear (pending booking with time left and « Payer », receipt, « Remboursement en cours ») |
+| Non-functional: performance | Clear (SC-001, SC-003) |
+| Non-functional: security and privacy | Clear (gateway confirmation only, no card data, secret credentials, FR-037) |
+| Integration and dependencies | Resolved (Q3 refund retries; ClicToPay and simulator behind one contract, FR-022–FR-024) |
+| Edge cases and failure handling | Resolved (Q2 late payment, Q3 failed refund; duplicate payment, gateway down) |
+| Constraints and tradeoffs | Clear (one hourly rate per type, full refunds only, no commission) |
+| Terminology | Clear (« En attente de paiement », « Expirée », Réussi / Refusé / Remboursé) |
+| Completion signals | Clear (SC-001–SC-010) |
+| Misc / placeholders | Clear (no marker left) |
+
+Outstanding (low impact, kept as documented defaults in Assumptions): the rate range 0,100–100,000 TND per
+hour, and the « à partir de » price in search (lowest rated type with free spaces). Deferred to the plan: the
+gateway contract and configuration key, M3's storage area, how the 15-minute expiry and refund retries run in
+the background, and how M2's booking states are extended.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -181,6 +205,9 @@ minutes (test clock): it is « Expirée » and its space is free.
     the payment is refunded in full automatically, the booking stays « Expirée » (even if its space is still
     free), and the Driver sees « Le délai de 15 minutes était dépassé : votre paiement a été remboursé » /
     "The 15-minute hold had run out: your payment was refunded" (clarification Q2).
+11. **Given** a Driver with 2 paid upcoming bookings and 1 awaiting payment, **When** they try to book again,
+    **Then** it is refused with 004's 3-booking message; once the pending one expires or is cancelled they can
+    book again (clarification Q5).
 
 ---
 
@@ -283,7 +310,8 @@ view shows 3,000 TND net for that day and that month.
   the booking stays pending and expires if never paid.
 - **Owner marks a space « Hors service »** or unpublishes the parking: pending bookings count as future
   bookings (FR-018), so M1 refuses as for paid ones until they expire or are cancelled.
-- **3-booking limit** (004): pending bookings count while held; expired ones don't.
+- **3-booking limit** (004): pending bookings count while held; expired and cancelled ones don't
+  (clarification Q5).
 - **The real gateway is configured without credentials**: the server refuses to start the payment and logs
   it; the simulator must be selected instead.
 
@@ -335,8 +363,9 @@ view shows 3,000 TND net for that day and that month.
   the hold lasts.
 - **FR-016**: Only paid bookings MUST be checked in; pending, expired, refused and cancelled bookings MUST be
   refused at check-in with a matching message.
-- **FR-017**: A pending booking MUST count toward the Driver's 3 upcoming or current bookings (004) while it
-  is held; an expired one MUST NOT.
+- **FR-017**: A pending booking MUST count toward the Driver's 3 upcoming or current bookings (004) while its
+  15-minute hold lasts; expired and cancelled ones MUST NOT. There is no separate limit on pending bookings
+  (clarification Q5).
 - **FR-018**: A pending booking MUST count as a future booking for M1 (004's check) while it is held.
 - **FR-019**: Pending bookings MUST show in « Mes réservations » with the time left and « Payer », without a
   QR code; expired ones show in past as « Expirée ». The Owner's day view MUST show pending bookings as

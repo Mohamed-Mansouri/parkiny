@@ -38,4 +38,5 @@
   left for `/speckit-clarify` (next prompt): which space types make a parking "bookable" when only some have
   rates (resolved: Q1, P-0117, each type on its own), the price shown in search results, a refund that fails at the gateway (resolved: Q3, P-0119, retried, Administrator list after 24 h), a payment confirmed after
   expiry (resolved: Q2, P-0118, always refunded, booking stays « Expirée »), and on which day refunds count in the Owner's earnings (resolved: Q4, P-0120, payment and refund
-  days).
+  days). Pending bookings in the 3-booking limit: resolved (Q5, P-0121, they count while held). Clarify is
+  closed (coverage summary in spec.md); the rate range and the « à partir de » price stay documented defaults.
