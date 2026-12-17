@@ -68,6 +68,9 @@ a separate later feature (008)."
   cancellation and the refund? → A: Option A (P-0119): the cancellation always stands; the refund is retried
   automatically in the background and the Driver sees « Remboursement en cours » until it succeeds; a refund
   still failing 24 hours after the first try is listed for an Administrator.
+- Q: On which day should payments and refunds count in the Owner's earnings view? → A: Option A (P-0120):
+  payments count on the day they succeeded and refunds on the day they were made (Tunisia days), like a bank
+  statement; past totals never change.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -250,7 +253,9 @@ view shows 3,000 TND net for that day and that month.
 
 1. **Given** an Owner with paid bookings, **When** they open « Revenus », **Then** they see, per parking,
    totals per day (for a chosen month) and per month (for a chosen year): paid, refunded and net.
-2. **Given** a refund, **Then** it is subtracted on the day it was made.
+2. **Given** a booking paid on 30 November and refunded on 1 December, **Then** the payment counts on
+   30 November and the refund is subtracted on 1 December (Tunisia days); the November totals don't change
+   after the refund (clarification Q4).
 3. **Given** a filter on one parking, **Then** only that parking's totals show.
 4. **Given** another Owner's parking or a Driver, **Then** their earnings are refused by the server.
 
@@ -388,8 +393,9 @@ view shows 3,000 TND net for that day and that month.
 **Earnings (US6)**
 
 - **FR-035**: Owners MUST see, for their own parkings, totals paid, refunded and net (paid minus refunded),
-  per day for a chosen month and per month for a chosen year, with a filter by parking. Payments count on the
-  day they succeeded, refunds on the day they were made.
+  per day for a chosen month and per month for a chosen year, with a filter by parking. Payments MUST count
+  on the day they succeeded and refunds on the day they were made, in Tunisia local time, like a bank
+  statement; a later refund never changes an earlier day's totals (clarification Q4).
 - **FR-036**: Owners MUST see only their own parkings' earnings.
 
 **Cross-cutting**

@@ -1,0 +1,46 @@
+{
+  "id": "P-0120",
+  "timestamp": "2026-12-17T11:48:52",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "clarify",
+  "raw_prompt": "[Autopilot for 005, clarify Q4 answered by the orchestrator with the recommended option, on Med's instruction: \"you answer each question in its own worker prompt with the recommended option\"] Q4: A, the recommended option.",
+  "sent_prompt": "Feature 005, clarify: answer to Q4 (asked in P-0119).\n\nAnswer: A, the recommended option. In the Owner's earnings, payments count on the day they succeeded and refunds on the day they were made (Tunisia days), like a bank statement; past totals never change.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). Then ask the next question (Q5), with its options and your recommendation, and stop. If no question is worth asking any more, close clarify with the coverage summary instead and say so.\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"clarify\", parent P-0115, in_reply_to P-0119. One commit. Don't push.\nIn your answer, give the record number and the next question (or the coverage summary).",
+  "enhanced": true,
+  "parent": "P-0115",
+  "in_reply_to": "P-0119 Q4: On which day do payments and refunds count in the Owner's earnings? A (recommended): payments on the day they succeeded, refunds on the day they were made; B: both on the booking's start day; C: refunds taken off the payment's day.",
+  "question_asked": "Q5: Do bookings awaiting payment count toward the Driver's limit of 3 upcoming or current bookings (004)? A (recommended): yes, while the 15-minute hold lasts (expired ones don't); B: no, only paid bookings count; C: yes, and a Driver may have only one booking awaiting payment at a time.",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/checklists/requirements.md",
+      "added": [
+        [
+          40,
+          41
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/spec.md",
+      "added": [
+        [
+          71,
+          73
+        ],
+        [
+          256,
+          258
+        ],
+        [
+          396,
+          398
+        ]
+      ],
+      "deleted_lines": 3
+    }
+  ],
+  "completed": "2026-12-17T11:49:16"
+}
