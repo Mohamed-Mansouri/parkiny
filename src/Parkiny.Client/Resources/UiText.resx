@@ -678,6 +678,12 @@
   <data name="Problem_payment_declined" xml:space="preserve"><value>Le paiement a été refusé.</value></data>
   <data name="Problem_booking_unpaid" xml:space="preserve"><value>Réservation non payée.</value></data>
   <data name="Problem_booking_expired" xml:space="preserve"><value>Réservation expirée.</value></data>
+  <data name="Problem_rate_changed" xml:space="preserve"><value>Le tarif a changé depuis la suggestion : demandez-en une nouvelle.</value></data>
+  <data name="Problem_already_decided" xml:space="preserve"><value>Cette suggestion a déjà été appliquée ou ignorée.</value></data>
+  <data name="Problem_pricing_running" xml:space="preserve"><value>Une suggestion est déjà en cours : patientez quelques secondes.</value></data>
+  <data name="Problem_no_rate" xml:space="preserve"><value>Définissez d'abord un tarif : sans tarif, il n'y a rien à suggérer.</value></data>
+  <data name="Problem_unchanged" xml:space="preserve"><value>La suggestion est identique au tarif actuel : rien à appliquer.</value></data>
+  <data name="Problem_stats_unavailable" xml:space="preserve"><value>Les réservations ne sont pas disponibles pour le moment : réessayez plus tard.</value></data>
   <data name="Payments_RatesPageTitle" xml:space="preserve"><value>Tarifs – Parkiny</value></data>
   <data name="Payments_RatesHeading" xml:space="preserve"><value>Tarifs</value></data>
   <data name="Payments_RatesBack" xml:space="preserve"><value>Détails du parking</value></data>

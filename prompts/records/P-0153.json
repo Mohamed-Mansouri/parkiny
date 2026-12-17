@@ -1,0 +1,398 @@
+{
+  "id": "P-0153",
+  "timestamp": "2026-12-18T02:40:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "implement",
+  "parent": "P-0140",
+  "raw_prompt": "[Autopilot for 008, step 5, run by the orchestrator on Med's instruction: \"Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit.\" (stage implement)] This prompt: Setup & Foundation (PARK-145).",
+  "sent_prompt": "Feature 008-pricing-ai, implementation: Setup & Foundation (PARK-145, tasks T001–T015).\n\nImplement the tasks of this phase from specs/008-pricing-ai/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. \n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-145 to In Review (never Done).\nIn your answer, give the record number, the commit, the test counts and any decisions you took.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"implement\", parent P-0140. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/008-pricing-ai/tasks.md",
+      "added": [
+        [
+          42,
+          42
+        ],
+        [
+          47,
+          47
+        ],
+        [
+          50,
+          50
+        ],
+        [
+          53,
+          53
+        ],
+        [
+          55,
+          55
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          62,
+          62
+        ],
+        [
+          66,
+          66
+        ],
+        [
+          71,
+          73
+        ],
+        [
+          75,
+          75
+        ],
+        [
+          77,
+          77
+        ],
+        [
+          81,
+          81
+        ],
+        [
+          84,
+          85
+        ],
+        [
+          88,
+          88
+        ],
+        [
+          91,
+          91
+        ]
+      ],
+      "deleted_lines": 15
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/BookingsModule.cs",
+      "added": [
+        [
+          83,
+          85
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Contracts/BookingStatistics.cs",
+      "added": [
+        [
+          1,
+          105
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Contracts/IBookingStatistics.cs",
+      "added": [
+        [
+          1,
+          42
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/Migrations/20261218024500_AddPriceSuggestions.Designer.cs",
+      "added": [
+        [
+          1,
+          288
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/Migrations/20261218024500_AddPriceSuggestions.cs",
+      "added": [
+        [
+          1,
+          68
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/Migrations/PaymentsDbContextModelSnapshot.cs",
+      "added": [
+        [
+          168,
+          256
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/PaymentsDbContext.cs",
+      "added": [
+        [
+          23,
+          24
+        ],
+        [
+          29,
+          51
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/PriceSuggestion.cs",
+      "added": [
+        [
+          1,
+          66
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/PaymentsModule.cs",
+      "added": [
+        [
+          27,
+          31
+        ],
+        [
+          58,
+          71
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Pricing/Suggestions/PriceLimits.cs",
+      "added": [
+        [
+          1,
+          46
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Pricing/Suggestions/PricingAiOptions.cs",
+      "added": [
+        [
+          1,
+          16
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Pricing/Suggestions/PricingGate.cs",
+      "added": [
+        [
+          1,
+          66
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Pricing/Suggestions/PricingInput.cs",
+      "added": [
+        [
+          1,
+          48
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Pricing/Suggestions/PricingInputBuilder.cs",
+      "added": [
+        [
+          1,
+          63
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Pricing/Suggestions/RuleBasedSuggester.cs",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.json",
+      "added": [
+        [
+          32,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          681,
+          686
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          681,
+          686
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Payments/PaymentProblemTypes.cs",
+      "added": [
+        [
+          36,
+          53
+        ],
+        [
+          57,
+          58
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Shared/Payments/PriceSuggestionDtos.cs",
+      "added": [
+        [
+          1,
+          80
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Payments/PricingRules.cs",
+      "added": [
+        [
+          1,
+          53
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingStatisticsTests.cs",
+      "added": [
+        [
+          1,
+          130
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          43,
+          45
+        ],
+        [
+          78,
+          81
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Payments/PricingInputBuilderTests.cs",
+      "added": [
+        [
+          1,
+          170
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Payments/PricingTestData.cs",
+      "added": [
+        [
+          1,
+          38
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          88,
+          88
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/BookingStatisticsResultTests.cs",
+      "added": [
+        [
+          1,
+          35
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/Suggestions/PriceLimitsTests.cs",
+      "added": [
+        [
+          1,
+          75
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/Suggestions/PricingGateTests.cs",
+      "added": [
+        [
+          1,
+          67
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/Suggestions/RuleBasedSuggesterTests.cs",
+      "added": [
+        [
+          1,
+          54
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-18T03:35:00"
+}

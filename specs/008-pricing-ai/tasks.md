@@ -39,53 +39,56 @@ M1, M2 and M3 tests still pass).
 **Purpose**: shared types, the pure price logic (limits, rules), the new table, M2's read contract, the gate, the input
 builder and the module wiring. Nothing is visible to users yet: no endpoint is mapped before Phase 2.
 
-- [ ] T001 [P] Shared types in `src/Parkiny.Shared/Payments/`: `PriceSuggestionDtos.cs` (contracts/api.md DTOs and the
+- [x] T001 [P] Shared types in `src/Parkiny.Shared/Payments/`: `PriceSuggestionDtos.cs` (contracts/api.md DTOs and the
   enums `PriceSource`, `PriceConfidence`, `PriceLimit`, `PriceDecision`), `PricingRules.cs` (the constants of spec FR-005
   to FR-008: window 30 days, minimum 10 bookings, thresholds 80 % / 30 %, steps ±10 %, bound ±30 %, ratio 3, reason
   length 200, history size 20) and the new problem codes in `PaymentProblemTypes.cs` (`rate_changed`,
   `already_decided`, `pricing_running`, `no_rate`, `unchanged`, `stats_unavailable`)
-- [ ] T002 [P] `src/Parkiny.Api/Modules/Payments/Pricing/Suggestions/PriceLimits.cs`: ±30 % of the old rate then
+- [x] T002 [P] `src/Parkiny.Api/Modules/Payments/Pricing/Suggestions/PriceLimits.cs`: ±30 % of the old rate then
   100–100 000 millimes (005 `RateRules`), half-up rounding, the `Limited` result (`Percent`, `Range`, `None`) as in
   contracts/pricing-ai.md "Limits"
-- [ ] T003 [P] Unit tests `tests/Parkiny.Tests/Unit/Payments/Suggestions/PriceLimitsTests.cs` (clamping at +30 % and −30 %,
+- [x] T003 [P] Unit tests `tests/Parkiny.Tests/Unit/Payments/Suggestions/PriceLimitsTests.cs` (clamping at +30 % and −30 %,
   the absolute range at both ends, rounding to the millime, `Limited` flag, a value already inside, and **every result
   satisfies 005's `RateRules.IsValid`**, so applying an out-of-range value cannot happen)
-- [ ] T004 [P] `RuleBasedSuggester.cs` (same folder): occupancy strictly above 80 % → +10 %, strictly below 30 % → −10 %,
+- [x] T004 [P] `RuleBasedSuggester.cs` (same folder): occupancy strictly above 80 % → +10 %, strictly below 30 % → −10 %,
   otherwise unchanged; millime rounding, then `PriceLimits`; reason code and occupancy percent (R6)
-- [ ] T005 [P] Unit tests `RuleBasedSuggesterTests.cs`: 29 %, 30 %, 50 %, 80 %, 81 % (SC-005), results clamped to the
+- [x] T005 [P] Unit tests `RuleBasedSuggesterTests.cs`: 29 %, 30 %, 50 %, 80 %, 81 % (SC-005), results clamped to the
   absolute range, rounding on odd millimes, unchanged result
-- [ ] T006 Entity `PriceSuggestion` (`Data/PriceSuggestion.cs`), `DbSet` and mapping in `PaymentsDbContext`
+- [x] T006 Entity `PriceSuggestion` (`Data/PriceSuggestion.cs`), `DbSet` and mapping in `PaymentsDbContext`
   (data-model.md `payments.PriceSuggestions`: `PriceSuggestion.OldMillimes` and `SuggestedMillimes` with
   `CK` 100–100 000, `Source`, `Confidence`, `Limited`, `ReasonCode`, `OccupancyPercent`, `ReasonFr`, `ReasonEn` (200),
   `InsufficientData`, `AiNote`, `Decision`, `DecidedAt`, `DecidedBy`, the two indexes); migration `AddPriceSuggestions`;
   `SqlServerFixture.ResetAsync` clears the table
-- [ ] T007 M2 read contract (Baha reviews): `IBookingStatistics`, `BookingStatisticsResult` and `BookingStatistics` in
+- [x] T007 M2 read contract (Baha reviews): `IBookingStatistics`, `BookingStatisticsResult` and `BookingStatistics` in
   `src/Parkiny.Api/Modules/Bookings/Contracts/` as in contracts/services.md (FR-002a: Confirmed and CheckedIn bookings
   clipped to the window, D3; spaces in service and opening hours from `IParkingDirectory`, D4; counts by start; Tunisia
   hours and weekdays; all zero for an unpublished parking), registered in `BookingsModule` with `TryAddScoped`
-- [ ] T008 [P] Tests `tests/Parkiny.Tests/Unit/Bookings/BookingStatisticsTests.cs` and
+- [x] T008 [P] Tests `tests/Parkiny.Tests/Unit/Bookings/BookingStatisticsTests.cs` and
   `tests/Parkiny.Tests/Integration/Bookings/BookingStatisticsTests.cs`: Pending, Cancelled and Expired do not count as
   occupied; a booking straddling the window start and the end is clipped (0–100 %); an out-of-service space is out of
   the denominator; per-type, per-hour and per-weekday values on a known set; cancelled and expired shares; an
   unpublished parking gives zeros; the result holds no id, plate or name
-- [ ] T009 `PricingAiOptions.cs` (section `Pricing:Ai`: `TimeoutSeconds` 18, `MaxConcurrent` 2) and `PricingGate.cs` (one
+  (done: the calculation needs the database, so it is tested in `Integration/Bookings/BookingStatisticsTests.cs`;
+  the unit file `Unit/Bookings/BookingStatisticsResultTests.cs` covers the empty result and the numbers-only shape)
+- [x] T009 `PricingAiOptions.cs` (section `Pricing:Ai`: `TimeoutSeconds` 18, `MaxConcurrent` 2) and `PricingGate.cs` (one
   run per Owner id, a global cap, lease disposed on leaving; D2), plus `appsettings.json` defaults
-- [ ] T010 [P] Unit tests `PricingGateTests.cs` (the same Owner twice is refused, a third run beyond the cap is refused, a
+- [x] T010 [P] Unit tests `PricingGateTests.cs` (the same Owner twice is refused, a third run beyond the cap is refused, a
   disposed lease frees its place, two Owners run side by side)
-- [ ] T011 `PricingInput.cs` and `PricingInputBuilder.cs`: build the numbers of contracts/pricing-ai.md from
+- [x] T011 `PricingInput.cs` and `PricingInputBuilder.cs`: build the numbers of contracts/pricing-ai.md from
   `IParkingDirectory.GetSpacesAsync` (spaces in service per type), `RateService.GetAsync` (current rates, ownership,
   types without a rate left out) and `IBookingStatistics` (window `[now − 30 d, now]` from `TimeProvider`); occupancy as
   whole percents
-- [ ] T012 [P] Unit tests `PricingInputBuilderTests.cs`: types without a rate are left out, percents and weekday order,
+- [x] T012 [P] Unit tests `PricingInputBuilderTests.cs`: types without a rate are left out, percents and weekday order,
   the window uses the clock, and **no personal data** (SC-003): bookings with recognisable names, e-mails and plates are
   put in the fake statistics source and none of those strings is found in the serialised input
-- [ ] T013 `PaymentsModule.cs`: register `PricingAiOptions`, `PricingGate`, `PricingInputBuilder` and the rate limit
+  (done: `RateService` is sealed and needs the database, so the file is `Integration/Payments/PricingInputBuilderTests.cs`)
+- [x] T013 `PaymentsModule.cs`: register `PricingAiOptions`, `PricingGate`, `PricingInputBuilder` and the rate limit
   `pricing-suggest` (5 per minute per Owner) only; the services and the endpoint mapping are registered in Phase 2
   (T020, T022); the AI uses the existing `IAssistant` without touching M2's `Assistant` files (D1)
-- [ ] T014 [P] Test infrastructure: `ParkinyApiFactory` gets `PricingTimeoutSeconds` (like `AssistTimeoutSeconds`) and a
+- [x] T014 [P] Test infrastructure: `ParkinyApiFactory` gets `PricingTimeoutSeconds` (like `AssistTimeoutSeconds`) and a
   helper `PricingTestData` that sets rates and writes past bookings of known states, types and times for a parking
   (tests may write M2's tables directly; the app never does)
-- [ ] T015 Checkpoint: build, T003, T005, T008, T010 and T012 in Debug; the M1 and M2 suites still green
+- [x] T015 Checkpoint: build, T003, T005, T008, T010 and T012 in Debug; the M1 and M2 suites still green
 
 ---
 

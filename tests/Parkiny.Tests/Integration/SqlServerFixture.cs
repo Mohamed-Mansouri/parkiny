@@ -85,7 +85,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
     public async Task ResetAsync()
     {
         await using var db = CreateDbContext();
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM payments.Payments; DELETE FROM payments.BookingCharges; DELETE FROM payments.Rates;");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM payments.PriceSuggestions; DELETE FROM payments.Payments; DELETE FROM payments.BookingCharges; DELETE FROM payments.Rates;");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM bookings.Bookings;");
         // Builder first, children before parents (Spaces → Zones is NO ACTION, so spaces go before zones).
         await db.Database.ExecuteSqlRawAsync(

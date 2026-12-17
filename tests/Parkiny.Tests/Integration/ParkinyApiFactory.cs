@@ -40,6 +40,9 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>007: overrides the assistant's server limit (18 s) so the timeout test is quick; null keeps it.</summary>
     public int? AssistTimeoutSeconds { get; init; }
 
+    /// <summary>008: overrides the AI price suggestion's server limit (18 s) so the timeout test is quick; null keeps it.</summary>
+    public int? PricingTimeoutSeconds { get; init; }
+
     /// <summary>004: the clock of M2's rules; the real time until a test sets it (T019).</summary>
     public TestClock Clock { get; } = new();
 
@@ -71,6 +74,10 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
         if (BookingPermitsPerMinute is { } permits)
         {
             builder.UseSetting(Parkiny.Api.Modules.Bookings.BookingsModule.PermitsSetting, permits.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        if (PricingTimeoutSeconds is { } pricingSeconds)
+        {
+            builder.UseSetting("Pricing:Ai:TimeoutSeconds", pricingSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
         if (AssistTimeoutSeconds is { } seconds)
         {

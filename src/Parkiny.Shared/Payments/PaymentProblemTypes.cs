@@ -33,9 +33,28 @@ public static class PaymentProblemTypes
     /// <summary>Check-in of an expired booking (FR-016).</summary>
     public const string BookingExpired = "booking_expired";
 
+    /// <summary>008: the rate changed since the suggestion was made, « Appliquer » is refused (409, FR-010).</summary>
+    public const string RateChanged = "rate_changed";
+
+    /// <summary>008: the suggestion was already applied or ignored (409, FR-010).</summary>
+    public const string AlreadyDecided = "already_decided";
+
+    /// <summary>008: the Owner already has an AI run in progress (409, FR-004).</summary>
+    public const string PricingRunning = "pricing_running";
+
+    /// <summary>008: no type of the parking has a rate, so there is nothing to suggest from (422, clarify Q4).</summary>
+    public const string NoRate = "no_rate";
+
+    /// <summary>008: the suggested rate equals the current one, nothing to apply (422).</summary>
+    public const string Unchanged = "unchanged";
+
+    /// <summary>008: M2's booking statistics failed, no suggestion can be made (503).</summary>
+    public const string StatsUnavailable = "stats_unavailable";
+
     public static readonly IReadOnlyList<string> All =
     [
         RatesNotSet, PaymentNotPending, HoldExpired, ChargeMissing, GatewayUnavailable, GatewayRefused,
-        PaymentDeclined, BookingUnpaid, BookingExpired,
+        PaymentDeclined, BookingUnpaid, BookingExpired, RateChanged, AlreadyDecided, PricingRunning, NoRate,
+        Unchanged, StatsUnavailable,
     ];
 }

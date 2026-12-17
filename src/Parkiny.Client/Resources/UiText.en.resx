@@ -678,6 +678,12 @@
   <data name="Problem_payment_declined" xml:space="preserve"><value>The payment was declined.</value></data>
   <data name="Problem_booking_unpaid" xml:space="preserve"><value>Booking not paid.</value></data>
   <data name="Problem_booking_expired" xml:space="preserve"><value>Booking expired.</value></data>
+  <data name="Problem_rate_changed" xml:space="preserve"><value>The rate has changed since the suggestion: ask for a new one.</value></data>
+  <data name="Problem_already_decided" xml:space="preserve"><value>This suggestion has already been applied or ignored.</value></data>
+  <data name="Problem_pricing_running" xml:space="preserve"><value>A suggestion is already running: wait a few seconds.</value></data>
+  <data name="Problem_no_rate" xml:space="preserve"><value>Set a rate first: without a rate there is nothing to suggest.</value></data>
+  <data name="Problem_unchanged" xml:space="preserve"><value>The suggestion equals the current rate: nothing to apply.</value></data>
+  <data name="Problem_stats_unavailable" xml:space="preserve"><value>Bookings are not available right now: try again later.</value></data>
   <data name="Payments_RatesPageTitle" xml:space="preserve"><value>Rates – Parkiny</value></data>
   <data name="Payments_RatesHeading" xml:space="preserve"><value>Rates</value></data>
   <data name="Payments_RatesBack" xml:space="preserve"><value>Parking details</value></data>

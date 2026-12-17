@@ -80,6 +80,9 @@ public static class BookingsModule
         services.TryAddScoped<IBookingPayments, NoPayments>();
         services.AddScoped<IBookingStates, BookingStates>();
 
+        // 008: read-only booking aggregates for M3's AI price suggestion (contracts/services.md).
+        services.TryAddScoped<IBookingStatistics, BookingStatistics>();
+
         var permits = config.GetValue(PermitsSetting, PermitsPerMinute);
 
         services.AddRateLimiter(o =>

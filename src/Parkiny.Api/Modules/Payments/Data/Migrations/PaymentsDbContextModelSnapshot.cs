@@ -165,6 +165,95 @@ namespace Parkiny.Api.Modules.Payments.Data.Migrations
                     b.ToTable("Payments", "payments");
                 });
 
+            modelBuilder.Entity("Parkiny.Api.Modules.Payments.Data.PriceSuggestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AiNote")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Confidence")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
+                    b.Property<bool>("InsufficientData")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Limited")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
+                    b.Property<int?>("OccupancyPercent")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OldMillimes")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReasonCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ReasonEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ReasonFr")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("RequestedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("SpaceType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("SuggestedMillimes")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId")
+                        .HasDatabaseName("IX_PriceSuggestions_Parking_Undecided")
+                        .HasFilter("[Decision] = 'None'");
+
+                    b.HasIndex("ParkingId", "CreatedAt")
+                        .HasDatabaseName("IX_PriceSuggestions_Parking_Created");
+
+                    b.ToTable("PriceSuggestions", "payments", t =>
+                        {
+                            t.HasCheckConstraint("CK_PriceSuggestions_OldMillimes", "[OldMillimes] BETWEEN 100 AND 100000");
+
+                            t.HasCheckConstraint("CK_PriceSuggestions_SuggestedMillimes", "[SuggestedMillimes] BETWEEN 100 AND 100000");
+                        });
+                });
+
             modelBuilder.Entity("Parkiny.Api.Modules.Payments.Data.Rate", b =>
                 {
                     b.Property<Guid>("ParkingId")
