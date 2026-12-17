@@ -1,0 +1,26 @@
+{
+  "id": "P-0154",
+  "timestamp": "2026-12-18T04:00:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "bug",
+  "parent": "P-0153",
+  "raw_prompt": "Feature 008-pricing-ai, bug found while testing the Setup phase (parent P-0153). The test belongs to the 005 simulator page, but it failed in the 008 full run. SimulatorPageTests.The_email_is_optional_and_unticking_it_hides_the_field failed once in the full Debug run (an input was still present after unticking the box) and passed alone, so it is flaky under load. Find the cause and fix the test, or the page; check the other tests in SimulatorPageTests for the same pattern; run only SimulatorPageTests 5 times in Debug; tick nothing in Jira.",
+  "sent_prompt": "Feature 008-pricing-ai, bug found while testing the Setup phase (parent P-0153). The test belongs to the 005 simulator page, but it failed in the 008 full run.\n\nSimulatorPageTests.The_email_is_optional_and_unticking_it_hides_the_field failed once in the full Debug run (an input was still present after unticking the box) and passed alone, so it is flaky under load. Find the cause (most likely the assertion runs before the component has re-rendered: wait for the render with bUnit's WaitForAssertion or WaitForState instead of asserting immediately) and fix the test, or the page if the page is at fault. Check the other tests in SimulatorPageTests for the same pattern and fix them the same way.\n- Run only the SimulatorPageTests class, 5 times in a row, in Debug (separate ignored build folder if Visual Studio locks Debug). Don't run the full suite. Report the 5 results.\n- Tick nothing in Jira.\nIn your answer, give the record number, the commit, the cause and the 5 results.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"bug\", parent P-0153. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": false,
+  "changes": [
+    {
+      "file": "tests/Parkiny.Tests/Components/Payments/SimulatorPageTests.cs",
+      "added": [
+        [
+          298,
+          299
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-18T04:25:00"
+}
