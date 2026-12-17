@@ -36,5 +36,5 @@
   contract, the configuration key `Payments:Provider` and the "payments" schema are left to the plan).
 - No [NEEDS CLARIFICATION] marker was needed: unclear points got documented defaults (Assumptions) and are
   left for `/speckit-clarify` (next prompt): which space types make a parking "bookable" when only some have
-  rates, the price shown in search results, a refund that fails at the gateway, a payment confirmed after
+  rates (resolved: Q1, P-0117, each type on its own), the price shown in search results, a refund that fails at the gateway, a payment confirmed after
   expiry, and on which day refunds count in the Owner's earnings.

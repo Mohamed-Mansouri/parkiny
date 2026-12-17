@@ -52,6 +52,15 @@ a separate later feature (008)."
 - M3's AI feature (constitution IV) is a **separate later feature** (008, owner Mohamed Chaouachi). This spec
   is its non-AI fallback.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: When a parking has an hourly rate for only some of its space types, which of its spaces can Drivers
+  book? → A: Option A (P-0117): each space type stands on its own. Only spaces whose type has a rate can be
+  booked; spaces of a type with no rate show « Tarifs non définis » / "Rates not set"; a parking with no rate
+  at all shows « Tarifs non définis » in search and can't be booked.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Owner sets the hourly rates of a parking (Priority: P1)
@@ -82,6 +91,9 @@ the page shows the saved rate; another Owner can't open or change it.
    changes are refused by the server.
 6. **Given** a published parking with no rate, **Then** it stays published and visible in search, but shows
    « Tarifs non définis » and can't be booked (US2).
+7. **Given** a parking with Standard and PMR spaces and only a Standard rate, **Then** its Standard spaces can
+   be booked and its PMR spaces show « Tarifs non définis » and can't be booked, until the PMR rate is set
+   (clarification Q1).
 
 ---
 
@@ -101,13 +113,15 @@ open it and choose a Standard space: the confirmation shows 3,000 TND.
 
 1. **Given** a parking with rates, **When** the Driver searches a slot, **Then** each result shows the price
    of that slot (« à partir de 3,000 TND » when its free space types have different rates: the lowest of the
-   types that have free spaces for the slot).
+   types that have a rate and free spaces for the slot).
 2. **Given** the parking page, **When** the Driver picks a space, **Then** the price of the slot for that
    space's type is shown before confirming, and the confirmation dialog repeats it.
 3. **Given** a slot of 1 h 45 at 2,000 TND/h, **Then** the price is 3,500 TND (7 quarter-hours × 0,500 TND);
    a slot over midnight (22:00–01:30) is priced on its whole duration (3 h 30).
-4. **Given** a parking without rates, or a space type without a rate, **Then** the result or space shows
-   « Tarifs non définis » instead of a price and the Driver can't book it.
+4. **Given** a parking without any rate, **Then** its search result shows « Tarifs non définis » instead of a
+   price and it can't be booked. **Given** a parking where only some space types have a rate, **Then** its
+   search result shows the price of the rated types, and on its page the spaces of an unrated type show
+   « Tarifs non définis » and can't be chosen (clarification Q1).
 5. **Given** a booking made earlier, **When** the Owner changes the rate, **Then** « Mes réservations » and
    the booking detail still show the price fixed when the booking was made.
 6. **Given** French or English, **Then** amounts show 3 decimals and « TND » in the language's number format.
@@ -266,8 +280,11 @@ view shows 3,000 TND net for that day and that month.
   server MUST refuse anyone else, using authorization policies (so suspended users are refused).
 - **FR-004**: M1 and M2 MUST read rates and prices only through an M3 service; M3 MUST read parkings and space
   types only through M1's services.
-- **FR-005**: A parking MAY be published without rates. A space whose type has no rate MUST NOT be bookable;
-  M2 MUST show « Tarifs non définis » / "Rates not set" instead of a price.
+- **FR-005**: A parking MAY be published without rates. Each space type stands on its own (clarification
+  Q1): a space MUST be bookable only if its type has a rate in that parking; spaces of an unrated type MUST
+  show « Tarifs non définis » / "Rates not set" and MUST be refused by the server if booked. A parking with no
+  rate at all MUST show « Tarifs non définis » in search instead of a price; a parking with at least one rated
+  type shows the price of its rated types (FR-009).
 - **FR-006**: Changing or clearing a rate MUST NOT change the price of any existing booking.
 
 **Price (US2)**
@@ -276,8 +293,8 @@ view shows 3,000 TND net for that day and that month.
   in 15-minute steps (each step costs a quarter of the hourly rate), rounded to the millime (half up). Slots
   over midnight are priced on their whole duration.
 - **FR-008**: Prices MUST be computed on the server only; the amount the client sends is never trusted.
-- **FR-009**: M2 MUST show the price in the search results (the lowest price among the space types with free
-  spaces for the slot, as « à partir de … » when types differ), on the parking page for the chosen space, in
+- **FR-009**: M2 MUST show the price in the search results (the lowest price among the rated space types with
+  free spaces for the slot, as « à partir de … » when types differ), on the parking page for the chosen space, in
   the booking confirmation, in « Mes réservations » and in the booking detail, replacing « Prix : fixé par
   M3 ».
 - **FR-010**: A booking's price MUST be fixed when the booking is confirmed and stored with it; later rate
@@ -406,8 +423,8 @@ view shows 3,000 TND net for that day and that month.
 - Slots are already in 15-minute steps (004), so the price never needs partial steps.
 - Rate limits 0,100 to 100,000 TND per hour are a sanity range chosen here; there is no price per day, no
   day/night or weekend rate and no daily cap in this MVP.
-- In search results, the price shown is the lowest among the space types that have free spaces for the slot;
-  the exact price shows once a space is chosen.
+- In search results, the price shown is the lowest among the rated space types that have free spaces for the
+  slot; the exact price shows once a space is chosen.
 - Refunds are always full (no partial refunds or fees). Parkiny takes no commission; the Owner's earnings are
   simply what Drivers paid for their parkings, minus refunds. Payouts to Owners are outside Parkiny.
 - The receipt is a page to view and print; there is no PDF file and no email.

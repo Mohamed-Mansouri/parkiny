@@ -1,0 +1,62 @@
+{
+  "id": "P-0117",
+  "timestamp": "2026-12-17T11:46:01",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "clarify",
+  "raw_prompt": "[Autopilot for 005, clarify Q1 answered by the orchestrator with the recommended option, on Med's instruction: \"you answer each question in its own worker prompt with the recommended option\"] Q1: A.",
+  "sent_prompt": "Feature 005, clarify: answer to Q1 (asked in P-0116).\n\nAnswer: A, the recommended option. Each space type stands on its own: only spaces whose type has an hourly rate can be booked; spaces of a type with no rate show « Tarifs non définis », and a parking with no rate at all shows « Tarifs non définis » in search.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session, FR-005 and any scenario it affects). Then ask the next question (Q2), with its options and your recommendation, and stop.\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"clarify\", parent P-0115, in_reply_to P-0116. One commit. Don't push.\nIn your answer, give the record number and Q2.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "in_reply_to": "P-0116 Q1: When a parking has rates for only some of its space types, what can Drivers book? A (recommended): only spaces whose type has a rate; B: nothing until every type has a rate; C: unrated types use the Standard rate.",
+  "question_asked": "Q2: A payment is confirmed by the gateway after the booking's 15-minute hold has expired. What happens? A (recommended): always refund in full automatically, booking stays Expirée; B: keep the payment and revive the booking if its space is still free for the slot, else refund; C: extend the hold while the Driver is on the gateway page so it can't expire mid-payment.",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/checklists/requirements.md",
+      "added": [
+        [
+          39,
+          39
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/spec.md",
+      "added": [
+        [
+          55,
+          63
+        ],
+        [
+          94,
+          96
+        ],
+        [
+          116,
+          116
+        ],
+        [
+          121,
+          124
+        ],
+        [
+          283,
+          287
+        ],
+        [
+          296,
+          297
+        ],
+        [
+          426,
+          427
+        ]
+      ],
+      "deleted_lines": 9
+    }
+  ],
+  "completed": "2026-12-17T11:46:36"
+}
