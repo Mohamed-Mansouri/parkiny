@@ -59,6 +59,11 @@ the AI badge style of 003 and 007 (« Proposé par l'IA » versus « Suggestion 
   `IDemoBookingSeeder` (labelled sample bookings, Development only). M3 calls only the interfaces.
   **Review point**: Baha Eddine Trabelsi (M2 owner) reviews this M2 part (the two interfaces, their
   implementations and tests) before 008 is merged.
+- Q: When the AI suggests a rate beyond ±30 % of the current rate, should the page clamp it and keep it as an
+  AI suggestion, or reject the whole answer? → A: Option A (Med, P-0143): clamp to ±30 % and to
+  0.100–100.000 TND, mark the row « Limité à ±30 % », and keep « Proposé par l'IA ». Reject the whole answer
+  only if a rate is not a positive number or is more than 3 times or less than a third of the current rate;
+  the automatic suggestion is then shown.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -88,8 +93,12 @@ one and ignore another, and check the stored rates and the history.
    shows « Ignorée ».
 4. **Given** the confirmation dialog, **When** the Owner cancels it, **Then** nothing changes and the row can
    still be applied or ignored.
-5. **Given** a suggestion beyond ±30 % of the current rate or outside 0.100–100.000 TND, **Then** the shown
-   value is the clamped one and the row says it was limited.
+5. **Given** the AI suggests 3.000 TND for a rate of 2.000 TND (+50 %), **Then** the row shows 2.600 TND
+   (the ±30 % limit, also clamped to 0.100–100.000 TND), says « Limité à ±30 % », keeps « Proposé par l'IA »
+   and its reason, and can be applied or ignored.
+5a. **Given** the AI suggests a rate that is not a positive number, or more than 3 times or less than a third
+   of the current rate (e.g. 7.000 for 2.000, or 0.500), **Then** the whole answer is rejected and the
+   automatic suggestion is shown for every type (US2).
 6. **Given** a parking that is not the Owner's (or an Owner who is suspended), **When** the suggestion or its
    decision is requested, **Then** it looks as if the parking did not exist (`404`).
 7. **Given** a second request while one runs for the same Owner, **Then** it is refused (`409`) and the button
@@ -189,7 +198,9 @@ running it again adds nothing; in a Production configuration it refuses.
   is not a number, zero, negative, or more than three times / less than a third of the current rate, has more
   than 3 decimals, an unknown confidence, or an empty or over-long reason: the whole answer is rejected and the
   automatic suggestion is shown (one failure, no partial use).
-- A rate beyond ±30 % or outside 0.100–100.000 TND that is otherwise valid is clamped, not rejected.
+- A rate beyond ±30 % or outside 0.100–100.000 TND that is otherwise valid (a positive number within 3× and
+  ⅓ of the current rate) is clamped, marked « Limité à ±30 % » (or « Limité à la plage autorisée » when only
+  the absolute range cut it), and stays « Proposé par l'IA »; it is not rejected.
 - The suggested rate equals the current one (AI or rules): « Tarif inchangé », no « Appliquer »; « Ignorer »
   still records it.
 - The Owner presses the button again: the previous undecided suggestions of that parking are replaced; decided
@@ -232,7 +243,9 @@ running it again adds nothing; in a Production configuration it refuses.
   third of the current rate, unknown confidence, empty or over-long reason, text around the JSON) MUST
   reject the whole answer as a failure.
 - **FR-006**: A valid suggested rate MUST be clamped to ±30 % of the current rate and to 0.100–100.000 TND,
-  and rounded to the millime; the response MUST say when a value was limited.
+  and rounded to the millime; the response MUST say when a value was limited and by which limit (± 30 % or the
+  absolute range), the row shows « Limité à ±30 % » (or « Limité à la plage autorisée »), and the
+  source stays AI. Clamping never turns an AI suggestion into an automatic one.
 - **FR-007**: When the AI is off, unavailable, too slow, fails or is rejected (FR-005), the API MUST return
   instead a rule-based suggestion for every type: occupancy strictly above 80 % → current rate +10 %,
   strictly below 30 % → −10 %, otherwise unchanged; rounded to the millime and clamped like FR-006. It MUST be

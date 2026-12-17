@@ -32,9 +32,8 @@
 ## Notes
 
 - Defaults chosen without a marker, to confirm in `/speckit-clarify`:
-  1. « Out-of-range » AI output: a rate beyond ±30 % or outside 0.100–100.000 TND is **clamped**; only a rate
-     that is not a positive number, or is more than 3× / less than ⅓ of the current rate, rejects the whole
-     answer (FR-005, FR-006).
+  1. ~~« Out-of-range » AI output~~ Resolved in clarify Q2 (P-0143): clamp and keep the AI badge; reject the
+     whole answer only for a non-positive rate or one beyond 3× / ⅓ of the current rate (FR-005, FR-006).
   2. ~~Who may write the demo bookings~~ Resolved in clarify Q1 (P-0142): `IBookingStatistics` and
      `IDemoBookingSeeder` in M2's `Contracts`, added by 008, reviewed by Baha.
   3. A type with no current rate gets no suggestion (nothing to clamp against).
