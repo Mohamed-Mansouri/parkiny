@@ -25,10 +25,14 @@ pending or failed bookings refused at check-in, and M1/M2 tests still passing).
 - Owner: Mohamed Chaouachi (M3). Changes in M2 (`Modules/Bookings`) and M1 (`Modules/ParkingBuilder`) are the
   ones listed in contracts/services.md, reviewed by Baha Eddine Trabelsi and Med at the end of the feature
 - Each phase ends with the tests in Debug; M1 and M2 suites must stay green at every checkpoint
+- Jira: Epic PARK-135 "005 M3 Paiement & Tarification". One Story per phase (PARK-136, PARK-143, PARK-137 to
+  PARK-142, key on each phase header), unassigned, labels `m3-payment`, `owner-mohamed-chaouachi` and the phase
+  label. Each Story holds its tasks as a checklist, ticked when done; a Story whose tasks are all done moves to
+  In Review (never Done: a human does that)
 
 ---
 
-## Phase 1: Setup & Foundation
+## Phase 1: Setup & Foundation [PARK-136]
 
 **Purpose**: M3's module and schema, M2's new states and ports (harmless defaults), M1's addition, the price
 rule, the gateway contract and the simulator, the test infrastructure. Nothing changes for users yet: M2 still
@@ -80,7 +84,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ---
 
-## Phase 2: User Story 1 - Owner sets the hourly rates of a parking (P1)
+## Phase 2: User Story 1 - Owner sets the hourly rates of a parking (P1) [PARK-143]
 
 **Goal**: « Tarifs » page per parking, one rate per space type present.
 
@@ -103,7 +107,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ---
 
-## Phase 3: User Story 2 - Driver sees the price of a slot (P1)
+## Phase 3: User Story 2 - Driver sees the price of a slot (P1) [PARK-137]
 
 **Goal**: prices instead of « Prix : fixé par M3 »; unrated types can't be booked (Q1).
 
@@ -135,7 +139,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ---
 
-## Phase 4: User Story 3 - Driver pays for a booking within 15 minutes (P1) 🎯 MVP
+## Phase 4: User Story 3 - Driver pays for a booking within 15 minutes (P1) 🎯 MVP [PARK-138]
 
 **Goal**: Pending with a 15-minute hold, payment through the gateway, expiry, check-in only when paid.
 
@@ -204,7 +208,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ---
 
-## Phase 5: User Story 4 - Receipt and « Mes paiements » (P2)
+## Phase 5: User Story 4 - Receipt and « Mes paiements » (P2) [PARK-139]
 
 **Goal**: printable receipt, list of payments.
 
@@ -226,7 +230,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ---
 
-## Phase 6: User Story 5 - Refunds on cancellation (P2)
+## Phase 6: User Story 5 - Refunds on cancellation (P2) [PARK-140]
 
 **Goal**: refund rules on Driver and Owner cancels, retries, failed-refunds list.
 
@@ -255,7 +259,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ---
 
-## Phase 7: User Story 6 - Owner's earnings (P3)
+## Phase 7: User Story 6 - Owner's earnings (P3) [PARK-141]
 
 **Goal**: paid, refunded and net per parking, per day and per month.
 
@@ -275,7 +279,7 @@ confirms bookings without payment (`NoPricing.HoldFor = null`).
 
 ---
 
-## Phase 8: Polish & Cross-Cutting
+## Phase 8: Polish & Cross-Cutting [PARK-142]
 
 - [ ] T052 README section « Paiement & Tarification (005) »: simulator default, ClicToPay setup with
   user-secrets and IP whitelisting, the check of field names against SMT's documentation, refund rules
