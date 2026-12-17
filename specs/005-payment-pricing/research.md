@@ -233,3 +233,15 @@ the module that knows replaces it with `services.Replace` ([contracts/services.m
 - **T052/T053**: README section « Paiement & Tarification (M3, 005) » with the simulator default, the ClicToPay setup (user-secrets,
   IP whitelisting, check of field names against SMT's documentation) and the refund rules; design.md section 7; 004's
   contracts/api.md points to the M2 changes listed in 005's contracts/api.md.
+
+## R16. Bug P-0136: the gateway return and the CSRF header (parent P-0131)
+
+- **Cause**: `CsrfHeaderMiddleware` demands `X-CSRF: 1` on every `/api/*` call, GET included. The simulator's « Payer »
+  (and ClicToPay later) end with `Nav.NavigateTo(returnUrl, forceLoad: true)`: a browser navigation to
+  `/api/payments/return?paymentId=…` cannot add a header, so it got `403 Missing anti-forgery header` before the endpoint ran.
+- **Fix**: exactly `GET` and `HEAD` on `/api/payments/return` skip the check (`CsrfHeaderMiddleware.GatewayReturnPath`). The
+  endpoint still needs a signed-in Driver and settles only by asking the gateway, so a cross-site link can't pay or refuse
+  anything. Every other call, including `POST` on the same path and other paths that merely start with it, still needs the header.
+- **Same path**: « Simuler un refus », the late-payment, cancelled-meanwhile and duplicate redirects are all answers of this one
+  endpoint, so the same fix covers them (tested: paid, refused, second return, unknown payment, anonymous).
+- **Not changed**: the paid redirect goes to the receipt (`/paiements/{id}/recu`), as decided in US3 and contracts/api.md.

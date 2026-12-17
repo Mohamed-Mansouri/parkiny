@@ -27,7 +27,19 @@ public sealed class CsrfHeaderMiddleware(RequestDelegate next)
         await next(context);
     }
 
+    /// <summary>
+    /// 005 (P-0136): the page the payment gateway sends the browser back to. A redirect or a link is a plain navigation, which
+    /// cannot carry a custom header, so this one GET is the only <c>/api</c> call that may do without it. It is safe because the
+    /// endpoint never trusts the browser: it asks the gateway what happened (US3), so opening it from another site can't
+    /// make anything happen that the gateway didn't already settle. Exact path, GET and HEAD only.
+    /// </summary>
+    public const string GatewayReturnPath = "/api/payments/return";
+
     private static bool RequiresHeader(HttpRequest request) =>
-        request.Path.StartsWithSegments("/api")
+        (request.Path.StartsWithSegments("/api") && !IsGatewayReturn(request))
         || (HttpMethods.IsPost(request.Method) && request.Path.Equals("/bff/logout", StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsGatewayReturn(HttpRequest request) =>
+        (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+        && request.Path.Equals(GatewayReturnPath, StringComparison.OrdinalIgnoreCase);
 }

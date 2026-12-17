@@ -1,7 +1,9 @@
 # Contract: M3 HTTP API
 
 **Feature**: `005-payment-pricing` | Base path `/api/payments` | JSON, problem details with codes (never UI
-text), CSRF header on every non-GET as in the rest of the API. Amounts are integer millimes.
+text), CSRF header (`X-CSRF: 1`) on every `/api` call as in the rest of the API, except `GET /return`: the gateway
+sends the browser back by a plain navigation, which cannot carry a header (P-0136); the endpoint is safe without it because it
+never trusts the browser and asks the gateway. Amounts are integer millimes.
 
 ## Access
 

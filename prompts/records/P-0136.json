@@ -1,0 +1,64 @@
+{
+  "id": "P-0136",
+  "timestamp": "2026-12-17T19:06:08",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "bug",
+  "raw_prompt": "Med's message, with two screenshots: [screenshot 1: JSON error 403 'Missing anti-forgery header.' at https://localhost:7180/api/payments/return?paymentId=...] [screenshot 2: the simulated payment page with « Payer » and « Simuler un refus »] \"error when i clicked payer and id like to see a page similar to the clic to pay one rather then a dummy button where i put a Credit card number press pay receive the 4 didgit number in wich only 0000 is valid\"",
+  "sent_prompt": "Feature 005-payment-pricing, bug found while testing US3 in the browser (parent P-0131).\n\nOn the simulator page /paiement/simulateur/SIM-..., clicking « Payer » ends on https://localhost:7180/api/payments/return?paymentId=... and shows a JSON error: {\"type\":\"forbidden\",\"title\":\"Missing anti-forgery header.\",\"status\":403}. The Driver should land back in the app on « Mes réservations » with the booking paid (« À venir » with its QR code).\n\nFind why the return endpoint demands the anti-forgery header. The return is a normal browser navigation (a redirect or a link from the simulator, and from the real ClicToPay later), so it cannot carry a custom header. Fix it without weakening CSRF protection for the state-changing endpoints: the return endpoint is safe to open without the header only because it never trusts the browser and asks the gateway what happened (as decided in US3). Check that « Simuler un refus » and the late-payment and duplicate redirects from P-0131 take the same path, and fix them too if they are affected.\n- Add a test that reproduces it: a plain GET to the return endpoint without the header must not answer 403, and the other endpoints must still refuse a missing header.\n- Run the full suite in Debug only (separate ignored build folder if Visual Studio locks Debug).\n- Record: next number across all branches, \"feature\": \"005\", \"stage\": \"bug\", parent P-0131. One commit. Don't push. Tick nothing in Jira.\nIn your answer, give the record number, the commit, the test counts and the cause.",
+  "enhanced": true,
+  "parent": "P-0131",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/contracts/api.md",
+      "added": [
+        [
+          4,
+          6
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/research.md",
+      "added": [
+        [
+          236,
+          247
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Bff/CsrfHeaderMiddleware.cs",
+      "added": [
+        [
+          30,
+          37
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          41,
+          44
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Payments/GatewayReturnCsrfTests.cs",
+      "added": [
+        [
+          1,
+          127
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-17T19:25:00"
+}
