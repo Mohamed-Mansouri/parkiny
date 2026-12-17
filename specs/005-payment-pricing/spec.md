@@ -64,6 +64,10 @@ a separate later feature (008)."
   Parkiny do with that payment and booking? → A: Option A (P-0118): the late payment is always refunded in
   full, automatically; the booking stays « Expirée » (it is never revived, even if its space is still free),
   and the Driver sees a message saying the hold ran out and they were refunded.
+- Q: When Parkiny has to refund a payment and the gateway's refund fails, what should happen to the
+  cancellation and the refund? → A: Option A (P-0119): the cancellation always stands; the refund is retried
+  automatically in the background and the Driver sees « Remboursement en cours » until it succeeds; a refund
+  still failing 24 hours after the first try is listed for an Administrator.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -225,7 +229,10 @@ second is cancelled with no refund. Owner cancels a third paid booking: it is re
 5. **Given** a refund, **Then** it shows on the booking (« Mes réservations », detail), on the receipt and in
    « Mes paiements ».
 6. **Given** the gateway fails to refund, **Then** the cancellation still stands, the refund is retried
-   automatically, and the Driver sees « Remboursement en cours » until it succeeds.
+   automatically in the background, and the Driver sees « Remboursement en cours » until it succeeds
+   (clarification Q3).
+7. **Given** a refund still failing 24 hours after its first try, **Then** it is listed for Administrators
+   (booking, Driver, amount, reference, last error code, number of tries), and it keeps being retried.
 
 ---
 
@@ -369,9 +376,13 @@ view shows 3,000 TND net for that day and that month.
 - **FR-031**: A paid booking cancelled by its parking's Owner (004's cancel with a reason) MUST always be
   refunded in full.
 - **FR-032**: No-shows MUST NOT be refunded.
-- **FR-033**: Refunds MUST go through the gateway's refund operation. If it fails, the cancellation stands,
-  the refund MUST be retried automatically, and the Driver sees « Remboursement en cours » / "Refund in
-  progress" until it succeeds.
+- **FR-033**: Refunds MUST go through the gateway's refund operation. If it fails, the cancellation MUST
+  stand, the refund MUST be retried automatically in the background, and the Driver sees « Remboursement en
+  cours » / "Refund in progress" until it succeeds (clarification Q3). A payment MUST be refunded at most
+  once, however many times it is retried.
+- **FR-033a**: A refund still failing 24 hours after its first try MUST be listed for Administrators on a
+  « Remboursements en échec » / "Failed refunds" page (booking, Driver, amount, reference, last error code,
+  number of tries); it keeps being retried until it succeeds (clarification Q3).
 - **FR-034**: A refund MUST show on the booking, its receipt and « Mes paiements ».
 
 **Earnings (US6)**
@@ -384,12 +395,14 @@ view shows 3,000 TND net for that day and that month.
 **Cross-cutting**
 
 - **FR-037**: Every M3 action MUST be authorized on the server using authorization policies: rates and
-  earnings for the parking's Owner, payment, receipts and « Mes paiements » for the booking's Driver.
+  earnings for the parking's Owner, payment, receipts and « Mes paiements » for the booking's Driver, the
+  failed-refunds list for Administrators.
 - **FR-038**: M3's data MUST be kept in its own storage area, separate from M1's and M2's.
 - **FR-039**: All M3 UI text MUST come from the French and English resource files; the API returns codes.
 - **FR-040**: All M3 pages MUST be usable from 360 px wide and look right at 1536 × 730.
-- **FR-041**: The menu MUST get « Mes paiements » in the Driver group and « Revenus » in the Parking Owner
-  group; « Tarifs » opens from each of the Owner's parkings (design.md, Layout).
+- **FR-041**: The menu MUST get « Mes paiements » in the Driver group, « Revenus » in the Parking Owner group
+  and « Remboursements en échec » in the Administrator group; « Tarifs » opens from each of the Owner's
+  parkings (design.md, Layout).
 
 ### Key Entities
 
@@ -398,8 +411,9 @@ view shows 3,000 TND net for that day and that month.
 - **Booking price** (owned by M3, linked to an M2 booking): the booking, the amount fixed at confirmation, the
   hourly rate and number of quarter-hours used, and the deadline of the 15-minute hold.
 - **Payment** (owned by M3): the booking and its Driver, the amount, the gateway used, the order number and
-  reference, the status (Réussi / Refusé / Remboursé), when it was made; for a refund, its amount, date and
-  whether it is still in progress. No card data.
+  reference, the status (Réussi / Refusé / Remboursé), when it was made; for a refund, its amount, date,
+  whether it is still in progress, when it was first tried, the number of tries and the last error code
+  (clarification Q3). No card data.
 - **Booking** (owned by M2, changed through M2's services): gains the « En attente de paiement » and
   « Expirée » states.
 - **Parking, Space type, Owner** (owned by M1 / shared core, read only).
