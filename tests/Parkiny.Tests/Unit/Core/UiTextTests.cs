@@ -106,7 +106,7 @@ public sealed class UiTextTests
     [Fact]
     public void Every_problem_type_has_a_message()
     {
-        var codes = new[] { typeof(ProblemTypes), typeof(BuilderProblemTypes), typeof(BookingProblemTypes) }
+        var codes = new[] { typeof(ProblemTypes), typeof(BuilderProblemTypes), typeof(BookingProblemTypes), typeof(Parkiny.Shared.Payments.PaymentProblemTypes) }
             .SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.Static))
             .Where(f => f.IsLiteral)
             .Select(f => (string)f.GetRawConstantValue()!)

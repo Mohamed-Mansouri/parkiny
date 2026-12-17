@@ -59,6 +59,15 @@ checkedInAt, cancelledBy, cancelReason`. No Driver email or phone.
 `not_cancellable`, `checkin_not_open`, `checkin_closed`, `already_checked_in`, `booking_cancelled`,
 `driver_suspended`, `too_many_requests`, `spaces_booked_out_of_service` (M1 refusal below). Each gets `Problem_<code>` in `UiText.resx` and `UiText.en.resx`.
 
+## M3 changes (feature 005, for Baha)
+
+Feature 005 changes these M2 endpoints (prices, payment states, refunds). The full list, with the new fields and
+problem codes, is in [005's contracts/api.md](../../005-payment-pricing/contracts/api.md), section « Changes to M2's API »:
+search and availability prices (`priceFromMillimes`, `prices`, `rates_not_set`), `POST /api/bookings` answering
+`AwaitingPayment` with `paymentDueUtc`, `payment` and `paymentReference` on bookings, the new statuses `AwaitingPayment` and
+`Expired`, cancel answers carrying `refund`, `GET /api/bookings/{id}/cancel-preview`, and check-in refusing `Unpaid` and
+`Expired` bookings (`booking_unpaid`, `booking_expired`).
+
 ## M1 change (FR-022a)
 
 `PUT /api/builder/parkings/{id}/levels/{levelId}/layout` gets one more refusal: `409

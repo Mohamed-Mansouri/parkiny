@@ -6,6 +6,8 @@ using Parkiny.Api.Modules.Core;
 using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.ParkingBuilder;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
+using Parkiny.Api.Modules.Payments;
+using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Shared.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +17,7 @@ builder.Services.AddUnreadableRequestProblems();
 builder.Services.AddCore(builder.Configuration, builder.Environment);
 builder.Services.AddParkingBuilder(builder.Configuration);
 builder.Services.AddBookings(builder.Configuration);
+builder.Services.AddPayments(builder.Configuration); // after M2: replaces M2's ports to M3 (005)
 
 var app = builder.Build();
 
@@ -26,6 +29,7 @@ if (app.Environment.IsDevelopment())
     scope.ServiceProvider.GetRequiredService<CoreDbContext>().Database.Migrate();
     scope.ServiceProvider.GetRequiredService<ParkingBuilderDbContext>().Database.Migrate();
     scope.ServiceProvider.GetRequiredService<BookingsDbContext>().Database.Migrate();
+    scope.ServiceProvider.GetRequiredService<PaymentsDbContext>().Database.Migrate();
 }
 
 if (!app.Environment.IsDevelopment())

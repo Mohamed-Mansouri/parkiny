@@ -93,4 +93,19 @@ public sealed class ParkingDirectory(ParkingBuilderDbContext db) : IParkingDirec
 
         return result;
     }
+
+    public async Task<IReadOnlySet<SpaceType>?> GetSpaceTypesAsync(Guid parkingId, CancellationToken ct = default)
+    {
+        if (!await db.Parkings.AnyAsync(p => p.Id == parkingId, ct))
+        {
+            return null;
+        }
+
+        var types = await db.Spaces.AsNoTracking()
+            .Where(s => s.ParkingId == parkingId && s.RemovedAt == null)
+            .Join(db.Levels.Where(l => l.RemovedAt == null), s => s.LevelId, l => l.Id, (s, l) => s.Type)
+            .Distinct()
+            .ToListAsync(ct);
+        return types.ToHashSet();
+    }
 }

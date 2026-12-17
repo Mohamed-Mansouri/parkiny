@@ -1,0 +1,289 @@
+{
+  "id": "P-0126",
+  "timestamp": "2026-12-17T12:01:41",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "tasks",
+  "raw_prompt": "[Autopilot for 005, step 4, run by the orchestrator on Med's instruction:] a prompt applying its fixes (all analysis findings, with the suggested fixes)",
+  "sent_prompt": "Feature 005-payment-pricing, step 4c: apply the analysis fixes from P-0125.\n\nApply every finding with the fix you suggested, updating every spec file it touches (spec.md, plan.md, research.md, data-model.md, contracts/, tasks.md):\n- H1: filter the unique payment index on State = 'Succeeded' AND RefundState = 'None'; add the \"two successes on one booking\" case to T033.\n- H2: a NotPaid payment stays Started and the sweep keeps asking; it becomes Declined only after the hold has expired plus the gateway page lifetime (HoldMinutes + 10); a Paid found later follows the late-payment rule; a Driver who comes back without paying is Declined. Write it in R5, gateway.md, T029 and T034.\n- H3: cite the constrained fields (Entity.field) in T003, T005 and T025; T025 generates Payments.Reference.\n- M1: align the spec with the plan: ClicToPay without credentials fails at startup with a clear message.\n- M2: add a US2 task so RecommendationRules skips parkings without rates, with a test.\n- M3: show a payment in progress as « En cours » / \"In progress\" in « Mes paiements »; write it in api.md, FR-026 and T040.\n- M4: add the refund reason Cancelled (booking cancelled while a payment was open), with the case in T033.\n- M5: T032 covers every test under Integration/Bookings/, naming the files you listed.\n- M6: move the payment deadline to the « Booking » entity in the spec.\n- M7: add the edge case of a slot starting within its hold, and test it in T035.\n- L1–L8: as suggested (plan wording, endpoint file paths, problem codes and Payments_Info_late_refunded, FR-016 wording, SC-001/SC-008 browser checks, settle before expire in R9, the two extra T033 tests, the earnings-day helper with a unit test).\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"tasks\", parent P-0115, in_reply_to P-0125. One commit. Don't push. Don't run /jira-push yet: it is the next prompt.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "in_reply_to": "P-0125",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/contracts/api.md",
+      "added": [
+        [
+          24,
+          24
+        ],
+        [
+          34,
+          37
+        ],
+        [
+          45,
+          52
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/005-payment-pricing/contracts/gateway.md",
+      "added": [
+        [
+          31,
+          33
+        ],
+        [
+          50,
+          50
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/data-model.md",
+      "added": [
+        [
+          59,
+          59
+        ],
+        [
+          71,
+          74
+        ],
+        [
+          82,
+          82
+        ],
+        [
+          85,
+          90
+        ],
+        [
+          114,
+          116
+        ],
+        [
+          120,
+          120
+        ],
+        [
+          123,
+          123
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/005-payment-pricing/plan.md",
+      "added": [
+        [
+          28,
+          30
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          108,
+          109
+        ],
+        [
+          120,
+          120
+        ],
+        [
+          128,
+          128
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/005-payment-pricing/quickstart.md",
+      "added": [
+        [
+          27,
+          28
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          36,
+          36
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/005-payment-pricing/research.md",
+      "added": [
+        [
+          82,
+          86
+        ],
+        [
+          138,
+          140
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/005-payment-pricing/spec.md",
+      "added": [
+        [
+          232,
+          233
+        ],
+        [
+          316,
+          321
+        ],
+        [
+          369,
+          370
+        ],
+        [
+          398,
+          399
+        ],
+        [
+          453,
+          453
+        ],
+        [
+          459,
+          459
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "specs/005-payment-pricing/tasks.md",
+      "added": [
+        [
+          43,
+          48
+        ],
+        [
+          52,
+          53
+        ],
+        [
+          91,
+          92
+        ],
+        [
+          129,
+          132
+        ],
+        [
+          145,
+          145
+        ],
+        [
+          147,
+          160
+        ],
+        [
+          164,
+          169
+        ],
+        [
+          171,
+          171
+        ],
+        [
+          174,
+          179
+        ],
+        [
+          181,
+          186
+        ],
+        [
+          188,
+          195
+        ],
+        [
+          198,
+          200
+        ],
+        [
+          213,
+          213
+        ],
+        [
+          216,
+          216
+        ],
+        [
+          218,
+          222
+        ],
+        [
+          235,
+          235
+        ],
+        [
+          239,
+          239
+        ],
+        [
+          241,
+          241
+        ],
+        [
+          243,
+          247
+        ],
+        [
+          251,
+          251
+        ],
+        [
+          264,
+          269
+        ],
+        [
+          271,
+          271
+        ],
+        [
+          280,
+          280
+        ],
+        [
+          282,
+          282
+        ],
+        [
+          284,
+          284
+        ],
+        [
+          286,
+          291
+        ],
+        [
+          301,
+          301
+        ],
+        [
+          308,
+          308
+        ]
+      ],
+      "deleted_lines": 57
+    }
+  ],
+  "completed": "2026-12-17T12:03:55"
+}

@@ -1,0 +1,81 @@
+@page "/admin/remboursements"
+@attribute [Authorize(Roles = nameof(Role.Administrator))]
+@using System.Globalization
+@using PayDto = Parkiny.Shared.Payments
+@using Parkiny.Shared.Bookings
+@using Parkiny.Client.Modules.Payments
+@using Parkiny.Client.Modules.Payments.Components
+@inject PaymentsApi Api
+@* 005 T046 (US5, FR-033a): « Remboursements en échec »: the refunds the gateway still has not accepted 24 hours after
+   they were asked for, oldest first, with the booking, the Driver's name, amount, reference, number of tries and the
+   last gateway error code (a code, never the gateway's text). They keep being retried in the background. *@
+
+<PageTitle>@L["Payments_FailedRefundsPageTitle"]</PageTitle>
+
+<div class="page failed-refunds">
+    <h1 class="page-title">@L["Payments_FailedRefundsHeading"]</h1>
+    <p class="page-intro">@L["Payments_FailedRefundsIntro"]</p>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert">@error</p>
+    }
+    else if (rows is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else if (rows.Count == 0)
+    {
+        <section class="panel search-empty" id="failed-refunds-empty">
+            <p>@L["Payments_FailedRefundsEmpty"]</p>
+        </section>
+    }
+    else
+    {
+        <ul class="result-list">
+            @foreach (var row in rows)
+            {
+                <li class="card result-card failed-refund" data-payment="@row.PaymentId">
+                    <div class="result-head">
+                        <h3 class="result-name">@row.Reference</h3>
+                        <span class="result-price"><Money Millimes="row.AmountMillimes" /></span>
+                    </div>
+                    <p class="booking-where">@row.DriverName · @L["Payments_FailedRefundsBooking"] @row.BookingId</p>
+                    <p class="booking-where">
+                        @L["Payments_FailedRefundsSince"] @TunisTime.ToLocal(row.RequestedAt.UtcDateTime).ToString("d MMM yyyy HH:mm", CultureInfo.CurrentCulture)
+                        · @string.Format(L["Payments_FailedRefundsTries"], row.Tries)
+                        @if (row.LastError is { } lastError)
+                        {
+                            <span> · @lastError</span>
+                        }
+                    </p>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<PayDto.FailedRefundDto>? rows;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var reply = await Api.GetFailedRefundsAsync();
+            if (reply.Succeeded)
+            {
+                rows = reply.Value ?? [];
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+}

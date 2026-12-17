@@ -232,8 +232,9 @@ public sealed class SecurityPassTests
             .ToList();
 
         // 004 contracts/api.md: 6 Driver endpoints (search, parking, create, mine, detail, cancel) + 6 Owner endpoints;
-        // 007 contracts/api.md: GET and POST /assist (Driver).
-        Assert.Equal(14, endpoints.Count);
+        // 007 contracts/api.md: GET and POST /assist (Driver);
+        // 005 contracts/api.md: GET /{id}/cancel-preview (Driver).
+        Assert.Equal(15, endpoints.Count);
         foreach (var endpoint in endpoints)
         {
             var owner = endpoint.RoutePattern.RawText!.StartsWith(BookingsModule.BasePath + "/owner", StringComparison.Ordinal);

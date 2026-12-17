@@ -1,0 +1,109 @@
+@page "/paiements/{Id:guid}/recu"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@using System.Globalization
+@using Parkiny.Shared.Bookings
+@using PayDto = Parkiny.Shared.Payments
+@using Parkiny.Client.Modules.Bookings
+@using Parkiny.Client.Modules.Payments
+@using Parkiny.Client.Modules.Payments.Components
+@inject PaymentsApi Api
+@inject IJSRuntime Js
+@* 005 T041 (US4, FR-027, FR-028, FR-034): the receipt of a successful payment: parking and address, level and
+   space, slot, plate, amount, reference and date, plus the refund (« Remboursé » with amount and date, or
+   « Remboursement en cours »). « Imprimer » opens the browser's print dialog; the print rules in app.css
+   keep only the .receipt block (everything marked .no-print, the menu and the top bar disappear) on one page. *@
+
+<PageTitle>@L["Payments_ReceiptPageTitle"]</PageTitle>
+
+<div class="page page-narrow receipt-page">
+    <a class="back-link no-print" href="/mes-paiements">← @L["Payments_ReceiptBack"]</a>
+
+    @if (error is not null)
+    {
+        <p class="alert-error no-print" id="receipt-error" role="alert">@error</p>
+    }
+    else if (receipt is null)
+    {
+        <p class="no-print">@L["Common_Loading"]</p>
+    }
+    else
+    {
+        <article class="panel receipt" id="receipt" aria-labelledby="receipt-title">
+            <h1 id="receipt-title" class="page-title">@L["Payments_ReceiptHeading"]</h1>
+            <dl class="receipt-fields">
+                <dt>@L["Payments_ReceiptReference"]</dt><dd id="receipt-reference">@receipt.Reference</dd>
+                <dt>@L["Payments_ReceiptDate"]</dt><dd id="receipt-date">@PaidAt</dd>
+                <dt>@L["Payments_ReceiptParking"]</dt><dd id="receipt-parking">@receipt.Parking<br />@receipt.Address</dd>
+                <dt>@L["Payments_ReceiptSpace"]</dt><dd id="receipt-space">@string.Format(L["MyBookings_Where"], receipt.Level, receipt.Space)</dd>
+                <dt>@L["Payments_ReceiptSlot"]</dt><dd id="receipt-slot">@SlotText</dd>
+                <dt>@L["Payments_ReceiptPlate"]</dt><dd id="receipt-plate">@receipt.Plate</dd>
+                <dt>@L["Payments_ReceiptAmount"]</dt><dd id="receipt-amount"><Money Millimes="receipt.AmountMillimes" /></dd>
+            </dl>
+            @if (receipt.Refund is { } refund)
+            {
+                <p class="receipt-refund" id="receipt-refund">
+                    @if (refund.InProgress)
+                    {
+                        @L["Payments_RefundInProgress"]
+                    }
+                    else
+                    {
+                        @L["Payments_Refunded"]<text> : </text>
+                        <Money Millimes="refund.AmountMillimes" />
+                        @if (refund.At is { } at)
+                        {
+                            <text> · @DateText(at)</text>
+                        }
+                    }
+                </p>
+            }
+        </article>
+
+        <div class="panel-actions no-print">
+            <MudButton id="receipt-print" Variant="Variant.Filled" Color="Color.Primary" OnClick="PrintAsync">@L["Payments_Print"]</MudButton>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private PayDto.ReceiptDto? receipt;
+    private string? error;
+
+    private string PaidAt => DateText(receipt!.PaidAt);
+
+    private string SlotText
+    {
+        get
+        {
+            var parts = receipt!.Slot.Split(" → ", 2);
+            return parts.Length == 2 ? BookingText.Slot(parts[0], parts[1]) : receipt.Slot;
+        }
+    }
+
+    private static string DateText(DateTimeOffset value) =>
+        TunisTime.ToLocal(value.UtcDateTime).ToString("d MMM yyyy HH:mm", CultureInfo.CurrentCulture);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            var reply = await Api.GetReceiptAsync(Id);
+            if (reply.Succeeded)
+            {
+                receipt = reply.Value;
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private async Task PrintAsync() => await Js.InvokeVoidAsync("window.print");
+}

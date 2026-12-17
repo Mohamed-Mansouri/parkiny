@@ -1,0 +1,150 @@
+@page "/reservations/{Id:guid}/payer"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@implements IDisposable
+@using System.Globalization
+@using PayDto = Parkiny.Shared.Payments
+@using Parkiny.Client.Modules.Payments
+@using Parkiny.Client.Modules.Payments.Components
+@inject PaymentsApi Api
+@inject NavigationManager Nav
+@* 005 T037 (US3, FR-012–FR-015): the payment page of a booking held for 15 minutes: parking, slot, amount, a
+   countdown to the deadline and « Payer », which sends the Driver to the gateway's page (ClicToPay, or the
+   simulator). After a refusal (?erreur=payment_declined) the page says so and offers « Réessayer le
+   paiement » while the hold lasts; once it is over (or the booking was paid or cancelled) the server's code
+   is shown instead, with a link back to « Mes réservations ». The server decides everything; the countdown
+   only displays the seconds it sent. *@
+
+<PageTitle>@L["Payments_PayPageTitle"]</PageTitle>
+
+<div class="page page-narrow pay-page">
+    <a class="back-link" href="/bookings">← @L["BookingDetail_Back"]</a>
+    <h1 class="page-title">@L["Payments_PayHeading"]</h1>
+
+    @if (loadError is not null)
+    {
+        <p class="alert-error" id="pay-load-error" role="alert">@loadError</p>
+        <MudButton Href="/search" Variant="Variant.Outlined" Color="Color.Primary">@L["MyBookings_Find"]</MudButton>
+    }
+    else if (pay is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else if (SecondsLeft <= 0)
+    {
+        <p class="alert-error" id="pay-expired" role="alert">@L["Problem_hold_expired"]</p>
+        <MudButton Href="/search" Variant="Variant.Outlined" Color="Color.Primary">@L["MyBookings_Find"]</MudButton>
+    }
+    else
+    {
+        @if (Erreur == PayDto.PaymentProblemTypes.PaymentDeclined || pay.LastAttempt is { State: PayDto.PaymentState.Declined } && Erreur is null)
+        {
+            <p class="alert-error" id="pay-declined" role="alert">@L["Problem_payment_declined"]</p>
+        }
+        else if (Erreur is not null)
+        {
+            <p class="alert-error" id="pay-error" role="alert">@ErrorText(Erreur)</p>
+        }
+
+        @if (startError is not null)
+        {
+            <p class="alert-error" id="pay-start-error" role="alert">@startError</p>
+        }
+
+        <section class="panel" aria-labelledby="pay-title">
+            <h2 id="pay-title" class="panel-title">@pay.Parking</h2>
+            <p class="booking-when"><strong>@pay.Slot</strong></p>
+            <p class="result-price pay-amount" id="pay-amount"><Money Millimes="pay.AmountMillimes" /></p>
+            <p class="booking-hold" id="pay-countdown" role="timer" aria-live="off">
+                @string.Format(L["Payments_PayCountdown"], Countdown)
+            </p>
+            <div class="panel-actions">
+                <MudButton id="pay-start" Variant="Variant.Filled" Color="Color.Primary" Disabled="starting" OnClick="StartAsync">
+                    @L[retry ? "Payments_PayRetry" : "Payments_PayNow"]
+                </MudButton>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    /// <summary>The code the gateway's return was redirected with (<c>?erreur=payment_declined</c>).</summary>
+    [SupplyParameterFromQuery(Name = "erreur")] public string? Erreur { get; set; }
+
+    private PayDto.PayPageDto? pay;
+    private string? loadError;
+    private string? startError;
+    private bool starting;
+    private DateTime deadline;
+    private Timer? ticker;
+
+    private bool retry => Erreur is not null || pay?.LastAttempt is { State: PayDto.PaymentState.Declined };
+
+    private int SecondsLeft => pay is null ? 0 : (int)Math.Max(0, Math.Ceiling((deadline - DateTime.UtcNow).TotalSeconds));
+
+    private string Countdown => TimeSpan.FromSeconds(SecondsLeft).ToString(@"mm\:ss", CultureInfo.InvariantCulture);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            var reply = await Api.GetPayPageAsync(Id);
+            if (reply.Succeeded && reply.Value is { } value)
+            {
+                pay = value;
+                deadline = DateTime.UtcNow.AddSeconds(value.SecondsLeft); // the browser's clock is never used for the deadline itself
+                ticker?.Dispose();
+                ticker = new Timer(_ => _ = InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+            }
+            else
+            {
+                loadError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    private void Tick()
+    {
+        if (SecondsLeft <= 0)
+        {
+            ticker?.Dispose();
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task StartAsync()
+    {
+        startError = null;
+        starting = true;
+        try
+        {
+            var reply = await Api.StartAsync(Id, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+            if (reply.Succeeded && reply.Value is { } started)
+            {
+                Nav.NavigateTo(started.RedirectUrl, forceLoad: true); // the gateway's page, or the simulator's
+                return;
+            }
+
+            startError = reply.Message;
+        }
+        catch (HttpRequestException)
+        {
+            startError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            starting = false;
+        }
+    }
+
+    private string ErrorText(string code) =>
+        PayDto.PaymentProblemTypes.All.Contains(code) ? L[$"Problem_{code}"].Value : L["Common_Unreachable"].Value;
+
+    public void Dispose() => ticker?.Dispose();
+}

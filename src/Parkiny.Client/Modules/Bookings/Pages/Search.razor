@@ -196,7 +196,7 @@
                                 {
                                     <span class="result-distance">@string.Format(L["Search_Distance"], BookingText.Distance(km))</span>
                                 }
-                                <span class="result-price">@L["Booking_PriceNote"]</span>
+                                <span class="result-price"><PriceText Millimes="result.PriceFromMillimes" From="result.PriceVaries" Note="@result.PriceNote" /></span>
                             </p>
                             <p class="result-hours">
                                 @if (result.AlwaysOpen)

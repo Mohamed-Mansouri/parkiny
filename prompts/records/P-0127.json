@@ -1,0 +1,58 @@
+{
+  "id": "P-0127",
+  "timestamp": "2026-12-17T12:04:21",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "tasks",
+  "raw_prompt": "[Autopilot for 005, step 4, run by the orchestrator on Med's instruction:] then /jira-push (one Epic for 005). (stage \"tasks\")",
+  "sent_prompt": "Feature 005-payment-pricing, step 4d: Jira.\n\nRun /jira-push for 005: one Epic « 005 M3 Paiement & Tarification », with one Story per phase of tasks.md (Setup & Foundation, US1–US6, Polish), each holding its tasks as a checklist, as for 004. Leave the Stories unassigned with the label owner-mohamed-chaouachi (Jira stays Med's account only). Write the keys on the phase headers of tasks.md.\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"tasks\", parent P-0115. One commit. Don't push. Implementation starts in the next prompt.\nIn your answer, give the Epic and Story keys.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/tasks.md",
+      "added": [
+        [
+          28,
+          31
+        ],
+        [
+          35,
+          35
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          110,
+          110
+        ],
+        [
+          142,
+          142
+        ],
+        [
+          211,
+          211
+        ],
+        [
+          233,
+          233
+        ],
+        [
+          262,
+          262
+        ],
+        [
+          282,
+          282
+        ]
+      ],
+      "deleted_lines": 8
+    }
+  ],
+  "completed": "2026-12-17T12:05:55"
+}

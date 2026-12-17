@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Parkiny.Shared.Bookings;
 using Parkiny.Shared.Core;
+using Parkiny.Shared.Payments;
+using Parkiny.Tests.Integration.Payments;
 using static Parkiny.Tests.Integration.Bookings.BookingTestData;
 
 namespace Parkiny.Tests.Integration.Bookings;
@@ -154,5 +156,77 @@ public sealed class CheckInEndpointsTests : IDisposable
         }
 
         await AssertProblemAsync(await owner.GetAsync("/api/bookings/owner/checkin/ZZZZZZZZZZ"), HttpStatusCode.TooManyRequests, BookingProblemTypes.TooManyRequests);
+    }
+
+    // 005 US3 (T036; FR-016): a booking awaiting payment or expired can't be checked in.
+
+    [Fact]
+    public async Task A_booking_awaiting_payment_is_shown_as_unpaid_and_can_not_be_checked_in()
+    {
+        var (parking, driver, owner) = await ArrangeAsync();
+        var booking = await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(0, 12, 10), Utc(0, 14),
+            BookingState.Pending, paymentDueUtc: Now.UtcDateTime.AddMinutes(10));
+
+        var found = (await (await owner.GetAsync($"/api/bookings/owner/checkin/{booking.Code}")).Content.ReadFromJsonAsync<CheckInLookup>())!;
+        var response = await owner.PostAsync($"/api/bookings/owner/checkin/{booking.Code}", null);
+
+        Assert.Equal((CheckInState.Unpaid, BookingStatus.AwaitingPayment), (found.CheckIn, found.Booking.Status));
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, PaymentProblemTypes.BookingUnpaid);
+        await AssertProblemAsync(await owner.PostAsync($"/api/bookings/owner/{booking.Id}/checkin", null), HttpStatusCode.Conflict, PaymentProblemTypes.BookingUnpaid);
+        await using var db = _sql.CreateBookingsDbContext();
+        Assert.Equal(BookingState.Pending, (await db.Bookings.SingleAsync(b => b.Id == booking.Id)).Status);
+    }
+
+    [Fact]
+    public async Task An_expired_booking_can_not_be_checked_in()
+    {
+        var (parking, driver, owner) = await ArrangeAsync();
+        var booking = await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(0, 12, 10), Utc(0, 14), BookingState.Expired);
+
+        var found = (await (await owner.GetAsync($"/api/bookings/owner/checkin/{booking.Code}")).Content.ReadFromJsonAsync<CheckInLookup>())!;
+
+        Assert.Equal((CheckInState.Expired, BookingStatus.Expired), (found.CheckIn, found.Booking.Status));
+        await AssertProblemAsync(await owner.PostAsync($"/api/bookings/owner/checkin/{booking.Code}", null), HttpStatusCode.Conflict, PaymentProblemTypes.BookingExpired);
+    }
+
+    [Fact]
+    public async Task A_refused_attempt_leaves_the_booking_unpaid_and_a_paid_one_can_be_checked_in()
+    {
+        var (parking, driver, owner) = await ArrangeAsync();
+        var client = _api.CreateUserClient(driver.Id);
+        var created = await client.PostAsJsonAsync("/api/bookings", Request(parking.Id, parking.Space("A01").Id, driver.VehicleIds[0], ("2026-12-14", "12:15", "2026-12-14", "14:00")));
+        Assert.True(created.StatusCode == HttpStatusCode.Created, await created.Content.ReadAsStringAsync());
+        var booking = (await created.Content.ReadFromJsonAsync<BookingDto>())!;
+        await client.PayAsync(booking.Id, decline: true);
+
+        var code = booking.Code; // already shown as ABCDE-FGHJK
+        await AssertProblemAsync(await owner.PostAsync($"/api/bookings/owner/checkin/{code}", null), HttpStatusCode.Conflict, PaymentProblemTypes.BookingUnpaid);
+
+        await client.PayAsync(booking.Id);
+
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync($"/api/bookings/owner/checkin/{code}", null)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_slot_starting_inside_its_hold_stays_awaiting_payment_then_is_current_once_paid()
+    {
+        var (parking, driver, owner) = await ArrangeAsync();
+        var client = _api.CreateUserClient(driver.Id);
+        _api.Clock.Set(Now.AddMinutes(7)); // 12:07: the slot starts at 12:15 (quarter-hours only), the hold ends at 12:22
+        var created = await client.PostAsJsonAsync("/api/bookings", Request(parking.Id, parking.Space("A01").Id, driver.VehicleIds[0], ("2026-12-14", "12:15", "2026-12-14", "14:00")));
+        Assert.True(created.StatusCode == HttpStatusCode.Created, await created.Content.ReadAsStringAsync());
+        var booking = (await created.Content.ReadFromJsonAsync<BookingDto>())!;
+        var code = booking.Code;
+
+        _api.Clock.Advance(TimeSpan.FromMinutes(5)); // 12:12, the slot hasn't started
+        Assert.Equal(BookingStatus.AwaitingPayment, (await client.GetFromJsonAsync<BookingDto>($"/api/bookings/{booking.Id}"))!.Status);
+        await AssertProblemAsync(await owner.PostAsync($"/api/bookings/owner/checkin/{code}", null), HttpStatusCode.Conflict, PaymentProblemTypes.BookingUnpaid);
+
+        _api.Clock.Advance(TimeSpan.FromMinutes(4)); // 12:16, the slot started, the hold runs until 12:22
+        Assert.Equal(BookingStatus.AwaitingPayment, (await client.GetFromJsonAsync<BookingDto>($"/api/bookings/{booking.Id}"))!.Status);
+        await client.PayAsync(booking.Id);
+
+        Assert.Equal(BookingStatus.Current, (await client.GetFromJsonAsync<BookingDto>($"/api/bookings/{booking.Id}"))!.Status);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync($"/api/bookings/owner/checkin/{code}", null)).StatusCode);
     }
 }

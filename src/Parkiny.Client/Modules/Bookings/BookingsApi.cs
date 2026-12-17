@@ -80,6 +80,10 @@ public sealed class BookingsApi(HttpClient http, IStringLocalizer<UiText> locali
         return await ReadAsync<BookingDto>(response, cancellationToken);
     }
 
+    /// <summary>005 (FR-030): whether cancelling now would be refunded, for the cancel dialog.</summary>
+    public Task<BookingsResult<CancelPreviewDto>> GetCancelPreviewAsync(Guid id, CancellationToken cancellationToken = default) =>
+        GetAsync<CancelPreviewDto>($"{BaseUrl}/{id}/cancel-preview", cancellationToken);
+
     /// <summary>US4: the booking of a scanned or typed code, with its check-in state (10 per minute).</summary>
     public Task<BookingsResult<CheckInLookup>> LookupAsync(string code, CancellationToken cancellationToken = default) =>
         GetAsync<CheckInLookup>($"{OwnerUrl}/checkin/{Uri.EscapeDataString(code)}", cancellationToken);

@@ -13,6 +13,7 @@ using Parkiny.Shared.Bookings;
 using Parkiny.Shared.ParkingBuilder;
 using Parkiny.Tests.Integration;
 using Parkiny.Tests.Integration.Bookings;
+using Parkiny.Tests.Integration.Payments;
 using static Parkiny.Tests.Integration.Bookings.BookingTestData;
 using BookingDetail = client::Parkiny.Client.Modules.Bookings.Pages.BookingDetail;
 using BookingsApi = client::Parkiny.Client.Modules.Bookings.BookingsApi;
@@ -210,7 +211,7 @@ public sealed class BookingPagesTests : IAsyncDisposable
 
         page.Find("#booking-confirm").Click();
 
-        page.WaitForAssertion(() => Assert.Matches(@"/bookings/[0-9a-f-]{36}\?new=1$", Nav.Uri), Wait);
+        page.WaitForAssertion(() => Assert.Matches(@"/reservations/[0-9a-f-]{36}/payer$", Nav.Uri), Wait);
         await using var db = _api.Sql.CreateBookingsDbContext();
         var saved = await db.Bookings.SingleAsync(b => b.ParkingId == parking.Id);
         Assert.Equal(("A07", true), (saved.SpaceCode, saved.PmrCardConfirmed));
@@ -255,6 +256,83 @@ public sealed class BookingPagesTests : IAsyncDisposable
 
         page.WaitForAssertion(() => Assert.Equal("/vehicles", page.Find("#booking-no-vehicle a").GetAttribute("href")), Wait);
         Assert.Empty(page.FindAll("#pick-for-me"));
+    }
+
+    // ---- 005 US2: prices (T023) ----
+
+    private static string Tnd(int millimes) => Parkiny.Shared.Payments.Money.Format(millimes, CultureInfo.CurrentCulture);
+
+    [Fact]
+    public async Task A_search_result_shows_the_price_of_the_slot_and_a_parking_without_rates_says_so()
+    {
+        var owner = await _api.SeedOwnerAsync();
+        var (lat, lng) = (LacLatitude + 1.5, LacLongitude + 1.5); // a place of its own, away from other tests' parkings
+        await _api.SeedBookingParkingAsync(owner, name: "Rated", latitude: lat, longitude: lng);
+        await _api.SeedBookingParkingAsync(owner, name: "Unrated", latitude: lat + OneKmLatitude, longitude: lng, withRates: false);
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1"]);
+        SetUp(driver.Id);
+        Nav.NavigateTo($"/search?{SlotUrl}&lat={lat.ToString(CultureInfo.InvariantCulture)}&lng={lng.ToString(CultureInfo.InvariantCulture)}&radiusKm=5");
+
+        var page = _ui.Render<Search>();
+
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll(".result-card").Count), Wait);
+        var prices = page.FindAll(".result-card").ToDictionary(c => c.QuerySelector(".result-name")!.TextContent.Trim(), c => c.QuerySelector(".result-price")!.TextContent.Trim());
+        Assert.Equal(Tnd(4000), prices["Rated"]); // 2 h at 2,000 TND/h
+        Assert.Equal(T("Payments_RatesNotSet"), prices["Unrated"]);
+    }
+
+    [Fact]
+    public async Task The_summary_shows_the_price_of_the_chosen_space_and_each_type_is_priced()
+    {
+        var (parking, _, page) = await OpenParkingAsync("111TU1");
+
+        Assert.Equal(3, page.FindAll("#type-prices li").Count); // Standard, PMR, Électrique
+        Assert.All(page.FindAll("#type-prices .money"), m => Assert.Equal(Tnd(4000), m.TextContent.Trim()));
+
+        page.Find("#booking-space").Change(parking.Space("A01").Id.ToString());
+
+        Assert.Equal(Tnd(4000), page.Find("#summary-price").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task Spaces_of_an_unrated_type_say_rates_not_set_and_can_not_be_chosen()
+    {
+        var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync(), withRates: false);
+        await _api.SeedRatesAsync(parking, (SpaceType.Standard, 3000));
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1"]);
+        SetUp(driver.Id);
+        Nav.NavigateTo($"/search/parkings/{parking.Id}?{SlotUrl}");
+
+        var page = _ui.Render<ParkingBooking>(p => p.Add(b => b.Id, parking.Id));
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#type-prices li")), Wait);
+        var rows = page.FindAll("#type-prices li").Select(li => li.TextContent).ToList();
+        Assert.Single(rows, r => r.Contains(Tnd(6000)));
+        Assert.Equal(2, rows.Count(r => r.Contains(T("Payments_RatesNotSet"))));
+        var options = page.FindAll("#booking-space option").Select(o => o.GetAttribute("value")).ToList();
+        Assert.DoesNotContain(parking.Space("A07").Id.ToString(), options); // PMR
+        Assert.DoesNotContain(parking.Space("A09").Id.ToString(), options); // electric
+        Assert.Contains(parking.Space("A01").Id.ToString(), options);
+    }
+
+    [Fact]
+    public async Task My_bookings_and_the_detail_show_the_price_fixed_when_the_booking_was_made()
+    {
+        var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync());
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1", "222TU2"]);
+        var priced = await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(1, 10), Utc(1, 11, 45));
+        var amount = await _api.SeedChargeAsync(parking, priced, 3000); // a rate since changed: the booking keeps 5,250
+        await _api.SeedBookingAsync(parking, parking.Space("A02"), driver, Utc(2, 10), Utc(2, 11), vehicle: 1); // made before prices: none
+        SetUp(driver.Id);
+
+        var list = _ui.Render<MyBookingsPage>();
+        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll(".booking-item").Count), Wait);
+        Assert.Equal(5250, amount);
+        Assert.Equal([Tnd(5250)], list.FindAll(".booking-price").Select(p => p.TextContent.Trim()));
+
+        var detail = _ui.Render<BookingDetail>(p => p.Add(b => b.Id, priced.Id));
+        detail.WaitForAssertion(() => Assert.NotEmpty(detail.FindAll(".booking-price")), Wait);
+        Assert.Equal(Tnd(5250), detail.Find(".booking-price").TextContent.Trim());
     }
 
     // ---- US3: Mes réservations ----

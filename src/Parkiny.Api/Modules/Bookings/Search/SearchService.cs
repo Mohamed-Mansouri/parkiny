@@ -1,3 +1,4 @@
+using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
 using Parkiny.Shared.Bookings;
@@ -8,9 +9,10 @@ namespace Parkiny.Api.Modules.Bookings.Search;
 /// <summary>
 /// « Trouver une place » (004 US1; FR-001–FR-005; research.md R5). M1's published parkings are filtered in
 /// memory (opening hours over the whole slot, radius), nearest first, at most 20; free counts come from
-/// one query on M2's bookings. Parkings with no free space are listed last, as « Complet ».
+/// one query on M2's bookings. Parkings with no free space are listed last, as « Complet ». 005 (FR-009): each
+/// result carries the slot's price, from the rates M3 gives in one call (<see cref="IBookingPricing"/>).
 /// </summary>
-public sealed class SearchService(IParkingDirectory directory, BookingsDbContext db)
+public sealed class SearchService(IParkingDirectory directory, BookingsDbContext db, IBookingPricing pricing)
 {
     /// <summary>
     /// The parkings for a valid slot. With no place (<paramref name="lat"/> / <paramref name="lng"/> null)
@@ -37,6 +39,7 @@ public sealed class SearchService(IParkingDirectory directory, BookingsDbContext
         var shown = matched.Take(SearchRules.MaxResults).ToList();
         var (startUtc, endUtc) = (TunisTime.ToUtc(slot.StartLocal), TunisTime.ToUtc(slot.EndLocal));
         var taken = await db.TakenSpacesAsync(shown.Select(x => x.Parking.Id).ToList(), startUtc, endUtc, ct);
+        var rates = pricing.Enabled ? await pricing.RatesAsync(shown.Select(x => x.Parking.Id).ToList(), ct) : null;
 
         var results = new List<ParkingResult>(shown.Count);
         foreach (var (parking, distance) in shown)
@@ -44,6 +47,7 @@ public sealed class SearchService(IParkingDirectory directory, BookingsDbContext
             var spaces = await directory.GetSpacesAsync(parking.Id, ct) ?? [];
             var freeSpaces = spaces.Where(s => !s.OutOfService && !taken.Contains(s.Id)).ToList();
             var free = freeSpaces.Count;
+            var (note, priceFrom, varies) = Price(rates, parking.Id, spaces, freeSpaces, startUtc, endUtc);
             results.Add(new ParkingResult(
                 parking.Id,
                 parking.Name,
@@ -55,12 +59,45 @@ public sealed class SearchService(IParkingDirectory directory, BookingsDbContext
                 free == 0,
                 parking.AlwaysOpen,
                 parking.OpeningPeriods.Select(OpeningHours.ToDto).ToList(),
-                PriceNote.SetByM3,
-                freeSpaces.Count(s => s.Type == SpaceType.Pmr)));
+                note,
+                freeSpaces.Count(s => s.Type == SpaceType.Pmr),
+                priceFrom,
+                varies));
         }
 
         // « Complet » last, the order kept otherwise (OrderBy is stable).
         var ordered = results.OrderBy(r => r.Full).ToList();
         return new SearchResponse(ordered, matched.Count > shown.Count, RecommendationRules.Pick(ordered, lat is not null, pmr));
     }
+
+    /// <summary>
+    /// A result's price (FR-009): the slot at the lowest rate among the rated types with free spaces; for a
+    /// full parking (or when no free type is rated) among its in-service spaces. Null price with
+    /// <see cref="PriceNote.RatesNotSet"/> when no type is rated; the placeholder when no pricing module is on.
+    /// </summary>
+    private (string Note, int? PriceFrom, bool Varies) Price(
+        IReadOnlyDictionary<Guid, IReadOnlyDictionary<SpaceType, int>>? rates,
+        Guid parkingId,
+        IReadOnlyList<PublishedSpace> spaces,
+        IReadOnlyList<PublishedSpace> freeSpaces,
+        DateTime startUtc,
+        DateTime endUtc)
+    {
+        if (rates is null)
+        {
+            return (PriceNote.SetByM3, null, false);
+        }
+
+        var parkingRates = rates.GetValueOrDefault(parkingId);
+        var ratedFree = RatedRates(parkingRates, freeSpaces);
+        var chosen = ratedFree.Count > 0 ? ratedFree : RatedRates(parkingRates, spaces.Where(s => !s.OutOfService));
+        return chosen.Count == 0
+            ? (PriceNote.RatesNotSet, null, false)
+            : (PriceNote.Price, pricing.Price(chosen.Min(), startUtc, endUtc), chosen.Distinct().Count() > 1);
+    }
+
+    private static List<int> RatedRates(IReadOnlyDictionary<SpaceType, int>? rates, IEnumerable<PublishedSpace> spaces) =>
+        rates is null
+            ? []
+            : spaces.Select(s => s.Type).Distinct().Where(rates.ContainsKey).Select(t => rates[t]).ToList();
 }

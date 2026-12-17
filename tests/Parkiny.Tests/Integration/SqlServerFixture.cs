@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
+using Parkiny.Api.Modules.Payments.Data;
 
 namespace Parkiny.Tests.Integration;
 
@@ -49,6 +50,12 @@ public sealed class SqlServerFixture : IAsyncLifetime
             await bookingsDb.Database.MigrateAsync();
         }
 
+        // M3 Paiement & Tarification: schema `payments`, its own migrations (005 T003, T012).
+        await using (var paymentsDb = CreatePaymentsDbContext())
+        {
+            await paymentsDb.Database.MigrateAsync();
+        }
+
         await ResetAsync();
     }
 
@@ -69,10 +76,16 @@ public sealed class SqlServerFixture : IAsyncLifetime
             .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", BookingsDbContext.Schema))
             .Options);
 
-    /// <summary>Empties the bookings, builder and core tables.</summary>
+    public PaymentsDbContext CreatePaymentsDbContext() =>
+        new(new DbContextOptionsBuilder<PaymentsDbContext>()
+            .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", PaymentsDbContext.Schema))
+            .Options);
+
+    /// <summary>Empties the payments, bookings, builder and core tables.</summary>
     public async Task ResetAsync()
     {
         await using var db = CreateDbContext();
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM payments.Payments; DELETE FROM payments.BookingCharges; DELETE FROM payments.Rates;");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM bookings.Bookings;");
         // Builder first, children before parents (Spaces → Zones is NO ACTION, so spaces go before zones).
         await db.Database.ExecuteSqlRawAsync(

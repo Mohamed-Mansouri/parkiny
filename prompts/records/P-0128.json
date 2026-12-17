@@ -1,0 +1,686 @@
+{
+  "id": "P-0128",
+  "timestamp": "2026-12-17T12:06:22",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "implement",
+  "raw_prompt": "[Autopilot for 005, step 5, run by the orchestrator on Med's instruction:] Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit. (stage \"implement\") This prompt: Setup & Foundation (PARK-136).",
+  "sent_prompt": "Feature 005-payment-pricing, implementation: Setup & Foundation (PARK-136, tasks T001–T012).\n\nImplement the tasks of this phase from specs/005-payment-pricing/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. This includes M2's new booking states and its migration and M1's GetSpaceTypesAsync; existing M1 and M2 behaviour must stay unchanged until the later phases switch it on.\n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-136 to In Review (never Done).\n- Record: next number across all branches, \"feature\": \"005\", \"stage\": \"implement\", parent P-0115. One commit. Don't push.\nIn your answer, give the record number, the commit, the test counts and any decisions you took.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/data-model.md",
+      "added": [
+        [
+          100,
+          100
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/research.md",
+      "added": [
+        [
+          109,
+          110
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/005-payment-pricing/tasks.md",
+      "added": [
+        [
+          41,
+          41
+        ],
+        [
+          44,
+          44
+        ],
+        [
+          46,
+          46
+        ],
+        [
+          53,
+          53
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          61,
+          61
+        ],
+        [
+          63,
+          63
+        ],
+        [
+          67,
+          67
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          73,
+          73
+        ],
+        [
+          76,
+          76
+        ],
+        [
+          79,
+          79
+        ]
+      ],
+      "deleted_lines": 12
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/BookingsModule.cs",
+      "added": [
+        [
+          77,
+          82
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Contracts/BookingStates.cs",
+      "added": [
+        [
+          1,
+          89
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Contracts/IBookingPayments.cs",
+      "added": [
+        [
+          1,
+          35
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Contracts/IBookingPricing.cs",
+      "added": [
+        [
+          1,
+          47
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/Booking.cs",
+      "added": [
+        [
+          55,
+          60
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/BookingQueries.cs",
+      "added": [
+        [
+          6,
+          6
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          14,
+          14
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/BookingsDbContext.cs",
+      "added": [
+        [
+          14,
+          21
+        ],
+        [
+          43,
+          43
+        ],
+        [
+          50,
+          50
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/Migrations/20261217111735_PaymentStates.Designer.cs",
+      "added": [
+        [
+          1,
+          144
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/Migrations/20261217111735_PaymentStates.cs",
+      "added": [
+        [
+          1,
+          115
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Data/Migrations/BookingsDbContextModelSnapshot.cs",
+      "added": [
+        [
+          76,
+          78
+        ],
+        [
+          117,
+          120
+        ],
+        [
+          123,
+          123
+        ],
+        [
+          130,
+          130
+        ],
+        [
+          134,
+          134
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/MyBookingsService.cs",
+      "added": [
+        [
+          31,
+          31
+        ],
+        [
+          35,
+          35
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/IParkingDirectory.cs",
+      "added": [
+        [
+          35,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/ParkingBuilder/Contracts/ParkingDirectory.cs",
+      "added": [
+        [
+          96,
+          110
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/BookingCharge.cs",
+      "added": [
+        [
+          1,
+          38
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/Migrations/20261217111347_InitialPayments.Designer.cs",
+      "added": [
+        [
+          1,
+          199
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/Migrations/20261217111347_InitialPayments.cs",
+      "added": [
+        [
+          1,
+          155
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/Migrations/PaymentsDbContextModelSnapshot.cs",
+      "added": [
+        [
+          1,
+          196
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/Payment.cs",
+      "added": [
+        [
+          1,
+          104
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/PaymentsDbContext.cs",
+      "added": [
+        [
+          1,
+          67
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Data/Rate.cs",
+      "added": [
+        [
+          1,
+          23
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Gateways/ClicToPaySimulator.cs",
+      "added": [
+        [
+          1,
+          49
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Gateways/IPaymentGateway.cs",
+      "added": [
+        [
+          1,
+          55
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/PaymentsEndpoints.cs",
+      "added": [
+        [
+          1,
+          16
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/PaymentsModule.cs",
+      "added": [
+        [
+          1,
+          99
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/PaymentsOptions.cs",
+      "added": [
+        [
+          1,
+          63
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Payments/Pricing/PriceRules.cs",
+      "added": [
+        [
+          1,
+          48
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Program.cs",
+      "added": [
+        [
+          9,
+          10
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          32,
+          32
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/appsettings.json",
+      "added": [
+        [
+          23,
+          31
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Localization/ProblemMessages.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          34,
+          34
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          671,
+          680
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          671,
+          680
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingDtos.cs",
+      "added": [
+        [
+          13,
+          18
+        ],
+        [
+          42,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingRules.cs",
+      "added": [
+        [
+          35,
+          35
+        ],
+        [
+          40,
+          41
+        ],
+        [
+          51,
+          51
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Shared/Payments/Money.cs",
+      "added": [
+        [
+          1,
+          17
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Payments/PaymentDtos.cs",
+      "added": [
+        [
+          1,
+          112
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Payments/PaymentProblemTypes.cs",
+      "added": [
+        [
+          1,
+          41
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Payments/RateRules.cs",
+      "added": [
+        [
+          1,
+          111
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingStatesTests.cs",
+      "added": [
+        [
+          1,
+          194
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/BookingTestData.cs",
+      "added": [
+        [
+          183,
+          183
+        ],
+        [
+          194,
+          195
+        ],
+        [
+          214,
+          214
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkingBuilder/ParkingDirectoryTests.cs",
+      "added": [
+        [
+          101,
+          117
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          56,
+          59
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Payments/PaymentsFoundationTests.cs",
+      "added": [
+        [
+          1,
+          151
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Payments/PaymentsTestHelper.cs",
+      "added": [
+        [
+          1,
+          78
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          6,
+          6
+        ],
+        [
+          53,
+          58
+        ],
+        [
+          79,
+          84
+        ],
+        [
+          88,
+          88
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/AssistantFixtureTests.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          166,
+          167
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Bookings/BookingStatusTests.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          21,
+          25
+        ],
+        [
+          36,
+          37
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/UiTextTests.cs",
+      "added": [
+        [
+          109,
+          109
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/MoneyTests.cs",
+      "added": [
+        [
+          1,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/PriceRulesTests.cs",
+      "added": [
+        [
+          1,
+          89
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/RateRulesTests.cs",
+      "added": [
+        [
+          1,
+          91
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-17T12:26:08"
+}

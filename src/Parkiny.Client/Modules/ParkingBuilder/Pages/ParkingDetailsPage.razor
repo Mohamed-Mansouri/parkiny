@@ -26,6 +26,11 @@
         {
             <span class="parking-status @current.ToString().ToLowerInvariant()">@L[$"ParkingStatus_{current}"]</span>
             <div class="parking-details-actions">
+                @* 005 decision D6: M3's « Tarifs » page for this parking. *@
+                <MudButton Href="@($"/mes-parkings/{Id}/tarifs")" Variant="Variant.Outlined" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Outlined.Sell" Class="parking-rates-link" title="@L["Payments_RatesLinkHint"]">
+                    @L["Payments_RatesLink"]
+                </MudButton>
                 @if (current == ParkingStatus.Published)
                 {
                     <MudButton Variant="Variant.Outlined" Disabled="saving || busy" OnClick="UnpublishAsync"

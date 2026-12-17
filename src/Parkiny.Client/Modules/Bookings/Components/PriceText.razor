@@ -1,0 +1,30 @@
+@* 005 T023 (FR-009, FR-005): the price M2 shows in a search result and on the booking page: the amount for the
+   slot (« à partir de » when the free types have different rates), « Tarifs non définis » when no rate is set,
+   or M2's placeholder when no pricing module answers. *@
+@if (Millimes is { } millimes)
+{
+    @if (From)
+    {
+        @L["Payments_PriceFromPrefix"]<text>&nbsp;</text>
+    }
+    <Money Millimes="millimes" />
+}
+else if (Note == PriceNote.RatesNotSet)
+{
+    <span class="rates-not-set">@L["Payments_RatesNotSet"]</span>
+}
+else
+{
+    @L["Booking_PriceNote"]
+}
+
+@code {
+    /// <summary>The slot's price in millimes; null when there is none.</summary>
+    [Parameter] public int? Millimes { get; set; }
+
+    /// <summary>The price is the lowest of several (« à partir de »).</summary>
+    [Parameter] public bool From { get; set; }
+
+    /// <summary>The server's <c>priceNote</c> (<see cref="PriceNote"/>), used when there is no amount.</summary>
+    [Parameter] public string? Note { get; set; }
+}

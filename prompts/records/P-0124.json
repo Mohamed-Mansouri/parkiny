@@ -1,0 +1,26 @@
+{
+  "id": "P-0124",
+  "timestamp": "2026-12-17T11:56:37",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "tasks",
+  "raw_prompt": "[Autopilot for 005, step 4, run by the orchestrator on Med's instruction:] /speckit.tasks, then /speckit.analyze and a prompt applying its fixes, then /jira-push (one Epic for 005). (stage \"tasks\")",
+  "sent_prompt": "Feature 005-payment-pricing, step 4a: task list.\n\nRun /speckit.tasks for 005 (specs/005-payment-pricing/tasks.md), from the spec, the plan and the decisions recorded in P-0123. Organise it by user story, with Setup & Foundation first and Polish last, and include the tests Med asked for: price calculation (15-minute steps, overnight slots), the 15-minute expiry with the fake clock, the refund rules, the ClicToPayGateway request and response handling against a fake HTTP handler, that a pending or failed booking can't be checked in, and that M1 and M2 tests still pass.\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"tasks\", parent P-0115. One commit. Don't push. Don't run /speckit.analyze yet: it is the next prompt.\nIn your answer, give the phases with their task ranges.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/tasks.md",
+      "added": [
+        [
+          1,
+          280
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-17T11:59:12"
+}

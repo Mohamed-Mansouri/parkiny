@@ -1,3 +1,4 @@
+using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Bookings.Search;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
@@ -8,9 +9,10 @@ namespace Parkiny.Api.Modules.Bookings.Flow;
 
 /// <summary>
 /// The booking page of a parking for a slot (004 US2, FR-006): M1's levels with their layout, each space
-/// free, taken or unavailable (out of service) for the slot.
+/// free, taken or unavailable (out of service) for the slot. 005 (FR-005, FR-009): the slot's price for each space
+/// type, and the spaces of a type without a rate are unavailable (clarification Q1).
 /// </summary>
-public sealed class AvailabilityService(IParkingDirectory directory, BookingsDbContext db)
+public sealed class AvailabilityService(IParkingDirectory directory, BookingsDbContext db, IBookingPricing pricing)
 {
     /// <summary>Null when the parking is not published (draft, archived, unknown).</summary>
     public async Task<ParkingAvailability?> GetAsync(Guid parkingId, LocalSlot slot, CancellationToken ct = default)
@@ -22,7 +24,22 @@ public sealed class AvailabilityService(IParkingDirectory directory, BookingsDbC
             return null;
         }
 
-        var taken = await db.TakenSpacesAsync([parkingId], TunisTime.ToUtc(slot.StartLocal), TunisTime.ToUtc(slot.EndLocal), ct);
+        var (startUtc, endUtc) = (TunisTime.ToUtc(slot.StartLocal), TunisTime.ToUtc(slot.EndLocal));
+        var taken = await db.TakenSpacesAsync([parkingId], startUtc, endUtc, ct);
+
+        // Every type of the parking gets an entry: its price for the slot, or null without a rate.
+        IReadOnlyDictionary<SpaceType, int?>? prices = null;
+        if (pricing.Enabled)
+        {
+            var rates = (await pricing.RatesAsync([parkingId], ct)).GetValueOrDefault(parkingId);
+            prices = levels
+                .SelectMany(l => l.Layout.Spaces)
+                .Select(s => s.Type)
+                .Distinct()
+                .OrderBy(t => t)
+                .ToDictionary(t => t, t => rates is not null && rates.TryGetValue(t, out var hourly) ? pricing.Price(hourly, startUtc, endUtc) : (int?)null);
+        }
+
         return new ParkingAvailability(
             parking.Id,
             parking.Name,
@@ -37,10 +54,11 @@ public sealed class AvailabilityService(IParkingDirectory directory, BookingsDbC
                     l.Layout,
                     l.Layout.Spaces.ToDictionary(
                         s => s.Id,
-                        s => s.OutOfService ? SpaceAvailability.Unavailable
+                        s => s.OutOfService || (prices is not null && prices[s.Type] is null) ? SpaceAvailability.Unavailable
                             : taken.Contains(s.Id) ? SpaceAvailability.Taken
                             : SpaceAvailability.Free)))
                 .ToList(),
-            PriceNote.SetByM3);
+            prices is null ? PriceNote.SetByM3 : prices.Values.Any(p => p is not null) ? PriceNote.Price : PriceNote.RatesNotSet,
+            prices);
     }
 }

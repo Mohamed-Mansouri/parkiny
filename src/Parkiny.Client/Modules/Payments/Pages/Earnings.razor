@@ -1,0 +1,168 @@
+@page "/revenus"
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@using System.Globalization
+@using PayDto = Parkiny.Shared.Payments
+@using Parkiny.Shared.Bookings
+@using Parkiny.Client.Modules.Payments
+@using Parkiny.Client.Modules.Payments.Components
+@inject PaymentsApi Api
+@* 005 T051 (US6, FR-035, FR-036): « Revenus »: for the Owner's own parkings, what was paid, refunded and the net,
+   per day of the chosen month or (« Toute l'année ») per month of the chosen year, with a parking filter. A table
+   per parking, only periods with activity, in Tunisia local days. The server sends the dates as yyyy-MM-dd / yyyy-MM. *@
+
+<PageTitle>@L["Payments_EarningsPageTitle"]</PageTitle>
+
+<div class="page earnings">
+    <h1 class="page-title">@L["Payments_EarningsHeading"]</h1>
+    <p class="page-intro">@L["Payments_EarningsIntro"]</p>
+
+    <section class="panel earnings-filters no-print">
+        <label>
+            @L["Payments_EarningsYear"]
+            <select id="earnings-year" @onchange="OnYearAsync">
+                @foreach (var y in Years())
+                {
+                    <option value="@y" selected="@(y == year)">@y</option>
+                }
+            </select>
+        </label>
+        <label>
+            @L["Payments_EarningsMonth"]
+            <select id="earnings-month" @onchange="OnMonthAsync">
+                <option value="0" selected="@(month == 0)">@L["Payments_EarningsWholeYear"]</option>
+                @for (var m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(m == month)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option>
+                }
+            </select>
+        </label>
+        <label>
+            @L["Payments_EarningsParking"]
+            <select id="earnings-parking" @onchange="OnParkingAsync">
+                <option value="" selected="@(parkingId is null)">@L["Payments_EarningsAllParkings"]</option>
+                @foreach (var option in parkingOptions)
+                {
+                    <option value="@option.Id" selected="@(option.Id == parkingId)">@option.Name</option>
+                }
+            </select>
+        </label>
+    </section>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert">@error</p>
+    }
+    else if (rows is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else if (rows.Count == 0)
+    {
+        <section class="panel search-empty" id="earnings-empty">
+            <p>@L["Payments_EarningsEmpty"]</p>
+        </section>
+    }
+    else
+    {
+        @foreach (var group in rows.GroupBy(r => r.ParkingId))
+        {
+            <section class="panel earnings-parking" data-parking="@group.Key">
+                <h2 class="earnings-parking-name">@group.First().ParkingName</h2>
+                <table class="earnings-table">
+                    <thead>
+                        <tr>
+                            <th>@L[month == 0 ? "Payments_EarningsMonthCol" : "Payments_EarningsDayCol"]</th>
+                            <th>@L["Payments_EarningsPaid"]</th>
+                            <th>@L["Payments_EarningsRefunded"]</th>
+                            <th>@L["Payments_EarningsNet"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in group)
+                        {
+                            <tr class="earnings-row" data-period="@row.Period">
+                                <td>@Label(row.Period)</td>
+                                <td class="earnings-paid"><Money Millimes="row.PaidMillimes" /></td>
+                                <td class="earnings-refunded"><Money Millimes="row.RefundedMillimes" /></td>
+                                <td class="earnings-net"><Money Millimes="row.NetMillimes" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="earnings-total">
+                            <th>@L["Payments_EarningsTotal"]</th>
+                            <th class="earnings-paid"><Money Millimes="group.Sum(r => r.PaidMillimes)" /></th>
+                            <th class="earnings-refunded"><Money Millimes="group.Sum(r => r.RefundedMillimes)" /></th>
+                            <th class="earnings-net"><Money Millimes="group.Sum(r => r.NetMillimes)" /></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private sealed record ParkingOption(Guid Id, string Name);
+
+    private int year = TunisTime.LocalNow(TimeProvider.System).Year;
+    private int month = TunisTime.LocalNow(TimeProvider.System).Month;
+    private Guid? parkingId;
+    private IReadOnlyList<PayDto.EarningsRow>? rows;
+    private List<ParkingOption> parkingOptions = [];
+    private string? error;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private IEnumerable<int> Years() => Enumerable.Range(year - 3, 5).Concat([year]).Distinct().OrderDescending();
+
+    private Task OnYearAsync(ChangeEventArgs e)
+    {
+        year = int.Parse(e.Value?.ToString() ?? "", CultureInfo.InvariantCulture);
+        return LoadAsync();
+    }
+
+    private Task OnMonthAsync(ChangeEventArgs e)
+    {
+        month = int.Parse(e.Value?.ToString() ?? "", CultureInfo.InvariantCulture);
+        return LoadAsync();
+    }
+
+    private Task OnParkingAsync(ChangeEventArgs e)
+    {
+        parkingId = Guid.TryParse(e.Value?.ToString(), out var id) ? id : null;
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        error = null;
+        try
+        {
+            var reply = await Api.GetEarningsAsync(year, month == 0 ? null : month, parkingId);
+            if (!reply.Succeeded)
+            {
+                error = reply.Message;
+                return;
+            }
+
+            rows = reply.Value?.Rows ?? [];
+            if (parkingId is null)
+            {
+                // The filter offers the parkings that had activity in the unfiltered view.
+                parkingOptions = rows.GroupBy(r => r.ParkingId).Select(g => new ParkingOption(g.Key, g.First().ParkingName))
+                    .OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>A month (<c>yyyy-MM</c>) as « décembre 2026 », a day (<c>yyyy-MM-dd</c>) as « 15 déc. 2026 ».</summary>
+    private static string Label(string period) =>
+        period.Length == 7
+            ? DateOnly.ParseExact(period + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture).ToString("MMMM yyyy", CultureInfo.CurrentCulture)
+            : DateOnly.ParseExact(period, "yyyy-MM-dd", CultureInfo.InvariantCulture).ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+}

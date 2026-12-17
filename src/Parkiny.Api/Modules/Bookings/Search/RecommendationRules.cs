@@ -6,13 +6,14 @@ namespace Parkiny.Api.Modules.Bookings.Search;
 /// « Recommandé » (007 US3, FR-014, clarification 4, research.md R11): plain rules on data already shown,
 /// no AI. Only when at least two listed parkings have free spaces. With « Place PMR », only those with a
 /// free PMR space when any has one. The nearest with a place (ties: more free spaces, then list order),
-/// otherwise the most free spaces (ties: list order).
+/// otherwise the most free spaces (ties: list order). 005 (spec Assumptions): a parking without rates
+/// (<see cref="PriceNote.RatesNotSet"/>) can't be booked, so it is never recommended.
 /// </summary>
 public static class RecommendationRules
 {
     public static Recommendation? Pick(IReadOnlyList<ParkingResult> results, bool hasPlace, bool pmr)
     {
-        var candidates = results.Select((r, index) => (Result: r, Index: index)).Where(x => x.Result.FreeSpaces > 0).ToList();
+        var candidates = results.Select((r, index) => (Result: r, Index: index)).Where(x => x.Result.FreeSpaces > 0 && x.Result.PriceNote != PriceNote.RatesNotSet).ToList();
         if (candidates.Count < 2)
         {
             return null;

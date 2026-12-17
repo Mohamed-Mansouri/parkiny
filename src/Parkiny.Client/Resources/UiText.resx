@@ -668,4 +668,129 @@
   <data name="Search_ReasonNearest" xml:space="preserve"><value>Le plus proche ({0})</value></data>
   <data name="Search_ReasonMostFree" xml:space="preserve"><value>Le plus de places libres</value></data>
   <data name="Search_ReasonPmr" xml:space="preserve"><value>places PMR libres</value></data>
+  <!-- 005 M3 Paiement & Tarification (PaymentProblemTypes) -->
+  <data name="Problem_rates_not_set" xml:space="preserve"><value>Tarifs non définis : cette place ne peut pas encore être réservée.</value></data>
+  <data name="Problem_payment_not_pending" xml:space="preserve"><value>Cette réservation n'attend plus de paiement.</value></data>
+  <data name="Problem_hold_expired" xml:space="preserve"><value>Le délai de 15 minutes est dépassé : la réservation a expiré.</value></data>
+  <data name="Problem_charge_missing" xml:space="preserve"><value>Le prix de cette réservation est introuvable : elle ne peut pas être payée.</value></data>
+  <data name="Problem_gateway_unavailable" xml:space="preserve"><value>Paiement indisponible, réessayez.</value></data>
+  <data name="Problem_gateway_refused" xml:space="preserve"><value>Le service de paiement a refusé la demande, réessayez.</value></data>
+  <data name="Problem_payment_declined" xml:space="preserve"><value>Le paiement a été refusé.</value></data>
+  <data name="Problem_booking_unpaid" xml:space="preserve"><value>Réservation non payée.</value></data>
+  <data name="Problem_booking_expired" xml:space="preserve"><value>Réservation expirée.</value></data>
+  <data name="Payments_RatesPageTitle" xml:space="preserve"><value>Tarifs – Parkiny</value></data>
+  <data name="Payments_RatesHeading" xml:space="preserve"><value>Tarifs</value></data>
+  <data name="Payments_RatesBack" xml:space="preserve"><value>Détails du parking</value></data>
+  <data name="Payments_RatesIntro" xml:space="preserve"><value>Un prix par heure en TND pour chaque type de place du parking. Un changement s'applique aux nouvelles réservations seulement.</value></data>
+  <data name="Payments_RatesPerHour" xml:space="preserve"><value>Prix par heure</value></data>
+  <data name="Payments_RatesNote" xml:space="preserve"><value>De 0,100 à 100,000 TND, 3 décimales au plus. Laissez un champ vide pour retirer le tarif : ce type de place affiche alors « Tarifs non définis » et ne peut pas être réservé.</value></data>
+  <data name="Payments_RatesNoSpaces" xml:space="preserve"><value>Ce parking n'a encore aucune place : ajoutez des places dans l'éditeur pour définir leurs tarifs.</value></data>
+  <data name="Payments_RateNotSet" xml:space="preserve"><value>Tarif non défini</value></data>
+  <data name="Payments_PerHourUnit" xml:space="preserve"><value>TND / h</value></data>
+  <data name="Payments_RatesSave" xml:space="preserve"><value>Enregistrer les tarifs</value></data>
+  <data name="Payments_RatesSaving" xml:space="preserve"><value>Enregistrement…</value></data>
+  <data name="Payments_RatesSaved" xml:space="preserve"><value>Tarifs enregistrés.</value></data>
+  <data name="Payments_RateInvalid" xml:space="preserve"><value>Saisissez un montant en TND, par exemple 2,500.</value></data>
+  <data name="Payments_RateTooManyDecimals" xml:space="preserve"><value>3 décimales au plus.</value></data>
+  <data name="Payments_RateOutOfRange" xml:space="preserve"><value>Le tarif doit être entre 0,100 et 100,000 TND par heure.</value></data>
+  <data name="Payments_RateError_out_of_range" xml:space="preserve"><value>Le tarif doit être entre 0,100 et 100,000 TND par heure.</value></data>
+  <data name="Payments_RateError_type_not_in_parking" xml:space="preserve"><value>Ce parking n'a plus de place de ce type : rechargez la page.</value></data>
+  <data name="Payments_RateError_duplicate_type" xml:space="preserve"><value>Ce type de place est envoyé deux fois.</value></data>
+  <data name="Payments_RateError_required" xml:space="preserve"><value>Tarif manquant.</value></data>
+  <data name="Payments_RatesLink" xml:space="preserve"><value>Tarifs</value></data>
+  <data name="Payments_RatesLinkHint" xml:space="preserve"><value>Prix par heure de chaque type de place</value></data>
+  <data name="Payments_PriceFromPrefix" xml:space="preserve"><value>à partir de</value></data>
+  <data name="Payments_RatesNotSet" xml:space="preserve"><value>Tarifs non définis</value></data>
+  <data name="Payments_TypePrices" xml:space="preserve"><value>Prix du créneau par type de place</value></data>
+  <data name="BookingStatus_AwaitingPayment" xml:space="preserve"><value>En attente de paiement</value></data>
+  <data name="BookingStatus_Expired" xml:space="preserve"><value>Expirée</value></data>
+  <data name="CheckInState_Unpaid" xml:space="preserve"><value>Cette réservation n'est pas encore payée : l'arrivée n'est pas possible.</value></data>
+  <data name="CheckInState_Expired" xml:space="preserve"><value>Cette réservation a expiré faute de paiement : l'arrivée n'est pas possible.</value></data>
+  <data name="Payments_PayPageTitle" xml:space="preserve"><value>Paiement – Parkiny</value></data>
+  <data name="Payments_PayHeading" xml:space="preserve"><value>Payer ma réservation</value></data>
+  <data name="Payments_PayNow" xml:space="preserve"><value>Payer</value></data>
+  <data name="Payments_PayRetry" xml:space="preserve"><value>Réessayer le paiement</value></data>
+  <data name="Payments_PayCountdown" xml:space="preserve"><value>Temps restant pour payer : {0}</value></data>
+  <data name="Payments_HoldLeft" xml:space="preserve"><value>À payer dans les {0} min : la place est retenue jusque-là.</value></data>
+  <data name="Payments_SimTitle" xml:space="preserve"><value>Paiement par carte – Parkiny</value></data>
+  <data name="Payments_SimIntro" xml:space="preserve"><value>Page de test : n'entrez aucune vraie carte bancaire. Rien de ce que vous saisissez n'est envoyé ni conservé.</value></data>
+  <data name="Payments_SimPay" xml:space="preserve"><value>Payer</value></data>
+  <data name="Payments_Info_late_refunded" xml:space="preserve"><value>Votre paiement est arrivé après l'expiration de la réservation : il est remboursé en totalité. Vous pouvez refaire une réservation.</value></data>
+  <data name="Payments_Info_refunded" xml:space="preserve"><value>Cette réservation avait été annulée : votre paiement est remboursé en totalité.</value></data>
+  <data name="Nav_MyPayments" xml:space="preserve"><value>Mes paiements</value></data>
+  <data name="Payments_ReceiptPageTitle" xml:space="preserve"><value>Reçu – Parkiny</value></data>
+  <data name="Payments_ReceiptBack" xml:space="preserve"><value>Mes paiements</value></data>
+  <data name="Payments_ReceiptHeading" xml:space="preserve"><value>Reçu de paiement</value></data>
+  <data name="Payments_ReceiptReference" xml:space="preserve"><value>Référence</value></data>
+  <data name="Payments_ReceiptDate" xml:space="preserve"><value>Date du paiement</value></data>
+  <data name="Payments_ReceiptParking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Payments_ReceiptSpace" xml:space="preserve"><value>Place</value></data>
+  <data name="Payments_ReceiptSlot" xml:space="preserve"><value>Créneau</value></data>
+  <data name="Payments_ReceiptPlate" xml:space="preserve"><value>Plaque</value></data>
+  <data name="Payments_ReceiptAmount" xml:space="preserve"><value>Montant payé</value></data>
+  <data name="Payments_Refunded" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Payments_RefundInProgress" xml:space="preserve"><value>Remboursement en cours</value></data>
+  <data name="Payments_Print" xml:space="preserve"><value>Imprimer</value></data>
+  <data name="Payments_MyPaymentsPageTitle" xml:space="preserve"><value>Mes paiements – Parkiny</value></data>
+  <data name="Payments_MyPaymentsHeading" xml:space="preserve"><value>Mes paiements</value></data>
+  <data name="Payments_MyPaymentsIntro" xml:space="preserve"><value>Vos paiements, du plus récent au plus ancien. Un paiement réussi ouvre son reçu.</value></data>
+  <data name="Payments_MyPaymentsEmpty" xml:space="preserve"><value>Vous n'avez encore effectué aucun paiement.</value></data>
+  <data name="Payments_State_Started" xml:space="preserve"><value>En cours</value></data>
+  <data name="Payments_State_Succeeded" xml:space="preserve"><value>Réussi</value></data>
+  <data name="Payments_State_Declined" xml:space="preserve"><value>Refusé</value></data>
+  <data name="Payments_Refund_InProgress" xml:space="preserve"><value>Remboursement en cours</value></data>
+  <data name="Payments_Refund_Refunded" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Payments_OpenReceipt" xml:space="preserve"><value>Voir le reçu</value></data>
+  <data name="Nav_FailedRefunds" xml:space="preserve"><value>Remboursements en échec</value></data>
+  <data name="Payments_CancelRefundFull" xml:space="preserve"><value>Vous serez remboursé intégralement.</value></data>
+  <data name="Payments_CancelRefundNone" xml:space="preserve"><value>Aucun remboursement : l'annulation a lieu moins de 2 heures avant le début.</value></data>
+  <data name="Payments_FailedRefundsPageTitle" xml:space="preserve"><value>Remboursements en échec – Parkiny</value></data>
+  <data name="Payments_FailedRefundsHeading" xml:space="preserve"><value>Remboursements en échec</value></data>
+  <data name="Payments_FailedRefundsIntro" xml:space="preserve"><value>Remboursements que la passerelle n'a pas encore acceptés 24 heures après la demande. Ils sont réessayés automatiquement.</value></data>
+  <data name="Payments_FailedRefundsEmpty" xml:space="preserve"><value>Aucun remboursement en échec.</value></data>
+  <data name="Payments_FailedRefundsBooking" xml:space="preserve"><value>Réservation</value></data>
+  <data name="Payments_FailedRefundsSince" xml:space="preserve"><value>Demandé le</value></data>
+  <data name="Payments_FailedRefundsTries" xml:space="preserve"><value>{0} essai(s)</value></data>
+  <data name="Nav_Earnings" xml:space="preserve"><value>Revenus</value></data>
+  <data name="Payments_EarningsPageTitle" xml:space="preserve"><value>Revenus – Parkiny</value></data>
+  <data name="Payments_EarningsHeading" xml:space="preserve"><value>Revenus</value></data>
+  <data name="Payments_EarningsIntro" xml:space="preserve"><value>Les paiements reçus et les remboursements de vos parkings, jour par jour ou mois par mois (heure de Tunisie). Un remboursement compte le jour où il est effectué.</value></data>
+  <data name="Payments_EarningsYear" xml:space="preserve"><value>Année</value></data>
+  <data name="Payments_EarningsMonth" xml:space="preserve"><value>Mois</value></data>
+  <data name="Payments_EarningsWholeYear" xml:space="preserve"><value>Toute l'année</value></data>
+  <data name="Payments_EarningsParking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Payments_EarningsAllParkings" xml:space="preserve"><value>Tous les parkings</value></data>
+  <data name="Payments_EarningsEmpty" xml:space="preserve"><value>Aucun paiement ni remboursement sur cette période.</value></data>
+  <data name="Payments_EarningsDayCol" xml:space="preserve"><value>Jour</value></data>
+  <data name="Payments_EarningsMonthCol" xml:space="preserve"><value>Mois</value></data>
+  <data name="Payments_EarningsPaid" xml:space="preserve"><value>Encaissé</value></data>
+  <data name="Payments_EarningsRefunded" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Payments_EarningsNet" xml:space="preserve"><value>Net</value></data>
+  <data name="Payments_EarningsTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="Payments_SimBooking" xml:space="preserve"><value>Réservation : {0}</value></data>
+  <data name="Payments_SimCardNumber" xml:space="preserve"><value>Numéro de la carte</value></data>
+  <data name="Payments_SimName" xml:space="preserve"><value>Le nom du détenteur</value></data>
+  <data name="Payments_SimNumberInvalid" xml:space="preserve"><value>Entrez 16 chiffres (les espaces sont acceptés).</value></data>
+  <data name="Payments_SimExpiryInvalid" xml:space="preserve"><value>Choisissez le mois et l'année d'expiration.</value></data>
+  <data name="Payments_SimNameInvalid" xml:space="preserve"><value>Entrez le nom du détenteur (50 caractères au plus).</value></data>
+  <data name="Payments_SimCodeText" xml:space="preserve"><value>Saisissez le code à 4 chiffres reçu par SMS. Page de test : seul le code 0000 est accepté, tout autre code refuse le paiement.</value></data>
+  <data name="Payments_SimCode" xml:space="preserve"><value>Code de confirmation</value></data>
+  <data name="Payments_SimCodeInvalid" xml:space="preserve"><value>Entrez le code à 4 chiffres.</value></data>
+  <data name="Payments_SimConfirm" xml:space="preserve"><value>Valider</value></data>
+  <data name="Payments_SimCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Payments_SimOrderNumber" xml:space="preserve"><value>Numéro de la commande</value></data>
+  <data name="Payments_SimSession" xml:space="preserve"><value>Il reste jusqu'à la fin de la session</value></data>
+  <data name="Payments_SimSessionTime" xml:space="preserve"><value>{0} min. {1} sec.</value></data>
+  <data name="Payments_SimMonth" xml:space="preserve"><value>Mois</value></data>
+  <data name="Payments_SimYear" xml:space="preserve"><value>Année</value></data>
+  <data name="Payments_SimSecurity" xml:space="preserve"><value>Code de sûreté</value></data>
+  <data name="Payments_SimSecurityInvalid" xml:space="preserve"><value>Entrez le code de sûreté à 3 chiffres.</value></data>
+  <data name="Payments_SimEmailLabel" xml:space="preserve"><value>Adresse e-mail</value></data>
+  <data name="Payments_SimEmail" xml:space="preserve"><value>Adresse e-mail (facultatif)</value></data>
+  <data name="Payments_SimEmailInvalid" xml:space="preserve"><value>Entrez une adresse e-mail valide ou laissez le champ vide.</value></data>
+  <data name="Payments_SimPayAmount" xml:space="preserve"><value>Paiement {0}</value></data>
+  <data name="Payments_SimSecure" xml:space="preserve"><value>Paiement sécurisé</value></data>
+  <data name="Payments_SimMarkCard" xml:space="preserve"><value>CARTE</value></data>
+  <data name="Payments_SimMarkDebit" xml:space="preserve"><value>DÉBIT</value></data>
+  <data name="Payments_SimMarkCredit" xml:space="preserve"><value>CRÉDIT</value></data>
 </root>

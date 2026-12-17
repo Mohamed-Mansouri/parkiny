@@ -637,6 +637,29 @@ a.card.primary:hover, a.card.primary:focus-visible {
     color: var(--pk-text-muted);
 }
 
+/* 005: prices (T023) — an amount reads stronger than the placeholder it replaces. */
+.money {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.result-price .money, .booking-price .money {
+    color: var(--pk-text-primary, inherit);
+}
+
+.booking-prices {
+    list-style: none;
+    margin: 0.5rem 0;
+    padding: 0;
+}
+
+.booking-prices li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--pk-text-secondary);
+}
+
 .badge {
     display: inline-block;
     padding: 0.15rem 0.6rem;
@@ -1048,4 +1071,78 @@ a.card.primary:hover, a.card.primary:focus-visible {
         .assist-actions > * {
             flex: 1 1 100%;
         }
+}
+
+
+/* 005 US4 (FR-028): the receipt prints alone, on one page: no menu, top bar, buttons or links around it. */
+.receipt-fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 1rem 0; }
+.receipt-fields dt { font-weight: 600; }
+.receipt-fields dd { margin: 0; }
+.receipt-refund { font-weight: 600; }
+
+@media print {
+    .topbar, .sidebar, .backdrop, .no-print, .public-header { display: none !important; }
+    .shell, .content, .page { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .receipt { box-shadow: none !important; border: 1px solid #000 !important; break-inside: avoid; page-break-inside: avoid; }
+    body { background: #fff !important; }
+    @page { size: A4; margin: 15mm; }
+}
+
+/* 005 US6 (T051, T055): « Revenus ». The filters wrap; a table that doesn't fit at 360 px scrolls inside its panel. */
+.earnings-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+.earnings-filters label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; color: var(--pk-text-secondary); }
+.earnings-filters select { min-height: 2.5rem; padding: 0.25rem 0.75rem; border: 1px solid var(--pk-border); border-radius: 8px; background: var(--pk-surface); color: var(--pk-text); font: inherit; }
+.earnings-parking { margin-bottom: 1rem; overflow-x: auto; }
+.earnings-parking-name { margin: 0 0 0.75rem; font-size: 1.125rem; }
+.earnings-table { width: 100%; min-width: 20rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.earnings-table th, .earnings-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pk-border); text-align: right; }
+.earnings-table th:first-child, .earnings-table td:first-child { text-align: left; }
+.earnings-table thead th { color: var(--pk-text-secondary); font-weight: 600; }
+.earnings-total th { border-bottom: 0; border-top: 2px solid var(--pk-border); }
+
+@media (max-width: 480px) {
+    .earnings-filters { flex-direction: column; align-items: stretch; }
+    .earnings-table th, .earnings-table td { padding: 0.5rem 0.5rem; }
+}
+
+/* 005 (P-0137): the notice on the simulator's test card page. */
+.alert-info {
+    padding: 0.75rem 1rem;
+    border-radius: var(--pk-radius-control);
+    border-left: 4px solid var(--pk-primary);
+    background: var(--pk-primary-light);
+    color: var(--pk-text);
+}
+
+/* 005 (P-0138): the simulator's gateway page, a standalone page like a bank's hosted payment page. Everything is scoped to
+   .gw-* so no other page changes: a light grey page, a narrow white panel, square-ish inputs with thin grey borders. */
+.gw-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; background: #eceef1; color: #333; font-family: Arial, Helvetica, sans-serif; }
+.gw-panel { box-sizing: border-box; width: 100%; max-width: 400px; padding: 1.5rem; background: #fff; border: 1px solid #dcdfe4; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.gw-header { margin-bottom: 1.25rem; }
+.gw-title { margin: 0; font-size: 1rem; font-weight: 700; color: #222; }
+.gw-reference { margin: 0.25rem 0 1rem; font-size: 0.9rem; word-break: break-all; }
+.gw-session { margin: 0 0 0.5rem; font-size: 0.85rem; line-height: 1.4; }
+.gw-booking { margin: 0 0 1.25rem; font-size: 0.8rem; color: #777; }
+.gw-fields { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1rem; }
+.gw-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+.gw-select select { box-sizing: border-box; width: 100%; height: 40px; padding: 0 0.5rem; border: 1px solid #c9cdd3; border-radius: 2px; background: #fff; color: #333; font: inherit; font-size: 0.85rem; }
+.gw-select select.gw-invalid { border-color: var(--pk-error); }
+.gw-error { margin: -0.5rem 0 0; font-size: 0.75rem; color: var(--pk-error); }
+.gw-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer; }
+.gw-note { margin: 0 0 0.75rem; font-size: 0.7rem; line-height: 1.35; color: #777; }
+.gw-code-text { font-size: 0.8rem; margin-bottom: 1rem; }
+.gw-panel .gw-fields .mud-input-outlined-border { border-radius: 2px; border-color: #c9cdd3; border-width: 1px; }
+.gw-panel .gw-fields .mud-input-slot { font-size: 0.85rem; }
+.gw-panel .gw-fields input::placeholder { color: #999; font-size: 0.85rem; opacity: 1; }
+.gw-panel .gw-button.mud-button-root { height: 44px; border-radius: 2px; background: #1a2f6e; color: #fff; font-size: 0.95rem; font-weight: 600; text-transform: none; box-shadow: none; }
+.gw-panel .gw-button.mud-button-root:hover { background: #12234f; }
+.gw-link { display: block; margin: 0.9rem auto 0; padding: 0; border: 0; background: none; color: #1a2f6e; font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
+.gw-footer { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 400px; margin-top: 0.75rem; font-size: 0.75rem; color: #666; }
+.gw-secure { display: inline-flex; align-items: center; gap: 0.25rem; }
+.gw-marks { display: inline-flex; gap: 0.35rem; }
+.gw-mark { padding: 0.1rem 0.4rem; border: 1px solid #b8bdc5; border-radius: 2px; background: #fff; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em; color: #667085; }
+
+@media (max-width: 480px) {
+    .gw-page { padding: 0.75rem 0.5rem; }
+    .gw-panel { padding: 1.1rem; }
 }

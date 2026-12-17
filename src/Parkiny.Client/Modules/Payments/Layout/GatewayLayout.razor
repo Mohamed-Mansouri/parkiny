@@ -1,0 +1,14 @@
+@inherits LayoutComponentBase
+@* 005 (P-0138): the layout of the simulator's gateway page: no app header, no side menu, no navigation: a standalone
+   page on a light grey background, like a bank's hosted payment page. Only MudBlazor's providers, which its fields need. *@
+
+<MudThemeProvider Theme="theme" />
+<MudPopoverProvider />
+
+<div class="gw-page">
+    @Body
+</div>
+
+@code {
+    private readonly MudTheme theme = Parkiny.Client.Theme.ParkinyTheme.Create();
+}

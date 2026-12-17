@@ -2,6 +2,7 @@ using System.Net;
 using Parkiny.Shared.Bookings;
 using Parkiny.Shared.Core;
 using Parkiny.Shared.ParkingBuilder;
+using Parkiny.Shared.Payments;
 
 namespace Parkiny.Client.Localization;
 
@@ -17,7 +18,7 @@ public static class ProblemMessages
     /// <summary>Key prefix of one missing item of a <c>publish_incomplete</c> problem (<see cref="PublishMissing"/>).</summary>
     public const string PublishMissingPrefix = "PublishMissing_";
 
-    /// <summary>Every problem type the API can send (<see cref="ProblemTypes"/>, <see cref="BuilderProblemTypes"/>, <see cref="BookingProblemTypes"/>).</summary>
+    /// <summary>Every problem type the API can send (<see cref="ProblemTypes"/>, <see cref="BuilderProblemTypes"/>, <see cref="BookingProblemTypes"/>, <see cref="PaymentProblemTypes"/>).</summary>
     public static readonly IReadOnlyList<string> Codes =
     [
         ProblemTypes.Validation,
@@ -30,6 +31,7 @@ public static class ProblemMessages
         ProblemTypes.LastAdmin,
         .. BuilderProblemTypes.All,
         .. BookingProblemTypes.All,
+        .. PaymentProblemTypes.All,
     ];
 
     /// <summary>Resource key of one item listed in a <c>publish_incomplete</c> problem's <c>missing</c>.</summary>

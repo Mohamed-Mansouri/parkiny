@@ -73,6 +73,9 @@ namespace Parkiny.Api.Modules.Bookings.Data.Migrations
                     b.Property<Guid>("ParkingId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("PaymentDueUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Plate")
                         .IsRequired()
                         .HasMaxLength(15)
@@ -111,20 +114,24 @@ namespace Parkiny.Api.Modules.Bookings.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_Bookings_Code");
 
+                    b.HasIndex("PaymentDueUtc")
+                        .HasDatabaseName("IX_Bookings_Pending_Due")
+                        .HasFilter("[Status] = 'Pending'");
+
                     b.HasIndex("DriverId", "EndUtc")
                         .HasDatabaseName("IX_Bookings_Driver_End")
-                        .HasFilter("[Status] <> 'Cancelled'");
+                        .HasFilter("[Status] <> 'Cancelled' AND [Status] <> 'Expired'");
 
                     b.HasIndex("ParkingId", "StartUtc")
                         .HasDatabaseName("IX_Bookings_Parking_Time");
 
                     b.HasIndex("SpaceId", "StartUtc", "EndUtc")
                         .HasDatabaseName("IX_Bookings_Space_Time")
-                        .HasFilter("[Status] <> 'Cancelled'");
+                        .HasFilter("[Status] <> 'Cancelled' AND [Status] <> 'Expired'");
 
                     b.HasIndex("VehicleId", "StartUtc", "EndUtc")
                         .HasDatabaseName("IX_Bookings_Vehicle_Time")
-                        .HasFilter("[Status] <> 'Cancelled'");
+                        .HasFilter("[Status] <> 'Cancelled' AND [Status] <> 'Expired'");
 
                     b.ToTable("Bookings", "bookings");
                 });

@@ -47,12 +47,13 @@ public sealed class BookingEndpointsTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var booking = (await response.Content.ReadFromJsonAsync<BookingDto>())!;
-        Assert.Equal(("A02", "Niveau 0", "123TU4567", "2026-12-15T10:00", "2026-12-15T12:00", BookingStatus.Upcoming),
+        // 005 (D10): a new booking is held for payment; it becomes « À venir » once paid (PaymentFlowTests).
+        Assert.Equal(("A02", "Niveau 0", "123TU4567", "2026-12-15T10:00", "2026-12-15T12:00", BookingStatus.AwaitingPayment),
             (booking.SpaceCode, booking.LevelName, booking.Plate, booking.StartLocal, booking.EndLocal, booking.Status));
         Assert.Equal(Utc(1, 10), booking.StartUtc);
         Assert.Matches("^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$", booking.Code);
         Assert.Equal((parking.Id, "Parking Lac 1"), (booking.Parking.Id, booking.Parking.Name));
-        Assert.Equal(PriceNote.SetByM3, booking.PriceNote);
+        Assert.Equal((PriceNote.Price, 4000), (booking.PriceNote, booking.PriceMillimes)); // 2 h at 2,000 TND/h (005)
         Assert.Equal($"/api/bookings/{booking.Id}", response.Headers.Location?.OriginalString);
     }
 

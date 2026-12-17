@@ -1,0 +1,50 @@
+{
+  "id": "P-0118",
+  "timestamp": "2026-12-17T11:47:02",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "clarify",
+  "raw_prompt": "[Autopilot for 005, clarify Q2 answered by the orchestrator with the recommended option, on Med's instruction: \"you answer each question in its own worker prompt with the recommended option\"] Q2: A, the recommended option.",
+  "sent_prompt": "Feature 005, clarify: answer to Q2 (asked in P-0117).\n\nAnswer: A, the recommended option. A payment confirmed after the 15-minute hold has expired is always refunded in full, automatically. The booking stays « Expirée » and the Driver sees a message saying the hold ran out and they were refunded.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). Then ask the next question (Q3), with its options and your recommendation, and stop. If no question is worth asking any more, close clarify with the coverage summary instead and say so.\n\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"clarify\", parent P-0115, in_reply_to P-0117. One commit. Don't push.\nIn your answer, give the record number and the next question (or the coverage summary).",
+  "enhanced": true,
+  "parent": "P-0115",
+  "in_reply_to": "P-0117 Q2: A payment is confirmed by the gateway after the booking's 15-minute hold has expired. What happens? A (recommended): always refund in full automatically, booking stays Expirée; B: revive the booking if its space is still free, else refund; C: extend the hold while the Driver is on the gateway page.",
+  "question_asked": "Q3: The gateway fails to refund a payment that must be refunded. What happens? A (recommended): the cancellation stands, the refund is retried automatically, the Driver sees Remboursement en cours until it succeeds (and an Administrator sees refunds still failing after 24 h); B: the cancellation stands, the refund is marked failed once, an Administrator retries it by hand; C: the cancellation is refused until the gateway can refund.",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/checklists/requirements.md",
+      "added": [
+        [
+          40,
+          40
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/spec.md",
+      "added": [
+        [
+          63,
+          66
+        ],
+        [
+          173,
+          176
+        ],
+        [
+          255,
+          257
+        ],
+        [
+          334,
+          336
+        ]
+      ],
+      "deleted_lines": 3
+    }
+  ],
+  "completed": "2026-12-17T11:47:36"
+}

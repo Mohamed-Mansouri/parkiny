@@ -108,6 +108,20 @@
                     </label>
                 }
 
+                @if (parking.Prices is { Count: > 0 } prices)
+                {
+                    @* 005 (FR-005, FR-009): the slot's price per space type; a type without a rate can't be chosen. *@
+                    <ul class="booking-prices" id="type-prices" aria-label="@L["Payments_TypePrices"]">
+                        @foreach (var (type, amount) in prices)
+                        {
+                            <li>
+                                <span>@L[$"SpaceType_{type}"]</span>
+                                <PriceText Millimes="amount" Note="@PriceNote.RatesNotSet" />
+                            </li>
+                        }
+                    </ul>
+                }
+
                 @if (CanBook)
                 {
                     <label class="field">
@@ -147,7 +161,8 @@
                             <dd id="summary-space">@chosen.Code @(chosen.Type != SpaceType.Standard ? $"({L[$"SpaceType_{chosen.Type}"]})" : null)</dd>
                             <dt>@L["Booking_SummaryVehicle"]</dt><dd>@(vehicles?.FirstOrDefault(v => v.Id == vehicleId)?.Plate)</dd>
                             <dt>@L["Booking_SummarySlot"]</dt><dd>@BookingText.Slot(slot)</dd>
-                            <dt>@L["Booking_SummaryPrice"]</dt><dd>@L["Booking_PriceNote"]</dd>
+                            <dt>@L["Booking_SummaryPrice"]</dt>
+                            <dd id="summary-price"><PriceText Millimes="PriceOf(chosen.Type)" Note="@parking.PriceNote" /></dd>
                         </dl>
                         @if (picked)
                         {
@@ -224,6 +239,9 @@
                 .Select(s => (l, s)));
 
     private int FreeCount => FreeSpaces.Count();
+
+    /// <summary>The slot's price for a space type, as the server priced it; null without a rate (never trusted from the client).</summary>
+    private int? PriceOf(SpaceType type) => parking?.Prices?.GetValueOrDefault(type);
 
     private bool CanBook => parking is { OpenForSlot: true } && vehicles is { Count: > 0 } && FreeCount > 0;
 
@@ -438,8 +456,11 @@
                 dto.StartDate, dto.Start, dto.EndDate, dto.End, wanted.Type == SpaceType.Pmr && pmrCard));
             if (reply.Succeeded && reply.Value is { } created)
             {
+                // 005 (FR-012): a held booking goes to payment; without a payment module it is confirmed at once.
                 var note = picked && created.SpaceCode != wanted.Code ? "&changed=1" : "";
-                Nav.NavigateTo($"/bookings/{created.Id}?new=1{note}");
+                Nav.NavigateTo(created.Status == BookingStatus.AwaitingPayment
+                    ? $"/reservations/{created.Id}/payer"
+                    : $"/bookings/{created.Id}?new=1{note}");
                 return;
             }
 

@@ -11,8 +11,14 @@ public sealed class BookingsDbContext(DbContextOptions<BookingsDbContext> option
 {
     public const string Schema = "bookings";
 
-    /// <summary>Filter of the "active" indexes: every booking that is not cancelled.</summary>
-    public const string ActiveFilter = "[Status] <> 'Cancelled'";
+    /// <summary>
+    /// Filter of the "active" indexes: every booking that is not cancelled or expired (005 D4). Written with
+    /// <c>&lt;&gt;</c> and <c>AND</c>: SQL Server's filtered indexes don't accept <c>NOT IN</c>.
+    /// </summary>
+    public const string ActiveFilter = "[Status] <> 'Cancelled' AND [Status] <> 'Expired'";
+
+    /// <summary>005: the pending bookings, by payment deadline, for the expiry sweep.</summary>
+    public const string PendingFilter = "[Status] = 'Pending'";
 
     public DbSet<Booking> Bookings => Set<Booking>();
 
@@ -34,12 +40,14 @@ public sealed class BookingsDbContext(DbContextOptions<BookingsDbContext> option
             e.Property(b => b.CancelReason).HasMaxLength(Booking.CancelReasonMaxLength);
             e.Property(b => b.StartUtc).HasColumnType("datetime2");
             e.Property(b => b.EndUtc).HasColumnType("datetime2");
+            e.Property(b => b.PaymentDueUtc).HasColumnType("datetime2");
 
             e.HasIndex(b => b.Code).IsUnique().HasDatabaseName("IX_Bookings_Code");
             e.HasIndex(b => new { b.SpaceId, b.StartUtc, b.EndUtc }).HasFilter(ActiveFilter).HasDatabaseName("IX_Bookings_Space_Time");
             e.HasIndex(b => new { b.VehicleId, b.StartUtc, b.EndUtc }).HasFilter(ActiveFilter).HasDatabaseName("IX_Bookings_Vehicle_Time");
             e.HasIndex(b => new { b.DriverId, b.EndUtc }).HasFilter(ActiveFilter).HasDatabaseName("IX_Bookings_Driver_End");
             e.HasIndex(b => new { b.ParkingId, b.StartUtc }).HasDatabaseName("IX_Bookings_Parking_Time");
+            e.HasIndex(b => b.PaymentDueUtc).HasFilter(PendingFilter).HasDatabaseName("IX_Bookings_Pending_Due");
         });
     }
 

@@ -1,0 +1,130 @@
+{
+  "id": "P-0135",
+  "timestamp": "2026-12-17T18:22:33",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "implement",
+  "raw_prompt": "[Autopilot for 005, step 5, run by the orchestrator on Med's instruction:] Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit. (stage \"implement\") This prompt: Polish and cross-cutting (last phase) (PARK-142).",
+  "sent_prompt": "Feature 005-payment-pricing, implementation: Polish and cross-cutting (last phase) (PARK-142, tasks T052–T057).\n\nImplement the tasks of this phase from specs/005-payment-pricing/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. This is the last phase. Run the full suite in Debug only as usual; do not run Release or merge.\n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-142 to In Review (never Done).\n- Record: next number across all branches, \"feature\": \"005\", \"stage\": \"implement\", parent P-0115. One commit. Don't push.\nIn your answer, give the record number, the commit, the test counts and any decisions you took.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          58,
+          60
+        ],
+        [
+          67,
+          68
+        ],
+        [
+          174,
+          217
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/004-reservations/contracts/api.md",
+      "added": [
+        [
+          62,
+          70
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/contracts/api.md",
+      "added": [
+        [
+          63,
+          63
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/005-payment-pricing/research.md",
+      "added": [
+        [
+          222,
+          235
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/tasks.md",
+      "added": [
+        [
+          284,
+          284
+        ],
+        [
+          286,
+          286
+        ],
+        [
+          288,
+          288
+        ],
+        [
+          290,
+          290
+        ],
+        [
+          294,
+          295
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/005-payment-pricing/validation.md",
+      "added": [
+        [
+          1,
+          71
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          307,
+          333
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          1090,
+          1106
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Payments/PaymentsUiTextTests.cs",
+      "added": [
+        [
+          1,
+          43
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-17T18:50:00"
+}

@@ -98,4 +98,21 @@ public sealed class ParkingDirectoryTests(SqlServerFixture sql) : IDisposable
         Assert.Null(await WithDirectoryAsync(d => d.FindAsync(Guid.NewGuid())));
         Assert.Null(await WithDirectoryAsync(d => d.FindSpaceAsync(Guid.NewGuid())));
     }
+
+    [Fact]
+    public async Task Space_types_are_those_of_live_spaces_drafts_included()
+    {
+        // 005 T009 (decision D6): what M3's « Tarifs » page offers.
+        var draft = await SeedAsync(ParkingStatus.Draft, "Niveau -1", "Niveau 0");
+        await _api.SeedSpaceAsync(draft, draft.LevelIds[1], "B01");
+        await _api.SeedSpaceAsync(draft, draft.LevelIds[1], "B02");
+        var removedPmr = await _api.SeedSpaceAsync(draft, draft.LevelIds[1], "B03", SpaceType.Pmr);
+        await _api.SeedSpaceAsync(draft, draft.LevelIds[0], "A01", SpaceType.Electric); // on a level removed below
+        await RemoveAsync(spaceId: removedPmr, levelId: draft.LevelIds[0]);
+        var empty = await SeedAsync(ParkingStatus.Published);
+
+        Assert.Equal(SpaceType.Standard, Assert.Single((await WithDirectoryAsync(d => d.GetSpaceTypesAsync(draft.Id)))!));
+        Assert.Empty((await WithDirectoryAsync(d => d.GetSpaceTypesAsync(empty.Id)))!);
+        Assert.Null(await WithDirectoryAsync(d => d.GetSpaceTypesAsync(Guid.NewGuid())));
+    }
 }

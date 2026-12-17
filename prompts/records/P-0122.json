@@ -1,0 +1,87 @@
+{
+  "id": "P-0122",
+  "timestamp": "2026-12-17T11:50:26",
+  "branch": "005-payment-pricing",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "005",
+  "stage": "plan",
+  "raw_prompt": "[Autopilot for 005, step 3, run by the orchestrator on Med's instruction:] /speckit.plan; then one worker prompt answering its open decisions with the recommended options. (stage \"plan\")",
+  "sent_prompt": "Feature 005-payment-pricing, step 3: technical plan.\n\nRun /speckit.plan for 005 on this branch, in specs/005-payment-pricing/ (plan.md, research.md, data-model.md, contracts/, quickstart.md). Follow the constitution and the existing modules: M3 gets its own database schema \"payments\" and its own DbContext and migrations, like M1 and M2; M1 and M2 read rates only through an M3 service.\n\nThe plan must cover at least the points clarify left open: the IPaymentGateway contract and the Payments:Provider setting (ClicToPayGateway and ClicToPaySimulator), M3's storage, how the 15-minute expiry and the refund retries run in the background (with the fake clock in tests), and how M2's booking states are extended (« En attente de paiement », « Expirée »).\n\nStop after the plan. List the decisions it leaves open, each with options and your recommendation: they are answered in the next prompt. Don't run /speckit.tasks.\nRecord: next number across all branches, \"feature\": \"005\", \"stage\": \"plan\", parent P-0115. One commit. Don't push.",
+  "enhanced": true,
+  "parent": "P-0115",
+  "open_decisions": "D1 price/deadline location (A: price in M3 BookingCharges, deadline on M2 booking); D2 money type (A: integer millimes); D3 hold expiry (A: worker every 30 s + deadline checks on pay/return); D4 M2 states (A: Pending and Expired + index filters migration); D5 M2-M3 wiring (A: M2-owned ports with defaults replaced by M3, plus IBookingStates); D6 M1 addition (A: GetSpaceTypesAsync + Tarifs button); D7 unreturned payments (A: sweep asks the gateway after 5 min); D8 ClicToPay calls (A: register.do, getOrderStatusExtended.do, refund.do, currency 788); D9 simulator page (A: Blazor page); D10 existing M2 tests (A: shared book-and-pay helper)",
+  "changes": [
+    {
+      "file": "specs/005-payment-pricing/contracts/api.md",
+      "added": [
+        [
+          1,
+          52
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/contracts/gateway.md",
+      "added": [
+        [
+          1,
+          73
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/contracts/services.md",
+      "added": [
+        [
+          1,
+          105
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/data-model.md",
+      "added": [
+        [
+          1,
+          111
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/plan.md",
+      "added": [
+        [
+          1,
+          173
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/quickstart.md",
+      "added": [
+        [
+          1,
+          48
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/005-payment-pricing/research.md",
+      "added": [
+        [
+          1,
+          150
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-17T11:55:15"
+}

@@ -1,0 +1,92 @@
+@page "/mes-paiements"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@using System.Globalization
+@using Parkiny.Shared.Bookings
+@using PayDto = Parkiny.Shared.Payments
+@using Parkiny.Client.Modules.Payments
+@using Parkiny.Client.Modules.Payments.Components
+@inject PaymentsApi Api
+@* 005 T041 (US4, FR-026, FR-029, FR-034): « Mes paiements »: the Driver's payments, newest first, with date,
+   parking, amount, status (« En cours », « Réussi », « Refusé », then « Remboursement en cours » / « Remboursé »)
+   and reference. A successful payment opens its receipt; an unsettled one shows « En cours » and no link. *@
+
+<PageTitle>@L["Payments_MyPaymentsPageTitle"]</PageTitle>
+
+<div class="page page-narrow my-payments">
+    <h1 class="page-title">@L["Payments_MyPaymentsHeading"]</h1>
+    <p class="page-intro">@L["Payments_MyPaymentsIntro"]</p>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert">@error</p>
+    }
+    else if (payments is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else if (payments.Count == 0)
+    {
+        <section class="panel search-empty" id="my-payments-empty">
+            <p>@L["Payments_MyPaymentsEmpty"]</p>
+        </section>
+    }
+    else
+    {
+        <ul class="result-list">
+            @foreach (var payment in payments)
+            {
+                <li class="card result-card payment-item" data-payment="@payment.Id">
+                    <div class="result-head">
+                        <h3 class="result-name">@payment.ParkingName</h3>
+                        <span class="badge payment-state-@payment.State.ToString().ToLowerInvariant()">@L[$"Payments_State_{payment.State}"]</span>
+                    </div>
+                    <p class="result-price"><Money Millimes="payment.AmountMillimes" /></p>
+                    <p class="booking-where">
+                        @payment.Reference
+                        @if (payment.SettledAt is { } at)
+                        {
+                            <span> · @TunisTime.ToLocal(at.UtcDateTime).ToString("d MMM yyyy HH:mm", CultureInfo.CurrentCulture)</span>
+                        }
+                    </p>
+                    @if (payment.Refund != PayDto.RefundDisplay.None)
+                    {
+                        <p class="payment-refund">@L[$"Payments_Refund_{payment.Refund}"]</p>
+                    }
+                    @if (payment.State == PayDto.PaymentState.Succeeded)
+                    {
+                        <div class="result-actions">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="@($"/paiements/{payment.Id}/recu")">
+                                @L["Payments_OpenReceipt"]
+                            </MudButton>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<PayDto.MyPaymentDto>? payments;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var reply = await Api.GetMyPaymentsAsync();
+            if (reply.Succeeded)
+            {
+                payments = reply.Value ?? [];
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+}

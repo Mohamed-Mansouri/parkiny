@@ -1,0 +1,271 @@
+@page "/paiement/simulateur/{OrderId}"
+@layout Parkiny.Client.Modules.Payments.Layout.GatewayLayout
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@implements IDisposable
+@using System.Globalization
+@using PayDto = Parkiny.Shared.Payments
+@using Parkiny.Client.Modules.Payments
+@using Parkiny.Client.Modules.Payments.Components
+@inject PaymentsApi Api
+@inject NavigationManager Nav
+@* 005 T037 (US3, FR-024; P-0137, P-0138): the local stand-in for a bank's hosted payment page (default provider), in two
+   steps. A narrow white panel on a light grey page (GatewayLayout: no app header or menu): the Parkiny logo, « Numéro de
+   la commande », the time left of the 15-minute hold counting down live, then step 1 (card number with a card icon, month
+   and year drop-downs, security code, cardholder name, an optional e-mail, the amount on a dark-blue button) or step 2 (the
+   4-digit confirmation code: only 0000 pays; any other 4 digits or « Annuler » is a refusal). Only Parkiny's logo and name:
+   no ClicToPay, Monétique Tunisie, Visa or Mastercard branding. Every value typed is checked for its FORMAT in this browser
+   only and NEVER sent, stored, logged or put in a URL: the card fields are emptied as soon as step 2 opens. The only thing
+   that reaches the server is the outcome (paid or refused); the browser then goes to the same return address the real
+   gateway would use. At zero the hold has expired and the page says so (as the pay page does). *@
+
+<PageTitle>@L["Payments_SimTitle"]</PageTitle>
+
+<div class="gw-panel">
+    <header class="gw-header">
+        <span class="brand" id="sim-logo">
+            <span class="brand-mark" aria-hidden="true">@L["App_Name"].Value[..1]</span>
+            <span class="brand-name">@L["App_Name"]</span>
+        </span>
+    </header>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" id="sim-error" role="alert">@error</p>
+    }
+    else if (order is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else if (SecondsLeft <= 0)
+    {
+        <p class="alert-error" id="sim-expired" role="alert">@L["Problem_hold_expired"]</p>
+        <MudButton Href="/search" Variant="Variant.Outlined" Color="Color.Primary" FullWidth="true">@L["MyBookings_Find"]</MudButton>
+    }
+    else
+    {
+        <h1 class="gw-title" id="sim-heading">@L["Payments_SimOrderNumber"]</h1>
+        <p class="gw-reference" id="sim-reference">@PayDto.SimulatorCard.Reference(OrderId)</p>
+        <p class="gw-session" id="sim-session" role="timer" aria-live="off">
+            @L["Payments_SimSession"] <strong>@string.Format(L["Payments_SimSessionTime"], (SecondsLeft / 60).ToString("00", CultureInfo.InvariantCulture), (SecondsLeft % 60).ToString("00", CultureInfo.InvariantCulture))</strong>
+        </p>
+        <p class="gw-booking" id="sim-booking">@string.Format(L["Payments_SimBooking"], order.ParkingName)</p>
+
+        @if (step == Step.Card)
+        {
+            <div class="gw-fields" id="sim-card-step">
+                <MudTextField T="string" @bind-Value="number" id="sim-card-number" Placeholder="@L["Payments_SimCardNumber"]"
+                              aria-label="@L["Payments_SimCardNumber"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.CreditCard"
+                              InputMode="InputMode.numeric" Disabled="busy" autocomplete="off" MaxLength="23"
+                              Error="numberError" ErrorText="@L["Payments_SimNumberInvalid"]" />
+
+                <div class="gw-row">
+                    <div class="gw-select">
+                        <select id="sim-month" aria-label="@L["Payments_SimMonth"]" class="@(expiryError ? "gw-invalid" : null)" disabled="@busy"
+                                @onchange="e => month = e.Value?.ToString()">
+                            <option value="" selected="@(month is null or "")">@L["Payments_SimMonth"]</option>
+                            @for (var m = 1; m <= 12; m++)
+                            {
+                                var value = m.ToString("00", CultureInfo.InvariantCulture);
+                                <option value="@value" selected="@(month == value)">@value</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="gw-select">
+                        <select id="sim-year" aria-label="@L["Payments_SimYear"]" class="@(expiryError ? "gw-invalid" : null)" disabled="@busy"
+                                @onchange="e => year = e.Value?.ToString()">
+                            <option value="" selected="@(year is null or "")">@L["Payments_SimYear"]</option>
+                            @for (var y = DateTime.UtcNow.Year; y <= DateTime.UtcNow.Year + 10; y++)
+                            {
+                                var value = y.ToString(CultureInfo.InvariantCulture);
+                                <option value="@value" selected="@(year == value)">@value</option>
+                            }
+                        </select>
+                    </div>
+                    <MudTextField T="string" @bind-Value="security" id="sim-security" Placeholder="@L["Payments_SimSecurity"]"
+                                  aria-label="@L["Payments_SimSecurity"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  InputType="InputType.Password" InputMode="InputMode.numeric" Disabled="busy" autocomplete="off" MaxLength="3"
+                                  Error="securityError" />
+                </div>
+                @if (expiryError)
+                {
+                    <p class="gw-error" id="sim-expiry-error" role="alert">@L["Payments_SimExpiryInvalid"]</p>
+                }
+                @if (securityError)
+                {
+                    <p class="gw-error" id="sim-security-error" role="alert">@L["Payments_SimSecurityInvalid"]</p>
+                }
+
+                <MudTextField T="string" @bind-Value="holder" id="sim-name" Placeholder="@L["Payments_SimName"]"
+                              aria-label="@L["Payments_SimName"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              Disabled="busy" autocomplete="off" MaxLength="60"
+                              Error="nameError" ErrorText="@L["Payments_SimNameInvalid"]" />
+
+                <label class="gw-check" for="sim-email-check">
+                    <input type="checkbox" id="sim-email-check" checked="@wantsEmail" disabled="@busy"
+                           @onchange="e => wantsEmail = e.Value is true" />
+                    <span>@L["Payments_SimEmailLabel"]</span>
+                </label>
+                @if (wantsEmail)
+                {
+                    <MudTextField T="string" @bind-Value="email" id="sim-email" Placeholder="@L["Payments_SimEmail"]"
+                                  aria-label="@L["Payments_SimEmail"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  InputType="InputType.Email" Disabled="busy" autocomplete="off"
+                                  Error="emailError" ErrorText="@L["Payments_SimEmailInvalid"]" />
+                }
+            </div>
+
+            <p class="gw-note" id="sim-test-notice" role="note">@L["Payments_SimIntro"]</p>
+            <MudButton id="sim-pay" Class="gw-button" Variant="Variant.Filled" FullWidth="true" Disabled="busy" OnClick="GoToCode">
+                @string.Format(L["Payments_SimPayAmount"], PayDto.Money.Format(order.AmountMillimes, CultureInfo.CurrentCulture))
+            </MudButton>
+        }
+        else
+        {
+            <p class="gw-note gw-code-text" id="sim-code-text">@L["Payments_SimCodeText"]</p>
+            <div class="gw-fields" id="sim-code-step">
+                <MudTextField T="string" @bind-Value="code" id="sim-code" Placeholder="@L["Payments_SimCode"]"
+                              aria-label="@L["Payments_SimCode"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              InputMode="InputMode.numeric" Disabled="busy" autocomplete="off" MaxLength="4"
+                              Error="codeError" ErrorText="@L["Payments_SimCodeInvalid"]" />
+            </div>
+            <p class="gw-note" id="sim-test-notice" role="note">@L["Payments_SimIntro"]</p>
+            <MudButton id="sim-confirm" Class="gw-button" Variant="Variant.Filled" FullWidth="true" Disabled="busy" OnClick="ConfirmAsync">
+                @L["Payments_SimConfirm"]
+            </MudButton>
+            <button type="button" id="sim-cancel" class="gw-link" disabled="@busy" @onclick="() => FinishAsync(decline: true)">@L["Payments_SimCancel"]</button>
+        }
+    }
+</div>
+
+<footer class="gw-footer">
+    <span class="gw-secure"><MudIcon Icon="@Icons.Material.Outlined.Lock" Size="Size.Small" />@L["Payments_SimSecure"]</span>
+    <span class="gw-marks" aria-hidden="true">
+        <span class="gw-mark">@L["Payments_SimMarkCard"]</span>
+        <span class="gw-mark">@L["Payments_SimMarkDebit"]</span>
+        <span class="gw-mark">@L["Payments_SimMarkCredit"]</span>
+    </span>
+</footer>
+
+@code {
+    private enum Step { Card, Code }
+
+    [Parameter] public string OrderId { get; set; } = "";
+
+    private PayDto.SimulatorOrderDto? order;
+    private string? error;
+    private bool busy;
+    private Step step = Step.Card;
+    private DateTime deadline;
+    private Timer? ticker;
+
+    // Typed in this browser only (see the comment on top): never passed to Api.
+    private string? number;
+    private string? month;
+    private string? year;
+    private string? security;
+    private string? holder;
+    private bool wantsEmail = true;
+    private string? email;
+    private string? code;
+    private bool numberError, expiryError, securityError, nameError, emailError, codeError;
+
+    private int SecondsLeft => order is null ? 0 : (int)Math.Max(0, Math.Ceiling((deadline - DateTime.UtcNow).TotalSeconds));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            var reply = await Api.GetSimulatorOrderAsync(OrderId);
+            if (reply.Succeeded && reply.Value is { } value)
+            {
+                order = value;
+                deadline = DateTime.UtcNow.AddSeconds(value.SecondsLeft); // the server's count, not the browser's clock
+                ticker?.Dispose();
+                ticker = new Timer(_ => _ = InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private void Tick()
+    {
+        if (SecondsLeft <= 0)
+        {
+            ticker?.Dispose();
+        }
+
+        StateHasChanged();
+    }
+
+    /// <summary>The pay button of step 1: the format of every field, then step 2. Nothing leaves the browser.</summary>
+    private void GoToCode()
+    {
+        numberError = !PayDto.SimulatorCard.IsNumber(number);
+        expiryError = !PayDto.SimulatorCard.IsExpiryParts(month, year);
+        securityError = !PayDto.SimulatorCard.IsSecurityCode(security);
+        nameError = !PayDto.SimulatorCard.IsName(holder);
+        emailError = wantsEmail && !PayDto.SimulatorCard.IsOptionalEmail(email);
+        if (numberError || expiryError || securityError || nameError || emailError)
+        {
+            return;
+        }
+
+        number = month = year = security = holder = email = null; // not kept: only the outcome matters
+        step = Step.Code;
+    }
+
+    /// <summary>« Valider » of step 2: 0000 pays, any other 4 digits is a refusal, anything else is not a code.</summary>
+    private async Task ConfirmAsync()
+    {
+        codeError = !PayDto.SimulatorCard.IsCode(code);
+        if (codeError)
+        {
+            return;
+        }
+
+        var decline = !PayDto.SimulatorCard.Pays(code!);
+        code = null;
+        await FinishAsync(decline);
+    }
+
+    /// <summary>The outcome (and nothing else) goes to the server, then the browser returns like it does from ClicToPay.</summary>
+    private async Task FinishAsync(bool decline)
+    {
+        if (order is null)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+        try
+        {
+            var reply = await Api.SimulatorPayAsync(OrderId, decline);
+            if (reply.Succeeded)
+            {
+                Nav.NavigateTo(order.ReturnUrl, forceLoad: true); // the API settles it and redirects
+                return;
+            }
+
+            error = reply.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    public void Dispose() => ticker?.Dispose();
+}

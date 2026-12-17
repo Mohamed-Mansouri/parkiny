@@ -1,0 +1,9 @@
+@using System.Globalization
+@* 005 T023 (FR-011): an amount in TND with exactly 3 decimals in the UI language's number format
+   (« 3 000,000 TND » / "3,000.000 TND"). The amount is integer millimes; the server computes every price. *@
+<span class="money">@Parkiny.Shared.Payments.Money.Format(Millimes, CultureInfo.CurrentCulture)</span>
+
+@code {
+    /// <summary>The amount in millimes (1 TND = 1 000 millimes).</summary>
+    [Parameter, EditorRequired] public int Millimes { get; set; }
+}

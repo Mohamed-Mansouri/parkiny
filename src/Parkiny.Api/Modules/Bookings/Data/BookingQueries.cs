@@ -3,12 +3,15 @@ using Parkiny.Shared.Bookings;
 
 namespace Parkiny.Api.Modules.Bookings.Data;
 
-/// <summary>Queries on active bookings (not cancelled) shared by search, availability and booking (FR-004).</summary>
+/// <summary>Queries on active bookings (not cancelled or expired) shared by search, availability and booking (FR-004).</summary>
 public static class BookingQueries
 {
-    /// <summary>Active bookings (not cancelled).</summary>
+    /// <summary>
+    /// Active bookings: not cancelled and not expired. A pending booking is active while it is held (005
+    /// FR-012, FR-017, FR-018): it takes its space, counts in the 3-booking limit and as a future booking.
+    /// </summary>
     public static IQueryable<Booking> Active(this IQueryable<Booking> bookings) =>
-        bookings.Where(b => b.Status != BookingState.Cancelled);
+        bookings.Where(b => b.Status != BookingState.Cancelled && b.Status != BookingState.Expired);
 
     /// <summary>Active bookings overlapping [startUtc, endUtc): touching ends don't overlap.</summary>
     public static IQueryable<Booking> Overlapping(this IQueryable<Booking> bookings, DateTime startUtc, DateTime endUtc) =>
