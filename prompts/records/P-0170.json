@@ -1,0 +1,22 @@
+{
+  "id": "P-0170",
+  "timestamp": "2026-12-18T18:05:00",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "plan",
+  "parent": "P-0164",
+  "raw_prompt": "(Autopilot for 006, step 3, run by the orchestrator on Med's instruction: /speckit.plan, then a prompt answering its open decisions with the recommended options.) This prompt: the technical plan.",
+  "sent_prompt": "Feature 006-reviews-claims (M4 Avis & Réclamations), step 3: technical plan.\n\nRun /speckit.plan for 006 on this branch, in specs/006-reviews-claims/ (plan.md, research.md, data-model.md, contracts/, quickstart.md), from the spec and its three clarifications (P-0167, P-0168 and P-0169). Follow the constitution and the existing modules: M4 uses its own schema \"feedback\" and its own DbContext (its own migration, no shared tables), and talks to the other modules only through interfaces.\n\nThe plan must cover at least: the data model (reviews, owner replies, moderation entries with history, complaints, complaint messages); IReviewsDirectory for M2 (average and count per parking, hidden reviews excluded) and how M2's search results and parking page consume it; the read-only lookups M4 needs from M2 (booking state, check-in, ownership of the parking, the Driver's display name) and from M3 (the booking's payment status for Paiement complaints), saying which interfaces already exist and which must be added (list each new one as a review point for Baha Eddine Trabelsi or Mohamed Chaouachi, kept minimal); the 009 extension point (an interface returning the review texts of a parking, nothing more); authorization rules per endpoint (Driver, Owner of the parking, Admin); the complaint status transitions; the endpoints, client pages (Mes avis, Mes réclamations, Avis & réclamations, Admin moderation, the « Avis » section and the entry points on Mes réservations) and the FR/EN keys; and how to keep the number of user stories and tasks small, given the deadline.\n\nStop after the plan. List the decisions it leaves open, each with options and your recommendation: they are answered in the next prompt. Don't run /speckit.tasks.\nIn your answer, give the record number and the list of open decisions.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"plan\", parent P-0164. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "specs/006-reviews-claims/contracts/api.md", "added": [[1, 74]], "deleted_lines": 0},
+    {"file": "specs/006-reviews-claims/contracts/services.md", "added": [[1, 61]], "deleted_lines": 0},
+    {"file": "specs/006-reviews-claims/data-model.md", "added": [[1, 97]], "deleted_lines": 0},
+    {"file": "specs/006-reviews-claims/plan.md", "added": [[1, 183]], "deleted_lines": 0},
+    {"file": "specs/006-reviews-claims/quickstart.md", "added": [[1, 41]], "deleted_lines": 0},
+    {"file": "specs/006-reviews-claims/research.md", "added": [[1, 107]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-18T18:30:00"
+}
