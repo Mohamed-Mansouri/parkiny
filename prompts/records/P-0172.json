@@ -1,0 +1,17 @@
+{
+  "id": "P-0172",
+  "timestamp": "2026-12-18T19:00:00",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "tasks",
+  "parent": "P-0164",
+  "raw_prompt": "(Autopilot for 006, step 4, run by the orchestrator on Med's instruction: /speckit.tasks, /speckit.analyze, a prompt applying its fixes, then /jira-push.) This prompt: the task list.",
+  "sent_prompt": "Feature 006-reviews-claims, step 4a: task list.\n\nRun /speckit.tasks for 006 (specs/006-reviews-claims/tasks.md), from the spec, the plan and the decisions recorded in P-0171 (the answers to D1 to D6). Organise it by user story as planned (Setup & Foundation first, then Story A reviews and ratings, Story B Owner reply, Story C complaints, Story D moderation, Polish last), keeping it small because of the deadline. Include the tests Med asked for: only ended and checked-in bookings can be reviewed, one review per booking, ownership checks (who can edit, reply, see complaints), the average ignores hidden reviews, complaint status transitions, and that the M1, M2 and M3 tests still pass. Include the 009 extension point (IReviewTexts), the M2 review notes for Baha Eddine Trabelsi, and the README note for the module.\nDon't run /speckit.analyze yet: it is the next prompt.\nIn your answer, give the record number and the phases with their task ranges.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"tasks\", parent P-0164. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "specs/006-reviews-claims/tasks.md", "added": [[1, 253]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-18T19:10:00"
+}
