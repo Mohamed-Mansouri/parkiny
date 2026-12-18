@@ -251,21 +251,21 @@ any other environment refuses.
 
 ## Phase 7: Polish & Cross-Cutting [PARK-151]
 
-- [ ] T044 [P] README « Tarification IA (008) »: what the button does, the human-validated rule, `Assistant:Provider` and
+- [x] T044 [P] README « Tarification IA (008) »: what the button does, the human-validated rule, `Assistant:Provider` and
   `Pricing:Ai`, **the `claude -p` lock-down** as for 003 and 007 (no tools, no MCP servers, project settings only, no
   saved session, prompt on stdin, empty temp folder, 18 s limit, one request per Owner, at most 2 at once, numbers only,
   nothing logged or stored of the data sent), the automatic fallback, and **the Development-only seeding command**
   (`dotnet run --project src/Parkiny.Api -- seed-pricing-demo <parkingId>`: never run automatically, refuses outside
   Development, labelled `DEMO-nnnn` bookings, safe to re-run)
-- [ ] T045 [P] `specs/design/design.md`: the « Suggérer un prix » panel (row layout, AI badge versus automatic badge,
+- [x] T045 [P] `specs/design/design.md`: the « Suggérer un prix » panel (row layout, AI badge versus automatic badge,
   dialog, history, 360 px)
-- [ ] T046 [P] Authorization matrix and CSRF theory tests list the four new calls; key-parity tests pass for every
+- [x] T046 [P] Authorization matrix and CSRF theory tests list the four new calls; key-parity tests pass for every
   `Pricing_*` key (FR and EN); no hard-coded text in the new component
-- [ ] T047 [P] `specs/008-pricing-ai/validation.md`: Med's browser checks (the quickstart scenarios at 1536 × 730 and 360 px,
+- [x] T047 [P] `specs/008-pricing-ai/validation.md`: Med's browser checks (the quickstart scenarios at 1536 × 730 and 360 px,
   FR and EN, with the real CLI and with `Assistant:Provider` = `None`)
-- [ ] T048 Full Debug run: the M1, M2 and M3 (005) suites, 003 and 007 and the new tests all pass; no change in M1, and in
+- [x] T048 Full Debug run: the M1, M2 and M3 (005) suites, 003 and 007 and the new tests all pass; no change in M1, and in
   M2 only the two interfaces, their implementations and tests; note the counts in validation.md
-- [ ] T049 Hand over: list the M2 files for Baha Eddine Trabelsi's review (`IBookingStatistics`, `BookingStatistics`,
+- [x] T049 Hand over: list the M2 files for Baha Eddine Trabelsi's review (`IBookingStatistics`, `BookingStatistics`,
   `IDemoBookingSeeder`, `DemoBookingSeeder`, their registration and tests) in validation.md; the Release run and the
   merge are not part of this list
 
