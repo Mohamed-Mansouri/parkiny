@@ -251,6 +251,49 @@ parking's last 30 days of bookings ([spec](specs/008-pricing-ai/spec.md),
   [contracts](specs/008-pricing-ai/contracts/api.md)). Data in schema `payments`. M2 provides two small interfaces
   (`IBookingStatistics`, `IDemoBookingSeeder`).
 
+## Avis & réclamations (006)
+
+Drivers rate and review the parkings they used, Owners reply, Drivers file complaints, and Administrators moderate reviews
+and handle complaints ([spec](specs/006-reviews-claims/spec.md), [quickstart](specs/006-reviews-claims/quickstart.md),
+[validation](specs/006-reviews-claims/validation.md)). No AI and no external service.
+
+- **Demo data** (Development only, never run automatically): to review without waiting for a booking to end,
+
+  ```powershell
+  dotnet run --project src/Parkiny.Api -- seed-feedback-demo <parkingId> <driverUserId>
+  dotnet run --project src/Parkiny.Api -- seed-feedback-demo <parkingId> <driverUserId> --remove
+  ```
+
+  gives that Driver five past bookings (plates `AVIS-1` … `AVIS-5`) on that published parking: 3 « Terminée », 1 « Non
+  présenté », 1 « Annulée ». It prints their ids, adds nothing when run twice, never creates a review or a complaint, and
+  refuses outside Development (exit code 2). `--remove` deletes them with the reviews, replies and complaints attached.
+- **Drivers**: « Laisser un avis » on a booking, then « Mes avis » (edit, delete); « Signaler un problème » on any booking,
+  then « Mes réclamations » (the conversation with the Owner and the Administrator).
+- **Owners**: « Avis & réclamations »: the parking's reviews with one public reply each (editable, never deleted by the
+  Owner), and its complaints with a status filter. An Owner can't edit or delete a review.
+- **Administrators**: « Modération des avis » (hide with a 5–300 character reason, restore, history; the history is kept
+  even if the author deletes the review) and « Réclamations » (every complaint, moves the status Ouverte → En cours →
+  Résolue or Rejetée).
+- **Eligibility rule**: a booking can be reviewed only when it is ended **and was checked in** (a no-show, a cancelled or an
+  upcoming booking can't), once per booking. A complaint can be filed on a booking in any state, one open complaint at
+  a time per booking.
+- **Hidden reviews** leave the public list, the count and the average at once; their author sees « Masqué par
+  l'administrateur » with the reason and can delete the review but not edit it.
+- **Complaints are private**: only the Driver who filed it, the Owner of that parking and an Administrator can read or write
+  in it; anyone else gets `404`. A « Paiement » complaint shows the booking's payment state, read-only: M4 only reads
+  `IBookingPayments` and never refunds or changes a payment.
+- **Interfaces M4 provides**: `IReviewsDirectory` (average and count of the visible reviews of several parkings in one call,
+  used by M2's search and parking page) and `IReviewTexts` (the visible comments of a parking with their stars, the extension
+  point for a later AI feature, 009).
+- **Setting**: `Feedback:PermitsPerMinute` (default 20) caps the writes per user per minute (reviews, replies, complaints,
+  messages, moderation); the tests raise it.
+- **M2 changes** (for Baha Eddine Trabelsi's review): the optional `RatingAverage` / `ReviewCount` fields on the search
+  result and the parking availability, the two `IReviewsDirectory` calls in `SearchService` and `AvailabilityService`, the
+  rating on the search and parking pages, and the review and complaint buttons on « Mes réservations » (`BookingCard`,
+  `MyBookingsPage`). Details in [validation.md](specs/006-reviews-claims/validation.md).
+- **API**: `/api/feedback/…` (public reviews, `driver`, `owner`, `admin` groups; [contracts](specs/006-reviews-claims/contracts/api.md)).
+  Data in schema `feedback`.
+
 ## Working on the project
 
 - Specs (`spec.md`, `plan.md`, `tasks.md`) are the source of truth; work is tracked in Jira project

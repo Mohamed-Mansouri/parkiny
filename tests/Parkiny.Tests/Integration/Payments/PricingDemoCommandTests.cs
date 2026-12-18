@@ -41,6 +41,16 @@ public sealed class PricingDemoCommandTests : IAsyncDisposable
     {
         public List<Guid> Seeded { get; } = [];
 
+        // 006 members: not used by the pricing command.
+        public Task<IReadOnlyList<PastDemoBooking>> SeedPastForDriverAsync(Guid parkingId, Guid driverId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Guid>> ListPastForDriverAsync(Guid parkingId, Guid driverId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<int> RemovePastForDriverAsync(Guid parkingId, Guid driverId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
         public Task<DemoSeedResult> SeedAsync(Guid parkingId, CancellationToken ct = default)
         {
             Seeded.Add(parkingId);

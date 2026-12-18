@@ -1,0 +1,19 @@
+{
+  "id": "P-0167",
+  "timestamp": "2026-12-18T17:20:00",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "clarify",
+  "parent": "P-0164",
+  "in_reply_to": "P-0166 Q1: which of a Driver's bookings can a complaint be filed on? A any state (recommended), B started or ended, C ended only, D any except awaiting payment",
+  "raw_prompt": "(Autopilot for 006, step 2: answer to Q1 with the recommended option, as instructed by Med: clarify max 3 questions, recommended options.) Q1 answer: A.",
+  "sent_prompt": "Feature 006, clarify: answer to Q1 (asked in P-0166).\n\nAnswer: A (the recommended option). A complaint can be filed on any booking of the Driver, in any state; « Signaler un problème » shows on every booking card in « Mes réservations » (the entry point named in the scope on an ended booking stays the main one, but is not the only one). No not_complainable error.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). Then ask the next question (Q2), with its options and your recommendation, and stop. Remember the limit of 3 questions in total: if no further question is worth asking, close clarify with the coverage summary instead and say so.\nIn your answer, give the record number and the next question (or the coverage summary).\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"clarify\", parent P-0164, in_reply_to P-0166. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "specs/006-reviews-claims/checklists/requirements.md", "added": [[16, 16], [34, 36]], "deleted_lines": 5},
+    {"file": "specs/006-reviews-claims/spec.md", "added": [[24, 24], [30, 38], [172, 174], [206, 208], [218, 220], [276, 277], [300, 301]], "deleted_lines": 11}
+  ],
+  "completed": "2026-12-18T17:25:00"
+}

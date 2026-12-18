@@ -1,0 +1,59 @@
+@using System.Globalization
+@* 006 (US5, FR-017): the confirmation to hide a review, with the reason the Administrator must give (5 to 300 characters). It looks
+   like ConfirmDialog (title, one sentence naming the author, a red button, « Annuler ») and adds the reason box. The red button
+   refuses a reason that is too short or too long; open it with HideDialog.ShowAsync, which returns the reason, or null when the
+   Administrator cancels. *@
+
+<MudDialog Class="confirm-dialog hide-dialog" aria-describedby="hide-dialog-message">
+    <TitleContent>@L["Moderation_HideTitle"]</TitleContent>
+    <DialogContent>
+        <p id="hide-dialog-message" class="confirm-dialog-message">@string.Format(CultureInfo.CurrentCulture, L["Moderation_HideMessage"], AuthorName)</p>
+        <label class="field-label" for="hide-reason">@L["Moderation_Reason"]</label>
+        <textarea id="hide-reason" class="field-input" rows="3" maxlength="@FeedbackRules.MaxReason" @bind="reason" @bind:event="oninput"></textarea>
+        <p class="comment-count">@string.Format(CultureInfo.CurrentCulture, L["Reviews_CommentHint"], reason.Length, FeedbackRules.MaxReason)</p>
+        @if (error is not null)
+        {
+            <p class="field-error" role="alert" id="hide-reason-error">@error</p>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" id="hide-cancel" OnClick="Cancel">@L["Common_Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" id="hide-confirm" OnClick="Confirm">@L["Moderation_HideConfirm"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>The author of the review, shown in bold in the sentence where it says "{0}".</summary>
+    [Parameter]
+    public string AuthorName { get; set; } = "";
+
+    private string reason = "";
+    private string? error;
+
+    private void Confirm()
+    {
+        var length = FeedbackRules.TrimmedLength(reason);
+        if (length is < FeedbackRules.MinReason or > FeedbackRules.MaxReason)
+        {
+            error = L[$"Feedback_Error_{FeedbackProblemTypes.ReasonLength}"];
+            return;
+        }
+
+        Dialog.Close(DialogResult.Ok(reason.Trim()));
+    }
+
+    private void Cancel() => Dialog.Cancel();
+
+    /// <summary>Shows the dialog; the reason when the Administrator confirms, null otherwise.</summary>
+    public static async Task<string?> ShowAsync(IDialogService dialogs, string title, string authorName)
+    {
+        var parameters = new DialogParameters<HideDialog> { { d => d.AuthorName, authorName } };
+        var options = new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true };
+        var dialog = await dialogs.ShowAsync<HideDialog>(title, parameters, options);
+        var result = await dialog.Result;
+        return result is { Canceled: false, Data: string reason } ? reason : null;
+    }
+}

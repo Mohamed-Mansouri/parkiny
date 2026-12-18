@@ -191,6 +191,10 @@
                                 <p class="result-reason" id="recommended-reason">@ReasonLine(result, results.Recommended!)</p>
                             }
                             <p class="result-address">@result.Address</p>
+                            @if (result.RatingAverage is not null)
+                            {
+                                <p class="result-rating"><RatingBadge Average="result.RatingAverage" ReviewCount="result.ReviewCount" /></p>
+                            }
                             <p class="result-meta">
                                 @if (result.DistanceKm is { } km)
                                 {

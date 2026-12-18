@@ -5,6 +5,7 @@
    past (most recent first; ended, no-show and cancelled). Each opens its detail (QR code, cancel). With
    no booking, the page says so with a link to search. *@
 @inject BookingsApi Api
+@inject ReviewsApi Reviews
 
 <PageTitle>@L["MyBookings_PageTitle"]</PageTitle>
 
@@ -22,6 +23,16 @@
     @if (Info is "late_refunded" or "refunded")
     {
         <p class="alert-success" role="status" id="my-bookings-info">@L[$"Payments_Info_{Info}"]</p>
+    }
+
+    @if (reviewInfo is not null)
+    {
+        <p class="alert-success" role="status" id="my-bookings-review-saved">@reviewInfo</p>
+    }
+
+    @if (complaintInfo is not null)
+    {
+        <p class="alert-success" role="status" id="my-bookings-complaint-sent">@complaintInfo <a href="/mes-reclamations">@L["Claims_Mine"]</a></p>
     }
 
     @if (error is not null)
@@ -55,7 +66,16 @@
                         @foreach (var booking in list)
                         {
                             <li class="card result-card booking-item" data-booking="@booking.Id">
-                                <BookingCard Booking="booking" />
+                                <BookingCard Booking="booking" FeedbackLoaded="feedback?.ContainsKey(booking.Id) == true" ReviewId="ReviewOf(booking.Id)"
+                                             ComplaintId="ComplaintOf(booking.Id)" OnLeaveReview="() => OpenForm(booking.Id)" OnReport="() => OpenReport(booking.Id)" />
+                                @if (reviewing == booking.Id)
+                                {
+                                    <ReviewForm BookingId="booking.Id" OnSaved="ReviewSaved" OnCancel="CloseForm" />
+                                }
+                                @if (reporting == booking.Id)
+                                {
+                                    <ComplaintForm BookingId="booking.Id" OnSaved="ComplaintSaved" OnCancel="CloseReport" />
+                                }
                                 <div class="result-actions">
                                     <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="@(booking.Status == BookingStatus.AwaitingPayment ? $"/reservations/{booking.Id}/payer" : $"/bookings/{booking.Id}")"
                                                aria-label="@string.Format(L["MyBookings_OpenAria"], booking.SpaceCode)">
@@ -78,6 +98,83 @@
     private MyBookings? mine;
     private string? error;
 
+    /// <summary>006: each ended booking with its review id (null: not reviewed yet); null while unknown or when M4 failed (no button then).</summary>
+    private Dictionary<Guid, Guid?>? feedback;
+    private Guid? reviewing;
+    private string? reviewInfo;
+
+    /// <summary>006 US4: each booking's complaint that is not final, from the same call.</summary>
+    private Dictionary<Guid, Guid?> openComplaints = [];
+    private Guid? reporting;
+    private string? complaintInfo;
+
+    private Guid? ComplaintOf(Guid bookingId) => openComplaints.GetValueOrDefault(bookingId);
+
+    private void OpenReport(Guid bookingId)
+    {
+        complaintInfo = null;
+        reporting = bookingId;
+    }
+
+    private void CloseReport() => reporting = null;
+
+    private void ComplaintSaved(ComplaintDto complaint)
+    {
+        openComplaints[complaint.BookingId] = complaint.Id;
+        reporting = null;
+        complaintInfo = L["Claims_Sent"];
+    }
+
+    private Guid? ReviewOf(Guid bookingId) => feedback is not null && feedback.TryGetValue(bookingId, out var id) ? id : null;
+
+    private void OpenForm(Guid bookingId)
+    {
+        reviewInfo = null;
+        reviewing = bookingId;
+    }
+
+    private void CloseForm() => reviewing = null;
+
+    private void ReviewSaved(MyReviewDto review)
+    {
+        feedback ??= [];
+        foreach (var (bookingId, _) in feedback.Where(f => f.Key == reviewing).ToList())
+        {
+            feedback[bookingId] = review.Id;
+        }
+
+        reviewing = null;
+        reviewInfo = L["Reviews_Saved"];
+    }
+
+    /// <summary>
+    /// 006: one booking-states call for the bookings of the page (at most 50 ids; every card has « Signaler un problème », an ended one
+    /// also its review button); on any failure no review or complaint button is shown.
+    /// </summary>
+    private async Task LoadFeedbackAsync()
+    {
+        var ids = mine!.Upcoming.Concat(mine.Current).Concat(mine.Past).Select(b => b.Id).Take(ReviewsApi.MaxStateIds).ToList();
+        if (ids.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var reply = await Reviews.GetBookingStatesAsync(ids);
+            if (reply.Succeeded)
+            {
+                var states = reply.Value!.ToDictionary(s => s.BookingId);
+                feedback = ids.ToDictionary(id => id, id => states.TryGetValue(id, out var state) ? state.ReviewId : null);
+                openComplaints = ids.ToDictionary(id => id, id => states.TryGetValue(id, out var state) ? state.OpenComplaintId : null);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            // the page works without the buttons
+        }
+    }
+
     private IEnumerable<(string Key, IReadOnlyList<BookingDto> List, string Id)> Groups =>
     [
         ("MyBookings_Upcoming", mine!.Upcoming, "group-upcoming"),
@@ -93,6 +190,7 @@
             if (reply.Succeeded)
             {
                 mine = reply.Value;
+                await LoadFeedbackAsync();
             }
             else
             {

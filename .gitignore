@@ -16,3 +16,6 @@ packages/
 *.swp
 Thumbs.db
 .DS_Store
+
+# test build output and logs
+.dbg/

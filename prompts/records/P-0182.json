@@ -1,0 +1,41 @@
+{
+  "id": "P-0182",
+  "timestamp": "2026-12-18T16:33:34",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "bug",
+  "parent": "P-0164",
+  "raw_prompt": "(Autopilot for 006, run by the orchestrator on Med's instruction: a fix found while testing is its own prompt, stage bug.) Three AdminEndpointsTests failures in the full run only.",
+  "sent_prompt": "Feature 006-reviews-claims, bug: three AdminEndpointsTests failures that appear only in the full Debug run (reported in P-0181).\n\nIn the full run of P-0181, three tests of tests/Parkiny.Tests/Integration/Core/AdminEndpointsTests failed 9 to 15 minutes into the run, and the class passes 25/25 when run alone. 008 saw the same pattern (flaky SQL timeouts under load, fixed there in test code only: P-0154, P-0157, P-0159, P-0163).\n1. Find the failure messages of those three tests (the saved test log of P-0181, or re-run the full Debug suite once and keep the log in the ignored .dbg folder, never committed).\n2. If they are the same kind of timeout or load problem, fix it in test code only (no product code), in the way 008 did. If the cause is something else, or product code is involved, do not change anything: report the cause and a proposed fix.\n3. Re-run the full Debug suite once to check (project default filter).\nIn your answer, give the record number, the commit, the failure messages, what you changed and the test counts.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"bug\", parent P-0164, in_reply_to P-0181. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/AssistEndpointsTests.cs",
+      "added": [
+        [
+          143,
+          143
+        ],
+        [
+          147,
+          153
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          105,
+          121
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "in_reply_to": "P-0181",
+  "completed": "2026-12-18T17:36:50"
+}

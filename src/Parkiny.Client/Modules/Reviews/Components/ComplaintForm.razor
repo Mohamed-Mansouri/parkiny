@@ -1,0 +1,96 @@
+@using System.Globalization
+@* 006 (US4, FR-010–FR-012): the form to file a complaint on a booking (« Signaler un problème »): a category and a description of 10 to
+   1000 characters with its counter. The length is checked here as well as by the server; a refusal from the server (a complaint
+   still open on this booking, a booking that is not the Driver's) shows its own message. *@
+@inject ReviewsApi Api
+
+<form class="review-form claim-form" id="claim-form" @onsubmit="SubmitAsync" @onsubmit:preventDefault="true" novalidate>
+    <div>
+        <label class="field-label" for="claim-category">@L["Claims_Category"]</label>
+        <select id="claim-category" class="field-input" @bind="category">
+            @foreach (var value in Enum.GetValues<ComplaintCategory>())
+            {
+                <option value="@value">@L[$"Claims_Cat_{value}"]</option>
+            }
+        </select>
+    </div>
+
+    <div>
+        <label class="field-label" for="claim-description">@L["Claims_Description"]</label>
+        <textarea id="claim-description" class="field-input" rows="5" maxlength="@FeedbackRules.MaxDescription" @bind="description" @bind:event="oninput"></textarea>
+        <p class="comment-count" id="claim-count" aria-live="polite">@string.Format(CultureInfo.CurrentCulture, L["Reviews_CommentHint"], description.Length, FeedbackRules.MaxDescription)</p>
+        @if (descriptionError is not null)
+        {
+            <p class="field-error" role="alert" id="claim-description-error">@descriptionError</p>
+        }
+    </div>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="claim-error">@error</p>
+    }
+
+    <div class="review-actions">
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" id="claim-submit" Disabled="busy">@L["Claims_Send"]</MudButton>
+        <MudButton Variant="Variant.Outlined" id="claim-cancel" Disabled="busy" OnClick="() => OnCancel.InvokeAsync()">@L["Common_Cancel"]</MudButton>
+    </div>
+</form>
+
+@code {
+    /// <summary>The booking the complaint is about (any state).</summary>
+    [Parameter, EditorRequired] public Guid BookingId { get; set; }
+
+    /// <summary>Called with the complaint the server stored.</summary>
+    [Parameter] public EventCallback<ComplaintDto> OnSaved { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private ComplaintCategory category = ComplaintCategory.PlaceOccupied;
+    private string description = "";
+    private string? descriptionError;
+    private string? error;
+    private bool busy;
+
+    private async Task SubmitAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        error = null;
+        descriptionError = null;
+        var length = FeedbackRules.TrimmedLength(description);
+        if (length < FeedbackRules.MinDescription || length > FeedbackRules.MaxDescription)
+        {
+            descriptionError = L[$"Feedback_Error_{FeedbackProblemTypes.DescriptionLength}"];
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var reply = await Api.FileComplaintAsync(BookingId, new ComplaintRequest(category, description));
+            if (reply.Succeeded)
+            {
+                await OnSaved.InvokeAsync(reply.Value!);
+            }
+            else if (reply.FieldErrors?.ContainsKey("description") == true)
+            {
+                descriptionError = reply.Message;
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

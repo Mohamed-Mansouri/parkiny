@@ -1,0 +1,542 @@
+{
+  "id": "P-0177",
+  "timestamp": "2026-12-18T22:00:00",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "implement",
+  "parent": "P-0164",
+  "raw_prompt": "[Autopilot for 006, step 5, run by the orchestrator on Med's instruction: \"Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit.\" (stage implement)] This prompt: Story A, Reviews and ratings (resume) (PARK-154).",
+  "sent_prompt": "Feature 006-reviews-claims, implementation: Story A, Reviews and ratings (resume) (PARK-154, tasks T010-T022).\n\nImplement the tasks of this phase from specs/006-reviews-claims/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. This is a RESUME: the previous run was stopped by the usage limit part-way. The working tree already holds its uncommitted changes (M2 search and availability rating fields, client pages, the Reviews service and tests, resources, nav, tests). Keep them, check what is done against tasks.md, and finish the remaining tasks; do not redo or revert finished work. The record P-0177 was already written by the interrupted run: reuse that number (update the file) instead of taking a new one, and use the pending prompt of this run for its raw and enhanced text. The [M2] tasks touch Baha Eddine Trabelsi's module: keep those changes minimal and list them for his review.\n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113. Slow tests (Category=Slow) are excluded by the default filter.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-154 to In Review (never Done).\nIn your answer, give the record number, the commit, the test counts and any decisions you took.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"implement\", parent P-0164. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": ".dbg/full.log",
+      "added": [
+        [
+          1,
+          5
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/006-reviews-claims/tasks.md",
+      "added": [
+        [
+          91,
+          91
+        ],
+        [
+          96,
+          96
+        ],
+        [
+          98,
+          98
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          102,
+          102
+        ],
+        [
+          107,
+          107
+        ],
+        [
+          111,
+          111
+        ],
+        [
+          117,
+          117
+        ],
+        [
+          119,
+          119
+        ],
+        [
+          122,
+          122
+        ],
+        [
+          125,
+          125
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          131,
+          131
+        ]
+      ],
+      "deleted_lines": 13
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Flow/AvailabilityService.cs",
+      "added": [
+        [
+          5,
+          5
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          44,
+          54
+        ],
+        [
+          74,
+          76
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Search/SearchService.cs",
+      "added": [
+        [
+          4,
+          4
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          44,
+          44
+        ],
+        [
+          67,
+          69
+        ],
+        [
+          77,
+          92
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/FeedbackResult.cs",
+      "added": [
+        [
+          1,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Reviews/ReviewEndpoints.cs",
+      "added": [
+        [
+          1,
+          80
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Reviews/ReviewService.cs",
+      "added": [
+        [
+          1,
+          286
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/ReviewsModule.cs",
+      "added": [
+        [
+          6,
+          6
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          44,
+          44
+        ],
+        [
+          82,
+          83
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/BookingCard.razor",
+      "added": [
+        [
+          36,
+          49
+        ],
+        [
+          55,
+          63
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/MyBookingsPage.razor",
+      "added": [
+        [
+          8,
+          8
+        ],
+        [
+          28,
+          32
+        ],
+        [
+          64,
+          69
+        ],
+        [
+          92,
+          142
+        ],
+        [
+          158,
+          158
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/ParkingBooking.razor",
+      "added": [
+        [
+          31,
+          34
+        ],
+        [
+          197,
+          199
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/Search.razor",
+      "added": [
+        [
+          194,
+          197
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/_Imports.razor",
+      "added": [
+        [
+          6,
+          8
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Components/RatingBadge.razor",
+      "added": [
+        [
+          1,
+          21
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Components/ReviewForm.razor",
+      "added": [
+        [
+          1,
+          109
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Components/ReviewsSection.razor",
+      "added": [
+        [
+          1,
+          146
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Components/StarsView.razor",
+      "added": [
+        [
+          1,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/MyReviews.razor",
+      "added": [
+        [
+          1,
+          178
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/ReviewsApi.cs",
+      "added": [
+        [
+          1,
+          154
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/_Imports.razor",
+      "added": [
+        [
+          1,
+          3
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Program.cs",
+      "added": [
+        [
+          36,
+          36
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          848,
+          894
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          848,
+          894
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          1319,
+          1499
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Bookings/BookingDtos.cs",
+      "added": [
+        [
+          100,
+          105
+        ],
+        [
+          137,
+          139
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          36,
+          36
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Feedback/FeedbackProblemTypes.cs",
+      "added": [
+        [
+          33,
+          35
+        ],
+        [
+          55,
+          56
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/BookingPagesTests.cs",
+      "added": [
+        [
+          22,
+          22
+        ],
+        [
+          89,
+          89
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/BookingCardReviewButtonsTests.cs",
+      "added": [
+        [
+          1,
+          130
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/FeedbackUi.cs",
+      "added": [
+        [
+          1,
+          88
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/MyReviewsTests.cs",
+      "added": [
+        [
+          1,
+          201
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/ReviewFormTests.cs",
+      "added": [
+        [
+          1,
+          174
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/ReviewsSectionTests.cs",
+      "added": [
+        [
+          1,
+          180
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Bookings/SearchRatingTests.cs",
+      "added": [
+        [
+          1,
+          130
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs",
+      "added": [
+        [
+          189,
+          202
+        ],
+        [
+          296,
+          297
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/ReviewEligibilityTests.cs",
+      "added": [
+        [
+          1,
+          181
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/ReviewEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          373
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          58,
+          60
+        ],
+        [
+          134,
+          139
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          33,
+          33
+        ],
+        [
+          38,
+          38
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-18T13:57:21"
+}

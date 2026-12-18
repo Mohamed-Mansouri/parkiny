@@ -1,0 +1,178 @@
+@page "/mes-avis"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@using System.Globalization
+@inject ReviewsApi Api
+@inject IDialogService Dialogs
+@* 006 (US1, FR-009–FR-011): « Mes avis »: the Driver's reviews, newest first. Each card shows the parking, the slot of the
+   booking, the stars, the comment, the Owner's reply and « modifié »; a review the administrator hid says so with its
+   reason and cannot be edited, only deleted. « Modifier » opens the form on the card (also from « Mes réservations »,
+   with ?edit=<id>); « Supprimer » asks to confirm. Without a review, the page explains how to leave one. *@
+
+<PageTitle>@L["Reviews_MinePageTitle"]</PageTitle>
+
+<div class="page page-narrow my-reviews">
+    <h1 class="page-title">@L["Reviews_Mine"]</h1>
+    <p class="page-intro">@L["Reviews_MineIntro"]</p>
+
+    @if (info is not null)
+    {
+        <p class="alert-success" role="status" id="reviews-saved">@info</p>
+    }
+
+    @if (actionError is not null)
+    {
+        <p class="alert-error" role="alert" id="my-reviews-action-error">@actionError</p>
+    }
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="my-reviews-error">@error</p>
+    }
+    else if (reviews is null)
+    {
+        <p id="my-reviews-loading">@L["Common_Loading"]</p>
+    }
+    else if (reviews.Count == 0)
+    {
+        <section class="panel search-empty" id="my-reviews-empty">
+            <p>@L["Reviews_MineEmpty"]</p>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/bookings">@L["MyBookings_Heading"]</MudButton>
+        </section>
+    }
+    else
+    {
+        <ul class="review-list">
+            @foreach (var review in reviews)
+            {
+                <li class="review-card @(review.Hidden ? "hidden-review" : null)" data-review="@review.Id">
+                    <h3 class="result-name">@review.ParkingName</h3>
+                    <p class="review-meta">@string.Format(CultureInfo.CurrentCulture, L["Reviews_Slot"], review.StartUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</p>
+                    <div class="review-head">
+                        <StarsView Value="review.Stars" />
+                        <span class="review-meta">@review.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</span>
+                        @if (review.Edited)
+                        {
+                            <span class="review-meta review-edited">(@L["Reviews_Edited"])</span>
+                        }
+                    </div>
+                    @if (review.Hidden)
+                    {
+                        <p class="alert-error review-hidden" role="status">
+                            @L["Reviews_HiddenNotice"]
+                            @if (!string.IsNullOrWhiteSpace(review.HiddenReason))
+                            {
+                                <span> — @string.Format(CultureInfo.CurrentCulture, L["Reviews_HiddenReason"], review.HiddenReason)</span>
+                            }
+                        </p>
+                    }
+                    @if (editing == review.Id)
+                    {
+                        <ReviewForm Review="review" OnSaved="Saved" OnCancel="CloseForm" />
+                    }
+                    else
+                    {
+                        @if (!string.IsNullOrEmpty(review.Comment))
+                        {
+                            <p class="review-comment">@review.Comment</p>
+                        }
+                        @if (review.Reply is { } reply)
+                        {
+                            <div class="reply">
+                                <p class="reply-head">@string.Format(CultureInfo.CurrentCulture, L["Reviews_ReplyBy"], reply.OwnerName)</p>
+                                <p class="review-comment">@reply.Text</p>
+                            </div>
+                        }
+                        <div class="review-actions">
+                            @if (!review.Hidden)
+                            {
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="edit-review" OnClick="() => Edit(review.Id)">@L["Reviews_EditMine"]</MudButton>
+                            }
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" Class="delete-review" OnClick="() => DeleteAsync(review)">@L["Reviews_Delete"]</MudButton>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    /// <summary>Opens the form of this review (the link of « Modifier mon avis » on « Mes réservations »).</summary>
+    [SupplyParameterFromQuery(Name = "edit")] public Guid? EditId { get; set; }
+
+    private List<MyReviewDto>? reviews;
+    private Guid? editing;
+    private string? error;
+    private string? actionError;
+    private string? info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var reply = await Api.GetMineAsync();
+            if (reply.Succeeded)
+            {
+                reviews = [.. reply.Value!];
+                editing = reviews.Any(r => r.Id == EditId && !r.Hidden) ? EditId : null;
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private void Edit(Guid id)
+    {
+        info = null;
+        editing = id;
+    }
+
+    private void CloseForm() => editing = null;
+
+    private void Saved(MyReviewDto saved)
+    {
+        var index = reviews!.FindIndex(r => r.Id == saved.Id);
+        if (index >= 0)
+        {
+            reviews[index] = saved;
+        }
+
+        editing = null;
+        info = L["Reviews_Saved"];
+    }
+
+    private async Task DeleteAsync(MyReviewDto review)
+    {
+        info = null;
+        actionError = null;
+        var confirmed = await ConfirmDialog.ShowNamedAsync(
+            Dialogs, L["Reviews_DeleteTitle"], L["Reviews_DeleteConfirm"], review.ParkingName, L["Reviews_Delete"]);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            var reply = await Api.DeleteAsync(review.Id);
+            if (reply.Succeeded)
+            {
+                reviews!.Remove(review);
+            }
+            else
+            {
+                actionError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            actionError = L["Common_Unreachable"];
+        }
+    }
+}

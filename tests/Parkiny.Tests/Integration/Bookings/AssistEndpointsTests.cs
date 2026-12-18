@@ -140,11 +140,17 @@ public sealed class AssistEndpointsTests : IDisposable
     [Fact]
     public async Task One_analysis_at_a_time_per_driver()
     {
-        _api.Assistant.Delay = TimeSpan.FromSeconds(2);
+        _api.Assistant.Delay = TimeSpan.FromSeconds(8);
         var client = await DriverAsync();
 
         var first = PostAsync(client, "demain 10h à 12h");
-        await Task.Delay(300);
+        // Wait until the first analysis is really inside the assistant (a fixed 300 ms pause raced on a loaded machine: P-0182).
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (_api.Assistant.Calls == 0 && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(20);
+        }
+
         var second = await PostAsync(client, "demain 10h à 12h");
 
         await AssertProblemAsync(second, HttpStatusCode.Conflict, BookingProblemTypes.AssistRunning);

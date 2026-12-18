@@ -19,6 +19,7 @@ using BookingDetail = client::Parkiny.Client.Modules.Bookings.Pages.BookingDetai
 using BookingsApi = client::Parkiny.Client.Modules.Bookings.BookingsApi;
 using MyBookingsPage = client::Parkiny.Client.Modules.Bookings.Pages.MyBookingsPage;
 using ParkingBooking = client::Parkiny.Client.Modules.Bookings.Pages.ParkingBooking;
+using ReviewsApi = client::Parkiny.Client.Modules.Reviews.ReviewsApi;
 using Search = client::Parkiny.Client.Modules.Bookings.Pages.Search;
 using UiText = client::Parkiny.Client.Resources.UiText;
 
@@ -85,6 +86,7 @@ public sealed class BookingPagesTests : IAsyncDisposable
         _ui.Services.AddLocalization();
         _ui.Services.AddSingleton(_api.CreateUserClient(userId));
         _ui.Services.AddScoped<BookingsApi>();
+        _ui.Services.AddScoped<ReviewsApi>(); // 006: « Mes réservations » reads the booking states, the booking page hosts the reviews
         _ui.Services.AddSingleton<TimeProvider>(_api.Clock);
         _ui.Render<MudPopoverProvider>();
         return _ui.Render<MudDialogProvider>();

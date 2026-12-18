@@ -368,3 +368,42 @@ assistant box) marks what the AI wrote; everything else is the usual neutral pal
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
 no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).
+
+### 9. Reviews and complaints (M4, feature 006, no mockup)
+
+Pages and components of M4 use the same frame, cards and buttons as the other modules; every text is in `UiText`
+(`Reviews_*`, `Claims_*`, `Moderation_*`, `Owner_*`, `Feedback_Error_*`, FR + EN) and a server problem is shown as the
+text of its code, never as server text.
+- **Stars** (`StarsView`): five stars, gold when filled and grey when empty, in one row that never wraps. In a form the
+  stars are five buttons at least 44 px square (reachable with the keyboard; focus ring in the primary color). The average
+  next to the stars shows one decimal and the count, e.g. « 4,3 (12 avis) »; without a visible review the line says
+  « Pas encore d'avis ».
+- **« Avis » section** (parking page): the summary (average, count and one bar per star 5 to 1), a star filter, then the
+  review cards newest first and « Voir plus » (20 a page).
+- **Review card**: the stars, the reviewer's first name and the initial of the last name (« Sami B. »), the date,
+  « modifié » when edited, the comment; the Owner's reply underneath, indented, with « Réponse de … » and « modifié »
+  when edited. A review hidden by the Administrator shows, on its author's page only, a red notice « Masqué par
+  l'administrateur » with « Motif : … », the edit button is absent and « Supprimer » stays.
+- **Forms**: the review form (stars required, comment up to 500 characters) and the complaint form (category list,
+  description from 10 to 1000 characters) show a character counter under the field, a field error in red under the field,
+  and a refusal from the server in a red line above the buttons (`role="alert"`). « Envoyer » is filled, « Annuler » outlined.
+- **Complaint thread**: the head holds the parking, the booking's slot, the category and the status chip; a Payment
+  complaint adds the line « Paiement : Payé / Remboursement en cours / Remboursé / Non payé / Information indisponible ».
+  The messages come oldest first in one column, each with the author's name, a role label (« Conducteur », « Propriétaire »,
+  « Administrateur ») and the date; the Owner's are light blue and the Administrator's light amber. A closed complaint
+  replaces the message box with « Cette réclamation est clôturée ». Only the Administrator sees « Changer le statut » with
+  one outlined button per allowed move (« Passer à : En cours »).
+- **Status chips** (`claim-status`): a pill with the status text, never color alone: Ouverte (amber), En cours (blue), Résolue
+  (green), Rejetée (red).
+- **Moderation list**: cards like the review cards with a « Masqué » chip on hidden ones; « Masquer » (red outline) or
+  « Rétablir » (primary outline) and « Historique » (text button) that opens the hide and restore lines, oldest first, under
+  the card. A filter « Visibles / Masqués / Tous les avis » sits above the list.
+- **Hide dialog**: the standard confirmation look (`ConfirmDialog` width and spacing): title « Masquer cet avis ? », one
+  sentence naming the author, the reason box with its counter (5 to 300 characters), a red « Masquer » and « Annuler ».
+  A reason that is too short or too long stays in the dialog with the red line « Le motif doit faire entre 5 et 300
+  caractères ».
+- **« Mes réservations »**: « Signaler un problème » (outlined) on every booking card, in the same row as the review
+  button, and « Voir ma réclamation » in its place while a complaint of that booking is open. The complaint form opens
+  under the card.
+- **360 px**: the cards, the thread and the filters are one column; the action buttons of a card stack at full width
+  (≤ 480 px); the stars row and the status chip never wrap inside; no horizontal scroll.

@@ -1,0 +1,194 @@
+{
+  "id": "P-0180",
+  "timestamp": "2026-12-18T15:24:57",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "implement",
+  "parent": "P-0164",
+  "raw_prompt": "[Autopilot for 006, step 5, run by the orchestrator on Med's instruction: \"Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit.\" (stage implement)] This prompt: Story D, Moderation (PARK-157).",
+  "sent_prompt": "Feature 006-reviews-claims, implementation: Story D, Moderation (PARK-157, tasks T038-T041).\n\nImplement the tasks of this phase from specs/006-reviews-claims/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. Moderation: the Admin hides a review with a required reason (ConfirmDialog), can restore it, the history is kept, hidden reviews leave the public list and the average, and the author sees « Masqué par l'administrateur ». The previous full run had one failure, SuggestionFilterPerformanceTests (a 50 ms timing test in the parking builder, passes alone): if it fails again, say so in your answer without changing it.\n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113. Slow tests (Category=Slow) are excluded by the default filter.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-157 to In Review (never Done).\nIn your answer, give the record number, the commit, the test counts and any decisions you took.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"implement\", parent P-0164. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/006-reviews-claims/tasks.md",
+      "added": [
+        [
+          208,
+          208
+        ],
+        [
+          211,
+          211
+        ],
+        [
+          216,
+          216
+        ],
+        [
+          220,
+          220
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Moderation/ModerationEndpoints.cs",
+      "added": [
+        [
+          1,
+          21
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Moderation/ModerationService.cs",
+      "added": [
+        [
+          1,
+          145
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/ReviewsModule.cs",
+      "added": [
+        [
+          6,
+          6
+        ],
+        [
+          48,
+          48
+        ],
+        [
+          89,
+          89
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Components/HideDialog.razor",
+      "added": [
+        [
+          1,
+          59
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/AdminModeration.razor",
+      "added": [
+        [
+          1,
+          254
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/ReviewsApi.cs",
+      "added": [
+        [
+          111,
+          140
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          956,
+          974
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          956,
+          974
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Core/Navigation.cs",
+      "added": [
+        [
+          47,
+          47
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/AdminModerationTests.cs",
+      "added": [
+        [
+          1,
+          180
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/MyReviewsHiddenTests.cs",
+      "added": [
+        [
+          1,
+          117
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs",
+      "added": [
+        [
+          224,
+          231
+        ],
+        [
+          333,
+          333
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/ModerationTests.cs",
+      "added": [
+        [
+          1,
+          285
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Core/NavigationTests.cs",
+      "added": [
+        [
+          35,
+          35
+        ],
+        [
+          38,
+          38
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-18T15:58:12"
+}

@@ -1,0 +1,21 @@
+@using System.Globalization
+@* 006 (US2): « ★★★★☆ 4,3 (12) » on a search result and on the booking page. Nothing when the parking has no review
+   (the server sends no average, and nothing when M4 could not be reached either: US2.5). *@
+
+@if (Average is { } average && ReviewCount > 0)
+{
+    <span class="rating-badge" id="@Id" title="@string.Format(CultureInfo.CurrentCulture, L["Reviews_Summary"], Format(average), ReviewCount)">
+        <StarsView Value="average" />
+        <span>@string.Format(CultureInfo.CurrentCulture, L["Reviews_Rating"], Format(average), ReviewCount)</span>
+    </span>
+}
+
+@code {
+    [Parameter] public double? Average { get; set; }
+
+    [Parameter] public int ReviewCount { get; set; }
+
+    [Parameter] public string? Id { get; set; }
+
+    private static string Format(double average) => average.ToString("0.0", CultureInfo.CurrentCulture);
+}

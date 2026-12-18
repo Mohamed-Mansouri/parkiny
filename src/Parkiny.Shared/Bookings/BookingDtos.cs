@@ -97,7 +97,12 @@ public sealed record ParkingResult(
     string PriceNote,
     int FreePmrSpaces = 0,
     int? PriceFromMillimes = null,
-    bool PriceVaries = false);
+    bool PriceVaries = false,
+    double? RatingAverage = null,
+    int ReviewCount = 0);
+
+// 006 (decision D3): RatingAverage / ReviewCount on ParkingResult and ParkingAvailability come from M4's IReviewsDirectory
+// (average of the visible reviews to one decimal, null without a visible review); they stay empty if M4 fails.
 
 /// <summary>A search's answer: at most 20 parkings, whether more matched, and the « Recommandé » one (007, null when none).</summary>
 public sealed record SearchResponse(IReadOnlyList<ParkingResult> Results, bool More, Recommendation? Recommended = null);
@@ -129,7 +134,9 @@ public sealed record ParkingAvailability(
     bool OpenForSlot,
     IReadOnlyList<AvailabilityLevel> Levels,
     string PriceNote,
-    IReadOnlyDictionary<SpaceType, int?>? Prices = null);
+    IReadOnlyDictionary<SpaceType, int?>? Prices = null,
+    double? RatingAverage = null,
+    int ReviewCount = 0);
 
 /// <summary>
 /// A booking request (contracts/api.md <c>POST /api/bookings</c>). With <see cref="PickForMe"/>,

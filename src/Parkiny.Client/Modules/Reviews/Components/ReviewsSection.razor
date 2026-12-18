@@ -1,0 +1,146 @@
+@using System.Globalization
+@* 006 (US2, FR-005–FR-008): the reviews of a published parking on its booking page. The summary (« 4,3 sur 5 · 12 avis »),
+   a star filter (the totals stay those of the parking), the reviews newest first, 20 at a time with « Voir plus ».
+   « Pas encore d'avis » when there is none; a load error shows its message and the rest of the page keeps working. *@
+@inject ReviewsApi Api
+
+<section class="reviews-section panel" id="reviews" aria-labelledby="reviews-heading">
+    <h2 id="reviews-heading" class="panel-title">@L["Reviews_Heading"]</h2>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="reviews-error">@error</p>
+    }
+    else if (page is null)
+    {
+        <p id="reviews-loading">@L["Common_Loading"]</p>
+    }
+    else if (page.Summary.Count == 0)
+    {
+        <p id="reviews-none">@L["Reviews_None"]</p>
+    }
+    else
+    {
+        <div class="reviews-summary" id="reviews-summary">
+            <StarsView Value="page.Summary.Average ?? 0" />
+            <strong>@string.Format(CultureInfo.CurrentCulture, L["Reviews_Summary"], (page.Summary.Average ?? 0).ToString("0.0", CultureInfo.CurrentCulture), page.Summary.Count)</strong>
+        </div>
+
+        <div class="reviews-filter" role="group" aria-label="@L["Reviews_FilterLabel"]">
+            <button type="button" id="filter-all" aria-pressed="@(stars is null ? "true" : "false")" @onclick="() => Filter(null)">@L["Reviews_FilterAll"]</button>
+            @for (var star = 5; star >= 1; star--)
+            {
+                var value = star;
+                <button type="button" id="filter-@value" aria-pressed="@(stars == value ? "true" : "false")" @onclick="() => Filter(value)">
+                    @string.Format(CultureInfo.CurrentCulture, L["Reviews_FilterStars"], value) (@(page.Summary.PerStar[value - 1]))
+                </button>
+            }
+        </div>
+
+        @if (items.Count == 0)
+        {
+            <p id="reviews-filter-none">@L["Reviews_None"]</p>
+        }
+        else
+        {
+            <ul class="review-list">
+                @foreach (var review in items)
+                {
+                    <li class="review-card" data-review="@review.Id">
+                        <div class="review-head">
+                            <StarsView Value="review.Stars" />
+                            <strong class="review-author">@(string.IsNullOrWhiteSpace(review.AuthorName) ? L["Reviews_Anonymous"].Value : review.AuthorName)</strong>
+                            <span class="review-meta">@review.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</span>
+                            @if (review.Edited)
+                            {
+                                <span class="review-meta review-edited">(@L["Reviews_Edited"])</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(review.Comment))
+                        {
+                            <p class="review-comment">@review.Comment</p>
+                        }
+                        @if (review.Reply is { } reply)
+                        {
+                            <div class="reply">
+                                <p class="reply-head">@string.Format(CultureInfo.CurrentCulture, L["Reviews_ReplyBy"], reply.OwnerName)</p>
+                                <p class="review-comment">@reply.Text</p>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+
+            @if (hasMore)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" id="reviews-more" Disabled="loadingMore" OnClick="LoadMore">@L["Reviews_Load_More"]</MudButton>
+            }
+        }
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Guid ParkingId { get; set; }
+
+    private ReviewPage? page;
+    private readonly List<ReviewDto> items = [];
+    private int? stars;
+    private int pageNumber = 1;
+    private bool hasMore;
+    private bool loadingMore;
+    private string? error;
+    private Guid loadedFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedFor == ParkingId)
+        {
+            return;
+        }
+
+        loadedFor = ParkingId;
+        stars = null;
+        await LoadAsync(1, reset: true);
+    }
+
+    private Task Filter(int? value)
+    {
+        stars = value;
+        return LoadAsync(1, reset: true);
+    }
+
+    private async Task LoadMore()
+    {
+        loadingMore = true;
+        await LoadAsync(pageNumber + 1, reset: false);
+        loadingMore = false;
+    }
+
+    private async Task LoadAsync(int number, bool reset)
+    {
+        try
+        {
+            var reply = await Api.GetReviewsAsync(ParkingId, stars, number);
+            if (!reply.Succeeded)
+            {
+                error = reply.Message;
+                return;
+            }
+
+            error = null;
+            page = reply.Value;
+            if (reset)
+            {
+                items.Clear();
+            }
+
+            items.AddRange(page!.Items);
+            pageNumber = number;
+            hasMore = page.HasMore;
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "P-0171",
+  "timestamp": "2026-12-18T18:40:00",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "plan",
+  "parent": "P-0170",
+  "in_reply_to": "P-0170: open decisions D1-D6 of the 006 plan (booking facts, card state, rating in M2, moderation history on delete, IReviewTexts content, Owner page), each with a recommended option A",
+  "raw_prompt": "(Autopilot for 006, step 3: answers D1-D6 with the recommended options, as instructed by Med.)",
+  "sent_prompt": "Feature 006-reviews-claims, plan decisions: answers to the open decisions D1 to D6 (listed in P-0170).\n\nAnswers, all the recommended options:\n- D1: A. M4 reuses M2's IBookingStates and M3-implemented IBookingPayments as they are; no new M2 interface.\n- D2: A. The « Mes réservations » page asks M4 once for the review and complaint state of its booking ids.\n- D3: A. M2's pages get the rating server-side through IReviewsDirectory.\n- D4: A. The moderation history is kept when the author deletes a review, with no foreign key.\n- D5: A. IReviewTexts returns the comment text plus stars, newest first, bounded.\n- D6: A. One /owner/avis page with a parking selector, reached from the menu.\n\nRecord each decision in research.md, and update plan.md, data-model.md, the contracts and quickstart.md wherever they are affected. Keep the review notes: Baha Eddine Trabelsi reviews the M2 changes (the two optional rating fields, the two IReviewsDirectory calls, the client pages). Do not run /speckit.tasks yet; it is the next prompt.\nIn your answer, give the record number and anything the decisions changed in the plan.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"plan\", parent P-0170, in_reply_to P-0170. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "specs/006-reviews-claims/contracts/services.md", "added": [[36, 36], [38, 38]], "deleted_lines": 2},
+    {"file": "specs/006-reviews-claims/data-model.md", "added": [[42, 42]], "deleted_lines": 1},
+    {"file": "specs/006-reviews-claims/plan.md", "added": [[172, 172], [174, 174], [176, 176], [178, 178], [181, 181], [183, 190]], "deleted_lines": 6},
+    {"file": "specs/006-reviews-claims/research.md", "added": [[3, 4], [67, 83], [87, 87], [95, 95], [102, 102], [109, 109], [115, 115], [121, 121]], "deleted_lines": 8}
+  ],
+  "completed": "2026-12-18T18:50:00"
+}

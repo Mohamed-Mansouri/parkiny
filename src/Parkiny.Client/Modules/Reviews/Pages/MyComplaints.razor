@@ -1,0 +1,138 @@
+@page "/mes-reclamations"
+@page "/mes-reclamations/{Id:guid}"
+@attribute [Authorize(Roles = nameof(Role.Driver))]
+@using System.Globalization
+@inject ReviewsApi Api
+@* 006 (US4, FR-013–FR-016): « Mes réclamations ». The list shows each complaint with its parking, category, status and last activity;
+   a card opens the conversation (/mes-reclamations/{id}) where the Driver reads the answers and writes messages until the complaint
+   is closed. A complaint is filed from « Mes réservations » (« Signaler un problème »). *@
+
+<PageTitle>@L["Claims_MinePageTitle"]</PageTitle>
+
+<div class="page page-narrow my-complaints">
+    @if (Id is { } id)
+    {
+        <MudButton Variant="Variant.Text" Href="/mes-reclamations" id="complaint-back">@L["Claims_Back"]</MudButton>
+
+        @if (detailError is not null)
+        {
+            <p class="alert-error" role="alert" id="complaint-error">@detailError</p>
+        }
+        else if (detail is null)
+        {
+            <p id="complaint-loading">@L["Common_Loading"]</p>
+        }
+        else
+        {
+            <ComplaintThread Complaint="detail" Role="AuthorRole.Driver" OnChanged="Changed" />
+        }
+    }
+    else
+    {
+        <h1 class="page-title">@L["Claims_Mine"]</h1>
+        <p class="page-intro">@L["Claims_MineIntro"]</p>
+
+        @if (error is not null)
+        {
+            <p class="alert-error" role="alert" id="my-complaints-error">@error</p>
+        }
+        else if (complaints is null)
+        {
+            <p id="my-complaints-loading">@L["Common_Loading"]</p>
+        }
+        else if (complaints.Count == 0)
+        {
+            <section class="panel search-empty" id="my-complaints-empty">
+                <p>@L["Claims_MineEmpty"]</p>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/bookings">@L["MyBookings_Heading"]</MudButton>
+            </section>
+        }
+        else
+        {
+            <ul class="review-list">
+                @foreach (var complaint in complaints)
+                {
+                    <li class="review-card complaint-card" data-complaint="@complaint.Id">
+                        <h3 class="result-name">@complaint.ParkingName</h3>
+                        <p class="review-meta">
+                            @L[$"Claims_Cat_{complaint.Category}"] ·
+                            <span class="claim-status claim-status-@complaint.Status.ToString().ToLowerInvariant()">@L[$"Claims_Status_{complaint.Status}"]</span> ·
+                            @complaint.LastMessageAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
+                        </p>
+                        <div class="review-actions">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="open-complaint" Href="@($"/mes-reclamations/{complaint.Id}")">@L["Claims_View"]</MudButton>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private List<ComplaintSummaryDto>? complaints;
+    private ComplaintDto? detail;
+    private string? error;
+    private string? detailError;
+    private Guid? loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id is { } id)
+        {
+            if (loaded == id)
+            {
+                return;
+            }
+
+            loaded = id;
+            detail = null;
+            detailError = null;
+            try
+            {
+                var reply = await Api.GetComplaintAsync(AuthorRole.Driver, id);
+                if (reply.Succeeded)
+                {
+                    detail = reply.Value;
+                }
+                else
+                {
+                    detailError = reply.Message;
+                }
+            }
+            catch (HttpRequestException)
+            {
+                detailError = L["Common_Unreachable"];
+            }
+
+            return;
+        }
+
+        loaded = null;
+        if (complaints is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            var reply = await Api.GetMyComplaintsAsync();
+            if (reply.Succeeded)
+            {
+                complaints = [.. reply.Value!];
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private void Changed(ComplaintDto changed) => detail = changed;
+}

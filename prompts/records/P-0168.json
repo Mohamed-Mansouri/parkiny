@@ -1,0 +1,19 @@
+{
+  "id": "P-0168",
+  "timestamp": "2026-12-18T17:35:00",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "clarify",
+  "parent": "P-0164",
+  "in_reply_to": "P-0167 Q2: when the Administrator has hidden a review, can they put it back, and can its author still edit it? A restore + author deletes but cannot edit (recommended), B final, C restore + author edit, D restore + no edit or delete",
+  "raw_prompt": "(Autopilot for 006, step 2: answer to Q2 with the recommended option, as instructed by Med.) Q2 answer: A.",
+  "sent_prompt": "Feature 006, clarify: answer to Q2 (asked in P-0167).\n\nAnswer: A (the recommended option). The Admin can restore a hidden review, and the reason is kept in the history; the author can delete a hidden review but not edit it; restoring puts it back in the list and the average. Your extra « Voir ma réclamation » on a booking with an open complaint is accepted.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). Then ask the next question (Q3, the last one allowed), with its options and your recommendation, and stop. If no further question is worth asking, close clarify with the coverage summary instead and say so.\nIn your answer, give the record number and the next question (or the coverage summary).\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"clarify\", parent P-0164, in_reply_to P-0167. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "specs/006-reviews-claims/checklists/requirements.md", "added": [[16, 16], [36, 36]], "deleted_lines": 2},
+    {"file": "specs/006-reviews-claims/spec.md", "added": [[39, 44], [202, 208], [269, 270], [303, 308], [333, 337], [351, 351]], "deleted_lines": 7}
+  ],
+  "completed": "2026-12-18T17:40:00"
+}

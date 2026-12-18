@@ -845,4 +845,131 @@
   <data name="Pricing_Source_Rules" xml:space="preserve"><value>Automatic</value></data>
   <data name="Pricing_DecisionApplied" xml:space="preserve"><value>Applied</value></data>
   <data name="Pricing_DecisionIgnored" xml:space="preserve"><value>Ignored</value></data>
+  <data name="Reviews_Heading" xml:space="preserve"><value>Reviews</value></data>
+  <data name="Reviews_Summary" xml:space="preserve"><value>{0} out of 5 · {1} reviews</value></data>
+  <data name="Reviews_None" xml:space="preserve"><value>No reviews yet</value></data>
+  <data name="Reviews_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="Reviews_FilterStars" xml:space="preserve"><value>{0} stars</value></data>
+  <data name="Reviews_FilterLabel" xml:space="preserve"><value>Filter by rating</value></data>
+  <data name="Reviews_Edited" xml:space="preserve"><value>edited</value></data>
+  <data name="Reviews_Leave" xml:space="preserve"><value>Leave a review</value></data>
+  <data name="Reviews_EditMine" xml:space="preserve"><value>Edit my review</value></data>
+  <data name="Reviews_Stars" xml:space="preserve"><value>Your rating</value></data>
+  <data name="Reviews_StarLabel" xml:space="preserve"><value>{0} out of 5</value></data>
+  <data name="Reviews_Comment" xml:space="preserve"><value>Your comment (optional)</value></data>
+  <data name="Reviews_CommentHint" xml:space="preserve"><value>{0} / {1} characters</value></data>
+  <data name="Reviews_Send" xml:space="preserve"><value>Send my review</value></data>
+  <data name="Reviews_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Reviews_Saved" xml:space="preserve"><value>Thank you, your review is saved.</value></data>
+  <data name="Reviews_Delete" xml:space="preserve"><value>Delete my review</value></data>
+  <data name="Reviews_DeleteTitle" xml:space="preserve"><value>Delete your review?</value></data>
+  <data name="Reviews_DeleteConfirm" xml:space="preserve"><value>Your review of {0} will be deleted. You will be able to write another one for this booking.</value></data>
+  <data name="Reviews_Mine" xml:space="preserve"><value>My reviews</value></data>
+  <data name="Reviews_MineIntro" xml:space="preserve"><value>The reviews you left after your bookings.</value></data>
+  <data name="Reviews_MineEmpty" xml:space="preserve"><value>You have not left any review yet. After a finished booking, you can rate it from « My bookings ».</value></data>
+  <data name="Reviews_MinePageTitle" xml:space="preserve"><value>My reviews – Parkiny</value></data>
+  <data name="Reviews_HiddenNotice" xml:space="preserve"><value>Hidden by the administrator</value></data>
+  <data name="Reviews_HiddenReason" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="Reviews_ReplyBy" xml:space="preserve"><value>Reply from {0}</value></data>
+  <data name="Reviews_Rating" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Reviews_Load_More" xml:space="preserve"><value>See more</value></data>
+  <data name="Reviews_Anonymous" xml:space="preserve"><value>A driver</value></data>
+  <data name="Reviews_Slot" xml:space="preserve"><value>Booking of {0}</value></data>
+  <data name="Nav_MyReviews" xml:space="preserve"><value>My reviews</value></data>
+  <data name="Feedback_Error_not_reviewable" xml:space="preserve"><value>You can only review a booking that has ended, after you arrived.</value></data>
+  <data name="Feedback_Error_already_reviewed" xml:space="preserve"><value>You have already reviewed this booking.</value></data>
+  <data name="Feedback_Error_review_hidden" xml:space="preserve"><value>This review is hidden: you can no longer edit it, but you can delete it.</value></data>
+  <data name="Feedback_Error_review_not_hidden" xml:space="preserve"><value>This review is not hidden.</value></data>
+  <data name="Feedback_Error_already_hidden" xml:space="preserve"><value>This review is already hidden.</value></data>
+  <data name="Feedback_Error_complaint_closed" xml:space="preserve"><value>This complaint is closed.</value></data>
+  <data name="Feedback_Error_complaint_open" xml:space="preserve"><value>This complaint is still open.</value></data>
+  <data name="Feedback_Error_invalid_transition" xml:space="preserve"><value>This status change is not possible.</value></data>
+  <data name="Feedback_Error_invalid" xml:space="preserve"><value>Some information is incorrect. Check the form.</value></data>
+  <data name="Feedback_Error_not_found" xml:space="preserve"><value>Item not found.</value></data>
+  <data name="Feedback_Error_rate_limited" xml:space="preserve"><value>Too many requests. Wait a minute and try again.</value></data>
+  <data name="Feedback_Error_stars_range" xml:space="preserve"><value>Choose a rating from 1 to 5 stars.</value></data>
+  <data name="Feedback_Error_comment_too_long" xml:space="preserve"><value>The comment cannot exceed 500 characters.</value></data>
+  <data name="Feedback_Error_description_length" xml:space="preserve"><value>The description must be between 10 and 1,000 characters.</value></data>
+  <data name="Feedback_Error_message_length" xml:space="preserve"><value>The message must be between 1 and 1,000 characters.</value></data>
+  <data name="Nav_OwnerFeedback" xml:space="preserve"><value>Reviews &amp; complaints</value></data>
+  <data name="Owner_Feedback_Heading" xml:space="preserve"><value>Reviews &amp; complaints</value></data>
+  <data name="Owner_Feedback_PageTitle" xml:space="preserve"><value>Reviews &amp; complaints – Parkiny</value></data>
+  <data name="Owner_Feedback_Parking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Owner_NoParkings" xml:space="preserve"><value>You have no active parking: create one from « My parkings ».</value></data>
+  <data name="Owner_Tab_Reviews" xml:space="preserve"><value>Reviews</value></data>
+  <data name="Owner_Tab_Complaints" xml:space="preserve"><value>Complaints</value></data>
+  <data name="Owner_Reply" xml:space="preserve"><value>Reply</value></data>
+  <data name="Owner_ReplyEdit" xml:space="preserve"><value>Edit my reply</value></data>
+  <data name="Owner_ReplyLabel" xml:space="preserve"><value>Your public reply</value></data>
+  <data name="Owner_ReplySend" xml:space="preserve"><value>Post the reply</value></data>
+  <data name="Owner_ReplySave" xml:space="preserve"><value>Save the reply</value></data>
+  <data name="Owner_ReplyPlaceholder" xml:space="preserve"><value>Thank or answer politely: everyone will see your reply.</value></data>
+  <data name="Owner_NoReviews" xml:space="preserve"><value>This parking has no review yet.</value></data>
+  <data name="Owner_NoComplaints" xml:space="preserve"><value>No complaint for this parking.</value></data>
+  <data name="Feedback_Error_reply_length" xml:space="preserve"><value>The reply must be between 1 and 500 characters.</value></data>
+  <data name="Feedback_Error_reason_length" xml:space="preserve"><value>The reason must be between 5 and 300 characters.</value></data>
+  <data name="Claims_Report" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="Claims_View" xml:space="preserve"><value>View my complaint</value></data>
+  <data name="Claims_Mine" xml:space="preserve"><value>My complaints</value></data>
+  <data name="Claims_MinePageTitle" xml:space="preserve"><value>My complaints – Parkiny</value></data>
+  <data name="Claims_MineIntro" xml:space="preserve"><value>Follow your complaints here and talk with the owner and the Parkiny team.</value></data>
+  <data name="Claims_MineEmpty" xml:space="preserve"><value>You have no complaint. To file one, open « My bookings » and choose « Report a problem ».</value></data>
+  <data name="Claims_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Claims_Cat_PlaceOccupied" xml:space="preserve"><value>Space taken</value></data>
+  <data name="Claims_Cat_WrongInfo" xml:space="preserve"><value>Wrong information</value></data>
+  <data name="Claims_Cat_Safety" xml:space="preserve"><value>Safety</value></data>
+  <data name="Claims_Cat_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Claims_Cat_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Claims_Description" xml:space="preserve"><value>Describe the problem</value></data>
+  <data name="Claims_Send" xml:space="preserve"><value>Send the complaint</value></data>
+  <data name="Claims_Sent" xml:space="preserve"><value>Your complaint is sent.</value></data>
+  <data name="Claims_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Claims_Status_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Claims_Status_InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="Claims_Status_Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="Claims_Status_Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Claims_Messages" xml:space="preserve"><value>Conversation</value></data>
+  <data name="Claims_MessagePlaceholder" xml:space="preserve"><value>Write your message</value></data>
+  <data name="Claims_MessageSend" xml:space="preserve"><value>Send</value></data>
+  <data name="Claims_Role_Driver" xml:space="preserve"><value>Driver</value></data>
+  <data name="Claims_Role_Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Claims_Role_Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Claims_Closed" xml:space="preserve"><value>This complaint is closed: no more messages.</value></data>
+  <data name="Claims_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Claims_Payment_Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Claims_Payment_RefundInProgress" xml:space="preserve"><value>Refund in progress</value></data>
+  <data name="Claims_Payment_Refunded" xml:space="preserve"><value>Refunded</value></data>
+  <data name="Claims_Payment_Unpaid" xml:space="preserve"><value>Unpaid</value></data>
+  <data name="Claims_Payment_Unavailable" xml:space="preserve"><value>Payment information unavailable</value></data>
+  <data name="Claims_Booking" xml:space="preserve"><value>Booking of {0}</value></data>
+  <data name="Claims_By" xml:space="preserve"><value>Driver: {0}</value></data>
+  <data name="Claims_SetStatus" xml:space="preserve"><value>Change the status</value></data>
+  <data name="Claims_MoveTo" xml:space="preserve"><value>Move to: {0}</value></data>
+  <data name="Claims_Back" xml:space="preserve"><value>Back to my complaints</value></data>
+  <data name="Claims_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="Claims_OpenCount" xml:space="preserve"><value>{0} open complaint(s)</value></data>
+  <data name="Nav_MyComplaints" xml:space="preserve"><value>My complaints</value></data>
+  <data name="Nav_AdminComplaints" xml:space="preserve"><value>Complaints</value></data>
+  <data name="Moderation_Complaints" xml:space="preserve"><value>Complaints</value></data>
+  <data name="Moderation_ComplaintsPageTitle" xml:space="preserve"><value>Complaints – Parkiny</value></data>
+  <data name="Moderation_NoComplaints" xml:space="preserve"><value>No complaint.</value></data>
+  <data name="Nav_Moderation" xml:space="preserve"><value>Review moderation</value></data>
+  <data name="Moderation_Heading" xml:space="preserve"><value>Review moderation</value></data>
+  <data name="Moderation_PageTitle" xml:space="preserve"><value>Review moderation – Parkiny</value></data>
+  <data name="Moderation_Visibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="Moderation_All" xml:space="preserve"><value>All reviews</value></data>
+  <data name="Moderation_Visible" xml:space="preserve"><value>Visible</value></data>
+  <data name="Moderation_Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Moderation_Empty" xml:space="preserve"><value>No review.</value></data>
+  <data name="Moderation_Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="Moderation_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Moderation_History" xml:space="preserve"><value>History</value></data>
+  <data name="Moderation_NoHistory" xml:space="preserve"><value>No moderation action.</value></data>
+  <data name="Moderation_Action_Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Moderation_Action_Restored" xml:space="preserve"><value>Restored</value></data>
+  <data name="Moderation_ByAt" xml:space="preserve"><value>{0}, on {1}</value></data>
+  <data name="Moderation_HideTitle" xml:space="preserve"><value>Hide this review?</value></data>
+  <data name="Moderation_HideMessage" xml:space="preserve"><value>The review by {0} will no longer be public nor counted in the rating. Its author will see the reason.</value></data>
+  <data name="Moderation_Reason" xml:space="preserve"><value>Reason (5 to 300 characters)</value></data>
+  <data name="Moderation_HideConfirm" xml:space="preserve"><value>Hide</value></data>
 </root>

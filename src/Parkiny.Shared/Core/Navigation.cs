@@ -33,13 +33,18 @@ public static class Navigation
         new("Nav_FindSpace", "/search", [Role.Driver]),
         new("Nav_MyBookings", "/bookings", [Role.Driver]),
         new("Nav_MyPayments", "/mes-paiements", [Role.Driver]),
+        new("Nav_MyReviews", "/mes-avis", [Role.Driver]),
+        new("Nav_MyComplaints", "/mes-reclamations", [Role.Driver]),
         new("Nav_Vehicles", "/vehicles", [Role.Driver]),
         new("Nav_Parkings", "/parkings", [Role.ParkingOwner]),
         new("Nav_OwnerBookings", "/owner/bookings", [Role.ParkingOwner]),
         new("Nav_Earnings", "/revenus", [Role.ParkingOwner]),
+        new("Nav_OwnerFeedback", "/owner/avis", [Role.ParkingOwner]),
         new("Nav_Scanner", "/owner/scanner", [Role.ParkingOwner]),
         new("Nav_Users", "/admin/users", [Role.Administrator]),
         new("Nav_FailedRefunds", "/admin/remboursements", [Role.Administrator]),
+        new("Nav_AdminComplaints", "/admin/reclamations", [Role.Administrator]),
+        new("Nav_Moderation", "/admin/moderation", [Role.Administrator]),
     ];
 
     /// <summary>Role groups in menu order, with their title keys (contracts/navigation.md "Menu groups").</summary>
