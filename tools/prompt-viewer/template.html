@@ -110,7 +110,7 @@ const owners = rs => { const c = {}; rs.forEach(r => { if (r.author) c[r.author]
 document.getElementById('gen').textContent = `${R.length} prompts · généré le ${new Date(DATA.generated).toLocaleString('fr-FR')}`;
 
 function card(r, opts = {}) {
-  const who = r.operator && r.operator !== r.author ? `${esc(r.author)} (via ${esc(r.operator)})` : esc(r.author || '');
+  const who = esc(r.author || ''); // only the owner's name: the operator (« via ») is never shown (P-0165)
   const ch = r.changes || [], code = ch.filter(c => isCode(c.file)), commit = (r.commits || [])[0];
   const add = code.reduce((x, c) => x + (c.added || []).reduce((y, [s, e]) => y + e - s + 1, 0), 0);
   let body = '';

@@ -1,0 +1,15 @@
+{
+  "id": "P-0165",
+  "timestamp": "2026-12-18T16:50:00",
+  "branch": "main",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "show only the owner name in everthing\n\n(Context: the journal UI shows \"Mohamed Chaouachi (via Mohamed Mansouri)\" on every prompt line; Med asked for a slight change on main so the \"via ...\" part is not shown.)",
+  "sent_prompt": "Journal of prompts (the generated HTML page): show only the owner's name, never « via <operator> ».\n\nMed's request: in the Parkiny · Journal des prompts page, every prompt line currently shows \"Mohamed Chaouachi (via Mohamed Mansouri) · 17 déc., 21:10\". Show only the owner name (\"Mohamed Chaouachi · 17 déc., 21:10\"), everywhere in the page (the prompt lines and any other place the « via » operator appears: detail views, tables, tooltips, filters).\n\nSteps:\n1. You are on branch 006-reviews-claims with a clean tree. Switch to main (git switch main), make the change there, commit it on main, then switch back to 006-reviews-claims. Do not merge or push anything.\n2. Find the generator of the journal (the script or template that writes the page) and change it, not the data: the records in prompts/records keep their operator field untouched. Regenerate the journal if the repo keeps a generated copy, so the existing lines change too.\n3. Keep the change small. If a test or a check covers the journal, run only that.\nIn your answer, give the record number, the commit, the files changed and confirm you are back on 006-reviews-claims.\n\nRecord: next number across all branches, \"feature\": \"000\", \"stage\": \"other\". Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.\n",
+  "enhanced": true,
+  "changes": [
+    {"file": "tools/prompt-viewer/template.html", "added": [[113, 113]], "deleted_lines": 1}
+  ],
+  "completed": "2026-12-18T16:55:00"
+}
