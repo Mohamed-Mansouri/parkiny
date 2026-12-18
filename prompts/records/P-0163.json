@@ -1,0 +1,17 @@
+{
+  "id": "P-0163",
+  "timestamp": "2026-12-18T15:10:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "bug",
+  "parent": "P-0162",
+  "raw_prompt": "[Autopilot for 008, bug found while testing Polish, run by the orchestrator on Med's instruction: \"a fix found while testing is its own prompt, stage bug\"] SQL timeouts in AdminEndpointsTests and ConcurrentBookingTests in the full run (P-0162).",
+  "sent_prompt": "Feature 008-pricing-ai, bug found while testing Polish (parent P-0162). The tests are outside 008 but they keep failing in the full run.\n\nIn the P-0162 full Debug run, 2 tests failed with SQL timeouts: AdminEndpointsTests.Non_admin_gets_403_on_every_admin_endpoint(Driver) and ConcurrentBookingTests.Twenty_drivers_on_one_space_give_exactly_one_booking (a 500 after 35 to 38 seconds). Both classes pass alone (29 of 29). P-0159 gave the fixture's own contexts a 180 s command timeout, but these failures come from the app under test, whose connection string still has the default 30 s timeout (see the SqlCommandTimeoutSeconds option added to ParkinyApiFactory in P-0157, used by one test only).\nFix it in test infrastructure only: make ParkinyApiFactory give the app under test a longer command timeout (for example 120 s) for every test by default, keeping the option to override it. Don't change production code or the production default. Then look at what makes the full run so slow around those two classes (for example slow tests running at the same time, or many leftover rows) and report what you find; only fix it if it is a small change under tests/.\n- Run only AdminEndpointsTests and ConcurrentBookingTests, Debug, 3 times in a row (separate ignored build folder if Visual Studio locks Debug; the default Category!=Slow filter applies). Don't run the full suite.\n- Tick nothing in Jira.\nIn your answer, give the record number, the commit, what you found and the results.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"bug\", parent P-0162. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs", "added": [[62, 66], [68, 71], [78, 78]], "deleted_lines": 7}
+  ],
+  "completed": "2026-12-18T15:30:00"
+}

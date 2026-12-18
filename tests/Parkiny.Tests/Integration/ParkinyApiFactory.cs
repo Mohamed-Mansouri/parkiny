@@ -59,19 +59,23 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     public bool FailRefunds { get; init; }
 
     /// <summary>
-    /// Overrides SqlClient's 30 s command timeout for the app under test; null keeps it. For the tests that write
-    /// about 10 MB in one statement, which can pass 30 s on a loaded machine and then end as a 500 (P-0157).
+    /// SqlClient's command timeout for the app under test, in seconds. The default is
+    /// <see cref="DefaultSqlCommandTimeoutSeconds"/> for every test, not SqlClient's 30 s: in a full run the machine is
+    /// loaded (many parallel classes, a big test database) and a statement can pass 30 s and end as a 500 (P-0157 for
+    /// a 10 MB upload, P-0163 for the admin and concurrent-booking tests). A test that needs another value sets it
+    /// here (the 10 MB upload uses 180). Test infrastructure only: production keeps SqlClient's default.
     /// </summary>
-    public int? SqlCommandTimeoutSeconds { get; init; }
+    public int SqlCommandTimeoutSeconds { get; init; } = DefaultSqlCommandTimeoutSeconds;
+
+    /// <summary>The command timeout the app under test gets unless a test sets <see cref="SqlCommandTimeoutSeconds"/>.</summary>
+    public const int DefaultSqlCommandTimeoutSeconds = 120;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting(
             "ConnectionStrings:Parkiny",
-            SqlCommandTimeoutSeconds is { } commandSeconds
-                ? $"{sql.ConnectionString.TrimEnd(';')};Command Timeout={commandSeconds}"
-                : sql.ConnectionString);
+            $"{sql.ConnectionString.TrimEnd(';')};Command Timeout={SqlCommandTimeoutSeconds}");
 
         // 005: the simulator, no background sweep (tests call PaymentsSweep.RunOnceAsync with the clock).
         builder.UseSetting("Payments:Provider", "Simulator");
