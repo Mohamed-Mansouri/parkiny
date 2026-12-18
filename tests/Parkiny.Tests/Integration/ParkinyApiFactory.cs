@@ -58,10 +58,20 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>005: makes every simulated refund fail (<c>Payments:Simulator:FailRefunds</c>).</summary>
     public bool FailRefunds { get; init; }
 
+    /// <summary>
+    /// Overrides SqlClient's 30 s command timeout for the app under test; null keeps it. For the tests that write
+    /// about 10 MB in one statement, which can pass 30 s on a loaded machine and then end as a 500 (P-0157).
+    /// </summary>
+    public int? SqlCommandTimeoutSeconds { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Parkiny", sql.ConnectionString);
+        builder.UseSetting(
+            "ConnectionStrings:Parkiny",
+            SqlCommandTimeoutSeconds is { } commandSeconds
+                ? $"{sql.ConnectionString.TrimEnd(';')};Command Timeout={commandSeconds}"
+                : sql.ConnectionString);
 
         // 005: the simulator, no background sweep (tests call PaymentsSweep.RunOnceAsync with the clock).
         builder.UseSetting("Payments:Provider", "Simulator");
