@@ -96,8 +96,9 @@ panel with a neutral `.badge-auto`. The page keeps working with the AI off.
 `IDemoBookingSeeder.SeedAsync(parkingId)` (M2, Development only, refuses otherwise): deletes then re-creates the
 labelled bookings of that parking (plate `DEMO-nnnn`, a fixed demo driver id that has no user row) over the last
 30 days: busy weekday mornings and Friday evenings, quiet nights, ~8 % cancelled, ~4 % expired, deterministic
-from the parking id so a second run gives the same rows. They are Confirmed or CheckedIn (past) and have no
-payment (they are not in « Revenus »). `PricingDemoCommand` (M3) calls it (see D5).
+from the parking id so a second run gives the same rows. Each slot books an exact share of the spaces in service (90 %
+at the peaks) and the cancelled and expired rows are extra rows on the same slot, so peak occupancy stays above 80 %.
+They are Confirmed or CheckedIn (past) and have no payment (they are not in « Revenus »). `PricingDemoCommand` (M3) calls it (see D5).
 
 ## R12. Consistency fixes after the analysis (P-0150, applied in P-0151)
 

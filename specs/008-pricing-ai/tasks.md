@@ -231,20 +231,20 @@ appear and apply and ignore work.
 **Independent Test**: run it in Development: the parking has 10+ bookings with a visible pattern; a second run adds nothing;
 any other environment refuses.
 
-- [ ] T040 [US5] M2 seeding contract (Baha reviews): `IDemoBookingSeeder`, `DemoSeedResult` and `DemoBookingSeeder` in
+- [x] T040 [US5] M2 seeding contract (Baha reviews): `IDemoBookingSeeder`, `DemoSeedResult` and `DemoBookingSeeder` in
   `src/Parkiny.Api/Modules/Bookings/Contracts/` as in contracts/services.md (plate `DEMO-nnnn`, the fixed demo driver id
   with no user row, past Confirmed or CheckedIn rows with about 8 % Cancelled and 4 % Expired, busy weekday mornings and
   Friday evenings, quiet nights, deterministic from the parking id, previous demo rows of that parking deleted first, real
   bookings never touched, refuses outside `IHostEnvironment.IsDevelopment()` or for an unpublished parking or one
   without spaces); registered in `BookingsModule`
-- [ ] T041 [P] [US5] Tests `tests/Parkiny.Tests/Integration/Bookings/DemoSeederTests.cs`: rows are labelled, a second run
+- [x] T041 [P] [US5] Tests `tests/Parkiny.Tests/Integration/Bookings/DemoSeederTests.cs`: rows are labelled, a second run
   gives the same rows (no duplicates), real bookings are untouched, the pattern gives a Standard occupancy above 80 % at
   peak hours and under 30 % at night, the suggestion endpoint then returns rows (more than 10 bookings), and the seeder
   throws outside Development and for an unpublished parking
-- [ ] T042 [US5] `src/Parkiny.Api/Modules/Payments/Pricing/Demo/PricingDemoCommand.cs` and `Program.cs` (D5): when the first
+- [x] T042 [US5] `src/Parkiny.Api/Modules/Payments/Pricing/Demo/PricingDemoCommand.cs` and `Program.cs` (D5): when the first
   argument is `seed-pricing-demo` with a parking id, build the host, refuse unless Development (non-zero exit, clear
   message, nothing changed), call `IDemoBookingSeeder` and exit without serving; no other argument or environment runs it
-- [ ] T043 [P] [US5] Tests `PricingDemoCommandTests.cs`: a bad or missing id and a non-Development environment refuse and
+- [x] T043 [P] [US5] Tests `PricingDemoCommandTests.cs`: a bad or missing id and a non-Development environment refuse and
   leave the database unchanged; starting the host without the argument creates no demo row (it never runs automatically)
 
 ---

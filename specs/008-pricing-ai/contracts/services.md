@@ -45,7 +45,10 @@ public sealed record DemoSeedResult(int Removed, int Created);
 
 Rows: ordinary `Booking`s of the parking's real spaces (copies of level name and space code as usual), plate
 `DEMO-0001`…, the fixed demo driver id `DemoBookings.DriverId` (no user row), states Confirmed or CheckedIn (past),
-~8 % Cancelled (`CancelledBy` Driver) and ~4 % Expired, with a deterministic pattern from the parking id. Existing
+~8 % Cancelled (`CancelledBy` Driver) and ~4 % Expired, with a deterministic pattern from the parking id (seeded
+generator): each slot of the day books an exact share of the spaces in service (weekday mornings 07–10 and Friday
+evenings 18–21: 90 %; 11–13, 14–16 and other evenings: 30–40 %; nights: none), and the Cancelled and Expired rows are
+extra rows on the same slot, so they never lower the occupancy of a peak. Only past slots of the last 30 days. Existing
 demo rows of that parking are deleted first (recognised by plate prefix and driver id), so a second run does not
 duplicate. Real bookings are never touched. Registered always, but refuses outside Development
 (`IHostEnvironment.IsDevelopment()`); the command (`Pricing/Demo/PricingDemoCommand`) is the only caller.

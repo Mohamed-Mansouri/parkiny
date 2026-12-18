@@ -1,0 +1,26 @@
+{
+  "id": "P-0161",
+  "timestamp": "2026-12-18T13:00:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "implement",
+  "parent": "P-0140",
+  "raw_prompt": "[Autopilot for 008, step 5, run by the orchestrator on Med's instruction: \"Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit.\" (stage implement)] This prompt: US5 Demo data (PARK-150).",
+  "sent_prompt": "Feature 008-pricing-ai, implementation: US5 Demo data (PARK-150, tasks T040–T043).\n\nImplement the tasks of this phase from specs/008-pricing-ai/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. The M2 part (IDemoBookingSeeder and its implementation, T040 and T041) is reviewed by Baha Eddine Trabelsi: keep it small and say clearly in your answer which M2 files changed. The seeding command must refuse to run outside Development.\n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-150 to In Review (never Done).\nIn your answer, give the record number, the commit, the test counts and any decisions you took.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"implement\", parent P-0140. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "specs/008-pricing-ai/contracts/services.md", "added": [[48, 51]], "deleted_lines": 1},
+    {"file": "specs/008-pricing-ai/research.md", "added": [[99, 101]], "deleted_lines": 2},
+    {"file": "specs/008-pricing-ai/tasks.md", "added": [[234, 234], [240, 240], [244, 244], [247, 247]], "deleted_lines": 4},
+    {"file": "src/Parkiny.Api/Modules/Bookings/BookingsModule.cs", "added": [[86, 88]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Modules/Bookings/Contracts/DemoBookingSeeder.cs", "added": [[1, 169]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Modules/Bookings/Contracts/IDemoBookingSeeder.cs", "added": [[1, 28]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Modules/Payments/Pricing/Demo/PricingDemoCommand.cs", "added": [[1, 49]], "deleted_lines": 0},
+    {"file": "src/Parkiny.Api/Program.cs", "added": [[11, 11], [36, 42], [79, 79]], "deleted_lines": 0},
+    {"file": "tests/Parkiny.Tests/Integration/Bookings/DemoSeederTests.cs", "added": [[1, 200]], "deleted_lines": 0},
+    {"file": "tests/Parkiny.Tests/Integration/Payments/PricingDemoCommandTests.cs", "added": [[1, 149]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-18T14:10:00"
+}

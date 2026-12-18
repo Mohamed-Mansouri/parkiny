@@ -8,6 +8,7 @@ using Parkiny.Api.Modules.ParkingBuilder;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
 using Parkiny.Api.Modules.Payments;
 using Parkiny.Api.Modules.Payments.Data;
+using Parkiny.Api.Modules.Payments.Pricing.Demo;
 using Parkiny.Shared.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +31,13 @@ if (app.Environment.IsDevelopment())
     scope.ServiceProvider.GetRequiredService<ParkingBuilderDbContext>().Database.Migrate();
     scope.ServiceProvider.GetRequiredService<BookingsDbContext>().Database.Migrate();
     scope.ServiceProvider.GetRequiredService<PaymentsDbContext>().Database.Migrate();
+}
+
+// 008 D5: `-- seed-pricing-demo <parkingId>` fills a parking with sample bookings and exits without serving.
+// Without that first argument nothing of this runs.
+if (PricingDemoCommand.IsRequested(args))
+{
+    return await PricingDemoCommand.RunAsync(app.Services, args, Console.Out, Console.Error);
 }
 
 if (!app.Environment.IsDevelopment())
@@ -68,6 +76,7 @@ app.MapFallback("/bff/{**rest}", () => Results.Problem(statusCode: StatusCodes.S
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
 app.Run();
+return 0;
 
 /// <summary>Entry point, public so integration tests can use WebApplicationFactory.</summary>
 public partial class Program;
