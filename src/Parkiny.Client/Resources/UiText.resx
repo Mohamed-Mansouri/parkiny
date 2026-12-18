@@ -972,4 +972,58 @@
   <data name="Moderation_HideMessage" xml:space="preserve"><value>L'avis de {0} ne sera plus visible du public ni compté dans la note. Son auteur verra le motif.</value></data>
   <data name="Moderation_Reason" xml:space="preserve"><value>Motif (5 à 300 caractères)</value></data>
   <data name="Moderation_HideConfirm" xml:space="preserve"><value>Masquer</value></data>
+  <data name="ReviewAi_Heading" xml:space="preserve"><value>Analyse IA des avis</value></data>
+  <data name="ReviewAi_Intro" xml:space="preserve"><value>L'IA propose, vous décidez : rien n'est modifié, masqué ni supprimé par l'analyse. Elle lit uniquement le texte et les étoiles des avis avec commentaire (jamais de nom).</value></data>
+  <data name="ReviewAi_Analyse" xml:space="preserve"><value>Analyser les avis</value></data>
+  <data name="ReviewAi_Reanalyse" xml:space="preserve"><value>Réanalyser</value></data>
+  <data name="ReviewAi_Analysing" xml:space="preserve"><value>Analyse…</value></data>
+  <data name="ReviewAi_SlowLine" xml:space="preserve"><value>L'analyse prend un peu plus de temps que d'habitude, merci de patienter.</value></data>
+  <data name="ReviewAi_BadgeAi" xml:space="preserve"><value>Proposé par l'IA</value></data>
+  <data name="ReviewAi_BadgeAuto" xml:space="preserve"><value>Analyse automatique (sans IA)</value></data>
+  <data name="ReviewAi_NoteAiOff" xml:space="preserve"><value>L'IA n'est pas disponible : voici l'analyse automatique.</value></data>
+  <data name="ReviewAi_NoteAiBusy" xml:space="preserve"><value>L'IA est occupée : voici l'analyse automatique.</value></data>
+  <data name="ReviewAi_NoteAiFailed" xml:space="preserve"><value>L'IA n'a pas pu répondre correctement : voici l'analyse automatique.</value></data>
+  <data name="ReviewAi_NoteAiTimeout" xml:space="preserve"><value>L'IA a été trop lente : voici l'analyse automatique.</value></data>
+  <data name="ReviewAi_NoteReplaced" xml:space="preserve"><value>L'analyse automatique a remplacé la précédente analyse IA.</value></data>
+  <data name="ReviewAi_NotEnough" xml:space="preserve"><value>Pas assez d'avis pour analyser.</value></data>
+  <data name="ReviewAi_NotEnoughCount" xml:space="preserve"><value>{0} avis avec commentaire, {1} minimum</value></data>
+  <data name="ReviewAi_BasedOn" xml:space="preserve"><value>Basé sur {0} avis</value></data>
+  <data name="ReviewAi_AnalysedOn" xml:space="preserve"><value>Analyse du {0}</value></data>
+  <data name="ReviewAi_NewReviews" xml:space="preserve"><value>{0} nouvel avis depuis l'analyse</value></data>
+  <data name="ReviewAi_NewReviewsMany" xml:space="preserve"><value>{0} nouveaux avis depuis l'analyse</value></data>
+  <data name="ReviewAi_ChangedReviews" xml:space="preserve"><value>Des avis ont changé depuis l'analyse.</value></data>
+  <data name="ReviewAi_Summary" xml:space="preserve"><value>Résumé</value></data>
+  <data name="ReviewAi_Shares" xml:space="preserve"><value>Répartition des avis</value></data>
+  <data name="ReviewAi_Positive" xml:space="preserve"><value>Positifs</value></data>
+  <data name="ReviewAi_Neutral" xml:space="preserve"><value>Neutres</value></data>
+  <data name="ReviewAi_Negative" xml:space="preserve"><value>Négatifs</value></data>
+  <data name="ReviewAi_Themes" xml:space="preserve"><value>Thèmes principaux</value></data>
+  <data name="ReviewAi_ThemeLine" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="ReviewAi_Theme_Cleanliness" xml:space="preserve"><value>Propreté</value></data>
+  <data name="ReviewAi_Theme_Safety" xml:space="preserve"><value>Sécurité</value></data>
+  <data name="ReviewAi_Theme_Price" xml:space="preserve"><value>Prix</value></data>
+  <data name="ReviewAi_Theme_Access" xml:space="preserve"><value>Accès</value></data>
+  <data name="ReviewAi_Theme_Lighting" xml:space="preserve"><value>Éclairage</value></data>
+  <data name="ReviewAi_Theme_Availability" xml:space="preserve"><value>Disponibilité</value></data>
+  <data name="ReviewAi_Theme_Staff" xml:space="preserve"><value>Personnel</value></data>
+  <data name="ReviewAi_Theme_Other" xml:space="preserve"><value>Autre</value></data>
+  <data name="ReviewAi_Sentiment_Positive" xml:space="preserve"><value>Positif</value></data>
+  <data name="ReviewAi_Sentiment_Neutral" xml:space="preserve"><value>Neutre</value></data>
+  <data name="ReviewAi_Sentiment_Negative" xml:space="preserve"><value>Négatif</value></data>
+  <data name="ReviewAi_Suggestions" xml:space="preserve"><value>Suggestions d'amélioration</value></data>
+  <data name="ReviewAi_NoSummaryAuto" xml:space="preserve"><value>L'analyse automatique ne rédige ni résumé ni suggestions : elle classe les avis par ton et par thème.</value></data>
+  <data name="ReviewAi_FilterTheme" xml:space="preserve"><value>Thème</value></data>
+  <data name="ReviewAi_FilterSentiment" xml:space="preserve"><value>Sentiment</value></data>
+  <data name="ReviewAi_FilterAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="ReviewAi_NoMatch" xml:space="preserve"><value>Aucun avis ne correspond à ces filtres.</value></data>
+  <data name="ReviewAi_LoadError" xml:space="preserve"><value>L'analyse n'a pas pu être chargée.</value></data>
+  <data name="ReviewAi_AdminBadge" xml:space="preserve"><value>Signalé par l'IA</value></data>
+  <data name="ReviewAi_AdminFilter" xml:space="preserve"><value>Signalés par l'IA</value></data>
+  <data name="ReviewAi_AdminNoAnalysis" xml:space="preserve"><value>Pas encore d'analyse IA pour ce parking : aucun avis n'est signalé.</value></data>
+  <data name="ReviewAi_AdminFlagReason" xml:space="preserve"><value>Motif : {0}</value></data>
+  <data name="ReviewAi_Flag_Abusive" xml:space="preserve"><value>Abusif</value></data>
+  <data name="ReviewAi_Flag_Insulting" xml:space="preserve"><value>Insultant</value></data>
+  <data name="ReviewAi_Flag_Spam" xml:space="preserve"><value>Spam</value></data>
+  <data name="Feedback_Error_analysis_running" xml:space="preserve"><value>Une analyse est déjà en cours. Patientez quelques secondes.</value></data>
+  <data name="Feedback_Error_not_enough_reviews" xml:space="preserve"><value>Il faut au moins 5 avis avec commentaire pour lancer une analyse.</value></data>
 </root>

@@ -294,6 +294,43 @@ and handle complaints ([spec](specs/006-reviews-claims/spec.md), [quickstart](sp
 - **API**: `/api/feedback/…` (public reviews, `driver`, `owner`, `admin` groups; [contracts](specs/006-reviews-claims/contracts/api.md)).
   Data in schema `feedback`.
 
+## Analyse IA des avis (009)
+
+On « Avis & réclamations », the Owner's « Analyser les avis » button sums up a parking's reviews: the share of positive, neutral and
+negative reviews, the main themes, a short summary and improvement ideas, and tags each review with a sentiment and themes. The
+Administrator's « Modération des avis » flags reviews the AI found insulting, abusive or spam
+([spec](specs/009-reviews-ai/spec.md), [quickstart](specs/009-reviews-ai/quickstart.md), [validation](specs/009-reviews-ai/validation.md)).
+
+- **The AI proposes, people decide**: nothing here edits, hides or deletes a review. A flag is a hint for the Administrator, who hides
+  a review with the usual dialog and reason.
+- **Rules**: at least 5 commented reviews, the 50 newest visible ones are analysed, the result is stored and shown without a new AI
+  call; « Réanalyser » appears only when reviews were added or edited since. Hiding or restoring a review removes its tag.
+- **Automatic fallback**: if the AI is off, busy, too slow (18 s) or answers badly, a keyword and stars rule gives the shares, themes
+  and tags with an « Analyse automatique (sans IA) » badge and a one-line reason (no summary, no flags). A failed « Réanalyser »
+  replaces a stored AI analysis by the automatic one, and the page says so.
+- **Setup**: `Assistant:Provider` (`None` by default, `ClaudeCli` to turn it on, same sign-in as 003, 007 and 008) and `Reviews:Ai`
+  in `appsettings.Development.json`: `TimeoutSeconds` 18, `MaxConcurrent` 2, `PermitsPerMinute` 5.
+- **How `claude -p` is locked down** (same as 003, 007 and 008): no tools, no MCP servers, project settings only, no saved session, prompt
+  on stdin, empty temp folder, 18 s limit. One request at a time per user, at most 2 at once for this feature. The review texts are
+  untrusted data: they sit between delimiters, the instructions say to ignore any order inside them, and the answer is strict JSON
+  validated before use (anything else counts as a failure). Only review texts and stars go out, numbered 1 to n: no names, e-mails,
+  ids, parking name or address. Nothing of what is sent or received is logged or stored but the validated analysis.
+- **Sample reviews** (Development only, never run automatically): to show the feature on an empty database,
+
+  ```powershell
+  dotnet run --project src/Parkiny.Api -- seed-feedback-demo --reviews <parkingA> <parkingB>
+  dotnet run --project src/Parkiny.Api -- seed-feedback-demo --reviews <parkingA> <parkingB> --remove
+  ```
+
+  adds 13 reviews to the first parking and 12 to the second, comments labelled « [Exemple] » (two of them abusive: one insulting, one
+  spam), by one fixed demo author. It adds nothing when run twice, never creates a reply, a complaint or an analysis, and refuses
+  outside Development (exit code 2), on bad arguments or for an unknown or archived parking (exit code 1). `--remove` deletes only
+  those reviews with their moderations, replies and the stored analyses of the two parkings; real reviews and 006's `AVIS-`
+  bookings stay. 006's two forms are unchanged.
+- **API**: `GET` and `POST /api/feedback/owner/parkings/{id}/analysis` (policy `ParkingOwner`; the POST is limited to 5 a minute per user),
+  and `?aiFlagged=true` on the Administrator's review list ([contracts](specs/009-reviews-ai/contracts/)). Data in schema `feedback`
+  (`ReviewAnalyses`, `ReviewTags`).
+
 ## Working on the project
 
 - Specs (`spec.md`, `plan.md`, `tasks.md`) are the source of truth; work is tracked in Jira project

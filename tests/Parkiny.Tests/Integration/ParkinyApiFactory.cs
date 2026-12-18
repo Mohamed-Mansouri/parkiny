@@ -43,6 +43,12 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>008: overrides the AI price suggestion's server limit (18 s) so the timeout test is quick; null keeps it.</summary>
     public int? PricingTimeoutSeconds { get; init; }
 
+    /// <summary>009: the AI analysis of reviews' server limit (<c>Reviews:Ai:TimeoutSeconds</c>), so a slow fake times out quickly.</summary>
+    public int? ReviewAiTimeoutSeconds { get; init; }
+
+    /// <summary>009: analyses allowed per user and minute (<c>Reviews:Ai:PermitsPerMinute</c>); tests that run many raise it, default 5.</summary>
+    public int? ReviewAnalyzePermitsPerMinute { get; init; }
+
     /// <summary>004: the clock of M2's rules; the real time until a test sets it (T019).</summary>
     public TestClock Clock { get; } = new();
 
@@ -98,6 +104,14 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
         if (PricingTimeoutSeconds is { } pricingSeconds)
         {
             builder.UseSetting("Pricing:Ai:TimeoutSeconds", pricingSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        if (ReviewAiTimeoutSeconds is { } reviewSeconds)
+        {
+            builder.UseSetting("Reviews:Ai:TimeoutSeconds", reviewSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        if (ReviewAnalyzePermitsPerMinute is { } reviewPermits)
+        {
+            builder.UseSetting("Reviews:Ai:PermitsPerMinute", reviewPermits.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
         if (AssistTimeoutSeconds is { } seconds)
         {

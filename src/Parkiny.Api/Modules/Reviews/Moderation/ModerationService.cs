@@ -15,7 +15,8 @@ namespace Parkiny.Api.Modules.Reviews.Moderation;
 public sealed class ModerationService(FeedbackDbContext db, FeedbackAccess access, TimeProvider time)
 {
     /// <summary>Call #16: reviews of any parking, newest first, 20 a page, by parking and visibility.</summary>
-    public async Task<IReadOnlyList<AdminReviewDto>> ListAsync(Guid? parkingId, bool? hidden, int page, CancellationToken ct = default)
+    public async Task<IReadOnlyList<AdminReviewDto>> ListAsync(
+        Guid? parkingId, bool? hidden, int page, CancellationToken ct = default, bool? aiFlagged = null)
     {
         var query = db.Reviews.AsNoTracking().Include(r => r.Reply).AsQueryable();
         if (parkingId is { } parking)
@@ -26,6 +27,26 @@ public sealed class ModerationService(FeedbackDbContext db, FeedbackAccess acces
         if (hidden is { } wanted)
         {
             query = query.Where(r => r.IsHidden == wanted);
+        }
+
+        if (aiFlagged == true)
+        {
+            // Only a flag of an AI analysis whose tag is still current (the stamp is the review's present one, 009 D5). The flagged
+            // tags are few: they are read first and compared with the reviews' stamps here.
+            var tags = await db.ReviewTags.AsNoTracking()
+                .Where(t => t.FlagCode != null && t.Analysis!.Source == AnalysisSource.Ai)
+                .Select(t => new { t.ReviewId, t.Stamp })
+                .ToListAsync(ct);
+            var tagIds = tags.Select(t => t.ReviewId).ToList();
+            var stamps = await db.Reviews.AsNoTracking()
+                .Where(r => tagIds.Contains(r.Id))
+                .Select(r => new { r.Id, r.CreatedAt, r.EditedAt })
+                .ToListAsync(ct);
+            var current = stamps
+                .Where(r => tags.Any(t => t.ReviewId == r.Id && t.Stamp == (r.EditedAt ?? r.CreatedAt).UtcDateTime))
+                .Select(r => r.Id)
+                .ToList();
+            query = query.Where(r => current.Contains(r.Id));
         }
 
         var rows = await query
@@ -98,6 +119,9 @@ public sealed class ModerationService(FeedbackDbContext db, FeedbackAccess acces
             return FeedbackResult<AdminReviewDto>.Conflict(hide ? FeedbackProblemTypes.AlreadyHidden : FeedbackProblemTypes.ReviewNotHidden);
         }
 
+        // 009 D5: the review's chip and flag are gone until the next analysis (honest after a hide or a restore).
+        await db.ReviewTags.Where(t => t.ReviewId == reviewId).ExecuteDeleteAsync(ct);
+
         db.ReviewModerations.Add(new ReviewModeration
         {
             Id = Guid.NewGuid(),
@@ -129,6 +153,18 @@ public sealed class ModerationService(FeedbackDbContext db, FeedbackAccess acces
 
         var names = await access.GetNamesAsync(
             reviews.Select(r => r.AuthorId).Concat(reviews.Where(r => r.Reply is not null).Select(r => r.Reply!.OwnerId)), ct);
+
+        // 009: the AI flags (current tags of AI analyses only) and whether each parking has an AI analysis.
+        var ids = reviews.Select(r => r.Id).ToList();
+        var parkingIds = reviews.Select(r => r.ParkingId).Distinct().ToList();
+        var flagged = (await db.ReviewTags.AsNoTracking()
+            .Where(t => ids.Contains(t.ReviewId) && t.FlagCode != null && t.Analysis!.Source == AnalysisSource.Ai)
+            .ToListAsync(ct)).ToDictionary(t => t.ReviewId);
+        var analysed = (await db.ReviewAnalyses.AsNoTracking()
+            .Where(a => parkingIds.Contains(a.ParkingId) && a.Source == AnalysisSource.Ai)
+            .Select(a => a.ParkingId)
+            .ToListAsync(ct)).ToHashSet();
+
         return reviews
             .Select(r => new AdminReviewDto(
                 r.Id,
@@ -139,7 +175,11 @@ public sealed class ModerationService(FeedbackDbContext db, FeedbackAccess acces
                 r.Comment,
                 r.CreatedAt,
                 r.IsHidden,
-                ReviewService.ToReplyDto(r.Reply, names)))
+                ReviewService.ToReplyDto(r.Reply, names),
+                flagged.TryGetValue(r.Id, out var tag) && tag.Stamp == (r.EditedAt ?? r.CreatedAt).UtcDateTime
+                    ? new ReviewAiFlagDto(ReviewAnalysisRules.FlagCodeText(tag.FlagCode!.Value), tag.FlagReasonFr!, tag.FlagReasonEn!)
+                    : null,
+                analysed.Contains(r.ParkingId)))
             .ToList();
     }
 }

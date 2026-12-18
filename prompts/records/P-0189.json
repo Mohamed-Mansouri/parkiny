@@ -1,0 +1,83 @@
+{
+  "id": "P-0189",
+  "timestamp": "2026-12-18T20:04:22",
+  "branch": "009-reviews-ai",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "009",
+  "stage": "plan",
+  "raw_prompt": "(Autopilot for 009, step 3: answers D1-D7 with the recommended options, as instructed by Med.)",
+  "sent_prompt": "Feature 009-reviews-ai, plan decisions: answers to the open decisions D1 to D7 (listed in P-0188).\n\nAnswers, all the recommended options:\n- D1: A. An internal ReviewCorpus class in M4, with a test that it follows the same rule as IReviewTexts; IReviewTexts stays the clean public seam.\n- D2: A. The server computes the shares, the theme counts and the theme sentiments from the validated per-review tags.\n- D3: A. Two tables: ReviewAnalyses (themes and suggestions as small JSON columns) and ReviewTags (with the flags).\n- D4: A. When « Réanalyser » falls back while an AI analysis is stored, the automatic one replaces it; say so in the UI note.\n- D5: A. Hiding and restoring a review in ModerationService also delete that review's tag.\n- D6: A. The summary is exactly 3 or 4 sentences and at most 600 characters.\n- D7: A. seed-feedback-demo --reviews <parkingA> <parkingB> [--remove]; 006's forms stay unchanged.\n\nRecord each decision in research.md, and update plan.md, data-model.md, the contracts and quickstart.md wherever they are affected. Do not run /speckit.tasks yet; it is the next prompt.\nIn your answer, give the record number and anything the decisions changed in the plan.\n\nRecord: next number across all branches, \"feature\": \"009\", \"stage\": \"plan\", parent P-0188, in_reply_to P-0188. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "parent": "P-0188",
+  "in_reply_to": "P-0188: open decisions D1 to D7 (all asked at once, options A recommended)",
+  "changes": [
+    {
+      "file": "specs/009-reviews-ai/contracts/api.md",
+      "added": [
+        [
+          30,
+          31
+        ],
+        [
+          48,
+          49
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/009-reviews-ai/data-model.md",
+      "added": [
+        [
+          4,
+          4
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/009-reviews-ai/plan.md",
+      "added": [
+        [
+          113,
+          113
+        ],
+        [
+          137,
+          137
+        ],
+        [
+          139,
+          152
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/009-reviews-ai/quickstart.md",
+      "added": [
+        [
+          29,
+          31
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/009-reviews-ai/research.md",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          125,
+          135
+        ]
+      ],
+      "deleted_lines": 12
+    }
+  ],
+  "completed": "2026-12-18T20:04:26"
+}

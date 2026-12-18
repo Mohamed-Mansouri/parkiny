@@ -115,7 +115,9 @@ public sealed record AdminReviewDto(
     string? Comment,
     DateTimeOffset CreatedAt,
     bool Hidden,
-    ReplyDto? Reply);
+    ReplyDto? Reply,
+    ReviewAiFlagDto? AiFlag = null,
+    bool ParkingAiAnalysed = false);
 
 /// <summary>One line of a review's moderation history, oldest first.</summary>
 public sealed record ModerationEntryDto(ModerationAction Action, string? Reason, string AdminName, DateTimeOffset At);

@@ -20,7 +20,7 @@ public sealed class FeedbackUiTextTests
 {
     private static readonly ResourceManager Texts = new(typeof(UiText));
 
-    private static readonly string[] Prefixes = ["Reviews_", "Claims_", "Moderation_", "Owner_", "Feedback_", "Nav_MyReviews", "Nav_MyComplaints", "Nav_OwnerFeedback", "Nav_AdminComplaints", "Nav_Moderation"];
+    private static readonly string[] Prefixes = ["Reviews_", "Claims_", "Moderation_", "Owner_", "Feedback_", "Nav_MyReviews", "Nav_MyComplaints", "Nav_OwnerFeedback", "Nav_AdminComplaints", "Nav_Moderation", "ReviewAi_"];
 
     public static TheoryData<string> RunTimeKeys()
     {
@@ -33,6 +33,14 @@ public sealed class FeedbackUiTextTests
         keys.AddRange(FeedbackProblemTypes.All.Select(code => $"Feedback_Error_{code}"));
         keys.Add($"Feedback_Error_{FeedbackProblemTypes.ReasonLength}");
         keys.Add("Feedback_Error_rate_limited");
+
+        // 009: keys built at run time by the analysis panel, the chips, the filters and the Administrator's flags.
+        keys.AddRange(ReviewAnalysisRules.Themes.Select(t => $"ReviewAi_Theme_{Cap(ReviewAnalysisRules.ThemeCode(t))}"));
+        keys.AddRange(Enum.GetValues<ReviewSentiment>().Select(s => $"ReviewAi_Sentiment_{Cap(ReviewAnalysisRules.SentimentCode(s))}"));
+        keys.AddRange(Enum.GetValues<ReviewFlagCode>().Select(f => $"ReviewAi_Flag_{Cap(ReviewAnalysisRules.FlagCodeText(f))}"));
+        keys.AddRange(ReviewAnalysisRules.AiNotes.Select(n => "ReviewAi_Note" + string.Concat(n.Split('_').Select(Cap))));
+        keys.Add($"Feedback_Error_{ReviewAnalysisRules.AnalysisRunning}");
+        keys.Add($"Feedback_Error_{ReviewAnalysisRules.NotEnoughReviews}");
         return new TheoryData<string>(keys.Distinct());
     }
 
@@ -55,6 +63,15 @@ public sealed class FeedbackUiTextTests
         Assert.Empty(ours.Where(k => !french.ContainsKey(k)).Select(k => "missing fr: " + k));
         Assert.Empty(ours.Where(k => !english.ContainsKey(k)).Select(k => "missing en: " + k));
         Assert.Empty(ours.Where(k => Placeholders(french[k]).SetEquals(Placeholders(english[k])) is false).Select(k => "placeholders differ: " + k));
+    }
+
+    [Fact]
+    public void The_analysis_texts_differ_between_the_two_languages()
+    {
+        foreach (var key in new[] { "ReviewAi_Analyse", "ReviewAi_AdminBadge", "ReviewAi_AdminNoAnalysis", "ReviewAi_Theme_Cleanliness", "ReviewAi_NoteReplaced" })
+        {
+            Assert.NotEqual(Texts.GetString(key, CultureInfo.GetCultureInfo("fr")), Texts.GetString(key, CultureInfo.GetCultureInfo("en")));
+        }
     }
 
     [Fact]
@@ -89,6 +106,8 @@ public sealed class FeedbackUiTextTests
 
         Assert.Empty(found);
     }
+
+    private static string Cap(string code) => char.ToUpperInvariant(code[0]) + code[1..];
 
     private static Dictionary<string, string> Read(string file) =>
         XDocument.Load(Path.Combine(RepoRoot(), "src", "Parkiny.Client", "Resources", file)).Root!.Elements("data")

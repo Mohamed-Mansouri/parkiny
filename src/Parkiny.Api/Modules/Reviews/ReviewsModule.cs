@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Core.Auth;
+using Parkiny.Api.Modules.Reviews.Analysis;
 using Parkiny.Api.Modules.Reviews.Complaints;
 using Parkiny.Api.Modules.Reviews.Contracts;
 using Parkiny.Api.Modules.Reviews.Moderation;
@@ -27,6 +28,12 @@ public static class ReviewsModule
 
     /// <summary>Setting that overrides <see cref="WritePermitsPerMinute"/> (the tests send more than 20 at once).</summary>
     public const string PermitsSetting = "Feedback:PermitsPerMinute";
+
+    /// <summary>Rate limit of the analysis POST (009): 5 per minute per user.</summary>
+    public const string AnalyzeLimit = "feedback-analyze";
+
+    /// <summary>Setting that overrides the 5 analyses per minute (<c>Reviews:Ai:PermitsPerMinute</c>).</summary>
+    public const string AnalyzePermitsSetting = "Reviews:Ai:PermitsPerMinute";
 
     public static IServiceCollection AddReviews(this IServiceCollection services, IConfiguration config)
     {
@@ -58,6 +65,22 @@ public static class ReviewsModule
                     QueueLimit = 0,
                 })));
 
+        // 009: the AI analysis of reviews. Its limits, the gate (one run per user, a cap) and the rate limit of the POST.
+        services.Configure<ReviewAiOptions>(config.GetSection(ReviewAiOptions.Section));
+        services.AddSingleton<ReviewAnalysisGate>();
+        services.AddScoped<ReviewCorpus>();
+        services.AddScoped<ReviewAnalysisService>();
+        var analyzePermits = config.GetValue(AnalyzePermitsSetting, ReviewAiOptions.DefaultPermitsPerMinute);
+        services.AddRateLimiter(o => o.AddPolicy(AnalyzeLimit, context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                context.User.FindFirst(CoreClaims.UserId)?.Value ?? string.Empty,
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = analyzePermits,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                })));
+
         services.AddSingleton<IModuleEndpoints, ReviewsEndpoints>();
         return services;
     }
@@ -85,7 +108,7 @@ public static class ReviewsModule
         {
             endpoints.MapPublicFeedbackGroup().MapPublicReviewEndpoints(); // #1
             endpoints.MapDriverFeedbackGroup().MapDriverReviewEndpoints().MapDriverComplaintEndpoints(); // #2–#6, #7–#10
-            endpoints.MapOwnerFeedbackGroup().MapOwnerReviewEndpoints().MapOwnerComplaintEndpoints(); // #11, #12, #13–#15
+            endpoints.MapOwnerFeedbackGroup().MapOwnerReviewEndpoints().MapOwnerComplaintEndpoints().MapOwnerAnalysisEndpoints(); // #11, #12, #13–#15, #24–#25
             endpoints.MapAdminFeedbackGroup().MapModerationEndpoints().MapAdminComplaintEndpoints(); // #16–#19, #20–#23
         }
     }

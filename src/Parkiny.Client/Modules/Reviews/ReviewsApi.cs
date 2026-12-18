@@ -99,6 +99,20 @@ public sealed class ReviewsApi(HttpClient http, IStringLocalizer<UiText> localiz
         return await ReadAsync<ReplyDto>(response, cancellationToken);
     }
 
+    /// <summary>#24 (009): the stored analysis of a parking and what changed since; no AI call.</summary>
+    public async Task<ReviewsResult<ReviewAnalysisStateDto>> GetAnalysisAsync(Guid parkingId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{OwnerUrl}/parkings/{parkingId}/analysis", cancellationToken);
+        return await ReadAsync<ReviewAnalysisStateDto>(response, cancellationToken);
+    }
+
+    /// <summary>#25 (009): runs an analysis (AI, or the automatic one) and stores it; the answer has the same shape as #24.</summary>
+    public async Task<ReviewsResult<ReviewAnalysisStateDto>> AnalyseAsync(Guid parkingId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{OwnerUrl}/parkings/{parkingId}/analysis", null, cancellationToken);
+        return await ReadAsync<ReviewAnalysisStateDto>(response, cancellationToken);
+    }
+
     public const string AdminUrl = BaseUrl + "/admin";
 
     private static string AreaUrl(AuthorRole role) => role switch
@@ -110,9 +124,10 @@ public sealed class ReviewsApi(HttpClient http, IStringLocalizer<UiText> localiz
 
     /// <summary>#16: reviews of any parking for the Administrator, newest first, 20 a page; <paramref name="hidden"/> filters by visibility.</summary>
     public async Task<ReviewsResult<IReadOnlyList<AdminReviewDto>>> GetAdminReviewsAsync(
-        bool? hidden = null, Guid? parkingId = null, int page = 1, CancellationToken cancellationToken = default)
+        bool? hidden = null, Guid? parkingId = null, int page = 1, CancellationToken cancellationToken = default, bool aiFlagged = false)
     {
-        var url = $"{AdminUrl}/reviews?page={page}" + (hidden is { } h ? $"&hidden={(h ? "true" : "false")}" : "") + (parkingId is { } p ? $"&parkingId={p}" : "");
+        var url = $"{AdminUrl}/reviews?page={page}" + (hidden is { } h ? $"&hidden={(h ? "true" : "false")}" : "") + (parkingId is { } p ? $"&parkingId={p}" : "")
+            + (aiFlagged ? "&aiFlagged=true" : "");
         using var response = await http.GetAsync(url, cancellationToken);
         return await ReadAsync<IReadOnlyList<AdminReviewDto>>(response, cancellationToken);
     }

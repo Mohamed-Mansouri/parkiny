@@ -19,6 +19,11 @@
         <option value="true" selected="@(filter == true)">@L["Moderation_Hidden"]</option>
     </select>
 
+    <label class="check-line review-ai-flag-filter" for="moderation-ai-filter">
+        <input type="checkbox" id="moderation-ai-filter" checked="@aiFlagged" @onchange="AiFilterChanged" />
+        @L["ReviewAi_AdminFilter"]
+    </label>
+
     @if (actionError is not null)
     {
         <p class="alert-error" role="alert" id="moderation-action-error">@actionError</p>
@@ -38,6 +43,11 @@
     }
     else
     {
+        @if (items.Any(r => !r.ParkingAiAnalysed))
+        {
+            <p class="panel-note review-ai-no-analysis" id="moderation-ai-none">@L["ReviewAi_AdminNoAnalysis"]</p>
+        }
+
         <ul class="review-list">
             @foreach (var review in items)
             {
@@ -51,10 +61,21 @@
                         {
                             <span class="claim-status claim-status-rejected review-hidden-badge">@L["Moderation_Hidden"]</span>
                         }
+                        @if (review.AiFlag is not null)
+                        {
+                            <span class="badge badge-ai review-ai-flag">@L["ReviewAi_AdminBadge"]</span>
+                        }
                     </div>
                     @if (!string.IsNullOrEmpty(review.Comment))
                     {
                         <p class="review-comment">@review.Comment</p>
+                    }
+                    @if (review.AiFlag is { } flag)
+                    {
+                        <p class="review-meta review-ai-flag-reason">
+                            <strong>@L[$"ReviewAi_Flag_{ReviewChips.Capital(flag.Code)}"]</strong> ·
+                            @string.Format(CultureInfo.CurrentCulture, L["ReviewAi_AdminFlagReason"].Value, English ? flag.ReasonEn : flag.ReasonFr)
+                        </p>
                     }
                     @if (review.Reply is { } reply)
                     {
@@ -121,6 +142,7 @@
 @code {
     private List<AdminReviewDto>? items;
     private bool? filter;
+    private bool aiFlagged;
     private int pageNumber = 1;
     private bool hasMore;
     private string? error;
@@ -131,6 +153,16 @@
     private string? historyError;
 
     protected override Task OnInitializedAsync() => LoadAsync(1);
+
+    private static bool English => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    private async Task AiFilterChanged(ChangeEventArgs e)
+    {
+        aiFlagged = e.Value is true || string.Equals(e.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+        items = null;
+        historyOf = null;
+        await LoadAsync(1);
+    }
 
     private async Task FilterChanged(ChangeEventArgs e)
     {
@@ -144,7 +176,7 @@
     {
         try
         {
-            var reply = await Api.GetAdminReviewsAsync(filter, null, number);
+            var reply = await Api.GetAdminReviewsAsync(filter, null, number, aiFlagged: aiFlagged);
             if (!reply.Succeeded)
             {
                 error = reply.Message;
@@ -189,7 +221,7 @@
             if (reply.Succeeded)
             {
                 var index = items!.FindIndex(r => r.Id == review.Id);
-                if (filter is { } wanted && reply.Value!.Hidden != wanted)
+                if ((filter is { } wanted && reply.Value!.Hidden != wanted) || (aiFlagged && reply.Value!.AiFlag is null))
                 {
                     items.RemoveAt(index);
                 }

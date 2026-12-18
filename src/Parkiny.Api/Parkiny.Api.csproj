@@ -26,6 +26,8 @@
     <EmbeddedResource Include="Modules\Bookings\Assistant\assistant-prompt.txt" LogicalName="Parkiny.Api.Modules.Bookings.Assistant.assistant-prompt.txt" />
     <!-- 008: the AI price suggestion's prompt (contracts/pricing-ai.md). -->
     <EmbeddedResource Include="Modules\Payments\Pricing\Suggestions\pricing-prompt.txt" LogicalName="Parkiny.Api.Modules.Payments.Pricing.Suggestions.pricing-prompt.txt" />
+    <!-- 009: the AI analysis of reviews' prompt (contracts/review-ai.md). -->
+    <EmbeddedResource Include="Modules\Reviews\Analysis\review-prompt.txt" LogicalName="Parkiny.Api.Modules.Reviews.Analysis.review-prompt.txt" />
   </ItemGroup>
 
   <PropertyGroup>

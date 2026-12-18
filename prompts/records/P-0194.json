@@ -1,0 +1,860 @@
+{
+  "id": "P-0194",
+  "timestamp": "2026-12-18T20:43:43",
+  "branch": "009-reviews-ai",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "009",
+  "stage": "implement",
+  "raw_prompt": "do all the stuff after this setup in one run / id like to stop this test shit is it needed  (Med asked to run all the remaining 009 phases in one worker run, without the full test suite.)",
+  "sent_prompt": "Feature 009-reviews-ai, implementation: ALL remaining phases in one run (Setup & Foundation PARK-160 T001-T004, Story A PARK-161 T005-T016, Story B PARK-162 T017-T019, Story C PARK-163 T020-T021, Polish PARK-164 T022-T023).\n\nThis is also a RESUME. A previous run was stopped by Med part-way through Setup & Foundation: the working tree already holds its uncommitted changes (the ReviewAnalysis and ReviewTag entities, the AddReviewAnalysis migration, the analysis DTOs and rules, ReviewCorpus, the gate, module wiring, tests). Keep them, check what is done against tasks.md, and finish; do not redo or revert finished work. The record P-0194 was already written by the stopped run: reuse that number (update the file) for this whole run, and use the pending prompt of this run for its raw and enhanced text. One record and one commit for the whole run.\n\nImplement every task of the five phases from specs/009-reviews-ai/tasks.md, in order, following the spec, the plan, the contracts and the decisions already recorded (clarify Q1 and Q2, plan decisions D1 to D7, analysis fixes A1 to A10). Keep the lock-down of claude -p exactly as in 003, 007 and 008, and treat the review texts as untrusted data.\n\nTESTS: Med does NOT want the full test suite run. Do NOT run the full suite, the Slow tests or Release. Run only the targeted tests in Debug: the tests you write for 009 and the existing Feedback tests (for example a --filter on the 009 and Feedback test classes), plus the navigation and UI-text key tests if you touched them. Build into the ignored .dbg folder as before. Say clearly in validation.md and in your answer that the full suite was not run in this run, and which targeted tests passed.\nIf a targeted test reveals a bug outside 009's new code, don't fix it here: report it.\n\nTracking: tick the finished tasks in tasks.md. For each phase whose tasks are all done, tick the Story's Jira checklist and move it to In Review (never Done): PARK-160, PARK-161, PARK-162, PARK-163, PARK-164. Polish includes the README note on the claude -p lock-down and on the Development-only sample reviews (never run automatically), the design.md section, and validation.md with Med's browser checks (1536x730 and 360 px, FR and EN, Owner and Administrator, the AI path and the automatic path with Assistant:Provider set to None). No e-mail address anywhere in the repo.\nIn your answer, give the record number, the commit, the targeted test counts, the exact command to load the sample reviews, and any decisions you took.\n\nRecord: next number across all branches, \"feature\": \"009\", \"stage\": \"implement\", parent P-0184. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "parent": "P-0184",
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          297,
+          333
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/tasks.md",
+      "added": [
+        [
+          42,
+          42
+        ],
+        [
+          49,
+          49
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          78,
+          78
+        ],
+        [
+          83,
+          83
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          94,
+          94
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          107,
+          107
+        ],
+        [
+          109,
+          109
+        ],
+        [
+          121,
+          121
+        ],
+        [
+          125,
+          125
+        ],
+        [
+          130,
+          130
+        ],
+        [
+          134,
+          134
+        ],
+        [
+          138,
+          138
+        ],
+        [
+          156,
+          156
+        ],
+        [
+          159,
+          159
+        ],
+        [
+          165,
+          165
+        ],
+        [
+          178,
+          178
+        ],
+        [
+          186,
+          186
+        ],
+        [
+          199,
+          199
+        ],
+        [
+          202,
+          202
+        ]
+      ],
+      "deleted_lines": 23
+    },
+    {
+      "file": "specs/009-reviews-ai/validation.md",
+      "added": [
+        [
+          1,
+          64
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          410,
+          431
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewAiOptions.cs",
+      "added": [
+        [
+          1,
+          21
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewAnalysisEndpoints.cs",
+      "added": [
+        [
+          1,
+          34
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewAnalysisGate.cs",
+      "added": [
+        [
+          1,
+          67
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewAnalysisService.cs",
+      "added": [
+        [
+          1,
+          269
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewAnswerParser.cs",
+      "added": [
+        [
+          1,
+          243
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewChangeDetector.cs",
+      "added": [
+        [
+          1,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewCorpus.cs",
+      "added": [
+        [
+          1,
+          32
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewKeywords.cs",
+      "added": [
+        [
+          1,
+          39
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewNumbers.cs",
+      "added": [
+        [
+          1,
+          69
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/ReviewPromptBuilder.cs",
+      "added": [
+        [
+          1,
+          72
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/RuleBasedAnalyzer.cs",
+      "added": [
+        [
+          1,
+          75
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Analysis/review-prompt.txt",
+      "added": [
+        [
+          1,
+          16
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Data/FeedbackDbContext.cs",
+      "added": [
+        [
+          28,
+          31
+        ],
+        [
+          103,
+          140
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Data/Migrations/20261218191301_AddReviewAnalysis.Designer.cs",
+      "added": [
+        [
+          1,
+          392
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Data/Migrations/20261218191301_AddReviewAnalysis.cs",
+      "added": [
+        [
+          1,
+          100
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Data/Migrations/FeedbackDbContextModelSnapshot.cs",
+      "added": [
+        [
+          176,
+          232
+        ],
+        [
+          293,
+          338
+        ],
+        [
+          361,
+          371
+        ],
+        [
+          381,
+          385
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Data/ReviewAnalysis.cs",
+      "added": [
+        [
+          1,
+          48
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Data/ReviewTag.cs",
+      "added": [
+        [
+          1,
+          33
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Demo/FeedbackDemoCommand.cs",
+      "added": [
+        [
+          10,
+          10
+        ],
+        [
+          40,
+          44
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Demo/FeedbackDemoReviews.cs",
+      "added": [
+        [
+          1,
+          151
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Moderation/ModerationEndpoints.cs",
+      "added": [
+        [
+          11,
+          12
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Moderation/ModerationService.cs",
+      "added": [
+        [
+          18,
+          19
+        ],
+        [
+          32,
+          51
+        ],
+        [
+          122,
+          124
+        ],
+        [
+          156,
+          167
+        ],
+        [
+          178,
+          182
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/ReviewsModule.cs",
+      "added": [
+        [
+          4,
+          4
+        ],
+        [
+          32,
+          37
+        ],
+        [
+          68,
+          83
+        ],
+        [
+          111,
+          111
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Api/Parkiny.Api.csproj",
+      "added": [
+        [
+          29,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Components/ReviewAnalysisPanel.razor",
+      "added": [
+        [
+          1,
+          261
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Components/ReviewChips.razor",
+      "added": [
+        [
+          1,
+          20
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/AdminModeration.razor",
+      "added": [
+        [
+          22,
+          26
+        ],
+        [
+          46,
+          50
+        ],
+        [
+          64,
+          67
+        ],
+        [
+          73,
+          79
+        ],
+        [
+          145,
+          145
+        ],
+        [
+          157,
+          166
+        ],
+        [
+          179,
+          179
+        ],
+        [
+          224,
+          224
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/OwnerFeedback.razor",
+      "added": [
+        [
+          36,
+          37
+        ],
+        [
+          123,
+          154
+        ],
+        [
+          156,
+          156
+        ],
+        [
+          172,
+          175
+        ],
+        [
+          244,
+          278
+        ],
+        [
+          310,
+          310
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/ReviewsApi.cs",
+      "added": [
+        [
+          102,
+          115
+        ],
+        [
+          127,
+          127
+        ],
+        [
+          129,
+          130
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          975,
+          1028
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          975,
+          1028
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          1150,
+          1150
+        ],
+        [
+          1209,
+          1209
+        ],
+        [
+          1215,
+          1215
+        ],
+        [
+          1553,
+          1676
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Shared/Feedback/FeedbackDtos.cs",
+      "added": [
+        [
+          118,
+          120
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Shared/Feedback/ReviewAnalysisDtos.cs",
+      "added": [
+        [
+          1,
+          42
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Shared/Feedback/ReviewAnalysisRules.cs",
+      "added": [
+        [
+          1,
+          177
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/AdminModerationAiTests.cs",
+      "added": [
+        [
+          1,
+          146
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/ReviewAnalysisPanelTests.cs",
+      "added": [
+        [
+          1,
+          287
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/ReviewChipsAndOwnerFiltersTests.cs",
+      "added": [
+        [
+          1,
+          109
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Core/AuthorizationMatrixTests.cs",
+      "added": [
+        [
+          95,
+          96
+        ],
+        [
+          211,
+          216
+        ],
+        [
+          340,
+          340
+        ],
+        [
+          342,
+          342
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/FeedbackDemoReviewsTests.cs",
+      "added": [
+        [
+          1,
+          204
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/FeedbackSchemaTests.cs",
+      "added": [
+        [
+          2,
+          2
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          213,
+          341
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/ReviewAnalysisAccessTests.cs",
+      "added": [
+        [
+          1,
+          126
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/ReviewAnalysisEndpointsTests.cs",
+      "added": [
+        [
+          1,
+          357
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/ReviewAnalysisTestData.cs",
+      "added": [
+        [
+          1,
+          139
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/ReviewCorpusTests.cs",
+      "added": [
+        [
+          1,
+          120
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/ReviewFlagsTests.cs",
+      "added": [
+        [
+          1,
+          172
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs",
+      "added": [
+        [
+          46,
+          51
+        ],
+        [
+          108,
+          115
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs",
+      "added": [
+        [
+          127,
+          127
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/Analysis/ReviewAnalysisGateTests.cs",
+      "added": [
+        [
+          1,
+          79
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/Analysis/ReviewAnalysisRulesTests.cs",
+      "added": [
+        [
+          1,
+          99
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/Analysis/ReviewAnswerParserTests.cs",
+      "added": [
+        [
+          1,
+          177
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/Analysis/ReviewChangeDetectorTests.cs",
+      "added": [
+        [
+          1,
+          98
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/Analysis/ReviewNumbersTests.cs",
+      "added": [
+        [
+          1,
+          113
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/Analysis/ReviewPromptBuilderTests.cs",
+      "added": [
+        [
+          1,
+          85
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/Analysis/RuleBasedAnalyzerTests.cs",
+      "added": [
+        [
+          1,
+          78
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/FeedbackUiTextTests.cs",
+      "added": [
+        [
+          23,
+          23
+        ],
+        [
+          36,
+          43
+        ],
+        [
+          68,
+          76
+        ],
+        [
+          110,
+          111
+        ]
+      ],
+      "deleted_lines": 1
+    }
+  ],
+  "completed": "2026-12-18T21:10:27"
+}

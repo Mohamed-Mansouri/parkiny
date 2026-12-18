@@ -1,0 +1,135 @@
+{
+  "id": "P-0192",
+  "timestamp": "2026-12-18T20:08:28",
+  "branch": "009-reviews-ai",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "009",
+  "stage": "tasks",
+  "raw_prompt": "(Autopilot for 009, step 4: apply the analysis fixes, run by the orchestrator on Med's instruction.)",
+  "sent_prompt": "Feature 009-reviews-ai, step 4c: apply the analysis fixes (findings of P-0191).\n\nApply every suggested fix A1 to A10 from P-0191, with these choices where it left one open:\n- A1: use nvarchar(max) for SuggestionsJson and ThemesJson, and add the accent-heavy maximum-length test.\n- A2: the counts are computed from the validated tags; reword FR-006 and the edge case accordingly.\n- A3: add the sentence to the constitution check as suggested.\n- A4: add the requirement and the scenario for the « the automatic analysis replaced the AI one » note, and its key.\n- All the other findings: use the fix the report suggested.\nUpdate every file a rule appears in (spec.md, plan.md, research.md, data-model.md, the contracts, tasks.md and the checklist), keeping the task numbering stable where you can (add sub-items to existing tasks, or new tasks at the end of their phase if needed, and say how the count changed). Don't run /speckit.analyze again.\nIn your answer, give the record number, the new task count and anything you decided that the report didn't spell out.\n\nRecord: next number across all branches, \"feature\": \"009\", \"stage\": \"tasks\", parent P-0184, in_reply_to P-0191. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "parent": "P-0184",
+  "in_reply_to": "P-0191: findings A1 to A10 of the consistency check on spec, plan, tasks and contracts",
+  "changes": [
+    {
+      "file": "specs/009-reviews-ai/checklists/requirements.md",
+      "added": [
+        [
+          36,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/contracts/review-ai.md",
+      "added": [
+        [
+          59,
+          61
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/data-model.md",
+      "added": [
+        [
+          19,
+          20
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/009-reviews-ai/plan.md",
+      "added": [
+        [
+          49,
+          49
+        ],
+        [
+          132,
+          135
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/009-reviews-ai/research.md",
+      "added": [
+        [
+          131,
+          131
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/009-reviews-ai/spec.md",
+      "added": [
+        [
+          96,
+          97
+        ],
+        [
+          138,
+          139
+        ],
+        [
+          161,
+          164
+        ],
+        [
+          223,
+          223
+        ],
+        [
+          272,
+          274
+        ],
+        [
+          291,
+          294
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "specs/009-reviews-ai/tasks.md",
+      "added": [
+        [
+          52,
+          54
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          83,
+          84
+        ],
+        [
+          107,
+          107
+        ],
+        [
+          118,
+          119
+        ],
+        [
+          122,
+          123
+        ],
+        [
+          125,
+          125
+        ]
+      ],
+      "deleted_lines": 8
+    }
+  ],
+  "completed": "2026-12-18T20:08:29"
+}

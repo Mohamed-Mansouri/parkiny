@@ -173,6 +173,63 @@ namespace Parkiny.Api.Modules.Reviews.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Parkiny.Api.Modules.Reviews.Data.ReviewAnalysis", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AiNote")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte>("NegativePercent")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("NeutralPercent")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("PositivePercent")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("RequestedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ReviewCount")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Source")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("SuggestionsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SummaryEn")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("SummaryFr")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("ThemesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ReviewAnalyses_Parking");
+
+                    b.ToTable("ReviewAnalyses", "feedback");
+                });
+
             modelBuilder.Entity("Parkiny.Api.Modules.Reviews.Data.ReviewModeration", b =>
                 {
                     b.Property<Guid>("Id")
@@ -233,6 +290,52 @@ namespace Parkiny.Api.Modules.Reviews.Data.Migrations
                     b.ToTable("ReviewReplies", "feedback");
                 });
 
+            modelBuilder.Entity("Parkiny.Api.Modules.Reviews.Data.ReviewTag", b =>
+                {
+                    b.Property<Guid>("ReviewId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AnalysisId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte?>("FlagCode")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("FlagReasonEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("FlagReasonFr")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Sentiment")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("Stamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<short>("Themes")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("ReviewId");
+
+                    b.HasIndex("AnalysisId");
+
+                    b.HasIndex("ParkingId")
+                        .HasDatabaseName("IX_ReviewTags_Parking");
+
+                    b.ToTable("ReviewTags", "feedback", t =>
+                        {
+                            t.HasCheckConstraint("CK_ReviewTags_Flag", "([FlagCode] IS NULL AND [FlagReasonFr] IS NULL AND [FlagReasonEn] IS NULL) OR ([FlagCode] IS NOT NULL AND [FlagReasonFr] IS NOT NULL AND [FlagReasonEn] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ReviewTags_Themes", "[Themes] BETWEEN 1 AND 255");
+                        });
+                });
+
             modelBuilder.Entity("Parkiny.Api.Modules.Reviews.Data.ComplaintMessage", b =>
                 {
                     b.HasOne("Parkiny.Api.Modules.Reviews.Data.Complaint", "Complaint")
@@ -255,6 +358,17 @@ namespace Parkiny.Api.Modules.Reviews.Data.Migrations
                     b.Navigation("Review");
                 });
 
+            modelBuilder.Entity("Parkiny.Api.Modules.Reviews.Data.ReviewTag", b =>
+                {
+                    b.HasOne("Parkiny.Api.Modules.Reviews.Data.ReviewAnalysis", "Analysis")
+                        .WithMany("Tags")
+                        .HasForeignKey("AnalysisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Analysis");
+                });
+
             modelBuilder.Entity("Parkiny.Api.Modules.Reviews.Data.Complaint", b =>
                 {
                     b.Navigation("Messages");
@@ -263,6 +377,11 @@ namespace Parkiny.Api.Modules.Reviews.Data.Migrations
             modelBuilder.Entity("Parkiny.Api.Modules.Reviews.Data.Review", b =>
                 {
                     b.Navigation("Reply");
+                });
+
+            modelBuilder.Entity("Parkiny.Api.Modules.Reviews.Data.ReviewAnalysis", b =>
+                {
+                    b.Navigation("Tags");
                 });
 #pragma warning restore 612, 618
         }

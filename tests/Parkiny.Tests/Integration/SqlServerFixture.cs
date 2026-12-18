@@ -124,7 +124,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
         // M4 first: it points at bookings, parkings and users by id only, but its rows are the newest (messages before complaints,
         // replies and moderations before reviews).
         await db.Database.ExecuteSqlRawAsync(
-            "DELETE FROM feedback.ComplaintMessages; DELETE FROM feedback.Complaints; DELETE FROM feedback.ReviewModerations; "
+            "DELETE FROM feedback.ReviewTags; DELETE FROM feedback.ReviewAnalyses; DELETE FROM feedback.ComplaintMessages; DELETE FROM feedback.Complaints; DELETE FROM feedback.ReviewModerations; "
             + "DELETE FROM feedback.ReviewReplies; DELETE FROM feedback.Reviews;");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM payments.PriceSuggestions; DELETE FROM payments.Payments; DELETE FROM payments.BookingCharges; DELETE FROM payments.Rates;");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM bookings.Bookings;");

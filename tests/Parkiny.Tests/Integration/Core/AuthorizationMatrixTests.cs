@@ -92,6 +92,8 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
 
     private static string PriceSuggestionsPath(Context c) => $"/api/payments/owner/parkings/{c.Parking!.Id}/price-suggestions";
 
+    private static string AnalysisPath(Context c) => $"/api/feedback/owner/parkings/{c.Parking!.Id}/analysis";
+
     private static string ImagePath(Context c) => $"{c.ParkingPath}/levels/{c.Level(0)}/image";
 
     private static readonly Dictionary<string, Endpoint> Endpoints = new()
@@ -205,6 +207,12 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         ["GET /api/feedback/owner/parkings"] = new("GET", _ => "/api/feedback/owner/parkings", _ => null, HttpStatusCode.OK, Owners),
         ["PUT /api/feedback/owner/reviews/{id}/reply"] = new("PUT", _ => $"/api/feedback/owner/reviews/{UnknownId}/reply",
             _ => new { text = "Merci" }, HttpStatusCode.NotFound, Owners),
+
+        // 009 M4 AI analysis of reviews: policy ParkingOwner, the caller's parking only. The matrix parking has no commented review, so the
+        // POST reaches 422 not_enough_reviews; the successes are in ReviewAnalysisEndpointsTests and ReviewAnalysisAccessTests.
+        ["GET /api/feedback/owner/parkings/{id}/analysis"] = new("GET", AnalysisPath, _ => null, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["POST /api/feedback/owner/parkings/{id}/analysis"] = new("POST", AnalysisPath, _ => null,
+            HttpStatusCode.UnprocessableEntity, Owners, ParkingStatus.Draft),
 
         // 006 M4 complaints (Story C): the booking, parking or complaint is unknown, so each role gets 404 (the successes are in
         // ComplaintTests, ComplaintAccessTests and ComplaintStatusTests). #7–#10 policy Driver, #13–#15 ParkingOwner, #20–#23 Administrator.
@@ -329,8 +337,9 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // « Mes paiements ») + 1 (failed refunds) + 1 (earnings); the other
         // M3 endpoints come with their user stories.
         // 008 contracts/api.md: 4 price-suggestion calls (state, run, apply, ignore).
+        // 009 contracts/api.md: 2 analysis calls (state, run).
         // 006 contracts/api.md: 6 review calls (the public list and the Driver's five); the rest come with Stories C and D; Story B adds 2 (the Owner's parkings and the reply).
-        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6 + 2 + 11 + 4, Endpoints.Count);
+        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6 + 2 + 11 + 4 + 2, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

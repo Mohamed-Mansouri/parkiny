@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 using Parkiny.Api.Modules.Reviews.Data;
 using Parkiny.Shared.Feedback;
 using Parkiny.Tests.Integration.Bookings;
@@ -34,14 +35,14 @@ public sealed class FeedbackSchemaTests : IDisposable
     }
 
     [Fact]
-    public async Task The_migration_creates_the_five_tables_in_the_feedback_schema()
+    public async Task The_migration_creates_the_seven_tables_in_the_feedback_schema()
     {
         await using var db = _sql.CreateFeedbackDbContext();
         var tables = await db.Database
             .SqlQueryRaw<string>("SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'feedback' AND TABLE_TYPE = 'BASE TABLE'")
             .ToListAsync();
         Assert.Equal(
-            ["ComplaintMessages", "Complaints", "ReviewModerations", "ReviewReplies", "Reviews", "__EFMigrationsHistory"], // ordinal order
+            ["ComplaintMessages", "Complaints", "ReviewAnalyses", "ReviewModerations", "ReviewReplies", "ReviewTags", "Reviews", "__EFMigrationsHistory"], // ordinal order
             tables.Order(StringComparer.Ordinal).ToList());
     }
 
@@ -207,6 +208,135 @@ public sealed class FeedbackSchemaTests : IDisposable
         Assert.Equal("tinyint", byName["Complaints.Status"].Type);
         Assert.Equal("datetime2", byName["Reviews.BookingStartUtc"].Type);
         Assert.Equal("datetimeoffset", byName["Reviews.CreatedAt"].Type);
+    }
+
+    private static ReviewAnalysis NewAnalysis(Guid parkingId) => new()
+    {
+        Id = Guid.NewGuid(),
+        ParkingId = parkingId,
+        RequestedBy = Guid.NewGuid(),
+        Source = AnalysisSource.Ai,
+        CreatedAt = BookingTestData.Now,
+        ReviewCount = 12,
+        PositivePercent = 60,
+        NeutralPercent = 20,
+        NegativePercent = 20,
+        SummaryFr = "Résumé.",
+        SummaryEn = "Summary.",
+        ThemesJson = "[]",
+    };
+
+    private static ReviewTag NewTag(ReviewAnalysis analysis, int themes = 1) => new()
+    {
+        ReviewId = Guid.NewGuid(),
+        AnalysisId = analysis.Id,
+        ParkingId = analysis.ParkingId,
+        Sentiment = ReviewSentiment.Positive,
+        Themes = (short)themes,
+        Stamp = BookingTestData.Now.UtcDateTime,
+    };
+
+    [Fact]
+    public async Task A_second_analysis_of_a_parking_is_refused_by_the_unique_index()
+    {
+        await _sql.ResetAsync();
+        var parkingId = Guid.NewGuid();
+        await using (var db = _sql.CreateFeedbackDbContext())
+        {
+            db.ReviewAnalyses.Add(NewAnalysis(parkingId));
+            await db.SaveChangesAsync();
+        }
+
+        await using var again = _sql.CreateFeedbackDbContext();
+        again.ReviewAnalyses.Add(NewAnalysis(parkingId));
+        await Assert.ThrowsAsync<DbUpdateException>(() => again.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task The_tags_go_with_their_analysis_and_have_no_foreign_key_to_reviews()
+    {
+        await _sql.ResetAsync();
+        var analysis = NewAnalysis(Guid.NewGuid());
+        await using (var db = _sql.CreateFeedbackDbContext())
+        {
+            db.ReviewAnalyses.Add(analysis);
+            db.ReviewTags.Add(NewTag(analysis)); // the review id exists nowhere: accepted
+            db.ReviewTags.Add(NewTag(analysis, 2));
+            await db.SaveChangesAsync();
+        }
+
+        await using var check = _sql.CreateFeedbackDbContext();
+        Assert.Equal(2, await check.ReviewTags.CountAsync());
+        await check.ReviewAnalyses.Where(a => a.Id == analysis.Id).ExecuteDeleteAsync();
+        Assert.Equal(0, await check.ReviewTags.CountAsync());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(256)]
+    public async Task Tag_themes_outside_1_to_255_are_refused_by_the_check_constraint(int themes)
+    {
+        await _sql.ResetAsync();
+        var analysis = NewAnalysis(Guid.NewGuid());
+        await using var db = _sql.CreateFeedbackDbContext();
+        db.ReviewAnalyses.Add(analysis);
+        db.ReviewTags.Add(NewTag(analysis, themes));
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task A_flag_is_all_null_or_all_set()
+    {
+        await _sql.ResetAsync();
+        var analysis = NewAnalysis(Guid.NewGuid());
+        await using (var db = _sql.CreateFeedbackDbContext())
+        {
+            db.ReviewAnalyses.Add(analysis);
+            var ok = NewTag(analysis);
+            ok.FlagCode = ReviewFlagCode.Insulting;
+            ok.FlagReasonFr = "Insulte";
+            ok.FlagReasonEn = "Insult";
+            db.ReviewTags.Add(ok);
+            await db.SaveChangesAsync();
+        }
+
+        await using var bad = _sql.CreateFeedbackDbContext();
+        var half = NewTag(analysis);
+        half.FlagCode = ReviewFlagCode.Spam; // no reasons
+        bad.ReviewTags.Add(half);
+        await Assert.ThrowsAsync<DbUpdateException>(() => bad.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task Accent_heavy_maximum_length_suggestions_and_themes_round_trip_unchanged()
+    {
+        await _sql.ResetAsync();
+        var options = new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+        var fr = new string('é', ReviewAnalysisRules.MaxSuggestion);
+        var en = new string('ç', ReviewAnalysisRules.MaxSuggestion);
+        var suggestions = JsonSerializer.Serialize(Enumerable.Range(0, 3).Select(_ => new { fr, en }), options);
+        var themes = JsonSerializer.Serialize(
+            ReviewAnalysisRules.Themes.Take(5).Select(t => new { theme = ReviewAnalysisRules.ThemeCode(t), count = 12, sentiment = "positive" }), options);
+        var analysis = NewAnalysis(Guid.NewGuid());
+        analysis.SummaryFr = new string('à', ReviewAnalysisRules.MaxSummary);
+        analysis.SummaryEn = new string('ü', ReviewAnalysisRules.MaxSummary);
+        analysis.SuggestionsJson = suggestions;
+        analysis.ThemesJson = themes;
+        await using (var db = _sql.CreateFeedbackDbContext())
+        {
+            db.ReviewAnalyses.Add(analysis);
+            await db.SaveChangesAsync();
+        }
+
+        await using var check = _sql.CreateFeedbackDbContext();
+        var back = await check.ReviewAnalyses.AsNoTracking().SingleAsync(a => a.Id == analysis.Id);
+        Assert.Equal(suggestions, back.SuggestionsJson);
+        Assert.Equal(themes, back.ThemesJson);
+        Assert.Equal(analysis.SummaryFr, back.SummaryFr);
+        Assert.Equal(analysis.SummaryEn, back.SummaryEn);
+        var parsed = JsonSerializer.Deserialize<List<Dictionary<string, string>>>(back.SuggestionsJson!)!;
+        Assert.Equal(3, parsed.Count);
+        Assert.All(parsed, x => { Assert.Equal(fr, x["fr"]); Assert.Equal(en, x["en"]); });
     }
 
     private async Task SetStatusAsync(Guid complaintId, ComplaintStatus status)
