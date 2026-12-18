@@ -100,30 +100,30 @@ ignores each row; nothing changes a rate by itself.
 **Independent Test**: with `FakeAssistant` scripted, press the button, see the rows, apply one and ignore another, and
 check the stored rates and the decisions.
 
-- [ ] T016 [P] [US1] `PricingPrompt.cs` and the embedded `pricing-prompt.txt` (contracts/pricing-ai.md "What is sent": a
+- [x] T016 [P] [US1] `PricingPrompt.cs` and the embedded `pricing-prompt.txt` (contracts/pricing-ai.md "What is sent": a
   fixed instruction text, the numbers as one JSON block, the answer format)
-- [ ] T017 [P] [US1] Unit tests `PricingPromptTests.cs`: the prompt contains the numbers and the type names, and none of
+- [x] T017 [P] [US1] Unit tests `PricingPromptTests.cs`: the prompt contains the numbers and the type names, and none of
   a parking name, address, id, e-mail or plate (SC-003); the same input gives the same text
-- [ ] T018 [P] [US1] `PricingAnswerParser.cs` (strict JSON, one fence tolerated, whole-answer rejection rules of
+- [x] T018 [P] [US1] `PricingAnswerParser.cs` (strict JSON, one fence tolerated, whole-answer rejection rules of
   contracts/pricing-ai.md "What is read", then `PriceLimits` per type)
-- [ ] T019 [P] [US1] Unit tests `PricingAnswerParserTests.cs`: a valid answer; clamped at +30 % (3.000 for 2.000 → 2.600
+- [x] T019 [P] [US1] Unit tests `PricingAnswerParserTests.cs`: a valid answer; clamped at +30 % (3.000 for 2.000 → 2.600
   marked `Percent`) and at the absolute range; rejected: not JSON, text around the object, a type missing, repeated or
   unknown, a rate that is a string, zero, negative, with 4 decimals, above 3× or below ⅓ of the current rate, an unknown
   confidence, a missing, empty or 201-character reason; extra fields ignored; confidence case-insensitive
-- [ ] T020 [US1] `PriceSuggestionService.SuggestAsync` (AI path), in the order of contracts/api.md: ownership and rates
+- [x] T020 [US1] `PriceSuggestionService.SuggestAsync` (AI path), in the order of contracts/api.md: ownership and rates
   through `RateService.GetAsync`, `422 no_rate`, the input (an `IBookingStatistics` failure is `503 stats_unavailable`,
   nothing stored), then **the gate, taken only just before the AI call** (the Owner's lease `409 pricing_running`),
   `IAssistant.AskAsync` under the linked 18 s token, the parser, replacement of the parking's undecided rows in one
   serializable transaction, one stored row per type (no prompt, numbers or raw answer stored or logged, FR-004);
   `GetAsync` returns `pending` and the last 20 decided rows; registers `PriceSuggestionService` in `PaymentsModule`
-- [ ] T021 [US1] `PriceSuggestionService.ApplyAsync` and `IgnoreAsync` (R8, D6): ownership, undecided
+- [x] T021 [US1] `PriceSuggestionService.ApplyAsync` and `IgnoreAsync` (R8, D6): ownership, undecided
   (`already_decided`), the type's current rate equals the row's old rate (`rate_changed`, also when removed), the new
   rate differs (`unchanged`), then `RateService.SaveAsync` for that type and the decision in one transaction on the
   scoped `PaymentsDbContext`; `RateService` is not changed; ignore only records the decision
-- [ ] T022 [US1] `PriceSuggestionEndpoints.cs`: the four calls of contracts/api.md in the Owner group, rate limit on the
+- [x] T022 [US1] `PriceSuggestionEndpoints.cs`: the four calls of contracts/api.md in the Owner group, rate limit on the
   run, status mapping of the service outcomes (including `stats_unavailable`); mapped from `PaymentsEndpoints` and
   registered there, not in T013
-- [ ] T023 [US1] Integration tests `tests/Parkiny.Tests/Integration/Payments/PriceSuggestionEndpointsTests.cs` (AI path,
+- [x] T023 [US1] Integration tests `tests/Parkiny.Tests/Integration/Payments/PriceSuggestionEndpointsTests.cs` (AI path,
   `FakeAssistant` scripted): the run returns an AI row per type with a rate, **no rate changed** and nothing in the
   fake's `LastPrompt` beyond the numbers; a clamped answer is stored clamped with `Limited`; apply writes the rate **through
   `RateService`** (the `Rates` row changes with `UpdatedBy` and `UpdatedAt`, the types not sent are untouched, an
@@ -133,11 +133,11 @@ check the stored rates and the decisions.
   undecided rows are replaced and decided ones stay; `IBookingStatistics` failing gives `503 stats_unavailable` and
   stores nothing; **privacy of what is kept (FR-004)**: with a capturing logger and the fake runner, no log line holds
   the prompt, the number block or the raw answer, and the stored rows hold only the validated fields
-- [ ] T024 [US1] Ownership and access in the same file and in the authorization matrix tests: each of the four calls with
+- [x] T024 [US1] Ownership and access in the same file and in the authorization matrix tests: each of the four calls with
   anonymous (401), a Driver (403), a suspended Owner (403), another Owner (404, for the parking and for a suggestion id),
   the Owner (200); a POST without the CSRF header (403); an archived parking (404); **the rate limit**: a sixth run of
   the same Owner inside a minute is `429` (use the no-AI path so no runner is involved)
-- [ ] T025 [P] [US1] Client `PaymentsApi.cs`: the four calls; `PriceSuggestions.razor` (button, `aria-live` status,
+- [x] T025 [P] [US1] Client `PaymentsApi.cs`: the four calls; `PriceSuggestions.razor` (button, `aria-live` status,
   rows with current and suggested rate, reason in the page language, confidence Faible / Moyenne / Élevée, badge
   « Proposé par l'IA » with `.ai-suggestion`, « Limité à ±30 % » / « Limité à la plage autorisée », « Appliquer » /
   « Ignorer », the ConfirmDialog with « old → new », the `rate_changed` and `already_decided` messages, a type without a
@@ -145,18 +145,18 @@ check the stored rates and the decisions.
   the calm message for `503 stats_unavailable` and for `409 pricing_running`,
   « Tarif inchangé » without « Appliquer »); hosted by `Rates.razor` under the form; the page refreshes its rate fields
   after an apply
-- [ ] T026 [P] [US1] FR and EN keys `Pricing_*` for this story in `UiText.resx` and `UiText.en.resx` (plan.md list:
+- [x] T026 [P] [US1] FR and EN keys `Pricing_*` for this story in `UiText.resx` and `UiText.en.resx` (plan.md list:
   heading, intro, button, analysing and slow lines, AI badge, current, suggested, confidences, limits, unchanged, no
   rate, apply, ignore, dialog texts, applied, ignored, rate changed, already decided, running, stats unavailable,
   reasons) and the
   styles in `app.css` (row layout, stacked at 360 px)
-- [ ] T027 [US1] bUnit tests `tests/Parkiny.Tests/Components/Payments/PriceSuggestionsTests.cs`: rows and badge, the
+- [x] T027 [US1] bUnit tests `tests/Parkiny.Tests/Components/Payments/PriceSuggestionsTests.cs`: rows and badge, the
   dialog shows the old and the new rate, cancelling it changes nothing and calls nothing, confirming calls apply and
   refreshes, ignore, the rate-changed message disables « Appliquer », a type without a rate and the disabled button,
   unchanged rows without « Appliquer », the reason follows the language toggle, the « Analyse… » line while waiting, the
   calm line after 5 s (fake timer), the button disabled while waiting, the line saying nothing is applied until you
   decide (FR-014), and the `stats_unavailable` and `pricing_running` messages
-- [ ] T028 [US1] Checkpoint: T017, T019, T023, T024 and T027 in Debug; the M3 (005) suite still green
+- [x] T028 [US1] Checkpoint: T017, T019, T023, T024 and T027 in Debug; the M3 (005) suite still green
 
 ---
 

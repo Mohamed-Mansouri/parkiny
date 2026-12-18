@@ -90,6 +90,8 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
 
     private static string RatesPath(Context c) => $"/api/payments/owner/parkings/{c.Parking!.Id}/rates";
 
+    private static string PriceSuggestionsPath(Context c) => $"/api/payments/owner/parkings/{c.Parking!.Id}/price-suggestions";
+
     private static string ImagePath(Context c) => $"{c.ParkingPath}/levels/{c.Level(0)}/image";
 
     private static readonly Dictionary<string, Endpoint> Endpoints = new()
@@ -155,6 +157,16 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         ["GET /api/payments/owner/parkings/{id}/rates"] = new("GET", RatesPath, _ => null, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
         ["PUT /api/payments/owner/parkings/{id}/rates"] = new("PUT", RatesPath,
             _ => new { rates = new[] { new { type = "Standard", hourlyMillimes = (int?)2500 } } }, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+
+        // 008 M3 AI price suggestion (US1): policy ParkingOwner, the caller's parking only. The matrix parking has no rate, so a run
+        // reaches 422 no_rate; apply and ignore use an unknown suggestion id (404); the real successes are in PriceSuggestionEndpointsTests.
+        ["GET /api/payments/owner/parkings/{id}/price-suggestions"] = new("GET", PriceSuggestionsPath, _ => null, HttpStatusCode.OK, Owners, ParkingStatus.Draft),
+        ["POST /api/payments/owner/parkings/{id}/price-suggestions"] = new("POST", PriceSuggestionsPath, _ => null,
+            HttpStatusCode.UnprocessableEntity, Owners, ParkingStatus.Draft),
+        ["POST /api/payments/owner/price-suggestions/{id}/apply"] = new("POST", _ => $"/api/payments/owner/price-suggestions/{UnknownId}/apply",
+            _ => null, HttpStatusCode.NotFound, Owners),
+        ["POST /api/payments/owner/price-suggestions/{id}/ignore"] = new("POST", _ => $"/api/payments/owner/price-suggestions/{UnknownId}/ignore",
+            _ => null, HttpStatusCode.NotFound, Owners),
 
         // 005 M3 payment (US3): policy Driver, the caller's own booking or payment only. The ids are unknown, so a Driver
         // reaches the endpoint and gets 404 not_found (the success of a valid call is in PaymentFlowTests); every other
@@ -266,7 +278,8 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // 005 contracts/api.md: 2 rates + 5 payment (start, pay page, return, simulator page and choice) + 2 (receipt,
         // « Mes paiements ») + 1 (failed refunds) + 1 (earnings); the other
         // M3 endpoints come with their user stories.
-        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1, Endpoints.Count);
+        // 008 contracts/api.md: 4 price-suggestion calls (state, run, apply, ignore).
+        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

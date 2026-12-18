@@ -4,6 +4,7 @@
 @using Parkiny.Shared.ParkingBuilder
 @using Parkiny.Shared.Payments
 @using Parkiny.Client.Modules.Payments
+@using Parkiny.Client.Modules.Payments.Components
 @inject PaymentsApi Api
 @* 005 T016 (US1, FR-001–FR-003): « Tarifs », one hourly rate in TND per space type present in the parking
    (the server lists them). Typed with at most 3 decimals in the UI language's format (« 2,500 » / "2.500");
@@ -68,6 +69,9 @@
                 </MudButton>
             </div>
         </form>
+
+        @* 008: the AI price suggestion under the form; an applied suggestion refreshes the fields above. *@
+        <PriceSuggestions ParkingId="Id" OnApplied="ReloadRatesAsync" />
     }
 </div>
 
@@ -113,6 +117,23 @@
         catch (HttpRequestException)
         {
             loadError = L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>After a suggestion was applied: the fields show the stored rates (the form stays on screen).</summary>
+    private async Task ReloadRatesAsync()
+    {
+        try
+        {
+            if (await Api.GetRatesAsync(Id) is { Succeeded: true, Value: { } rates })
+            {
+                Show(rates);
+                savedMessage = null;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            // the fields keep what they show; the next load corrects them
         }
     }
 

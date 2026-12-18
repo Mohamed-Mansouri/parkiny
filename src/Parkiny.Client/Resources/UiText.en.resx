@@ -799,4 +799,38 @@
   <data name="Payments_SimMarkCard" xml:space="preserve"><value>CARD</value></data>
   <data name="Payments_SimMarkDebit" xml:space="preserve"><value>DEBIT</value></data>
   <data name="Payments_SimMarkCredit" xml:space="preserve"><value>CREDIT</value></data>
+  <data name="Pricing_Heading" xml:space="preserve"><value>Price suggestion</value></data>
+  <data name="Pricing_Intro" xml:space="preserve"><value>The AI looks at your last 30 days of bookings and proposes a rate per space type. Nothing is applied until you decide.</value></data>
+  <data name="Pricing_Suggest" xml:space="preserve"><value>Suggest a price</value></data>
+  <data name="Pricing_Analysing" xml:space="preserve"><value>Analysing…</value></data>
+  <data name="Pricing_SlowLine" xml:space="preserve"><value>The analysis is taking a little longer than usual. Nothing is applied until you decide.</value></data>
+  <data name="Pricing_NothingApplied" xml:space="preserve"><value>Nothing is applied until you decide.</value></data>
+  <data name="Pricing_BadgeAi" xml:space="preserve"><value>Proposed by AI</value></data>
+  <data name="Pricing_BadgeAuto" xml:space="preserve"><value>Automatic suggestion (no AI)</value></data>
+  <data name="Pricing_Current" xml:space="preserve"><value>Current rate</value></data>
+  <data name="Pricing_Suggested" xml:space="preserve"><value>Suggested rate</value></data>
+  <data name="Pricing_Confidence" xml:space="preserve"><value>Confidence</value></data>
+  <data name="Pricing_Confidence_Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Pricing_Confidence_Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Pricing_Confidence_High" xml:space="preserve"><value>High</value></data>
+  <data name="Pricing_LimitedPercent" xml:space="preserve"><value>Limited to ±30 %</value></data>
+  <data name="Pricing_LimitedRange" xml:space="preserve"><value>Limited to the allowed range</value></data>
+  <data name="Pricing_Unchanged" xml:space="preserve"><value>Rate unchanged</value></data>
+  <data name="Pricing_NoRate" xml:space="preserve"><value>Set a rate first</value></data>
+  <data name="Pricing_NoRateAtAll" xml:space="preserve"><value>No space type has a rate yet: set a rate in the form above first.</value></data>
+  <data name="Pricing_Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Pricing_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Pricing_Ignore" xml:space="preserve"><value>Ignore</value></data>
+  <data name="Pricing_ConfirmTitle" xml:space="preserve"><value>Apply this rate?</value></data>
+  <data name="Pricing_ConfirmBody" xml:space="preserve"><value>The {0} rate will change from {1} to {2} per hour. Existing bookings keep their price.</value></data>
+  <data name="Pricing_Applied" xml:space="preserve"><value>Rate applied.</value></data>
+  <data name="Pricing_Ignored" xml:space="preserve"><value>Suggestion ignored.</value></data>
+  <data name="Pricing_Reason_occupancy_high" xml:space="preserve"><value>Occupancy of {0} %: above 80 %, a 10 % increase is proposed.</value></data>
+  <data name="Pricing_Reason_occupancy_low" xml:space="preserve"><value>Occupancy of {0} %: below 30 %, a 10 % decrease is proposed.</value></data>
+  <data name="Pricing_Reason_occupancy_stable" xml:space="preserve"><value>Occupancy of {0} %: between 30 % and 80 %, the rate stays the same.</value></data>
+  <data name="Pricing_NoteAiOff" xml:space="preserve"><value>The AI is not available: here is the automatic suggestion.</value></data>
+  <data name="Pricing_NoteAiBusy" xml:space="preserve"><value>The AI is busy: here is the automatic suggestion.</value></data>
+  <data name="Pricing_NoteAiTimeout" xml:space="preserve"><value>The AI was too slow: here is the automatic suggestion.</value></data>
+  <data name="Pricing_NoteAiFailed" xml:space="preserve"><value>The AI could not answer properly: here is the automatic suggestion.</value></data>
+  <data name="Pricing_NoteInsufficient" xml:space="preserve"><value>Not enough bookings (fewer than 10 in 30 days): here is the automatic suggestion, without AI.</value></data>
 </root>

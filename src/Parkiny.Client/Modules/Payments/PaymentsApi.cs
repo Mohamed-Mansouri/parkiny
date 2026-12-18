@@ -48,6 +48,36 @@ public sealed class PaymentsApi(HttpClient http, IStringLocalizer<UiText> locali
         return await ReadAsync<RatesDto>(response, cancellationToken);
     }
 
+    /// <summary>008 US1: the undecided suggestions of the parking and the last decided ones.</summary>
+    public async Task<PaymentsResult<PriceSuggestionsDto>> GetPriceSuggestionsAsync(Guid parkingId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync(PriceSuggestionsUrl(parkingId), cancellationToken);
+        return await ReadAsync<PriceSuggestionsDto>(response, cancellationToken);
+    }
+
+    /// <summary>008 US1: « Suggérer un prix »; the rows replace the parking's undecided ones. Nothing is applied.</summary>
+    public async Task<PaymentsResult<PriceSuggestionRunDto>> SuggestPriceAsync(Guid parkingId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync(PriceSuggestionsUrl(parkingId), null, cancellationToken);
+        return await ReadAsync<PriceSuggestionRunDto>(response, cancellationToken);
+    }
+
+    /// <summary>008 US1: « Appliquer »: the rate changes, with the decision.</summary>
+    public async Task<PaymentsResult<PriceSuggestionDto>> ApplyPriceSuggestionAsync(Guid suggestionId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{OwnerUrl}/price-suggestions/{suggestionId}/apply", null, cancellationToken);
+        return await ReadAsync<PriceSuggestionDto>(response, cancellationToken);
+    }
+
+    /// <summary>008 US1: « Ignorer »: only the decision is recorded.</summary>
+    public async Task<PaymentsResult<PriceSuggestionDto>> IgnorePriceSuggestionAsync(Guid suggestionId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{OwnerUrl}/price-suggestions/{suggestionId}/ignore", null, cancellationToken);
+        return await ReadAsync<PriceSuggestionDto>(response, cancellationToken);
+    }
+
+    private static string PriceSuggestionsUrl(Guid parkingId) => $"{OwnerUrl}/parkings/{parkingId}/price-suggestions";
+
     /// <summary>US3: the payment page of a pending booking (amount, deadline, last attempt).</summary>
     public async Task<PaymentsResult<PayPageDto>> GetPayPageAsync(Guid bookingId, CancellationToken cancellationToken = default)
     {

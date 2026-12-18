@@ -59,6 +59,7 @@ public static class PaymentsModule
         services.Configure<Pricing.Suggestions.PricingAiOptions>(config.GetSection(Pricing.Suggestions.PricingAiOptions.Section));
         services.AddSingleton<Pricing.Suggestions.PricingGate>(); // one AI run per Owner, a global cap (D2)
         services.AddScoped<Pricing.Suggestions.PricingInputBuilder>();
+        services.AddScoped<Pricing.Suggestions.PriceSuggestionService>();
         services.AddRateLimiter(o => o.AddPolicy(SuggestLimit, context =>
             RateLimitPartition.GetFixedWindowLimiter(
                 context.User.FindFirst(CoreClaims.UserId)?.Value ?? string.Empty,

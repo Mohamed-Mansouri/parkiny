@@ -1,0 +1,329 @@
+@using System.Globalization
+@using Parkiny.Shared.ParkingBuilder
+@using Parkiny.Shared.Payments
+@using Parkiny.Client.Modules.Payments
+@inject PaymentsApi Api
+@inject IDialogService Dialogs
+@* 008 US1 (FR-001, FR-003, FR-009, FR-010, FR-014): « Suggérer un prix » under the « Tarifs » form. The AI proposes,
+   the Owner decides: « Appliquer » (after a confirmation showing old → new, through the normal rate save on the
+   server) or « Ignorer ». « Analyse… » while waiting, a calm line after 5 s, a stop at 20 s (the server gives up
+   at 18 s). The page says nothing is applied until the Owner decides. A type without a rate gets no suggestion
+   and a link to its field. All text comes from UiText (Pricing_*); the server sends codes and numbers. *@
+
+<section class="panel price-suggestions" aria-labelledby="price-title">
+    <h2 id="price-title" class="panel-title">@L["Pricing_Heading"]</h2>
+    <p class="panel-note" id="price-intro">@L["Pricing_Intro"]</p>
+
+    @if (loadError is not null)
+    {
+        <p class="alert-error" id="price-load-error" role="alert">@loadError</p>
+    }
+    else if (page is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+    else
+    {
+        <div class="price-actions">
+            <MudButton id="price-suggest" Class="price-suggest" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.AutoAwesome"
+                       Disabled="@(!page.CanSuggest || running)" OnClick="SuggestAsync">
+                @(running ? L["Pricing_Analysing"] : L["Pricing_Suggest"])
+            </MudButton>
+        </div>
+        @if (!page.CanSuggest)
+        {
+            <p class="panel-note" id="price-no-rate-at-all">@L["Pricing_NoRateAtAll"]</p>
+        }
+
+        <p class="price-status" id="price-status" aria-live="polite">@status</p>
+        @if (message is not null)
+        {
+            <p class="alert-error" id="price-error" role="alert">@message</p>
+        }
+
+        @if (Note is not null)
+        {
+            <p class="panel-note price-note" id="price-note">@Note</p>
+        }
+
+        @if (rows.Count > 0 || withoutRate.Count > 0)
+        {
+            <ul class="price-rows" id="price-rows">
+                @foreach (var row in rows)
+                {
+                    <li class="@RowClass(row)" id="@($"price-row-{row.SpaceType.ToString().ToLowerInvariant()}")">
+                        <div class="price-row-head">
+                            <h3 class="price-type">@L[$"SpaceType_{row.SpaceType}"]</h3>
+                            @if (row.Source == PriceSource.Ai)
+                            {
+                                <span class="badge badge-ai">@L["Pricing_BadgeAi"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-auto">@L["Pricing_BadgeAuto"]</span>
+                            }
+                        </div>
+                        <dl class="price-numbers">
+                            <div>
+                                <dt>@L["Pricing_Current"]</dt>
+                                <dd class="price-old">@Format(row.OldMillimes)</dd>
+                            </div>
+                            <div>
+                                <dt>@L["Pricing_Suggested"]</dt>
+                                <dd class="price-new">@Format(row.SuggestedMillimes)</dd>
+                            </div>
+                            @if (row is { Source: PriceSource.Ai, Confidence: { } confidence })
+                            {
+                                <div>
+                                    <dt>@L["Pricing_Confidence"]</dt>
+                                    <dd class="price-confidence">@L[$"Pricing_Confidence_{confidence}"]</dd>
+                                </div>
+                            }
+                        </dl>
+                        @if (row.Limited != PriceLimit.None)
+                        {
+                            <p class="price-limited">@(row.Limited == PriceLimit.Percent ? L["Pricing_LimitedPercent"] : L["Pricing_LimitedRange"])</p>
+                        }
+
+                        <p class="price-reason"><strong>@L["Pricing_Reason"]</strong> · @ReasonOf(row)</p>
+                        @if (rowMessages.TryGetValue(row.Id, out var rowMessage))
+                        {
+                            <p class="alert-error price-row-error" role="alert">@rowMessage</p>
+                        }
+
+                        <div class="price-row-actions">
+                            @if (row.SuggestedMillimes == row.OldMillimes)
+                            {
+                                <span class="price-unchanged">@L["Pricing_Unchanged"]</span>
+                            }
+                            else
+                            {
+                                <MudButton Class="price-apply" Variant="Variant.Filled" Color="Color.Primary"
+                                           Disabled="@(busy || applyBlocked.Contains(row.Id))" OnClick="() => ApplyAsync(row)">
+                                    @L["Pricing_Apply"]
+                                </MudButton>
+                            }
+
+                            <MudButton Class="price-ignore" Variant="Variant.Outlined"
+                                       Disabled="@(busy || ignoreBlocked.Contains(row.Id))" OnClick="() => IgnoreAsync(row)">
+                                @L["Pricing_Ignore"]
+                            </MudButton>
+                        </div>
+                    </li>
+                }
+
+                @foreach (var type in withoutRate)
+                {
+                    <li class="price-row price-row-norate" id="@($"price-row-{type.ToString().ToLowerInvariant()}")">
+                        <h3 class="price-type">@L[$"SpaceType_{type}"]</h3>
+                        <a class="price-set-rate" href="@($"#rate-{type.ToString().ToLowerInvariant()}")">@L["Pricing_NoRate"]</a>
+                    </li>
+                }
+            </ul>
+            <p class="panel-note" id="price-nothing-applied">@L["Pricing_NothingApplied"]</p>
+        }
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Guid ParkingId { get; set; }
+
+    /// <summary>Called after a suggestion was applied, so the « Tarifs » form shows the new rate.</summary>
+    [Parameter] public EventCallback OnApplied { get; set; }
+
+    /// <summary>When the calm line replaces « Analyse… » (FR-009: 5 s).</summary>
+    [Parameter] public TimeSpan SlowAfter { get; set; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>When the page stops waiting (20 s; the server gives up at 18 s).</summary>
+    [Parameter] public TimeSpan StopAfter { get; set; } = TimeSpan.FromSeconds(20);
+
+    private PriceSuggestionsDto? page;
+    private List<PriceSuggestionDto> rows = [];
+    private IReadOnlyList<SpaceType> withoutRate = [];
+    private readonly Dictionary<Guid, string> rowMessages = [];
+    private readonly HashSet<Guid> applyBlocked = [];
+    private readonly HashSet<Guid> ignoreBlocked = [];
+    private string? loadError;
+    private string? status;
+    private string? message;
+    private bool running;
+    private bool busy;
+
+    private Guid loadedFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedFor == ParkingId)
+        {
+            return; // the parent re-rendered (e.g. after an apply): keep the rows on screen
+        }
+
+        loadedFor = ParkingId;
+        withoutRate = [];
+        page = null;
+        loadError = null;
+        try
+        {
+            var result = await Api.GetPriceSuggestionsAsync(ParkingId);
+            if (result is { Succeeded: true, Value: { } state })
+            {
+                page = state;
+                rows = state.Pending.ToList();
+                return;
+            }
+
+            loadError = result.Message;
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    /// <summary>The line for the automatic rows: why the AI did not answer (FR-008, FR-010).</summary>
+    private string? Note => rows.FirstOrDefault(r => r.Source == PriceSource.Rules)?.AiNote switch
+    {
+        PricingRules.Notes.InsufficientData => L["Pricing_NoteInsufficient"].Value,
+        PricingRules.Notes.AiOff => L["Pricing_NoteAiOff"].Value,
+        PricingRules.Notes.AiBusy => L["Pricing_NoteAiBusy"].Value,
+        PricingRules.Notes.AiTimeout => L["Pricing_NoteAiTimeout"].Value,
+        PricingRules.Notes.AiFailed => L["Pricing_NoteAiFailed"].Value,
+        _ => null,
+    };
+
+    private static string RowClass(PriceSuggestionDto row) =>
+        row.Source == PriceSource.Ai ? "price-row ai-suggestion" : "price-row auto-suggestion";
+
+    private static string Format(int millimes) => Parkiny.Shared.Payments.Money.Format(millimes, CultureInfo.CurrentCulture);
+
+    private static bool English => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    /// <summary>The AI's reason in the page language, or the rule's sentence with the occupancy.</summary>
+    private string ReasonOf(PriceSuggestionDto row) => row.Source == PriceSource.Ai
+        ? (English ? row.ReasonEn : row.ReasonFr) ?? ""
+        : string.Format(CultureInfo.CurrentCulture, L[$"Pricing_Reason_{row.ReasonCode}"].Value, row.OccupancyPercent ?? 0);
+
+    private async Task SuggestAsync()
+    {
+        if (running || page is null)
+        {
+            return;
+        }
+
+        running = true;
+        message = null;
+        status = L["Pricing_Analysing"];
+        rowMessages.Clear();
+        using var stop = new CancellationTokenSource(StopAfter);
+        _ = SayWhenSlowAsync(stop.Token);
+        try
+        {
+            var result = await Api.SuggestPriceAsync(ParkingId, stop.Token);
+            if (result is { Succeeded: true, Value: { } run })
+            {
+                rows = run.Suggestions.ToList();
+                withoutRate = run.WithoutRate;
+                applyBlocked.Clear();
+                ignoreBlocked.Clear();
+                status = null;
+            }
+            else
+            {
+                status = null;
+                message = result.Message;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            status = null;
+            message = L["Pricing_SlowLine"];
+        }
+        catch (HttpRequestException)
+        {
+            status = null;
+            message = L["Common_Unreachable"];
+        }
+        finally
+        {
+            running = false;
+            await stop.CancelAsync();
+        }
+    }
+
+    private async Task SayWhenSlowAsync(CancellationToken stop)
+    {
+        try
+        {
+            await Task.Delay(SlowAfter, stop);
+            if (running)
+            {
+                status = L["Pricing_SlowLine"];
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // answered (or stopped) before the calm line
+        }
+    }
+
+    private async Task ApplyAsync(PriceSuggestionDto row)
+    {
+        status = message = null;
+        var confirmed = await ConfirmDialog.ShowAsync(
+            Dialogs,
+            L["Pricing_ConfirmTitle"],
+            string.Format(CultureInfo.CurrentCulture, L["Pricing_ConfirmBody"].Value, L[$"SpaceType_{row.SpaceType}"].Value, Format(row.OldMillimes), Format(row.SuggestedMillimes)),
+            L["Pricing_Apply"]);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await DecideAsync(row, () => Api.ApplyPriceSuggestionAsync(row.Id), "Pricing_Applied", applied: true);
+    }
+
+    private Task IgnoreAsync(PriceSuggestionDto row) =>
+        DecideAsync(row, () => Api.IgnorePriceSuggestionAsync(row.Id), "Pricing_Ignored", applied: false);
+
+    private async Task DecideAsync(PriceSuggestionDto row, Func<Task<PaymentsResult<PriceSuggestionDto>>> call, string doneKey, bool applied)
+    {
+        busy = true;
+        status = message = null;
+        rowMessages.Remove(row.Id);
+        try
+        {
+            var result = await call();
+            if (result.Succeeded)
+            {
+                rows.Remove(row);
+                status = L[doneKey];
+                if (applied)
+                {
+                    await OnApplied.InvokeAsync();
+                }
+
+                return;
+            }
+
+            // 409 (rate_changed, already_decided) and 422 (unchanged): this row can no longer be applied.
+            rowMessages[row.Id] = result.Message ?? "";
+            if (result.Status is System.Net.HttpStatusCode.Conflict or System.Net.HttpStatusCode.UnprocessableEntity)
+            {
+                applyBlocked.Add(row.Id);
+                if (!applied)
+                {
+                    ignoreBlocked.Add(row.Id);
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            message = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
