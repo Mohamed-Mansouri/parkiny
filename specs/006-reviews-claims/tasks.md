@@ -28,12 +28,14 @@ entry points) is spread over A–D, each page with its story.
   fields, the two `IReviewsDirectory` calls, the M2 client pages). No M1 or M3 file changes (D1, D6); Mohamed Chaouachi only
   needs to know that M4 reads `IBookingPayments.GetAsync`
 - Each phase ends with its tests in Debug; the M1, M2 and M3 suites must stay green at every checkpoint
-- Jira: one Epic "006 M4 Avis & Réclamations", one Story per phase (key on each phase header after `/jira-push`), labels
-  `m4-reviews`, `owner-alae-yakoubi` and the phase label. A Story whose tasks are all done moves to In Review (never Done)
+- Jira: Epic PARK-152 "006 M4 Avis & Réclamations", one Story per phase (PARK-153 to PARK-158, key on each phase header),
+  unassigned, labels `m4-reviews-claims`, `owner-alae-yakoubi` and the phase label. Each Story holds its tasks as a checklist,
+  ticked when done; a Story whose tasks are all done moves to In Review (never Done). The Story A and Story C Stories note that
+  Baha Eddine Trabelsi reviews the [M2] tasks (T012, T013, T014, T020 and T036)
 
 ---
 
-## Phase 1: Setup & Foundation
+## Phase 1: Setup & Foundation [PARK-153]
 
 **Purpose**: shared types and rules, the `feedback` schema and context, the module wiring, the two M4 interfaces and the
 shared access helper. Nothing is visible to users yet: no endpoint is mapped before Phase 2.
@@ -80,7 +82,7 @@ shared access helper. Nothing is visible to users yet: no endpoint is mapped bef
 
 ---
 
-## Phase 2: Story A - Reviews and ratings (spec US1, US2, part of US6)
+## Phase 2: Story A - Reviews and ratings (spec US1, US2, part of US6) [PARK-154]
 
 **Goal**: a Driver reviews an ended booking, edits or deletes the review; every user sees the ratings and the « Avis »
 section; M2's search and parking page show the rating. **Independent test**: seed the eight booking states, review the
@@ -133,7 +135,7 @@ ended one, check the public list, the rating and the M2 pages.
 
 ---
 
-## Phase 3: Story B - The Owner replies (spec US3)
+## Phase 3: Story B - The Owner replies (spec US3) [PARK-155]
 
 **Goal**: the Owner of the parking posts and edits one public reply per review and reaches it from the menu.
 **Independent test**: reply, edit, and try the forbidden cases.
@@ -156,7 +158,7 @@ ended one, check the public list, the rating and the M2 pages.
 
 ---
 
-## Phase 4: Story C - Complaints (spec US4, rest of US6)
+## Phase 4: Story C - Complaints (spec US4, rest of US6) [PARK-156]
 
 **Goal**: a Driver files a complaint on any booking; Driver, Owner and Administrator talk in one conversation; the
 Administrator moves the status; a Paiement complaint shows the payment line. **Independent test**: file in each category,
@@ -198,7 +200,7 @@ write from the three roles, change the statuses, check who can read what.
 
 ---
 
-## Phase 5: Story D - Moderation (spec US5)
+## Phase 5: Story D - Moderation (spec US5) [PARK-157]
 
 **Goal**: the Administrator hides and restores reviews with a history; hidden reviews leave the list and the average.
 **Independent test**: hide, check the public list, the rating and the author's page, restore.
@@ -222,7 +224,7 @@ write from the three roles, change the statuses, check who can read what.
 
 ---
 
-## Phase 6: Polish & cross-cutting
+## Phase 6: Polish & cross-cutting [PARK-158]
 
 - [ ] T042 [P] README section « Avis & réclamations (006) »: what Drivers, Owners and Administrators can do, the eligibility rule
   (ended and checked in), the privacy of complaints, the interfaces `IReviewsDirectory` and `IReviewTexts` (the 009 extension
