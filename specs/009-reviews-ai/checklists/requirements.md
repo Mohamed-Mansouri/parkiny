@@ -14,8 +14,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (1 open: stars-only reviews, with a stated default, goes to
-      `/speckit-clarify`; the source of the Administrator's flags was settled in Q1, P-0186)
+- [x] No [NEEDS CLARIFICATION] markers remain (both open points settled: Q1 flags source, Q2 stars-only reviews, P-0186/P-0187)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (the AI runner is a project constraint, not a choice of this spec)
@@ -34,5 +33,5 @@
 
 ## Notes
 
-- The two open markers keep their defaults in Assumptions; the answers will be folded into the spec by `/speckit-clarify`.
+- Both open markers were answered by `/speckit-clarify` (2 questions used) and folded into the spec.
 - No e-mail address is written in the spec.

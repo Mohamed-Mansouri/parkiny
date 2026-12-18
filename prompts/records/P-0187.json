@@ -1,0 +1,61 @@
+{
+  "id": "P-0187",
+  "timestamp": "2026-12-18T19:58:57",
+  "branch": "009-reviews-ai",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "009",
+  "stage": "clarify",
+  "raw_prompt": "(Autopilot for 009, step 2: answer to Q2 with the recommended option, as instructed by Med.) Q2 answer: A.",
+  "sent_prompt": "Feature 009, clarify: answer to Q2 (asked in P-0186).\n\nAnswer: A (the recommended option). Only reviews with a comment are analysed. The minimum of 5, the shares, the chips and « Basé sur N avis » cover them, and the notice says « avec commentaire » (for example « 3 avis avec commentaire, 5 minimum »).\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). Then, since your two flagged questions are now settled and nothing else really changes the design, close clarify with the coverage summary (2 questions used, nothing left to ask) and stop. Do not run /speckit.plan: it is the next prompt.\nIn your answer, give the record number and the coverage summary.\n\nRecord: next number across all branches, \"feature\": \"009\", \"stage\": \"clarify\", parent P-0184, in_reply_to P-0186. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "parent": "P-0184",
+  "in_reply_to": "P-0186: Q2, do reviews with stars but no comment count in the analysis? (A only commented reviews, B all count but stars-only never sent to the AI, C all counted and sent)",
+  "changes": [
+    {
+      "file": "specs/009-reviews-ai/checklists/requirements.md",
+      "added": [
+        [
+          17,
+          17
+        ],
+        [
+          36,
+          36
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/009-reviews-ai/spec.md",
+      "added": [
+        [
+          26,
+          26
+        ],
+        [
+          63,
+          65
+        ],
+        [
+          146,
+          149
+        ],
+        [
+          219,
+          220
+        ],
+        [
+          277,
+          279
+        ],
+        [
+          348,
+          350
+        ]
+      ],
+      "deleted_lines": 10
+    }
+  ],
+  "completed": "2026-12-18T19:58:57"
+}

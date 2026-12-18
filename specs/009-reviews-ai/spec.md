@@ -23,7 +23,7 @@ schema, sentiment in a fixed set, themes from a fixed list plus « Autre », cou
 length limits); invalid output counts as a failure. Mandatory non-AI fallback when Claude is unavailable, times out
 or answers invalid output: a rule-based analysis labelled « Analyse automatique (sans IA) » (sentiment from the
 stars, themes from a FR/EN keyword list, counts and top themes computed locally, no text summary), same screen.
-At least 5 reviews, otherwise « Pas assez d'avis pour analyser ». The last analysis is stored with the number of
+At least 5 reviews with a comment, otherwise « Pas assez d'avis pour analyser ». The last analysis is stored with the number of
 reviews it covered and its date, shown directly, with « Réanalyser » when new reviews exist. On the Administrator's
 moderation page the same call, with an extra field, can flag reviews that look abusive, insulting or spam, shown as
 « Signalé par l'IA » with a short reason; it never hides anything, and the fallback flags nothing. The
@@ -60,6 +60,9 @@ with the AI badge style of 003, 007 and 008 (« Proposé par l'IA » versus « A
 - Q: Where do the Administrator's « Signalé par l'IA » flags come from? → A: Option A (Med, P-0186): only from the Owner's
   analysis (the same call, with an extra field). The moderation page shows the flags of each parking's last AI analysis,
   and one calm line when no Owner has analysed that parking yet. No Admin-triggered AI call.
+- Q: Do reviews that have stars but no comment count in the analysis? → A: Option A (Med, P-0187): no. Only reviews with a
+  comment are analysed; the minimum of 5, the shares, the chips and « Basé sur N avis » cover them, and the notice says
+  « avec commentaire » (for example « 3 avis avec commentaire, 5 minimum »).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -140,8 +143,10 @@ add a review → « Réanalyser » appears.
 
 **Acceptance Scenarios**:
 
-1. **Given** 4 visible reviews, **Then** the notice is shown, the button is disabled, no analysis is made and the AI
-   is not called; **Given** exactly 5, **Then** the analysis runs.
+1. **Given** 4 visible reviews with a comment, **Then** the notice is shown (« 4 avis avec commentaire, 5 minimum »), the
+   button is disabled, no analysis is made and the AI is not called; **Given** exactly 5, **Then** the analysis runs.
+1a. **Given** 3 reviews with a comment and 20 reviews with stars only, **Then** the notice says « 3 avis avec commentaire,
+   5 minimum » and nothing is analysed: stars-only reviews do not count.
 2. **Given** a stored analysis, **When** the Owner opens the page again, **Then** it is shown at once with its
    source badge, date and review count, and the AI is not called.
 3. **Given** a stored analysis covering 12 reviews and a 13th visible review since, **Then** the page offers
@@ -211,7 +216,8 @@ them; run again: no duplicates; remove: they are gone and the 006 demo bookings 
   on a review, a summary outside its length limits or with the wrong sentence count, fewer than 2 or more than 3
   suggestions, an over-long reason, or counts that do not match the tags: the whole answer is rejected (one
   failure, no partial use).
-- Reviews with no comment (stars only) are not returned by `IReviewTexts` (006 D5) — see the open point below.
+- Reviews with no comment (stars only) are not returned by `IReviewTexts` (006 D5): they are not analysed, not counted
+  in the minimum, the shares or « Basé sur N avis », and show no chip (Clarifications, Q2).
 - Hidden reviews are never analysed and never sent; a review that becomes hidden after the analysis loses its chip
   for the Owner and counts as a change.
 - A very long review is cut to 500 characters before it is sent; the 51st and older reviews are not sent. Control
@@ -268,8 +274,9 @@ them; run again: no duplicates; remove: they are gone and the 006 demo bookings 
   FR/EN keyword list per theme (case- and accent-insensitive, whole words or word starts), « Autre » when none
   matches; the counts, shares and top themes computed as in FR-006; no summary, no suggestions and no flags. It MUST be
   labelled « Analyse automatique (sans IA) » and shown on the same screen with the same chips and filters.
-- **FR-009**: With fewer than 5 visible reviews the API MUST NOT call the AI and MUST NOT create an analysis; the page
-  MUST show « Pas assez d'avis pour analyser » with the button disabled.
+- **FR-009**: Only visible reviews with a comment are analysed and counted. With fewer than 5 of them the API MUST NOT
+  call the AI and MUST NOT create an analysis; the page MUST show « Pas assez d'avis pour analyser » with the count
+  (« N avis avec commentaire, 5 minimum ») and the button disabled.
 - **FR-010**: The last analysis of each parking MUST be stored (replacing the previous one) with its source (AI or
   automatic), its date, the number of reviews it covered, the per-review tags and flags, the shares, themes, summaries
   and suggestions. Opening the page MUST show it without calling the AI. « Réanalyser » MUST be offered when a review
@@ -338,10 +345,9 @@ them; run again: no duplicates; remove: they are gone and the 006 demo bookings 
 
 - The Administrator's flags come only from the Owner's analysis (Clarifications, Q1): the Administrator sees flags only on
   parkings whose Owner has run an AI analysis, and has no AI button of their own.
-- **[NEEDS CLARIFICATION: do stars-only reviews count?]** `IReviewTexts` returns only visible reviews with a non-empty
-  comment (006 D5). Assumed for now: the minimum of 5, the shares and the chips cover those commented reviews only (stars
-  and text together), so « Basé sur N avis » counts commented reviews. The alternative is to include stars-only
-  reviews (sentiment from their stars, theme « Autre ») by reading M4's own table.
+- Only reviews with a comment are analysed (Clarifications, Q2): `IReviewTexts` returns only visible reviews with a
+  non-empty comment (006 D5), and the minimum of 5, the shares, the chips and « Basé sur N avis » cover those reviews;
+  stars-only reviews are neither counted nor tagged.
 - `IReviewTexts` carries no review id (006 D5). 009 adds, inside M4, an id-bearing read of the same reviews (the same
   visibility rule, same order and limit) to attach the tags to the right review; the ids stay on the server and never reach the AI.
 - A theme's sentiment and the shares are derived by the server (FR-006), so the AI cannot contradict its own tags.
