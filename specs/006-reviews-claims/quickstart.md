@@ -11,6 +11,19 @@ configuration key. Start the API in Development: it applies the `feedback` migra
 1. Three users: a Driver (with a vehicle), an Owner with a published parking and rates, an Administrator.
 2. Make a booking that is over and was checked in: book a slot, pay, check in with the Owner's scanner during the slot,
    wait for the end (or use the integration tests' clock). It then shows « Terminée » in « Mes réservations ».
+   **Shortcut (Development only)**: give the Driver already-over sample bookings (plates `AVIS-1` … `AVIS-5`):
+
+   ```powershell
+   dotnet run --project src/Parkiny.Api -- seed-feedback-demo <parkingId> <driverUserId>
+   dotnet run --project src/Parkiny.Api -- seed-feedback-demo <parkingId> <driverUserId> --remove
+   ```
+
+   `<parkingId>` is a published parking, `<driverUserId>` the Driver's user id (both GUIDs). It creates 3 « Terminée »
+   (checked in), 1 « Non présenté » and 1 « Annulée » on the parking's first space in service, on the 5 days before today,
+   and prints their booking ids. Run twice it adds nothing; `--remove` deletes the sample bookings and the reviews, replies,
+   moderations and complaints attached to them. It never creates a review or a complaint: do that in the screen. It refuses
+   outside Development (exit code 2), on an unknown parking or user, and on a parking that is not published. It goes through
+   M2's `IDemoBookingSeeder` (three small members added for it), so the bookings follow the real rules.
 
 ## Scenarios
 

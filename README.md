@@ -257,6 +257,16 @@ Drivers rate and review the parkings they used, Owners reply, Drivers file compl
 and handle complaints ([spec](specs/006-reviews-claims/spec.md), [quickstart](specs/006-reviews-claims/quickstart.md),
 [validation](specs/006-reviews-claims/validation.md)). No AI and no external service.
 
+- **Demo data** (Development only, never run automatically): to review without waiting for a booking to end,
+
+  ```powershell
+  dotnet run --project src/Parkiny.Api -- seed-feedback-demo <parkingId> <driverUserId>
+  dotnet run --project src/Parkiny.Api -- seed-feedback-demo <parkingId> <driverUserId> --remove
+  ```
+
+  gives that Driver five past bookings (plates `AVIS-1` … `AVIS-5`) on that published parking: 3 « Terminée », 1 « Non
+  présenté », 1 « Annulée ». It prints their ids, adds nothing when run twice, never creates a review or a complaint, and
+  refuses outside Development (exit code 2). `--remove` deletes them with the reviews, replies and complaints attached.
 - **Drivers**: « Laisser un avis » on a booking, then « Mes avis » (edit, delete); « Signaler un problème » on any booking,
   then « Mes réclamations » (the conversation with the Owner and the Administrator).
 - **Owners**: « Avis & réclamations »: the parking's reviews with one public reply each (editable, never deleted by the

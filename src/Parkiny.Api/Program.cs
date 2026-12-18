@@ -11,6 +11,7 @@ using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Api.Modules.Payments.Pricing.Demo;
 using Parkiny.Api.Modules.Reviews;
 using Parkiny.Api.Modules.Reviews.Data;
+using Parkiny.Api.Modules.Reviews.Demo;
 using Parkiny.Shared.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,6 +43,12 @@ if (app.Environment.IsDevelopment())
 if (PricingDemoCommand.IsRequested(args))
 {
     return await PricingDemoCommand.RunAsync(app.Services, args, Console.Out, Console.Error);
+}
+
+// 006: `-- seed-feedback-demo <parkingId> <driverUserId> [--remove]` gives a Driver past bookings to review, and exits.
+if (FeedbackDemoCommand.IsRequested(args))
+{
+    return await FeedbackDemoCommand.RunAsync(app.Services, args, Console.Out, Console.Error);
 }
 
 if (!app.Environment.IsDevelopment())

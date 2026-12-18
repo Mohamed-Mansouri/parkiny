@@ -62,6 +62,74 @@ public sealed class DemoBookingSeeder(
         return new DemoSeedResult(removed, rows.Count);
     }
 
+    /// <summary>The five past sample bookings: AVIS-1…3 ended, AVIS-4 no-show, AVIS-5 cancelled; one day further back each.</summary>
+    private static readonly BookingState[] PastStates =
+        [BookingState.CheckedIn, BookingState.CheckedIn, BookingState.CheckedIn, BookingState.Confirmed, BookingState.Cancelled];
+
+    public async Task<IReadOnlyList<PastDemoBooking>> SeedPastForDriverAsync(Guid parkingId, Guid driverId, CancellationToken ct = default)
+    {
+        RequireDevelopment();
+        var spaces = await directory.GetSpacesAsync(parkingId, ct)
+            ?? throw new InvalidOperationException("The parking is not published: it has no sample bookings to create.");
+        var space = spaces.FirstOrDefault(s => !s.OutOfService)
+            ?? throw new InvalidOperationException("The parking has no space in service.");
+
+        var existing = await PastQuery(parkingId, driverId).AsNoTracking().ToListAsync(ct);
+        var today = TunisTime.ToLocal(time.GetUtcNow().UtcDateTime).Date;
+        var created = new List<Booking>();
+        for (var i = 1; i <= PastStates.Length; i++)
+        {
+            var plate = $"{DemoBookings.PastPlatePrefix}{i}";
+            if (existing.Any(b => b.Plate == plate))
+            {
+                continue;
+            }
+
+            var day = today.AddDays(-i); // always before today: the slot is over
+            var row = New(parkingId, space, i, TunisTime.ToUtc(day.AddHours(10)), TunisTime.ToUtc(day.AddHours(12)), PastStates[i - 1]);
+            row.DriverId = driverId;
+            row.Plate = plate;
+            if (row.CheckedInBy is not null)
+            {
+                row.CheckedInBy = driverId;
+            }
+
+            created.Add(row);
+        }
+
+        db.Bookings.AddRange(created);
+        await db.SaveChangesAsync(ct);
+
+        var nowUtc = time.GetUtcNow().UtcDateTime;
+        return existing.Select(b => (Row: b, Created: false)).Concat(created.Select(b => (Row: b, Created: true)))
+            .OrderBy(x => x.Row.Plate, StringComparer.Ordinal)
+            .Select(x => new PastDemoBooking(x.Row.Id, x.Row.Plate, BookingRules.StatusAt(x.Row.Status, x.Row.StartUtc, x.Row.EndUtc, nowUtc), x.Created))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<Guid>> ListPastForDriverAsync(Guid parkingId, Guid driverId, CancellationToken ct = default)
+    {
+        RequireDevelopment();
+        return await PastQuery(parkingId, driverId).Select(b => b.Id).ToListAsync(ct);
+    }
+
+    public Task<int> RemovePastForDriverAsync(Guid parkingId, Guid driverId, CancellationToken ct = default)
+    {
+        RequireDevelopment();
+        return PastQuery(parkingId, driverId).ExecuteDeleteAsync(ct);
+    }
+
+    private IQueryable<Booking> PastQuery(Guid parkingId, Guid driverId) =>
+        db.Bookings.Where(b => b.ParkingId == parkingId && b.DriverId == driverId && b.Plate.StartsWith(DemoBookings.PastPlatePrefix));
+
+    private void RequireDevelopment()
+    {
+        if (!environment.IsDevelopment())
+        {
+            throw new InvalidOperationException("Demo bookings can only be created in the Development environment.");
+        }
+    }
+
     private static List<Booking> Build(Guid parkingId, IReadOnlyList<PublishedSpace> spaces, DateTimeOffset now)
     {
         var random = new DemoRandom(parkingId);

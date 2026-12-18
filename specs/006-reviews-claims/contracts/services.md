@@ -1,6 +1,6 @@
 # Service contracts: M4 Reviews & Complaints (006)
 
-In-process interfaces (constitution I). M4 owns two; it uses four that already exist; M2 changes in two places.
+In-process interfaces (constitution I). M4 owns two; it uses four that already exist; M2 changes in three places.
 
 ## Owned by M4 (`Parkiny.Api/Modules/Reviews/Contracts`)
 
@@ -56,6 +56,13 @@ If `IBookingPayments` throws, the complaint's payment line is `Unavailable` and 
 2. **Client**: `Search.razor` (and its result card) shows the stars and count; `ParkingBooking.razor` shows them and hosts
    M4's `ReviewsSection`; `BookingCard.razor` / `MyBookingsPage.razor` show « Laisser un avis », « Modifier mon avis »,
    « Signaler un problème », « Voir ma réclamation » from one M4 call for the page (`GET /driver/booking-states`).
+
+3. **Demo data (P-0183, Development only)**: `IDemoBookingSeeder` (008) gets three members for M4's `seed-feedback-demo`
+   command, `SeedPastForDriverAsync(parkingId, driverId)`, `ListPastForDriverAsync` and `RemovePastForDriverAsync` (plus the
+   `PastDemoBooking` record and `DemoBookings.PastPlatePrefix = "AVIS-"`), implemented in `DemoBookingSeeder`. They create,
+   list and delete five ordinary past bookings of a real Driver (3 checked in, 1 confirmed and never checked in, 1 cancelled)
+   labelled by the plate `AVIS-1` … `AVIS-5`, idempotent, refused outside Development. Nothing of M2 runs unless the
+   command is started; M4 deletes its own reviews, replies, moderations and complaints of those bookings itself.
 
 No M2 table, migration, endpoint or rule changes. No M3 change (Mohamed Chaouachi only needs to know that
 `IBookingPayments.GetAsync` is read by M4).

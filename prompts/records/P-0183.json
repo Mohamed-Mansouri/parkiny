@@ -1,0 +1,122 @@
+{
+  "id": "P-0183",
+  "timestamp": "2026-12-18T17:52:42",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "implement",
+  "parent": "P-0164",
+  "raw_prompt": "can you seed some data ?  (context: Med cannot test reviews because no booking is ended and checked in; the orchestrator sends a Development-only seeding command prompt for 006.)",
+  "sent_prompt": "Feature 006-reviews-claims: Development-only demo data, so reviews and complaints can be tried right away.\n\nMed cannot test « Laisser un avis » without waiting for a booking to end after a check-in. Add a Development-only seeding command, as 008 did with seed-pricing-demo (a start argument of the API host, never run automatically, refused in Production, documented in the README and in specs/006-reviews-claims/quickstart.md).\n\nCommand: seed-feedback-demo <parkingId> <driverUserId>. It creates, for that Driver on that published parking, clearly labelled sample bookings that are already over: 3 Ended bookings that were checked in (so each can be reviewed and complained about), 1 NoShow and 1 Cancelled (to see that no review button appears). They must pass exactly the same rules the real flow gives: use M2's existing IDemoBookingSeeder from 008 if it can do this (extend it minimally if it needs a parameter or a state, and list that change as a review point for Baha Eddine Trabelsi), do not write into M2's tables from M4, and do not touch M3's tables except through what 008's seeder already does. It must be repeatable: running it twice does not duplicate, and a \"--remove\" form deletes the sample bookings it created (and any review, reply or complaint attached to them). It never creates reviews or complaints itself: the point is that Med does it in the screen. Print what it created and the booking ids. Refuse with a clear message if the parking or the Driver does not exist, or outside Development.\n\nKeep it small. Tests: only the new targeted tests for the command and the existing Feedback tests (not the full suite; Med does not want a full run for this). Do not write any e-mail address in the repo.\nIn your answer, give the record number, the commit, the exact command line to run, and the M2 change if any.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"implement\", parent P-0164. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          260,
+          269
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/006-reviews-claims/contracts/services.md",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          60,
+          66
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/006-reviews-claims/quickstart.md",
+      "added": [
+        [
+          14,
+          26
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Contracts/DemoBookingSeeder.cs",
+      "added": [
+        [
+          65,
+          132
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Bookings/Contracts/IDemoBookingSeeder.cs",
+      "added": [
+        [
+          15,
+          29
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          43,
+          45
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Modules/Reviews/Demo/FeedbackDemoCommand.cs",
+      "added": [
+        [
+          1,
+          99
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Api/Program.cs",
+      "added": [
+        [
+          14,
+          14
+        ],
+        [
+          48,
+          53
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Feedback/FeedbackDemoCommandTests.cs",
+      "added": [
+        [
+          1,
+          201
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Integration/Payments/PricingDemoCommandTests.cs",
+      "added": [
+        [
+          44,
+          53
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-18T17:52:52"
+}
