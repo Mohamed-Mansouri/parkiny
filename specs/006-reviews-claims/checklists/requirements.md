@@ -37,3 +37,5 @@
   3. ~~Can the Driver write more messages on a complaint?~~ Answered (P-0169): yes, one conversation per complaint while it is not closed.
 - Reviewed against the constitution: I (own schema, interfaces only), II (policies, CSRF), III (FR/EN, 360 px),
   IV (no AI here; 009 follows with its own fallback), V (tests listed in the success criteria).
+- P-0174: the 13 findings of the P-0173 analysis (A1–A13) were applied across spec, plan, research, data model, contracts and
+  tasks; the task count is unchanged (46).

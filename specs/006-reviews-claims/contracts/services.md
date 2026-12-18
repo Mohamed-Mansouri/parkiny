@@ -41,7 +41,7 @@ No author, booking, user id or date. Hidden and empty-comment reviews are never 
 |---|---|---|
 | `IBookingStates` (M2) | `GetForPaymentAsync(driverId, bookingId)` | the booking's parking id, state and slot; `null` unless it is this Driver's (review eligibility, complaint filing, snapshot of the slot) |
 | `IBookingPayments` (M2's port, implemented by M3) | `GetAsync(bookingIds)` | the payment line of a `Payment` complaint (`PaymentDisplayState` Paid / RefundInProgress / Refunded; absent = unpaid) and the amount; read-only, never `OnCancelledAsync` |
-| `IParkingDirectory` (M1) | `FindAsync(parkingId)`, `GetOwnedAsync(ownerId)` | parking name, **Owner id** (ownership of reviews and complaints), the Owner's parking list; archived parkings are found too |
+| `IParkingDirectory` (M1) | `FindAsync(parkingId)`, `GetOwnedAsync(ownerId)` | parking name, **Owner id** (ownership of reviews and complaints), the Owner's parking list (active parkings only); archived parkings are found too by `FindAsync`; its `Status` decides that the public list is answered only for a published parking |
 | `ICoreUserService` (Core) | `GetDisplayNamesAsync(ids)` | author, Owner and Administrator names (live, one call per page) |
 
 If `IBookingPayments` throws, the complaint's payment line is `Unavailable` and the rest works. M4 never calls

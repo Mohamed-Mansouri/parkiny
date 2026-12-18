@@ -22,6 +22,12 @@ and were answered by Med in P-0171, all the recommended options (marked « chose
 - **Patterns to copy**: 005's optional trailing DTO fields for M2's price (`ParkingResult.PriceFromMillimes`), 008's key
   parity test for run-time keys (`PricingUiTextTests`), 008's `PriceSuggestionHistory` for a small history list.
 
+- **Suspended and non-matching roles** (analysis P-0173, A2/A3): every policy, including the fallback used by the public list,
+  requires an Active user, so a suspended user is refused everywhere (`403`); a caller without the group's role is `403`
+  (an Owner on a Driver route), and only another Driver's booking or review is `404`.
+- **Published only** (A4): the public list asks `IParkingDirectory.FindAsync` and answers only for `Status == Published`; the
+  Owner page lists `GetOwnedAsync` (active parkings), so no page links to an archived parking's complaints (A5).
+
 ## R2. Review eligibility and "ended"
 
 `Ended` = `BookingState.CheckedIn` and `now ≥ EndUtc`. Evaluated with the server clock (`TimeProvider`, the tests' fixed

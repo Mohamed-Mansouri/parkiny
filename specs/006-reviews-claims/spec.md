@@ -86,9 +86,10 @@ second review, and another Driver's booking; edit and delete.
    it disappears, with its Owner reply, and the booking can be reviewed again.
 5. **Given** a comment of 501 characters or stars outside 1–5, **Then** `400` with a field error code and
    nothing is stored.
-6. **Given** another Driver, an Owner or an Administrator, **When** they try to create, edit or delete a review of
-   a booking that is not theirs, **Then** it looks as if the booking did not exist (`404`); a suspended Driver is
-   refused with `403`; an anonymous caller gets `401`.
+6. **Given** another Driver, **When** they try to create, edit or delete a review of a booking that is not theirs,
+   **Then** it looks as if the booking did not exist (`404`); a caller who is not a Driver (an Owner or an
+   Administrator without the Driver role) is refused with `403` by the policy; a suspended Driver is refused with
+   `403`; an anonymous caller gets `401`.
 7. **Given** a public review, **Then** its author is shown as first name + initial of the last name (e.g.
    « Sami B. »), never the e-mail, the plate or the booking.
 
@@ -179,7 +180,7 @@ status line.
    Ouverte → En cours or Rejetée; En cours → Résolue or Rejetée; anything else (including leaving Résolue or
    Rejetée, or staying on the same status) is refused (`409 invalid_transition`) and the status is unchanged.
 5. **Given** a complaint of category Paiement, **Then** its page for the Driver, the Owner and the Administrator
-   shows the booking's payment status (e.g. « Payé », « Remboursé », « Refusé », « Non payé »), read from M3's
+   shows the booking's payment status (« Payé », « Remboursement en cours », « Remboursé » or « Non payé »), read from M3's
    service; if M3 cannot answer, the line says « Statut indisponible » and the complaint still works. No refund or
    payment change is possible from a complaint.
 6. **Given** a Driver who already has an open (not closed) complaint on the same booking, **Then** a new one is
@@ -207,6 +208,8 @@ author's page; try as a non-Admin.
    confirms, **Then** it is hidden, with the reason, date and the Administrator's id stored; it no longer
    counts in the average, the count or the public list.
 2. **Given** no reason (or a too short one), **Then** `400` and the review stays visible.
+2a. **Given** a review that is already hidden, **When** the Administrator hides it again, **Then** it is refused
+   (`409 already_hidden`) and no history entry is added.
 3. **Given** a hidden review, **Then** its author sees « Masqué par l'administrateur » and the reason in « Mes
    avis », and can delete it but not edit it (`409 review_hidden`).
 3a. **Given** a hidden review, **When** the Administrator restores it (« Rétablir », with a ConfirmDialog),
@@ -229,8 +232,8 @@ booking card.
 
 **Why this priority**: the way users reach US1–US5; each page is small.
 
-**Independent Test**: component tests for each page and entry point; a manual check at 1536 × 730 and 360 px in
-FR and EN.
+**Independent Test**: component tests for each page and entry point, including the loading, empty and error states; a
+manual check at 1536 × 730 and 360 px in FR and EN.
 
 **Acceptance Scenarios**:
 
@@ -245,10 +248,12 @@ FR and EN.
 
 ### Edge Cases
 
-- The Driver's account is suspended: they can read but not write reviews or complaints (`403`).
+- The Driver's account is suspended: every call is refused with `403` (all the policies, and the public list, need an
+  active user), so a suspended Driver can neither read nor write until reactivated.
 - The booking's parking is archived or unpublished later: existing reviews and complaints stay readable by their
-  Driver and the Administrator; an archived parking shows no « Avis » section to the public; the Owner can still
-  read its complaints.
+  Driver and the Administrator; the public « Avis » list of a parking that is not published is `404`, so M2's pages show
+  none (an unpublished parking is not bookable anyway); the Owner page lists active parkings only, so it does not
+  link to an archived parking's complaints (the Owner's calls by id still answer for a parking they own).
 - The Driver deletes their review: its reply goes with it; deleting a review does not delete complaints.
 - The Owner changes (parking ownership is fixed in M1): complaints belong to the parking, so the current Owner
   sees them.
@@ -286,7 +291,8 @@ FR and EN.
 - **FR-007** (ratings): The API MUST return, per parking, the average (mean of visible stars, one decimal) and the
   count of visible reviews; hidden reviews MUST NOT count (SC-003).
 - **FR-008** (list): The « Avis » list of a parking MUST return visible reviews newest first, 20 per page, with an
-  optional filter by stars (1–5), to any signed-in user; it MUST include each Owner reply.
+  optional filter by stars (1–5), to any signed-in user; it MUST include each Owner reply. It is answered only for a
+  published parking: an archived, unpublished (draft) or unknown parking is `404`.
 - **FR-009** (`IReviewsDirectory`): M4 MUST expose to M2 an interface `IReviewsDirectory`, in M4's `Contracts`
   folder, returning for a set of parking ids their average and count in one call (no review text, no user data),
   and M2's search results and parking page MUST show the rating and, on the parking page, the « Avis » section.

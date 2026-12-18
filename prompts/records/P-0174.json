@@ -1,0 +1,25 @@
+{
+  "id": "P-0174",
+  "timestamp": "2026-12-18T19:40:00",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "tasks",
+  "parent": "P-0164",
+  "in_reply_to": "P-0173: the analysis findings A1-A13 (this prompt applies the fixes)",
+  "raw_prompt": "(Autopilot for 006, step 4: apply the analysis fixes, run by the orchestrator on Med's instruction.)",
+  "sent_prompt": "Feature 006-reviews-claims, step 4c: apply the analysis fixes (findings of P-0173).\n\nApply every suggested fix A1 to A13 from P-0173, with these choices where it left one open:\n- A1: fold each nav entry into the task that creates its page (so T017 no longer adds the entry before the page exists), and in each of those tasks add \"update RealMenus in NavigationTests and the nav key checks\", the way 005 did.\n- A5: soften the spec as suggested: the Owner page lists active parkings only.\n- A3, A4, A6: change the spec as suggested; the API contract is the reference.\n- All the other findings: use the fix the report suggested.\nUpdate every file a rule appears in (spec.md, plan.md, research.md, data-model.md, the contracts, tasks.md and the checklist), keeping the task numbering stable where you can (add sub-items to existing tasks, or new tasks at the end of their phase if needed, and say how the count changed). Don't run /speckit.analyze again.\nIn your answer, give the record number, the new task count and anything you decided that the report didn't spell out.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"tasks\", parent P-0164, in_reply_to P-0173. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "specs/006-reviews-claims/checklists/requirements.md", "added": [[40, 41]], "deleted_lines": 0},
+    {"file": "specs/006-reviews-claims/contracts/api.md", "added": [[5, 7], [16, 16], [29, 29], [37, 37], [50, 51]], "deleted_lines": 7},
+    {"file": "specs/006-reviews-claims/contracts/services.md", "added": [[44, 44]], "deleted_lines": 1},
+    {"file": "specs/006-reviews-claims/data-model.md", "added": [[85, 86]], "deleted_lines": 0},
+    {"file": "specs/006-reviews-claims/plan.md", "added": [[34, 36], [97, 98]], "deleted_lines": 3},
+    {"file": "specs/006-reviews-claims/research.md", "added": [[25, 30]], "deleted_lines": 0},
+    {"file": "specs/006-reviews-claims/spec.md", "added": [[89, 92], [183, 183], [211, 212], [235, 236], [251, 252], [254, 256], [294, 295]], "deleted_lines": 10},
+    {"file": "specs/006-reviews-claims/tasks.md", "added": [[42, 43], [67, 67], [93, 93], [100, 102], [113, 114], [116, 116], [121, 122], [128, 128], [130, 130], [148, 151], [153, 153], [167, 167], [175, 175], [181, 181], [184, 184], [188, 190], [195, 195], [212, 212], [214, 214], [216, 217], [219, 219]], "deleted_lines": 26}
+  ],
+  "completed": "2026-12-18T20:05:00"
+}

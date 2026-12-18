@@ -82,6 +82,8 @@ The Driver's description is the complaint's first message in the UI but is store
 ## Not stored
 
 - **Rating summary** (`RatingSummary`): computed from visible reviews on each call.
+- **Last message date** of a complaint (`LastMessageAt` of the lists): the latest message's `CreatedAt`, or the complaint's
+  `CreatedAt` when it has none; computed on read.
 - **Payment line** of a `Payment` complaint: read from M3 on each view, never copied.
 - **Author display name** of a public review: `ReviewerName(displayName)` computed at read time from Core's live name.
 

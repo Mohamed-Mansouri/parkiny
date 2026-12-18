@@ -31,8 +31,9 @@ matrix and key-parity tests extended.
 **Performance Goals**: list pages 20 items; rating lookup one grouped query per search page (at most 20 parkings).
 **Constraints**: FR/EN resources, 360 px, M4 never touches other modules' tables, access by authorization
 policies (never `IsInRole`), CSRF on writes, no e-mail/plate/user id in any response.
-**Scale/Scope**: university demo; 23 endpoints, 5 tables, 2 M4 interfaces, 2 small M2 changes, 6 client pages,
-2 client components (« Avis » section, entry buttons).
+**Scale/Scope**: university demo; 23 endpoints, 5 tables, 2 M4 interfaces, 2 small M2 changes, 5 client pages
+(plus the complaint detail route), 6 client components (stars, « Avis » section, review form, complaint form, thread, hide
+dialog) and the entry buttons on « Mes réservations ».
 
 ## Constitution Check
 
@@ -93,7 +94,8 @@ src/Parkiny.Client/Modules/Reviews/
 ├── Components/ReviewForm.razor, ComplaintForm.razor, ComplaintThread.razor, StarsView.razor, HideDialog.razor
 src/Parkiny.Client/Modules/Bookings/             # M2 client: hosts the section and shows the rating and entry buttons
 ├── Pages/ParkingBooking.razor, Search.razor, Components/BookingCard.razor, MyBookingsPage.razor
-src/Parkiny.Shared/Core/Navigation.cs            # 5 entries
+src/Parkiny.Shared/Core/Navigation.cs            # 5 entries, each added with its page; tests/Parkiny.Tests/Unit/Core/NavigationTests.cs
+                                                 # (RealMenus) and the nav key checks are updated in the same task
 src/Parkiny.Client/wwwroot/css/app.css           # .stars, .review-card, .reply, .thread, .claim-status
 src/Parkiny.Client/Resources/UiText.resx, UiText.en.resx   # the keys below
 

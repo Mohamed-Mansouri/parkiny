@@ -39,7 +39,8 @@ entry points) is spread over A–D, each page with its story.
 shared access helper. Nothing is visible to users yet: no endpoint is mapped before Phase 2.
 
 - [ ] T001 [P] Shared types in `src/Parkiny.Shared/Feedback/`: `FeedbackDtos.cs` (every DTO and request of contracts/api.md,
-  the enums `ComplaintCategory`, `ComplaintStatus`, `AuthorRole`, `ModerationAction`, `PaymentLine`), `FeedbackRules.cs`
+  the enums `ComplaintCategory`, `ComplaintStatus`, `AuthorRole`, `ModerationAction`, `ComplaintPaymentState` (`Paid|RefundInProgress|Refunded|Unpaid|Unavailable`) and
+  `ComplaintPaymentDto`), `FeedbackRules.cs`
   (limits: comment 500, reply 500, description 10–1000, message 1000, reason 5–300, stars 1–5, page size 20;
   `ReviewerName(displayName)` = « Sami B. » (R4); `RoundAverage` half up to one decimal), `ComplaintRules.cs`
   (`CanMove(from, to)`, `IsClosed`) and `FeedbackProblemTypes.cs` (the codes of plan.md "FR/EN keys")
@@ -63,7 +64,7 @@ shared access helper. Nothing is visible to users yet: no endpoint is mapped bef
   non-empty comments, newest first, default 50, cap 200, nothing else (D5); registered in `AddReviews`
 - [ ] T007 `FeedbackAccess.cs` (internal helper of the module): the booking of a Driver through `IBookingStates.GetForPaymentAsync`
   and its display status through `BookingRules.StatusAt` with the clock (D1), the parking and its Owner through
-  `IParkingDirectory.FindAsync`, names through `ICoreUserService.GetDisplayNamesAsync`, the payment line through
+  `IParkingDirectory.FindAsync`, names through `ICoreUserService.GetDisplayNamesAsync`, the payment state (`ComplaintPaymentDto`) through
   `IBookingPayments.GetAsync` with a try/catch giving `Unavailable`; every "not yours" answer is one `NotFound` outcome
 - [ ] T008 [P] Tests `tests/Parkiny.Tests/Integration/Feedback/FeedbackSchemaTests.cs` and `ReviewsDirectoryTests.cs`: the
   unique index refuses a second review of a booking, the filtered index refuses a second non-final complaint but allows one after
@@ -89,14 +90,16 @@ ended one, check the public list, the rating and the M2 pages.
   `Ended` else `not_reviewable`, trim, unique violation → `already_reviewed`, snapshot of the slot), edit (refused while hidden,
   sets `EditedAt`), delete, `MyReviews`, the public page (visible only, newest first, star filter, page of 20, summary with
   `PerStar` that ignores the filter, reviewer name, reply), `BookingStates(ids)` (reviews and open complaints of the caller's
-  bookings only, max 50 ids)
+  bookings only, max 50 ids); **the public list answers `404` unless the parking is published** (archived, draft or unknown: FR-008)
 - [ ] T011 `Reviews/ReviewEndpoints.cs`: public #1, Driver #2–#6 with the `feedback-write` limiter on writes and the CSRF
   header; problem codes of contracts/api.md; mapped from `ReviewsModule`
 - [ ] T012 [M2] `src/Parkiny.Shared/Bookings/BookingDtos.cs`: two optional trailing fields `double? RatingAverage = null,
   int ReviewCount = 0` on `ParkingResult` and `ParkingAvailability` (D3); existing callers compile unchanged
 - [ ] T013 [M2] `Search/SearchService.cs` and `Flow/AvailabilityService.cs`: **one** `IReviewsDirectory.GetRatingsAsync` call per
   page (the page's parking ids) and one for the parking page, inside a try/catch that leaves the fields empty on any error
-- [ ] T014 [P] [M2] Tests `tests/Parkiny.Tests/Integration/Bookings/SearchRatingTests.cs`: results and the booking page carry the
+- [ ] T014 [P] [M2] Tests `tests/Parkiny.Tests/Integration/Bookings/SearchRatingTests.cs`; first add to `ParkinyApiFactory` an
+  override hook for `IReviewsDirectory` (a replacement service registered like the existing `Gateway` pattern) so a throwing
+  directory can be injected: results and the booking page carry the
   rating and count, a parking without review has none, a hidden review is not counted, and **a directory that throws leaves
   search and booking page working without rating** (US2.5); the existing search tests are untouched
 - [ ] T015 Integration tests `Integration/Feedback/ReviewEligibilityTests.cs`: **a theory over the eight booking states: only
@@ -107,23 +110,24 @@ ended one, check the public list, the rating and the M2 pages.
   deletes (another Driver `404`, an Owner or Administrator `403`), edit sets « modifié » and keeps the order, delete frees the
   booking, the public list (newest first, star filter, totals unchanged by the filter, 20 per page, `HasMore`), the reviewer is
   shown as first name + initial and **no response contains the e-mail, plate, user id or booking id** (SC-006: serialize the
-  responses and search for the seeded values), `booking-states` only answers for the caller's bookings, a suspended Driver `403`
+  responses and search for the seeded values), `booking-states` only answers for the caller's bookings, a suspended Driver `403` on every Driver call, an Owner or
+  Administrator without the Driver role `403` on the Driver routes, the public list of an archived, draft or unknown parking `404`
 - [ ] T017 [P] Client API and resources: `src/Parkiny.Client/Modules/Reviews/ReviewsApi.cs` (calls #1–#6), keys `Reviews_*`
-  and `Feedback_Error_*` (plan.md) in `UiText.resx` and `UiText.en.resx`, `Nav_MyReviews` in `Navigation.Items`
-  (`/mes-avis`, Driver), styles in `app.css` (`.stars`, `.review-card`, `.reply`, 360 px stacking)
+  and `Feedback_Error_*` (plan.md) in `UiText.resx` and `UiText.en.resx` (the nav entry comes with its page in T019), styles in `app.css` (`.stars`, `.review-card`, `.reply`, 360 px stacking)
 - [ ] T018 [P] Components `Modules/Reviews/Components/StarsView.razor` (read-only and input), `ReviewsSection.razor` (summary
   « 4,3 sur 5 · 12 avis », star filter, list, « Pas encore d'avis », « Voir plus ») and `ReviewForm.razor` (stars, comment with
   counter, send/save, the Delete ConfirmDialog)
 - [ ] T019 Page `Modules/Reviews/Pages/MyReviews.razor` (« Mes avis »: cards with the parking, the slot, stars, comment, reply,
-  edit and delete; empty state)
+  edit and delete; empty state) and its entry `Nav_MyReviews` in `Navigation.Items` (`/mes-avis`, Driver); update `RealMenus` in
+  `Unit/Core/NavigationTests.cs` and the nav key checks (`UiTextTests`, "every menu entry points to an existing page"), as 005 did
 - [ ] T020 [M2] Client pages `Search.razor` (result card: stars and count), `ParkingBooking.razor` (stars and count under the
   title, hosts `ReviewsSection`), `MyBookingsPage.razor` and `BookingCard.razor` (one `booking-states` call per page; « Laisser
   un avis » on an `Ended` card without review, « Modifier mon avis » with one; the complaint buttons come in Story C)
 - [ ] T021 [P] bUnit tests `tests/Parkiny.Tests/Components/Feedback/ReviewsSectionTests.cs`, `ReviewFormTests.cs`,
   `MyReviewsTests.cs`, `BookingCardReviewButtonsTests.cs` (« Pas encore d'avis », summary and filter, order, form validation and
-  states, edit/delete dialog, the button shown for each of the eight states, FR and EN)
+  states, edit/delete dialog, the button shown for each of the eight states, loading and error states of the section and of the page, FR and EN)
 - [ ] T022 [P] Matrix rows: `Integration/Core/AuthorizationMatrixTests.cs` lists calls #1–#6 (every caller gets exactly the
-  access of contracts/api.md) and the CSRF theory covers the Driver writes; the count assertion is raised accordingly
+  access of contracts/api.md) and the CSRF theory covers the Driver writes; the count assertion is raised accordingly (running total **6**)
 
 **Checkpoint**: T015, T016, T021, T022 and the M2 search tests pass in Debug.
 
@@ -141,11 +145,12 @@ ended one, check the public list, the rating and the M2 pages.
   the parking's Owner** (another Owner `404`, a Driver or an Administrator `403`, a suspended Owner `403`); no Owner call edits or
   deletes a review (the Owner is refused on the Driver routes and no Owner route exists); the reply shows on the public list with
   the Owner's name; it goes when the review is deleted; reply to a hidden review `409`; field errors
-- [ ] T025 [P] Client: `ReviewsApi` calls #11–#12, keys `Owner_*`, `Nav_OwnerFeedback` (`/owner/avis`, Parking Owner), page
-  `Pages/OwnerFeedback.razor` (parking selector, tabs « Avis » and « Réclamations » (the second filled in Story C), reviews with
-  an inline reply form)
+- [ ] T025 [P] Client: `ReviewsApi` calls #11–#12, keys `Owner_*`, page
+  `Pages/OwnerFeedback.razor` (selector of **active** parkings, tabs « Avis » and « Réclamations » (the second filled in Story C), reviews with
+  an inline reply form) and its entry `Nav_OwnerFeedback` (`/owner/avis`, Parking Owner); update `RealMenus` in
+  `NavigationTests` and the nav key checks
 - [ ] T026 [P] bUnit tests `Components/Feedback/OwnerFeedbackTests.cs` (selector, reply form, edit, empty text) and matrix rows
-  for #11–#12
+  for #11–#12 (running total **8**), with loading and error states
 
 **Checkpoint**: T024, T026 pass in Debug.
 
@@ -159,7 +164,7 @@ write from the three roles, change the statuses, check who can read what.
 
 - [ ] T027 `Complaints/ComplaintService.cs`: file (any state of a booking of the Driver, one non-final per booking →
   `complaint_open`, slot snapshot), Driver and Owner and Administrator lists and detail (the Owner through the parking's Owner
-  id, archived parkings included), messages (the role comes from the endpoint group, refused when final), the Administrator's
+  id; calls by id answer for an archived parking the Owner owns, while the `/owner/avis` page lists active parkings only), messages (the role comes from the endpoint group, refused when final), the Administrator's
   `SetStatus` with `ComplaintRules.CanMove` and who/when, and the payment line of `Payment` complaints through `FeedbackAccess`
   (read-only: `OnCancelledAsync` is never called)
 - [ ] T028 `Complaints/ComplaintEndpoints.cs`: Driver #7–#10, Owner #13–#15, Administrator #20–#23 with the limiter and CSRF
@@ -167,26 +172,27 @@ write from the three roles, change the statuses, check who can read what.
   accepted on every one** (clarify Q1), another Driver's booking `404`, one non-final per booking (`complaint_open`) and a new one
   after Résolue or Rejetée, field errors, the first message is the description
 - [ ] T030 Integration tests `Integration/Feedback/ComplaintAccessTests.cs` (**who can see complaints**): the Driver sees only
-  their own, the Owner only complaints of their parkings (including an archived one), another Owner `404`, the Administrator
+  their own, the Owner only complaints of their parkings (read by id, an archived parking included), another Owner `404`, the Administrator
   all; the lists never contain a complaint the caller may not read; messages from the three roles carry the right
   `AuthorRole` and name, oldest first; a final complaint refuses messages (`complaint_closed`); a suspended user `403`
 - [ ] T031 Integration tests `Integration/Feedback/ComplaintStatusTests.cs` (SC-005): every accepted transition, every refused
   one through the endpoint (`invalid_transition`: same status, back from a final status, Open → Resolved), only the
   Administrator moves a status (the Driver and the Owner `403`), who and when are recorded
-- [ ] T032 Integration tests `Integration/Feedback/ComplaintPaymentTests.cs` (spec US4.5): the payment line for a paid, a refunded
+- [ ] T032 Integration tests `Integration/Feedback/ComplaintPaymentTests.cs` (spec US4.5): the payment state (Payé, Remboursement en cours, Remboursé, Non payé) for a paid, a refund-in-progress, a refunded
   and an unpaid booking, `Unavailable` when the port throws (the complaint still opens), no line for other categories, and a spy
   port proves **no refund or payment change is ever called**
-- [ ] T033 [P] Client: `ReviewsApi` calls #7–#10, #13–#15, #20–#23, keys `Claims_*`, `Nav_MyComplaints` (`/mes-reclamations`,
-  Driver) and `Nav_AdminComplaints` (`/admin/reclamations`, Administrator), styles (`.thread`, `.claim-status`)
+- [ ] T033 [P] Client: `ReviewsApi` calls #7–#10, #13–#15, #20–#23, keys `Claims_*` (the two nav entries come with their pages in T035), styles (`.thread`, `.claim-status`)
 - [ ] T034 [P] Components `ComplaintForm.razor` (category, description with counter), `ComplaintThread.razor` (conversation oldest
   first with role, name, date; message box; payment line; the Administrator's status buttons)
 - [ ] T035 Pages `MyComplaints.razor` (list and `/mes-reclamations/{id}`), `AdminComplaints.razor`, and the « Réclamations » tab
-  of `OwnerFeedback.razor` (status filter, open count)
+  of `OwnerFeedback.razor` (status filter, open count), and the entries `Nav_MyComplaints` (`/mes-reclamations`, Driver) and
+  `Nav_AdminComplaints` (`/admin/reclamations`, Administrator) in `Navigation.Items`; update `RealMenus` in `NavigationTests`
+  and the nav key checks
 - [ ] T036 [M2] `BookingCard.razor` / `MyBookingsPage.razor`: « Signaler un problème » on every card, « Voir ma réclamation » in its
   place when the booking has a non-final complaint (from the same `booking-states` call)
 - [ ] T037 [P] bUnit tests `Components/Feedback/ComplaintFormTests.cs`, `ComplaintThreadTests.cs`, `MyComplaintsTests.cs`,
   `BookingCardComplaintButtonsTests.cs` (form validation, thread order and roles, closed state, status buttons only for the
-  Administrator, the payment line, the two buttons for the eight states) and matrix rows for #7–#10, #13–#15, #20–#23
+  Administrator, the payment line, the two buttons for the eight states) loading and error states of the list and the thread, and matrix rows for #7–#10, #13–#15, #20–#23 (running total **19**)
 
 **Checkpoint**: T029–T032 and T037 pass in Debug.
 
@@ -203,13 +209,14 @@ write from the three roles, change the statuses, check who can read what.
 - [ ] T039 Integration tests `Integration/Feedback/ModerationTests.cs`: reason required (4 and 301 characters refused, 5 and 300
   accepted); **a hidden review leaves the public list, the count, the average (SC-003) and `IReviewTexts`**; the author sees
   « hidden » with the reason, **cannot edit it (`409 review_hidden`) but can delete it**; the Owner cannot reply to it; restoring
-  brings it back with its reply; restoring a visible review and hiding a hidden one are `409`; the history lists hide and restore
+  brings it back with its reply; restoring a visible review is `409 review_not_hidden`, hiding a hidden one is `409 already_hidden` and adds no history entry; the history lists hide and restore
   oldest first; **the history survives the deletion of the review** (D4); non-Administrators `403`, a suspended Administrator `403`
-- [ ] T040 [P] Client: calls #16–#19, keys `Moderation_*`, `Nav_Moderation` (`/admin/moderation`, Administrator), page
+- [ ] T040 [P] Client: calls #16–#19, keys `Moderation_*`, page
   `AdminModeration.razor` (filters, list, history), `HideDialog.razor` (reason, ConfirmDialog), the « Masqué par
-  l'administrateur » notice and reason on `MyReviews.razor`
+  l'administrateur » notice and reason on `MyReviews.razor`, and the entry `Nav_Moderation` (`/admin/moderation`, Administrator);
+  update `RealMenus` in `NavigationTests` and the nav key checks
 - [ ] T041 [P] bUnit tests `Components/Feedback/AdminModerationTests.cs` and `MyReviewsHiddenTests.cs` (dialog needs the reason,
-  restore, history list, hidden notice, the edit button absent and the delete button present) and matrix rows for #16–#19
+  restore, history list, hidden notice, the edit button absent and the delete button present) loading and error states, and matrix rows for #16–#19 (running total **23**, every call #1–#23)
 
 **Checkpoint**: T039 and T041 pass in Debug.
 
