@@ -1,0 +1,50 @@
+@using System.Globalization
+@* 006 (US1, US2): five stars. Read-only, it shows a mean (4,3 fills four stars, the label says « 4,3 sur 5 »).
+   As an input (Interactive), it is a radio group of five buttons of at least 44 px: arrow keys and tap choose, the chosen
+   value is reported through ValueChanged. The label is text, so a screen reader hears the note, not five symbols. *@
+
+@if (Interactive)
+{
+    <div class="stars-input" role="radiogroup" aria-label="@L["Reviews_Stars"]" id="@Id">
+        @for (var star = 1; star <= Count; star++)
+        {
+            var value = star;
+            <button type="button" role="radio" class="@(value <= Rounded ? "on" : null)" aria-checked="@(value == Rounded ? "true" : "false")"
+                    aria-label="@Label(value)" data-star="@value" @onclick="() => Choose(value)">★</button>
+        }
+    </div>
+}
+else
+{
+    <span class="stars" role="img" aria-label="@Label(Value)" id="@Id">
+        @for (var star = 1; star <= Count; star++)
+        {
+            <span class="@(star <= Math.Round(Value, MidpointRounding.AwayFromZero) ? null : "star-off")" aria-hidden="true">★</span>
+        }
+    </span>
+}
+
+@code {
+    public const int Count = 5;
+
+    /// <summary>The mean (read-only) or the chosen note (0 = none yet).</summary>
+    [Parameter] public double Value { get; set; }
+
+    /// <summary>True for the input of the review form.</summary>
+    [Parameter] public bool Interactive { get; set; }
+
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter] public string? Id { get; set; }
+
+    private int Rounded => (int)Math.Round(Value, MidpointRounding.AwayFromZero);
+
+    private string Label(double value) =>
+        string.Format(CultureInfo.CurrentCulture, L["Reviews_StarLabel"], value.ToString("0.#", CultureInfo.CurrentCulture));
+
+    private async Task Choose(int value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

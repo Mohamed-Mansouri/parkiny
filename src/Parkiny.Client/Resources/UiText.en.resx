@@ -845,4 +845,51 @@
   <data name="Pricing_Source_Rules" xml:space="preserve"><value>Automatic</value></data>
   <data name="Pricing_DecisionApplied" xml:space="preserve"><value>Applied</value></data>
   <data name="Pricing_DecisionIgnored" xml:space="preserve"><value>Ignored</value></data>
+  <data name="Reviews_Heading" xml:space="preserve"><value>Reviews</value></data>
+  <data name="Reviews_Summary" xml:space="preserve"><value>{0} out of 5 · {1} reviews</value></data>
+  <data name="Reviews_None" xml:space="preserve"><value>No reviews yet</value></data>
+  <data name="Reviews_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="Reviews_FilterStars" xml:space="preserve"><value>{0} stars</value></data>
+  <data name="Reviews_FilterLabel" xml:space="preserve"><value>Filter by rating</value></data>
+  <data name="Reviews_Edited" xml:space="preserve"><value>edited</value></data>
+  <data name="Reviews_Leave" xml:space="preserve"><value>Leave a review</value></data>
+  <data name="Reviews_EditMine" xml:space="preserve"><value>Edit my review</value></data>
+  <data name="Reviews_Stars" xml:space="preserve"><value>Your rating</value></data>
+  <data name="Reviews_StarLabel" xml:space="preserve"><value>{0} out of 5</value></data>
+  <data name="Reviews_Comment" xml:space="preserve"><value>Your comment (optional)</value></data>
+  <data name="Reviews_CommentHint" xml:space="preserve"><value>{0} / {1} characters</value></data>
+  <data name="Reviews_Send" xml:space="preserve"><value>Send my review</value></data>
+  <data name="Reviews_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Reviews_Saved" xml:space="preserve"><value>Thank you, your review is saved.</value></data>
+  <data name="Reviews_Delete" xml:space="preserve"><value>Delete my review</value></data>
+  <data name="Reviews_DeleteTitle" xml:space="preserve"><value>Delete your review?</value></data>
+  <data name="Reviews_DeleteConfirm" xml:space="preserve"><value>Your review of {0} will be deleted. You will be able to write another one for this booking.</value></data>
+  <data name="Reviews_Mine" xml:space="preserve"><value>My reviews</value></data>
+  <data name="Reviews_MineIntro" xml:space="preserve"><value>The reviews you left after your bookings.</value></data>
+  <data name="Reviews_MineEmpty" xml:space="preserve"><value>You have not left any review yet. After a finished booking, you can rate it from « My bookings ».</value></data>
+  <data name="Reviews_MinePageTitle" xml:space="preserve"><value>My reviews – Parkiny</value></data>
+  <data name="Reviews_HiddenNotice" xml:space="preserve"><value>Hidden by the administrator</value></data>
+  <data name="Reviews_HiddenReason" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="Reviews_ReplyBy" xml:space="preserve"><value>Reply from {0}</value></data>
+  <data name="Reviews_Rating" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Reviews_Load_More" xml:space="preserve"><value>See more</value></data>
+  <data name="Reviews_Anonymous" xml:space="preserve"><value>A driver</value></data>
+  <data name="Reviews_Slot" xml:space="preserve"><value>Booking of {0}</value></data>
+  <data name="Nav_MyReviews" xml:space="preserve"><value>My reviews</value></data>
+  <data name="Feedback_Error_not_reviewable" xml:space="preserve"><value>You can only review a booking that has ended, after you arrived.</value></data>
+  <data name="Feedback_Error_already_reviewed" xml:space="preserve"><value>You have already reviewed this booking.</value></data>
+  <data name="Feedback_Error_review_hidden" xml:space="preserve"><value>This review is hidden: you can no longer edit it, but you can delete it.</value></data>
+  <data name="Feedback_Error_review_not_hidden" xml:space="preserve"><value>This review is not hidden.</value></data>
+  <data name="Feedback_Error_already_hidden" xml:space="preserve"><value>This review is already hidden.</value></data>
+  <data name="Feedback_Error_complaint_closed" xml:space="preserve"><value>This complaint is closed.</value></data>
+  <data name="Feedback_Error_complaint_open" xml:space="preserve"><value>This complaint is still open.</value></data>
+  <data name="Feedback_Error_invalid_transition" xml:space="preserve"><value>This status change is not possible.</value></data>
+  <data name="Feedback_Error_invalid" xml:space="preserve"><value>Some information is incorrect. Check the form.</value></data>
+  <data name="Feedback_Error_not_found" xml:space="preserve"><value>Item not found.</value></data>
+  <data name="Feedback_Error_rate_limited" xml:space="preserve"><value>Too many requests. Wait a minute and try again.</value></data>
+  <data name="Feedback_Error_stars_range" xml:space="preserve"><value>Choose a rating from 1 to 5 stars.</value></data>
+  <data name="Feedback_Error_comment_too_long" xml:space="preserve"><value>The comment cannot exceed 500 characters.</value></data>
+  <data name="Feedback_Error_description_length" xml:space="preserve"><value>The description must be between 10 and 1,000 characters.</value></data>
+  <data name="Feedback_Error_message_length" xml:space="preserve"><value>The message must be between 1 and 1,000 characters.</value></data>
+  <data name="Feedback_Error_reason_length" xml:space="preserve"><value>The reason must be between 5 and 300 characters.</value></data>
 </root>

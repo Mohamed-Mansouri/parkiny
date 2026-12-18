@@ -28,6 +28,10 @@
         <header class="booking-head">
             <h1 class="page-title">@parking.Name</h1>
             <p class="page-intro">@parking.Address</p>
+            @if (parking.RatingAverage is not null)
+            {
+                <p class="booking-rating"><RatingBadge Id="booking-rating" Average="parking.RatingAverage" ReviewCount="parking.ReviewCount" /></p>
+            }
             <p class="booking-slot"><strong>@BookingText.Slot(slot)</strong></p>
         </header>
 
@@ -190,6 +194,9 @@
                 }
             </aside>
         </div>
+
+        @* 006 US2: the parking's reviews (the page works without them if M4 fails: the section shows its own error). *@
+        <ReviewsSection ParkingId="parking.Id" />
     }
 </div>
 

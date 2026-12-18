@@ -55,6 +55,9 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>005 US3: replaces the payment gateway (e.g. one that can't be reached); null keeps the simulator.</summary>
     public Func<IServiceProvider, Parkiny.Api.Modules.Payments.Gateways.IPaymentGateway>? Gateway { get; init; }
 
+    /// <summary>006 US2.5: replaces M4's rating directory (e.g. one that throws); null keeps the real one.</summary>
+    public Func<IServiceProvider, Parkiny.Api.Modules.Reviews.Contracts.IReviewsDirectory>? ReviewsDirectory { get; init; }
+
     /// <summary>005: makes every simulated refund fail (<c>Payments:Simulator:FailRefunds</c>).</summary>
     public bool FailRefunds { get; init; }
 
@@ -127,6 +130,12 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
             {
                 services.RemoveAll<Parkiny.Api.Modules.Payments.Gateways.IPaymentGateway>();
                 services.AddScoped(gateway);
+            }
+
+            if (ReviewsDirectory is { } directory)
+            {
+                services.RemoveAll<Parkiny.Api.Modules.Reviews.Contracts.IReviewsDirectory>();
+                services.AddScoped(directory);
             }
         });
     }

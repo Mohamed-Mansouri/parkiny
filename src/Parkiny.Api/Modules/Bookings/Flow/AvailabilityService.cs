@@ -2,6 +2,7 @@ using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Bookings.Search;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
+using Parkiny.Api.Modules.Reviews.Contracts;
 using Parkiny.Shared.Bookings;
 using Parkiny.Shared.ParkingBuilder;
 
@@ -12,7 +13,7 @@ namespace Parkiny.Api.Modules.Bookings.Flow;
 /// free, taken or unavailable (out of service) for the slot. 005 (FR-005, FR-009): the slot's price for each space
 /// type, and the spaces of a type without a rate are unavailable (clarification Q1).
 /// </summary>
-public sealed class AvailabilityService(IParkingDirectory directory, BookingsDbContext db, IBookingPricing pricing)
+public sealed class AvailabilityService(IParkingDirectory directory, BookingsDbContext db, IBookingPricing pricing, IReviewsDirectory reviews)
 {
     /// <summary>Null when the parking is not published (draft, archived, unknown).</summary>
     public async Task<ParkingAvailability?> GetAsync(Guid parkingId, LocalSlot slot, CancellationToken ct = default)
@@ -40,6 +41,17 @@ public sealed class AvailabilityService(IParkingDirectory directory, BookingsDbC
                 .ToDictionary(t => t, t => rates is not null && rates.TryGetValue(t, out var hourly) ? pricing.Price(hourly, startUtc, endUtc) : (int?)null);
         }
 
+        // 006 (D3): the parking's rating from M4, in one call; a failure leaves it empty (spec US2.5).
+        RatingSummary? rating = null;
+        try
+        {
+            rating = (await reviews.GetRatingsAsync([parkingId], ct)).GetValueOrDefault(parkingId);
+        }
+        catch (Exception) when (!ct.IsCancellationRequested)
+        {
+            // no rating shown
+        }
+
         return new ParkingAvailability(
             parking.Id,
             parking.Name,
@@ -59,6 +71,8 @@ public sealed class AvailabilityService(IParkingDirectory directory, BookingsDbC
                             : SpaceAvailability.Free)))
                 .ToList(),
             prices is null ? PriceNote.SetByM3 : prices.Values.Any(p => p is not null) ? PriceNote.Price : PriceNote.RatesNotSet,
-            prices);
+            prices,
+            rating?.Average,
+            rating?.Count ?? 0);
     }
 }

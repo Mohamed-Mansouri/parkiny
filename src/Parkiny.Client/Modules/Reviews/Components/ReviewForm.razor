@@ -1,0 +1,109 @@
+@using System.Globalization
+@* 006 (US1, FR-001–FR-004, FR-010): the form to leave a review (BookingId) or to edit one (Review): five stars, an optional
+   comment of at most 500 characters with its counter, « Envoyer » / « Enregistrer » and « Annuler ». Stars are checked here
+   as well as by the server; a refusal from the server shows its own message (already reviewed, not reviewable, hidden…). *@
+@inject ReviewsApi Api
+
+<form class="review-form" id="review-form" @onsubmit="SubmitAsync" @onsubmit:preventDefault="true" novalidate>
+    <div>
+        <span class="field-label" id="review-stars-label">@L["Reviews_Stars"]</span>
+        <StarsView Interactive="true" Value="stars" ValueChanged="Choose" Id="review-stars" />
+        @if (starsError is not null)
+        {
+            <p class="field-error" role="alert" id="review-stars-error">@starsError</p>
+        }
+    </div>
+
+    <div>
+        <label class="field-label" for="review-comment">@L["Reviews_Comment"]</label>
+        <textarea id="review-comment" class="field-input" rows="4" maxlength="@FeedbackRules.MaxComment" @bind="comment" @bind:event="oninput"></textarea>
+        <p class="comment-count" id="review-count" aria-live="polite">@string.Format(CultureInfo.CurrentCulture, L["Reviews_CommentHint"], comment.Length, FeedbackRules.MaxComment)</p>
+    </div>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="review-error">@error</p>
+    }
+
+    <div class="review-actions">
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" id="review-submit" Disabled="busy">
+            @L[Review is null ? "Reviews_Send" : "Reviews_Save"]
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" id="review-cancel" Disabled="busy" OnClick="() => OnCancel.InvokeAsync()">@L["Common_Cancel"]</MudButton>
+    </div>
+</form>
+
+@code {
+    /// <summary>The ended booking to review (a new review); null when editing.</summary>
+    [Parameter] public Guid? BookingId { get; set; }
+
+    /// <summary>The review to edit; null for a new one.</summary>
+    [Parameter] public MyReviewDto? Review { get; set; }
+
+    /// <summary>Called with the review the server stored.</summary>
+    [Parameter] public EventCallback<MyReviewDto> OnSaved { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private int stars;
+    private string comment = "";
+    private string? starsError;
+    private string? error;
+    private bool busy;
+
+    protected override void OnInitialized()
+    {
+        stars = Review?.Stars ?? 0;
+        comment = Review?.Comment ?? "";
+    }
+
+    private void Choose(int value)
+    {
+        stars = value;
+        starsError = null;
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        error = null;
+        if (!FeedbackRules.StarsInRange(stars))
+        {
+            starsError = L[$"Feedback_Error_{FeedbackProblemTypes.StarsRange}"];
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var request = new ReviewRequest(stars, comment);
+            var reply = Review is { } existing
+                ? await Api.EditAsync(existing.Id, request)
+                : await Api.CreateAsync(BookingId ?? Guid.Empty, request);
+            if (reply.Succeeded)
+            {
+                await OnSaved.InvokeAsync(reply.Value!);
+            }
+            else if (reply.FieldErrors?.ContainsKey("stars") == true)
+            {
+                starsError = reply.Message;
+            }
+            else
+            {
+                error = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -88,47 +88,47 @@ shared access helper. Nothing is visible to users yet: no endpoint is mapped bef
 section; M2's search and parking page show the rating. **Independent test**: seed the eight booking states, review the
 ended one, check the public list, the rating and the M2 pages.
 
-- [ ] T010 `Reviews/ReviewService.cs` (Driver part and public list): create (booking through `FeedbackAccess`, status must be
+- [x] T010 `Reviews/ReviewService.cs` (Driver part and public list): create (booking through `FeedbackAccess`, status must be
   `Ended` else `not_reviewable`, trim, unique violation → `already_reviewed`, snapshot of the slot), edit (refused while hidden,
   sets `EditedAt`), delete, `MyReviews`, the public page (visible only, newest first, star filter, page of 20, summary with
   `PerStar` that ignores the filter, reviewer name, reply), `BookingStates(ids)` (reviews and open complaints of the caller's
   bookings only, max 50 ids); **the public list answers `404` unless the parking is published** (archived, draft or unknown: FR-008)
-- [ ] T011 `Reviews/ReviewEndpoints.cs`: public #1, Driver #2–#6 with the `feedback-write` limiter on writes and the CSRF
+- [x] T011 `Reviews/ReviewEndpoints.cs`: public #1, Driver #2–#6 with the `feedback-write` limiter on writes and the CSRF
   header; problem codes of contracts/api.md; mapped from `ReviewsModule`
-- [ ] T012 [M2] `src/Parkiny.Shared/Bookings/BookingDtos.cs`: two optional trailing fields `double? RatingAverage = null,
+- [x] T012 [M2] `src/Parkiny.Shared/Bookings/BookingDtos.cs`: two optional trailing fields `double? RatingAverage = null,
   int ReviewCount = 0` on `ParkingResult` and `ParkingAvailability` (D3); existing callers compile unchanged
-- [ ] T013 [M2] `Search/SearchService.cs` and `Flow/AvailabilityService.cs`: **one** `IReviewsDirectory.GetRatingsAsync` call per
+- [x] T013 [M2] `Search/SearchService.cs` and `Flow/AvailabilityService.cs`: **one** `IReviewsDirectory.GetRatingsAsync` call per
   page (the page's parking ids) and one for the parking page, inside a try/catch that leaves the fields empty on any error
-- [ ] T014 [P] [M2] Tests `tests/Parkiny.Tests/Integration/Bookings/SearchRatingTests.cs`; first add to `ParkinyApiFactory` an
+- [x] T014 [P] [M2] Tests `tests/Parkiny.Tests/Integration/Bookings/SearchRatingTests.cs`; first add to `ParkinyApiFactory` an
   override hook for `IReviewsDirectory` (a replacement service registered like the existing `Gateway` pattern) so a throwing
   directory can be injected: results and the booking page carry the
   rating and count, a parking without review has none, a hidden review is not counted, and **a directory that throws leaves
   search and booking page working without rating** (US2.5); the existing search tests are untouched
-- [ ] T015 Integration tests `Integration/Feedback/ReviewEligibilityTests.cs`: **a theory over the eight booking states: only
+- [x] T015 Integration tests `Integration/Feedback/ReviewEligibilityTests.cs`: **a theory over the eight booking states: only
   `Ended` (checked in, slot over) is accepted**, the others get `409 not_reviewable` and nothing is stored (SC-001); another
   Driver's booking `404`; the second review `409 already_reviewed`; **two simultaneous requests store exactly one** (SC-002);
   field errors (`stars_range`, `comment_too_long`); empty comment stored as none
-- [ ] T016 Integration tests `Integration/Feedback/ReviewEndpointsTests.cs` (ownership and shape): only the author edits or
+- [x] T016 Integration tests `Integration/Feedback/ReviewEndpointsTests.cs` (ownership and shape): only the author edits or
   deletes (another Driver `404`, an Owner or Administrator `403`), edit sets « modifié » and keeps the order, delete frees the
   booking, the public list (newest first, star filter, totals unchanged by the filter, 20 per page, `HasMore`), the reviewer is
   shown as first name + initial and **no response contains the e-mail, plate, user id or booking id** (SC-006: serialize the
   responses and search for the seeded values), `booking-states` only answers for the caller's bookings, a suspended Driver `403` on every Driver call, an Owner or
   Administrator without the Driver role `403` on the Driver routes, the public list of an archived, draft or unknown parking `404`
-- [ ] T017 [P] Client API and resources: `src/Parkiny.Client/Modules/Reviews/ReviewsApi.cs` (calls #1–#6), keys `Reviews_*`
+- [x] T017 [P] Client API and resources: `src/Parkiny.Client/Modules/Reviews/ReviewsApi.cs` (calls #1–#6), keys `Reviews_*`
   and `Feedback_Error_*` (plan.md) in `UiText.resx` and `UiText.en.resx` (the nav entry comes with its page in T019), styles in `app.css` (`.stars`, `.review-card`, `.reply`, 360 px stacking)
-- [ ] T018 [P] Components `Modules/Reviews/Components/StarsView.razor` (read-only and input), `ReviewsSection.razor` (summary
+- [x] T018 [P] Components `Modules/Reviews/Components/StarsView.razor` (read-only and input), `ReviewsSection.razor` (summary
   « 4,3 sur 5 · 12 avis », star filter, list, « Pas encore d'avis », « Voir plus ») and `ReviewForm.razor` (stars, comment with
   counter, send/save, the Delete ConfirmDialog)
-- [ ] T019 Page `Modules/Reviews/Pages/MyReviews.razor` (« Mes avis »: cards with the parking, the slot, stars, comment, reply,
+- [x] T019 Page `Modules/Reviews/Pages/MyReviews.razor` (« Mes avis »: cards with the parking, the slot, stars, comment, reply,
   edit and delete; empty state) and its entry `Nav_MyReviews` in `Navigation.Items` (`/mes-avis`, Driver); update `RealMenus` in
   `Unit/Core/NavigationTests.cs` and the nav key checks (`UiTextTests`, "every menu entry points to an existing page"), as 005 did
-- [ ] T020 [M2] Client pages `Search.razor` (result card: stars and count), `ParkingBooking.razor` (stars and count under the
+- [x] T020 [M2] Client pages `Search.razor` (result card: stars and count), `ParkingBooking.razor` (stars and count under the
   title, hosts `ReviewsSection`), `MyBookingsPage.razor` and `BookingCard.razor` (one `booking-states` call per page; « Laisser
   un avis » on an `Ended` card without review, « Modifier mon avis » with one; the complaint buttons come in Story C)
-- [ ] T021 [P] bUnit tests `tests/Parkiny.Tests/Components/Feedback/ReviewsSectionTests.cs`, `ReviewFormTests.cs`,
+- [x] T021 [P] bUnit tests `tests/Parkiny.Tests/Components/Feedback/ReviewsSectionTests.cs`, `ReviewFormTests.cs`,
   `MyReviewsTests.cs`, `BookingCardReviewButtonsTests.cs` (« Pas encore d'avis », summary and filter, order, form validation and
   states, edit/delete dialog, the button shown for each of the eight states, loading and error states of the section and of the page, FR and EN)
-- [ ] T022 [P] Matrix rows: `Integration/Core/AuthorizationMatrixTests.cs` lists calls #1–#6 (every caller gets exactly the
+- [x] T022 [P] Matrix rows: `Integration/Core/AuthorizationMatrixTests.cs` lists calls #1–#6 (every caller gets exactly the
   access of contracts/api.md) and the CSRF theory covers the Driver writes; the count assertion is raised accordingly (running total **6**)
 
 **Checkpoint**: T015, T016, T021, T022 and the M2 search tests pass in Debug.

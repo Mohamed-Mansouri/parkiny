@@ -1,6 +1,7 @@
 using Parkiny.Api.Modules.Bookings.Contracts;
 using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Contracts;
+using Parkiny.Api.Modules.Reviews.Contracts;
 using Parkiny.Shared.Bookings;
 using Parkiny.Shared.ParkingBuilder;
 
@@ -12,7 +13,7 @@ namespace Parkiny.Api.Modules.Bookings.Search;
 /// one query on M2's bookings. Parkings with no free space are listed last, as « Complet ». 005 (FR-009): each
 /// result carries the slot's price, from the rates M3 gives in one call (<see cref="IBookingPricing"/>).
 /// </summary>
-public sealed class SearchService(IParkingDirectory directory, BookingsDbContext db, IBookingPricing pricing)
+public sealed class SearchService(IParkingDirectory directory, BookingsDbContext db, IBookingPricing pricing, IReviewsDirectory reviews)
 {
     /// <summary>
     /// The parkings for a valid slot. With no place (<paramref name="lat"/> / <paramref name="lng"/> null)
@@ -40,6 +41,7 @@ public sealed class SearchService(IParkingDirectory directory, BookingsDbContext
         var (startUtc, endUtc) = (TunisTime.ToUtc(slot.StartLocal), TunisTime.ToUtc(slot.EndLocal));
         var taken = await db.TakenSpacesAsync(shown.Select(x => x.Parking.Id).ToList(), startUtc, endUtc, ct);
         var rates = pricing.Enabled ? await pricing.RatesAsync(shown.Select(x => x.Parking.Id).ToList(), ct) : null;
+        var ratings = await RatingsAsync(shown.Select(x => x.Parking.Id).ToList(), ct);
 
         var results = new List<ParkingResult>(shown.Count);
         foreach (var (parking, distance) in shown)
@@ -62,12 +64,30 @@ public sealed class SearchService(IParkingDirectory directory, BookingsDbContext
                 note,
                 freeSpaces.Count(s => s.Type == SpaceType.Pmr),
                 priceFrom,
-                varies));
+                varies,
+                ratings.TryGetValue(parking.Id, out var rating) ? rating.Average : (double?)null,
+                rating?.Count ?? 0));
         }
 
         // « Complet » last, the order kept otherwise (OrderBy is stable).
         var ordered = results.OrderBy(r => r.Full).ToList();
         return new SearchResponse(ordered, matched.Count > shown.Count, RecommendationRules.Pick(ordered, lat is not null, pmr));
+    }
+
+    /// <summary>
+    /// 006 (D3): the page's ratings in <b>one</b> call to M4. Any failure leaves the ratings empty: the search still
+    /// answers, without stars (spec US2.5).
+    /// </summary>
+    private async Task<IReadOnlyDictionary<Guid, RatingSummary>> RatingsAsync(IReadOnlyCollection<Guid> parkingIds, CancellationToken ct)
+    {
+        try
+        {
+            return await reviews.GetRatingsAsync(parkingIds, ct);
+        }
+        catch (Exception) when (!ct.IsCancellationRequested)
+        {
+            return new Dictionary<Guid, RatingSummary>();
+        }
     }
 
     /// <summary>

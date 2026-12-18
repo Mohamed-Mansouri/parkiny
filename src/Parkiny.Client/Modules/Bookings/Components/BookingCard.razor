@@ -33,10 +33,33 @@
     {
         <p class="result-price booking-price"><Money Millimes="price" /></p>
     }
+    @* 006 US1: an ended booking can be reviewed once; the page that knows the states (booking-states) says whether it was. *@
+    @if (Booking.Status == BookingStatus.Ended && FeedbackLoaded)
+    {
+        <div class="review-actions">
+            @if (ReviewId is { } reviewId)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="edit-review" Href="@($"/mes-avis?edit={reviewId}")">@L["Reviews_EditMine"]</MudButton>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="leave-review" OnClick="() => OnLeaveReview.InvokeAsync()">@L["Reviews_Leave"]</MudButton>
+            }
+        </div>
+    }
 </div>
 
 @code {
     [Parameter, EditorRequired] public BookingDto Booking { get; set; } = default!;
+
+    /// <summary>006: the page has read the booking states, so an ended booking may show its review button.</summary>
+    [Parameter] public bool FeedbackLoaded { get; set; }
+
+    /// <summary>006: the review of this booking, if there is one (« Modifier mon avis »); null shows « Laisser un avis ».</summary>
+    [Parameter] public Guid? ReviewId { get; set; }
+
+    /// <summary>006: « Laisser un avis » was chosen.</summary>
+    [Parameter] public EventCallback OnLeaveReview { get; set; }
 
     private string StatusText => Booking is { Status: BookingStatus.Cancelled, CancelledBy: CancelledBy.Owner }
         ? L["BookingStatus_CancelledByOwner"]

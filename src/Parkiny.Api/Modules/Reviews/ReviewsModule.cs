@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Reviews.Contracts;
 using Parkiny.Api.Modules.Reviews.Data;
+using Parkiny.Api.Modules.Reviews.Reviews;
 
 namespace Parkiny.Api.Modules.Reviews;
 
@@ -11,7 +12,7 @@ namespace Parkiny.Api.Modules.Reviews;
 /// other modules may use (<see cref="IReviewsDirectory"/> for M2, <see cref="IReviewTexts"/> for 009), the access helper,
 /// the write rate limit and the four <c>/api/feedback</c> endpoint groups. Add it after <c>AddPayments</c> (M2's
 /// <c>IBookingStates</c> and <c>IBookingPayments</c>, M3's implementation of the latter, are already registered).
-/// The services and the endpoints come with the user stories: no endpoint is mapped yet.
+/// The services and the endpoints come with the user stories (Story A: reviews, calls #1–#6).
 /// </summary>
 public static class ReviewsModule
 {
@@ -40,6 +41,7 @@ public static class ReviewsModule
         services.AddScoped<IReviewsDirectory, ReviewsDirectory>();
         services.AddScoped<IReviewTexts, ReviewTexts>();
         services.AddScoped<FeedbackAccess>();
+        services.AddScoped<ReviewService>();
 
         var permits = config.GetValue(PermitsSetting, WritePermitsPerMinute);
         services.AddRateLimiter(o => o.AddPolicy(WriteLimit, context =>
@@ -77,8 +79,8 @@ public static class ReviewsModule
     {
         public void Map(IEndpointRouteBuilder endpoints)
         {
-            endpoints.MapPublicFeedbackGroup();
-            endpoints.MapDriverFeedbackGroup();
+            endpoints.MapPublicFeedbackGroup().MapPublicReviewEndpoints(); // #1
+            endpoints.MapDriverFeedbackGroup().MapDriverReviewEndpoints(); // #2–#6
             endpoints.MapOwnerFeedbackGroup();
             endpoints.MapAdminFeedbackGroup();
         }

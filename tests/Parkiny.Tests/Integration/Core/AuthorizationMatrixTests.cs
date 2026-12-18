@@ -186,6 +186,20 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
 
         // 005 M3 refunds (US5): policy Administrator.
         ["GET /api/payments/admin/failed-refunds"] = new("GET", _ => "/api/payments/admin/failed-refunds", _ => null, HttpStatusCode.OK, Admins),
+
+        // 006 M4 reviews (Story A). #1 is for any signed-in, active, onboarded user (the fallback policy); the ids are unknown, so
+        // it reaches 404 (the success is in ReviewEndpointsTests). #2–#6 are policy Driver: the unknown booking or review is 404.
+        ["GET /api/feedback/parkings/{id}/reviews"] = new("GET", _ => $"/api/feedback/parkings/{UnknownId}/reviews", _ => null,
+            HttpStatusCode.NotFound, Onboarded),
+        ["GET /api/feedback/driver/reviews"] = new("GET", _ => "/api/feedback/driver/reviews", _ => null, HttpStatusCode.OK, Drivers),
+        ["POST /api/feedback/driver/bookings/{id}/review"] = new("POST", _ => $"/api/feedback/driver/bookings/{UnknownId}/review",
+            _ => new { stars = 5, comment = "Parfait" }, HttpStatusCode.NotFound, Drivers),
+        ["PUT /api/feedback/driver/reviews/{id}"] = new("PUT", _ => $"/api/feedback/driver/reviews/{UnknownId}",
+            _ => new { stars = 4, comment = "Bien" }, HttpStatusCode.NotFound, Drivers),
+        ["DELETE /api/feedback/driver/reviews/{id}"] = new("DELETE", _ => $"/api/feedback/driver/reviews/{UnknownId}", _ => null,
+            HttpStatusCode.NotFound, Drivers),
+        ["GET /api/feedback/driver/booking-states"] = new("GET", _ => $"/api/feedback/driver/booking-states?ids={UnknownId}", _ => null,
+            HttpStatusCode.OK, Drivers),
     };
 
     /// <summary>The builder endpoints that work on one parking.</summary>
@@ -279,7 +293,8 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // « Mes paiements ») + 1 (failed refunds) + 1 (earnings); the other
         // M3 endpoints come with their user stories.
         // 008 contracts/api.md: 4 price-suggestion calls (state, run, apply, ignore).
-        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4, Endpoints.Count);
+        // 006 contracts/api.md: 6 review calls (the public list and the Driver's five); the rest come with Stories B–D.
+        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

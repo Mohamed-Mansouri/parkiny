@@ -33,6 +33,7 @@ builder.Services.AddScoped(sp =>
 builder.Services.AddScoped<BuilderApi>();
 builder.Services.AddScoped<BookingsApi>(); // 004 M2
 builder.Services.AddScoped<Parkiny.Client.Modules.Payments.PaymentsApi>(); // 005 M3
+builder.Services.AddScoped<Parkiny.Client.Modules.Reviews.ReviewsApi>(); // 006 M4
 
 // Design (specs/design/design.md): MudBlazor components and theme; UI text from Resources/UiText*.resx.
 builder.Services.AddMudServices();

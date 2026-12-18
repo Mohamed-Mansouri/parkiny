@@ -845,4 +845,51 @@
   <data name="Pricing_Source_Rules" xml:space="preserve"><value>Automatique</value></data>
   <data name="Pricing_DecisionApplied" xml:space="preserve"><value>Appliquée</value></data>
   <data name="Pricing_DecisionIgnored" xml:space="preserve"><value>Ignorée</value></data>
+  <data name="Reviews_Heading" xml:space="preserve"><value>Avis</value></data>
+  <data name="Reviews_Summary" xml:space="preserve"><value>{0} sur 5 · {1} avis</value></data>
+  <data name="Reviews_None" xml:space="preserve"><value>Pas encore d'avis</value></data>
+  <data name="Reviews_FilterAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="Reviews_FilterStars" xml:space="preserve"><value>{0} étoiles</value></data>
+  <data name="Reviews_FilterLabel" xml:space="preserve"><value>Filtrer par note</value></data>
+  <data name="Reviews_Edited" xml:space="preserve"><value>modifié</value></data>
+  <data name="Reviews_Leave" xml:space="preserve"><value>Laisser un avis</value></data>
+  <data name="Reviews_EditMine" xml:space="preserve"><value>Modifier mon avis</value></data>
+  <data name="Reviews_Stars" xml:space="preserve"><value>Votre note</value></data>
+  <data name="Reviews_StarLabel" xml:space="preserve"><value>{0} sur 5</value></data>
+  <data name="Reviews_Comment" xml:space="preserve"><value>Votre commentaire (facultatif)</value></data>
+  <data name="Reviews_CommentHint" xml:space="preserve"><value>{0} / {1} caractères</value></data>
+  <data name="Reviews_Send" xml:space="preserve"><value>Envoyer mon avis</value></data>
+  <data name="Reviews_Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Reviews_Saved" xml:space="preserve"><value>Merci, votre avis est enregistré.</value></data>
+  <data name="Reviews_Delete" xml:space="preserve"><value>Supprimer mon avis</value></data>
+  <data name="Reviews_DeleteTitle" xml:space="preserve"><value>Supprimer votre avis ?</value></data>
+  <data name="Reviews_DeleteConfirm" xml:space="preserve"><value>Votre avis sur {0} sera supprimé. Vous pourrez en écrire un autre pour cette réservation.</value></data>
+  <data name="Reviews_Mine" xml:space="preserve"><value>Mes avis</value></data>
+  <data name="Reviews_MineIntro" xml:space="preserve"><value>Les avis que vous avez laissés après vos réservations.</value></data>
+  <data name="Reviews_MineEmpty" xml:space="preserve"><value>Vous n'avez pas encore laissé d'avis. Après une réservation terminée, vous pouvez la noter depuis « Mes réservations ».</value></data>
+  <data name="Reviews_MinePageTitle" xml:space="preserve"><value>Mes avis – Parkiny</value></data>
+  <data name="Reviews_HiddenNotice" xml:space="preserve"><value>Masqué par l'administrateur</value></data>
+  <data name="Reviews_HiddenReason" xml:space="preserve"><value>Motif : {0}</value></data>
+  <data name="Reviews_ReplyBy" xml:space="preserve"><value>Réponse de {0}</value></data>
+  <data name="Reviews_Rating" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Reviews_Load_More" xml:space="preserve"><value>Voir plus</value></data>
+  <data name="Reviews_Anonymous" xml:space="preserve"><value>Un conducteur</value></data>
+  <data name="Reviews_Slot" xml:space="preserve"><value>Réservation du {0}</value></data>
+  <data name="Nav_MyReviews" xml:space="preserve"><value>Mes avis</value></data>
+  <data name="Feedback_Error_not_reviewable" xml:space="preserve"><value>Vous ne pouvez donner un avis que sur une réservation terminée, après votre arrivée.</value></data>
+  <data name="Feedback_Error_already_reviewed" xml:space="preserve"><value>Vous avez déjà donné un avis sur cette réservation.</value></data>
+  <data name="Feedback_Error_review_hidden" xml:space="preserve"><value>Cet avis est masqué : vous ne pouvez plus le modifier, mais vous pouvez le supprimer.</value></data>
+  <data name="Feedback_Error_review_not_hidden" xml:space="preserve"><value>Cet avis n'est pas masqué.</value></data>
+  <data name="Feedback_Error_already_hidden" xml:space="preserve"><value>Cet avis est déjà masqué.</value></data>
+  <data name="Feedback_Error_complaint_closed" xml:space="preserve"><value>Cette réclamation est close.</value></data>
+  <data name="Feedback_Error_complaint_open" xml:space="preserve"><value>Cette réclamation est encore ouverte.</value></data>
+  <data name="Feedback_Error_invalid_transition" xml:space="preserve"><value>Ce changement de statut n'est pas possible.</value></data>
+  <data name="Feedback_Error_invalid" xml:space="preserve"><value>Certaines informations sont incorrectes. Vérifiez le formulaire.</value></data>
+  <data name="Feedback_Error_not_found" xml:space="preserve"><value>Élément introuvable.</value></data>
+  <data name="Feedback_Error_rate_limited" xml:space="preserve"><value>Trop de demandes. Patientez une minute puis réessayez.</value></data>
+  <data name="Feedback_Error_stars_range" xml:space="preserve"><value>Choisissez une note de 1 à 5 étoiles.</value></data>
+  <data name="Feedback_Error_comment_too_long" xml:space="preserve"><value>Le commentaire ne peut pas dépasser 500 caractères.</value></data>
+  <data name="Feedback_Error_description_length" xml:space="preserve"><value>La description doit faire entre 10 et 1 000 caractères.</value></data>
+  <data name="Feedback_Error_message_length" xml:space="preserve"><value>Le message doit faire entre 1 et 1 000 caractères.</value></data>
+  <data name="Feedback_Error_reason_length" xml:space="preserve"><value>Le motif doit faire entre 5 et 300 caractères.</value></data>
 </root>

@@ -33,6 +33,7 @@ public static class Navigation
         new("Nav_FindSpace", "/search", [Role.Driver]),
         new("Nav_MyBookings", "/bookings", [Role.Driver]),
         new("Nav_MyPayments", "/mes-paiements", [Role.Driver]),
+        new("Nav_MyReviews", "/mes-avis", [Role.Driver]),
         new("Nav_Vehicles", "/vehicles", [Role.Driver]),
         new("Nav_Parkings", "/parkings", [Role.ParkingOwner]),
         new("Nav_OwnerBookings", "/owner/bookings", [Role.ParkingOwner]),

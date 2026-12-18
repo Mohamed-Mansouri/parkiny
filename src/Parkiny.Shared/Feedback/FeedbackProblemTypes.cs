@@ -30,6 +30,9 @@ public static class FeedbackProblemTypes
     /// <summary>A status move the machine refuses, the same status included (409).</summary>
     public const string InvalidTransition = "invalid_transition";
 
+    /// <summary>A 400 problem: <c>errors</c> maps each wrong field to one of the field codes below.</summary>
+    public const string Invalid = "invalid";
+
     // Field codes, the values of `errors` in a 400 `invalid` problem.
     public const string StarsRange = "stars_range";
     public const string CommentTooLong = "comment_too_long";
@@ -49,5 +52,6 @@ public static class FeedbackProblemTypes
         StarsRange, CommentTooLong, DescriptionLength, MessageLength, ReasonLength,
     ];
 
-    public static readonly IReadOnlyList<string> All = [.. Conflicts, .. FieldCodes];
+    /// <summary>Every code the client has a text for (<c>Feedback_Error_&lt;code&gt;</c>), besides the shared <c>not_found</c>.</summary>
+    public static readonly IReadOnlyList<string> All = [Invalid, .. Conflicts, .. FieldCodes];
 }
