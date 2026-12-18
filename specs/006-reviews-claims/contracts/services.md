@@ -33,9 +33,9 @@ public interface IReviewTexts
 public sealed record ReviewText(int Stars, string Comment);
 ```
 
-No author, booking, user id or date. Hidden and empty-comment reviews are never returned (open decision D5).
+No author, booking, user id or date. Hidden and empty-comment reviews are never returned (decision D5, P-0171).
 
-## Used by M4, unchanged (open decision D1)
+## Used by M4, unchanged (decision D1, P-0171)
 
 | Interface (owner) | Call | Used for |
 |---|---|---|

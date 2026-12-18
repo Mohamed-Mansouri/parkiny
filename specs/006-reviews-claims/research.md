@@ -1,7 +1,7 @@
 # Research: 006 M4 Reviews & Complaints
 
-Findings from the code as it stands on `main` (1b4a2ee) and the decisions taken while planning. D1–D6 are **open**: they are
-answered in the next prompt (the recommended options are marked).
+Findings from the code as it stands on `main` (1b4a2ee) and the decisions taken while planning. D1–D6 were open when the plan was written (P-0170)
+and were answered by Med in P-0171, all the recommended options (marked « chosen »).
 
 ## R1. What M4 can reuse without touching M2, M3 or M1
 
@@ -64,11 +64,27 @@ M2's pages host M4 components (`ReviewsSection`, entry buttons) by referencing M
 `Rates.razor` hosts 008's `PriceSuggestions`; data comes from M4's own API (`ReviewsApi`), so the client never reads
 M2's data for M4.
 
-## Open decisions
+## Decisions (D1–D6, answered in P-0171)
+
+| # | Answer | What it fixes |
+|---|---|---|
+| D1 | A | M4 uses `IBookingStates.GetForPaymentAsync` and `IBookingPayments.GetAsync` unchanged: no new M2 or M3 interface |
+| D2 | A | one M4 call per « Mes réservations » page (`GET /driver/booking-states`), no M2 server change |
+| D3 | A | `SearchService` and `AvailabilityService` call `IReviewsDirectory`; two optional rating fields on two M2 DTOs |
+| D4 | A | `ReviewModerations` has no foreign key; the history survives the deletion of its review |
+| D5 | A | `IReviewTexts` returns `(Stars, Comment)`, visible and non-empty, newest first, default 50, cap 200 |
+| D6 | A | one `/owner/avis` page with a parking selector and two tabs; no M1 page changes |
+
+**Review note**: Baha Eddine Trabelsi (M2 owner) reviews the M2 changes: the two optional fields `RatingAverage` and
+`ReviewCount` on `ParkingResult` and `ParkingAvailability`, the two `IReviewsDirectory` calls (`SearchService`,
+`AvailabilityService`), and the client pages that show the rating, host the « Avis » section and the entry buttons. They are
+the only M2 change. Mohamed Chaouachi (M3) is told that M4 reads `IBookingPayments.GetAsync`; nothing changes in M3.
+
+Options considered:
 
 ### D1. How M4 reads booking facts and the payment status
 
-- **A (recommended)**: reuse `IBookingStates.GetForPaymentAsync` and `IBookingPayments.GetAsync` exactly as they are.
+- **A (chosen)**: reuse `IBookingStates.GetForPaymentAsync` and `IBookingPayments.GetAsync` exactly as they are.
   No new M2 or M3 interface, nothing for Baha or Mohamed to build; the only awkwardness is the name "ForPayment".
 - B: add a small M2 read interface `IBookingLookup` (booking id → driver, parking, status, slot). A cleaner name, but
   one more M2 file, implementation and test to review before the deadline.
@@ -76,32 +92,32 @@ M2's data for M4.
 
 ### D2. How « Mes réservations » cards learn their review and complaint state
 
-- **A (recommended)**: the page asks M4 once (`GET /driver/booking-states?ids=…`, call 6) and passes the answer to each card.
+- **A (chosen)**: the page asks M4 once (`GET /driver/booking-states?ids=…`, call 6) and passes the answer to each card.
   No M2 server change; the buttons appear when the answer arrives.
 - B: M2's `MyBookingsService` fills new fields on the booking DTO through a new M4 port. Fewer round trips but a new
   interface and an M2 server change.
 
 ### D3. How M2's pages get the rating
 
-- **A (recommended)**: server-side: `SearchService` and `AvailabilityService` call `IReviewsDirectory` (one call per page)
+- **A (chosen)**: server-side: `SearchService` and `AvailabilityService` call `IReviewsDirectory` (one call per page)
   and fill two optional DTO fields. This is what the scope asks ("exposed to M2 through an M4 interface").
 - B: the client asks M4 for each page's parking ids (`GET /reviews/ratings?ids=`) and merges. No M2 server change,
   but the rating then does not exist in M2's API and the search sort/recommendation can never use it.
 
 ### D4. The moderation history when the author deletes a review
 
-- **A (recommended)**: the history is kept (no foreign key; entries stay with their `ReviewId`). Deleting a hidden review
+- **A (chosen)**: the history is kept (no foreign key; entries stay with their `ReviewId`). Deleting a hidden review
   cannot erase the trace of the hide.
 - B: cascade delete with the review. Simpler, but a hidden review can be deleted by its author to remove the evidence.
 
 ### D5. What `IReviewTexts` returns
 
-- **A (recommended)**: `(Stars, Comment)` for visible, non-empty comments, newest first, at most `max` (default 50, cap 200).
+- **A (chosen)**: `(Stars, Comment)` for visible, non-empty comments, newest first, at most `max` (default 50, cap 200).
   Stars are not personal and let 009 weigh the text.
 - B: comment texts only (`string`). The strictest reading of "texts, nothing more"; 009 would lose the rating context.
 
 ### D6. Where the Owner reaches « Avis & réclamations »
 
-- **A (recommended)**: one Owner page `/owner/avis` with a parking selector and two tabs (Avis, Réclamations), reached
+- **A (chosen)**: one Owner page `/owner/avis` with a parking selector and two tabs (Avis, Réclamations), reached
   from a menu entry. No change to M1's parking pages.
 - B: a link on each parking card in M1's « Mes parkings » to `/mes-parkings/{id}/avis`. Closer to "per parking" but edits an M1 page.

@@ -39,7 +39,7 @@ A reply stays stored while its review is hidden (it is not shown) and comes back
 | Column | Type | Rule |
 |---|---|---|
 | `Id` | PK | |
-| `ReviewId` | `uniqueidentifier`, index | no foreign key: the history is kept if the author deletes the review (open decision D4, recommended) |
+| `ReviewId` | `uniqueidentifier`, index | no foreign key: the history is kept if the author deletes the review (decision D4, P-0171) |
 | `Action` | `tinyint` | `Hidden = 0`, `Restored = 1` |
 | `Reason` | `nvarchar(300)` null | 5–300 for a hide, null for a restore |
 | `AdminId` | `uniqueidentifier` | name read live from Core |

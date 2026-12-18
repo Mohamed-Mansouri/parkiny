@@ -169,15 +169,22 @@ None.
 - One shared `ComplaintThread` component serves the Driver, the Owner and the Administrator; one `ReviewsApi` file.
 - No notifications, no photos, no export (spec out of scope).
 
-## Decisions left open (D1–D6, to answer in the next prompt)
+## Decisions (D1–D6 answered by Med in P-0171, all the recommended options)
 
-Details and options in [research.md](research.md) "Open decisions". Recommended options are marked.
+Details and the options considered in [research.md](research.md) "Decisions".
 
-| # | Decision | Recommended |
+| # | Decision | Answer |
 |---|---|---|
-| D1 | How M4 reads booking facts and payment status | A: reuse M2's `IBookingStates.GetForPaymentAsync` and `IBookingPayments.GetAsync` as they are |
+| D1 | How M4 reads booking facts and payment status | A: reuse M2's `IBookingStates.GetForPaymentAsync` and `IBookingPayments.GetAsync` as they are; no new M2 or M3 interface |
 | D2 | How the cards in « Mes réservations » learn their review and complaint state | A: the client asks M4 once for the page's booking ids |
 | D3 | How M2's pages get the rating | A: server-side, `IReviewsDirectory` called by `SearchService` and `AvailabilityService` |
-| D4 | The moderation history when the author deletes the review | A: the history is kept |
+| D4 | The moderation history when the author deletes the review | A: the history is kept (no foreign key) |
 | D5 | What `IReviewTexts` returns | A: visible comments with their stars, newest first, bounded |
-| D6 | Where the Owner reaches « Avis & réclamations » | A: one Owner page with a parking selector, reached from the menu |
+| D6 | Where the Owner reaches « Avis & réclamations » | A: one Owner page `/owner/avis` with a parking selector, reached from the menu |
+
+**Review note**: Baha Eddine Trabelsi (M2 owner) reviews the M2 changes before 006 is merged: the two optional rating
+fields on `ParkingResult` and `ParkingAvailability`, the two `IReviewsDirectory` calls, and the M2 client pages
+(rating on the results and the parking page, the « Avis » section, the entry buttons on « Mes réservations »). Mohamed
+Chaouachi (M3) only needs to know that M4 reads `IBookingPayments.GetAsync`.
+
+The decisions changed no design in the plan: they confirm it as written (nothing was open that the plan had not already assumed).
