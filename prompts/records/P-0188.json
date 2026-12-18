@@ -1,0 +1,86 @@
+{
+  "id": "P-0188",
+  "timestamp": "2026-12-18T20:01:25",
+  "branch": "009-reviews-ai",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "009",
+  "stage": "plan",
+  "raw_prompt": "(Autopilot for 009, step 3, run by the orchestrator on Med's instruction: /speckit.plan, then a prompt answering its open decisions with the recommended options.) This prompt: the technical plan.",
+  "sent_prompt": "Feature 009-reviews-ai, step 3: technical plan.\n\nRun /speckit.plan for 009 on this branch, in specs/009-reviews-ai/ (plan.md, research.md, data-model.md, contracts/, quickstart.md), from the spec and its two clarifications (P-0186 and the answer to Q2). Follow the constitution and the existing modules: M4 keeps its schema \"feedback\" and its DbContext from 006 (a new migration), and 009 changes no other module unless the plan proves it necessary (then list it as a review point).\n\nThe plan must cover at least: how M4 reuses 007's claude -p runner (IAssistant, ClaudeCliAssistant, FakeAssistant) with the same lock-down as 003, 007 and 008 (no tools, stdin, temp folder, timeouts, one request at a time per user, at most 2 concurrent) and a separate gate for this feature; the prompt with the review texts as untrusted data (delimiters, instruction to ignore anything inside them), the strict JSON output schema and its validation (sentiment set, theme list plus « Autre », counts consistent with the input, length limits, flags with a short reason); how reviews are given to the AI by position number so no id or personal data leaves the server, and how the per-review chips are tied back to reviews (the id-bearing read inside M4); the rule-based fallback (stars to sentiment, FR/EN keyword list, counts, top themes, no summary, no flags); storage of the last analysis (the number of reviews it covered, its date, source AI or automatic) and when « Réanalyser » is offered; the minimum of 5 commented reviews; the Admin flags taken from the last stored AI analysis, and the moderation page line when there is none; the extension of the Development-only demo seeding command of 006 with about 25 labelled sample reviews across 2 parkings (2 abusive); the endpoints, client pages and components (chips, filters by theme and sentiment, the analysis panel, the badges) and the FR/EN keys; and how to keep the number of user stories and tasks small, given the deadline.\n\nStop after the plan. List the decisions it leaves open, each with options and your recommendation: they are answered in the next prompt. Don't run /speckit.tasks.\nIn your answer, give the record number and the list of open decisions.\n\nRecord: next number across all branches, \"feature\": \"009\", \"stage\": \"plan\", parent P-0184. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "parent": "P-0184",
+  "changes": [
+    {
+      "file": "specs/009-reviews-ai/contracts/api.md",
+      "added": [
+        [
+          1,
+          73
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/contracts/review-ai.md",
+      "added": [
+        [
+          1,
+          92
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/contracts/services.md",
+      "added": [
+        [
+          1,
+          41
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/data-model.md",
+      "added": [
+        [
+          1,
+          57
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/plan.md",
+      "added": [
+        [
+          1,
+          142
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/quickstart.md",
+      "added": [
+        [
+          1,
+          42
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/009-reviews-ai/research.md",
+      "added": [
+        [
+          1,
+          135
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-18T20:03:39"
+}
