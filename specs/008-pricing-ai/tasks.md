@@ -195,16 +195,16 @@ appear and apply and ignore work.
 
 **Independent Test**: 9 bookings → notice and automatic rows, the fake never called; 10 → the AI is called.
 
-- [ ] T034 [US3] `SuggestAsync`: fewer than `PricingRules.MinBookings` bookings (any state, by start, from
+- [x] T034 [US3] `SuggestAsync`: fewer than `PricingRules.MinBookings` bookings (any state, by start, from
   `IBookingStatistics`) → `Rules` rows, `InsufficientData = true`, `aiNote = insufficient_data`, **no gate taken** and no call
   to the runner; zero bookings gives occupancy 0 % (−10 %) with the same notice; an unpublished parking is the same case
-- [ ] T035 [US3] Integration tests: 9 bookings (the fake's `Calls` is 0, the notice flag and automatic rows), exactly 10
+- [x] T035 [US3] Integration tests: 9 bookings (the fake's `Calls` is 0, the notice flag and automatic rows), exactly 10
   (the AI is called), 0 bookings, cancelled and expired bookings counting toward the 10, **an unpublished parking**
   (notice and automatic rows with 0 %, the fake's `Calls` is 0) and two simultaneous no-AI presses (neither is refused,
   one set of rows remains)
-- [ ] T036 [P] [US3] Client notice « Pas assez de réservations (moins de 10 sur 30 jours)… » and keys
+- [x] T036 [P] [US3] Client notice « Pas assez de réservations (moins de 10 sur 30 jours)… » and keys
   `Pricing_NoteInsufficient` in both resource files; bUnit test of the notice with only automatic rows
-- [ ] T037 [US3] Checkpoint: T035 and T036's test in Debug
+- [x] T037 [US3] Checkpoint: T035 and T036's test in Debug
 
 ---
 
