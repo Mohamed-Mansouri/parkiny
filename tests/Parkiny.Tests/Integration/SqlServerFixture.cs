@@ -103,6 +103,23 @@ public sealed class SqlServerFixture : IAsyncLifetime
     /// <summary>Empties the feedback, payments, bookings, builder and core tables.</summary>
     public async Task ResetAsync()
     {
+        // The deletes are idempotent, so a timeout or a deadlock victim on a loaded SQL Server Express is retried (P-0182).
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await ResetOnceAsync();
+                return;
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (attempt < 3 && (ex.Number is -2 or 1205 || ex.InnerException is TimeoutException))
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2 * attempt));
+            }
+        }
+    }
+
+    private async Task ResetOnceAsync()
+    {
         await using var db = CreateDbContext();
         // M4 first: it points at bookings, parkings and users by id only, but its rows are the newest (messages before complaints,
         // replies and moderations before reviews).
