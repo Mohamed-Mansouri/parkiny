@@ -26,7 +26,9 @@ machine and set `Assistant:Provider` to `ClaudeCli` (as for 003, 007 and 008). S
    analysis: no summary, no suggestions, a calm line, the chips and filters still work.
 3. **Minimum**: on a parking with 4 commented reviews the page says « 4 avis avec commentaire, 5 minimum » and the button is disabled.
 4. **Cache**: reload the page: the stored analysis shows at once, no AI call. Add a review (or edit one): « 1 nouvel avis depuis l'analyse »
-   and « Réanalyser » appear; pressing it replaces the analysis.
+   and « Réanalyser » appear; pressing it replaces the analysis. If that run falls back (AI off, busy, slow or invalid) while an AI
+   analysis was stored, the automatic one replaces it and the panel says « L'analyse automatique a remplacé l'analyse IA précédente »;
+   its flags are gone until the next AI analysis.
 5. **Flags**: sign in as the Administrator → « Modération des avis »: after an AI analysis the 2 abusive sample reviews show « Signalé par
    l'IA » with a reason, and the filter « Signalés par l'IA » keeps them; a parking nobody analysed gets one calm line. Hide one with the
    usual dialog (reason, confirmation): the flag never hides anything by itself.

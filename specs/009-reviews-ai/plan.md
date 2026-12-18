@@ -110,7 +110,7 @@ reuse of another module is the `IAssistant` seam of M2's `Assistant` folder, con
 
 `ReviewAi_Heading`, `ReviewAi_Intro` (nothing is changed until you decide), `ReviewAi_Analyse` (« Analyser les avis »),
 `ReviewAi_Reanalyse` (« Réanalyser »), `ReviewAi_Analysing`, `ReviewAi_SlowLine`, `ReviewAi_BadgeAi` (« Proposé par l'IA »),
-`ReviewAi_BadgeAuto` (« Analyse automatique (sans IA) »), `ReviewAi_NoteAiOff|AiBusy|AiFailed|AiTimeout`,
+`ReviewAi_BadgeAuto` (« Analyse automatique (sans IA) »), `ReviewAi_NoteAiOff|AiBusy|AiFailed|AiTimeout`, `ReviewAi_NoteReplaced` (the automatic analysis replaced the previous AI one, D4),
 `ReviewAi_NotEnough` (« Pas assez d'avis pour analyser »), `ReviewAi_NotEnoughCount` (« {0} avis avec commentaire, {1} minimum »),
 `ReviewAi_BasedOn` (« Basé sur {0} avis »), `ReviewAi_NewReviews` (« {0} nouvel avis depuis l'analyse » / plural),
 `ReviewAi_ChangedReviews`, `ReviewAi_Summary`, `ReviewAi_Shares`, `ReviewAi_Positive|Neutral|Negative`, `ReviewAi_Themes`,
@@ -134,9 +134,19 @@ entities, options and gate, reader, shared DTOs and rules, module registration),
 service, endpoints, API client, panel, chips and filters, FR/EN keys, tests), Phase B 3 (service and DTO change, page, tests),
 Phase C 3 (demo form, README and quickstart, final run). One ticket per phase on Jira, as for 006.
 
-## Open decisions (answered in the next prompt)
+## Decisions (D1–D7 answered by Med in P-0189, all the recommended options)
 
-Seven decisions are open, each with options and a recommendation, in [research.md](research.md) "Open decisions":
-D1 where the id-bearing read lives; D2 who computes the counts; D3 storage shape; D4 a failed « Réanalyser » when an AI analysis
-is stored; D5 how moderation keeps flags honest (hide/restore); D6 sentence-count strictness of the summaries; D7 the syntax of
-the demo form.
+Details in [research.md](research.md) "Decisions".
+
+| # | Decision | Answer |
+|---|---|---|
+| D1 | The id-bearing read | A: internal `ReviewCorpus` in M4, tested against `IReviewTexts`; `IReviewTexts` unchanged |
+| D2 | The counts | A: computed by the server from the validated per-review tags; the AI returns no counts |
+| D3 | Storage | A: two tables, `ReviewAnalyses` (JSON for themes and suggestions) and `ReviewTags` (flags included) |
+| D4 | Failed « Réanalyser » with an AI analysis stored | A: the automatic analysis replaces it, and the UI says so (`replacedAi`, key `ReviewAi_NoteReplaced`) |
+| D5 | Hide and restore | A: `ModerationService` also deletes the review's tag |
+| D6 | Summary strictness | A: exactly 3 or 4 sentences, at most 600 characters |
+| D7 | Demo form | A: `seed-feedback-demo --reviews <parkingA> <parkingB> [--remove]`; 006's forms unchanged |
+
+**What the decisions changed in the plan**: nothing structural (all are the recommended options already planned); D4 adds one
+response field and one UI note, listed below.

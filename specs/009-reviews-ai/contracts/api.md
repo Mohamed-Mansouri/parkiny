@@ -27,7 +27,8 @@ Base path `/api/feedback`. Errors are RFC 7807 problems whose `type` is a code (
   },
   "newReviews": 1,                   // commented reviews with no current tag
   "changedReviews": 0,               // tagged reviews edited, hidden, deleted or pushed out of the newest 50
-  "canReanalyse": true
+  "canReanalyse": true,
+  "replacedAi": false                // POST only: true when this run fell back and replaced a stored AI analysis (D4)
 }
 ```
 
@@ -44,7 +45,8 @@ No body. `200` with the same shape as call #24 (`aiNote` says why it is automati
 2. AI off → rules, `aiNote = ai_off`;
 3. gate: the same user already running → `409 analysis_running`; the cap of 2 reached → rules, `aiNote = ai_busy`;
 4. AI call (18 s limit) → valid → AI analysis; timeout → rules `ai_timeout`; unavailable or invalid answer → rules `ai_failed`;
-5. the result replaces the parking's stored analysis (D4 = A) and is returned.
+5. the result replaces the parking's stored analysis (D4 = A, decided) and is returned; when a run fell back (`aiNote` set) while the stored
+   analysis was an AI one, the answer has `replacedAi = true` and the panel says so with the usual note. `GET` always has `replacedAi = false`.
 
 `429` when the rate limit is exceeded. Nothing of the prompt or the answer is logged or returned.
 

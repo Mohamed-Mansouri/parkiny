@@ -1,7 +1,7 @@
 # Data model: M4 AI analysis of reviews (009)
 
 Schema `feedback`, `FeedbackDbContext` (006), new migration `AddReviewAnalysis`. No foreign key out of the schema. Enums are
-stored as `tinyint`. Shape per **D3 = A** (recommended); with option B the themes, suggestions and flags become tables of their own.
+stored as `tinyint`. Shape per **D3 = A** (decided, P-0189): two tables; themes and suggestions are JSON columns and the flags are columns of the tags.
 
 ## `feedback.ReviewAnalyses` (new, one row per parking, replaced on each run)
 

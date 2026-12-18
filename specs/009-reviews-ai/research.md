@@ -1,6 +1,6 @@
 # Research: M4 AI analysis of reviews (009)
 
-Each entry: the choice, why, and what was rejected. The seven **open decisions** are at the end.
+Each entry: the choice, why, and what was rejected. The seven **decisions** (D1–D7, answered by Med in P-0189, all the recommended options) are at the end.
 
 ## R1. Reusing 007's runner, with a gate of our own
 
@@ -122,14 +122,14 @@ The input builder is the only code that touches texts; a unit test feeds reviews
 recognisable names, e-mails, plates and ids and asserts none appears in the prompt. The service logs only the outcome
 (`ai_ok`, `ai_failed`, `ai_timeout`, `ai_busy`, `ai_off`, `rules`) and counts.
 
-## Open decisions
+## Decisions (D1–D7, answered by Med in P-0189, all the recommended options)
 
-| # | Question | Options | Recommendation |
-|---|---|---|---|
-| D1 | Where does the id-bearing read of the reviews live? | **A** a new internal `ReviewCorpus` class in M4 (own query, same rule), with a test that it matches `IReviewTexts`; **B** add a second method to `IReviewTexts` (`GetWithIdsAsync`) so there is one query; **C** read `FeedbackDbContext` directly inside the analysis service | **A**: `IReviewTexts` stays the clean public seam (006's contract, a possible 009 extension point, no ids); the id-bearing read is internal to M4 and a test guards it |
-| D2 | Who computes the counts (shares, theme counts, theme sentiments)? | **A** the server, from the validated per-review tags; the AI's answer has no counts; **B** the AI also returns counts and top themes and the server rejects any mismatch | **A**: fewer rejections and fewer fallbacks, the numbers can never contradict the chips, and "counts consistent with the input" is guaranteed by construction (positions `1..N` exactly once) |
-| D3 | How is the analysis stored? | **A** two tables: `ReviewAnalyses` (summary, suggestions and top themes as small JSON text columns) and `ReviewTags` (one row per review, flag columns included); **B** four tables (analyses, themes, tags, flags) | **A**: half the entities, migration and tasks; nothing queries inside the JSON (themes and suggestions are only shown), and the flags need only the tags |
-| D4 | A « Réanalyser » that falls back while a good AI analysis is stored: what is kept? | **A** the new automatic analysis replaces it (spec FR-008 literally; the AI flags of that parking disappear); **B** the stored AI analysis is kept and the page shows the AI note with « Réanalyser » still offered; **C** keep it unless the Owner confirms | **A**: one rule everywhere, simplest to build and test, and matches the spec; the cost (a failed re-run loses the AI summary and flags) is shown by the note and fixed by pressing again |
-| D5 | How do flags and chips stay honest when a review is hidden then restored? | **A** `ModerationService` hide and restore also delete that review's tag row (one extra line in 006's transaction), so the chip and flag are gone until the next analysis; **B** keep the tag and compare a "moderation stamp" derived from the history; **C** show the flag only while the review is visible and unchanged, accept that a restore brings it back | **A**: matches spec US4.4 exactly, no new column; it touches only M4's own `ModerationService`, covered by its existing tests plus one |
-| D6 | How strict is the summary's sentence count? | **A** exactly 3 or 4 sentences (counted by `.`, `!`, `?` followed by a space or the end) and at most 600 characters, else the whole answer is rejected; **B** only 20–600 characters and at least 2 sentences | **A**: it is what the spec and the scope say, the prompt asks for it, and a miscount just gives the automatic analysis; B is the fallback if the demo shows too many rejections |
-| D7 | Syntax of the demo form for the sample reviews? | **A** `seed-feedback-demo --reviews <parkingA> <parkingB> [--remove]` (a new first-argument flag; 006's two forms unchanged); **B** `seed-feedback-demo <parkingA> <driverUserId> --reviews <parkingB>` (reuses 006's arguments); **C** a separate command `seed-reviews-demo` | **A**: the sample reviews need no Driver, so asking for a user id would be misleading; 006's forms and tests stay as they are; same command name, as the scope says |
+| # | Decision | Answer |
+|---|---|---|
+| D1 | Where the id-bearing read of the reviews lives | **A**: an internal `ReviewCorpus` class in M4 with its own query (same rule as `IReviewTexts`: visible, non-empty comment, newest first, at most 50), plus a test that it returns the same reviews in the same order as `IReviewTexts`. `IReviewTexts` stays the clean public seam, unchanged (R2). |
+| D2 | Who computes the counts | **A**: the server computes the shares, the theme counts, the theme sentiments and the top themes from the validated per-review tags; the AI's answer carries no counts (R5, contracts/review-ai.md). |
+| D3 | How the analysis is stored | **A**: two tables, `ReviewAnalyses` (themes and suggestions as small JSON columns) and `ReviewTags` (one row per review, flag columns included); data-model.md. |
+| D4 | A « Réanalyser » that falls back while an AI analysis is stored | **A**: the new automatic analysis replaces the stored AI one (spec FR-008 literally). **The UI says so**: the POST answer carries `replacedAi = true` and the panel shows the note « L'analyse automatique a remplacé l'analyse IA précédente : appuyez sur Réanalyser pour réessayer l'IA » (key `ReviewAi_NoteReplaced`), together with the usual reason note. The AI flags of that parking disappear with the replaced analysis. |
+| D5 | Honest flags and chips on hide and restore | **A**: `ModerationService` hide and restore also delete that review's `ReviewTags` row in their transaction, so its chip and flag are gone until the next analysis (review of 006's tests plus one new test). |
+| D6 | Strictness of the summary | **A**: exactly 3 or 4 sentences (counted by `.`, `!`, `?` followed by a space or the end) and at most 600 characters, else the whole answer is rejected. If the demo shows too many rejections, relaxing to at least 2 sentences is the planned fallback (not part of this feature). |
+| D7 | Syntax of the demo form | **A**: `seed-feedback-demo --reviews <parkingA> <parkingB> [--remove]`; 006's two forms (`<parkingId> <driverUserId> [--remove]`) and their tests are unchanged. |
