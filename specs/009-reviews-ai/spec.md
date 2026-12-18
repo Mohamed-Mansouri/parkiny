@@ -55,7 +55,11 @@ with the AI badge style of 003, 007 and 008 (« Proposé par l'IA » versus « A
 
 ## Clarifications
 
-_None yet. Two open points are marked below; at most 3 questions will be asked by `/speckit-clarify`._
+### Session 2026-12-18
+
+- Q: Where do the Administrator's « Signalé par l'IA » flags come from? → A: Option A (Med, P-0186): only from the Owner's
+  analysis (the same call, with an extra field). The moderation page shows the flags of each parking's last AI analysis,
+  and one calm line when no Owner has analysed that parking yet. No Admin-triggered AI call.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -166,6 +170,9 @@ only; hiding still needs the usual reason and confirmation; the fallback analysi
 2. **Given** a flagged review, **Then** it stays visible to everyone until the Administrator hides it with the
    existing flow; the flag is never an automatic hide and never sent to the Owner, the author or the public.
 3. **Given** an automatic (rule-based) analysis, **Then** nothing is flagged.
+3a. **Given** a parking with no AI analysis yet (never analysed, or only an automatic one), **Then** the moderation page
+   says in one calm line « Pas encore d'analyse IA pour ce parking : aucun avis n'est signalé » and flags nothing; the
+   Administrator has no button that calls the AI, and no endpoint of the Administrator starts an analysis.
 4. **Given** a flagged review that is edited, hidden, restored or deleted afterwards, **Then** its flag disappears
    (it applies to the text that was analysed).
 5. **Given** an Owner, a Driver or an anonymous caller, **Then** the flags are not reachable (`403`/`401`).
@@ -272,7 +279,8 @@ them; run again: no duplicates; remove: they are gone and the 006 demo bookings 
   the page language, on each review flagged by the last AI analysis of its parking, and a filter to show only flagged
   reviews. A flag MUST NOT hide, edit, move or notify anything: hiding stays the existing flow (required reason,
   ConfirmDialog, history). A flag is dropped when its review is edited, hidden, restored or deleted. Flags come
-  only from AI analyses.
+  only from the AI analyses that Owners run (FR-005's extra field); the Administrator cannot start an analysis, and
+  for a parking with no AI analysis the page shows one calm line instead of flags.
 - **FR-012**: Access: the analysis, its stored result and the chips MUST be allowed only to an active Parking Owner who
   owns the parking (authorization policy, never `IsInRole`); the flags only to an active Administrator; every write
   needs the CSRF header; for another Owner's parking the answer is `404`; an archived parking is not analysable. No
@@ -328,10 +336,8 @@ them; run again: no duplicates; remove: they are gone and the 006 demo bookings 
 
 ## Assumptions
 
-- **[NEEDS CLARIFICATION: where do the Administrator's flags come from?]** Assumed for now: the flags are produced by the
-  same call as the Owner's analysis (the extra field of FR-005) and shown from the last AI analysis of each parking, so
-  the Administrator sees flags only on parkings whose Owner has analysed the reviews. The alternative is a button for the
-  Administrator that analyses a parking's reviews by itself (a second entry point, with the same rules).
+- The Administrator's flags come only from the Owner's analysis (Clarifications, Q1): the Administrator sees flags only on
+  parkings whose Owner has run an AI analysis, and has no AI button of their own.
 - **[NEEDS CLARIFICATION: do stars-only reviews count?]** `IReviewTexts` returns only visible reviews with a non-empty
   comment (006 D5). Assumed for now: the minimum of 5, the shares and the chips cover those commented reviews only (stars
   and text together), so « Basé sur N avis » counts commented reviews. The alternative is to include stars-only

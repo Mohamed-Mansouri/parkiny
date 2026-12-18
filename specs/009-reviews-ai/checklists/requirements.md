@@ -14,8 +14,8 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (2 open: source of the Administrator's flags; stars-only reviews; both
-      have a stated default and go to `/speckit-clarify`)
+- [ ] No [NEEDS CLARIFICATION] markers remain (1 open: stars-only reviews, with a stated default, goes to
+      `/speckit-clarify`; the source of the Administrator's flags was settled in Q1, P-0186)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (the AI runner is a project constraint, not a choice of this spec)
