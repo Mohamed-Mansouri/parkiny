@@ -41,6 +41,9 @@ returns the review texts of a parking is the extension point for feature 009. FR
   history; the author can delete a hidden review but not edit it; restoring puts it back in the list and the
   average (with its Owner reply). The extra « Voir ma réclamation » on a booking with an open complaint
   (Q1) is accepted.
+- Q: After a Driver files a complaint, can the Driver write more messages on it? → A: Option A (Med, P-0169, the
+  recommended one): yes, 1–1000 characters while the complaint is not closed, like the Owner and the
+  Administrator: one conversation per complaint, oldest first, closed when Résolue or Rejetée.
 
 ## Context
 
@@ -146,8 +149,9 @@ to edit the review itself.
 
 A Driver presses « Signaler un problème » on one of their bookings, chooses a category (Place occupée,
 Informations erronées, Sécurité, Paiement, Autre), describes the problem, and sends. The complaint is Ouverte. The
-Owner of that parking sees it in « Avis & réclamations » and replies with a message; the Driver sees the reply
-in « Mes réclamations ». The Administrator sees every complaint and moves its status: En cours, then Résolue or
+Owner of that parking sees it in « Avis & réclamations » and replies with a message; the Driver reads the
+replies and can answer in « Mes réclamations » (one conversation per complaint, oldest first, until it is
+closed). The Administrator sees every complaint, can write in it, and moves its status: En cours, then Résolue or
 Rejetée. For a complaint of category Paiement, the booking's payment status (read-only) is shown.
 
 **Why this priority**: the second half of M4; independent of reviews.
@@ -165,7 +169,12 @@ status line.
    any other caller gets `404` and a list never includes complaints the caller may not read.
 3. **Given** a complaint of the Owner's parking, **When** the Owner sends a message (1–1000 characters), **Then**
    it is added to the complaint and shown to the Driver and the Administrator; the Owner cannot change the
-   status. A closed complaint (Résolue or Rejetée) accepts no new message (`409 complaint_closed`).
+   status. A closed complaint (Résolue or Rejetée) accepts no new message from anyone (`409 complaint_closed`).
+3a. **Given** a complaint that is not closed, **When** its Driver sends a message (1–1000 characters), **Then** it
+   is added to the same conversation and shown to the Owner of the parking and the Administrator; **When** the
+   Administrator sends one, **Then** the Driver and the Owner see it. The conversation lists the messages oldest
+   first, each with the author's role (Conducteur, Propriétaire, Administrateur), display name and date. A Driver
+   cannot write in another Driver's complaint, nor an Owner in another parking's (`404`).
 4. **Given** the Administrator, **When** the status is changed, **Then** only these transitions are accepted:
    Ouverte → En cours or Rejetée; En cours → Résolue or Rejetée; anything else (including leaving Résolue or
    Rejetée, or staying on the same status) is refused (`409 invalid_transition`) and the status is unchanged.
@@ -289,9 +298,10 @@ FR and EN.
   (no state check, no `not_complainable` error); a booking that is not the caller's is `404`.
 - **FR-011** (privacy): A complaint MUST be readable only by its Driver, the Owner of its parking and the
   Administrator; lists MUST be filtered by the policy and the caller's identity, and another caller gets `404`.
-- **FR-012** (Owner message): The Owner of the parking MUST be able to add a message (1–1000 characters) to a
-  complaint of their parking while it is not closed; the Driver and the Administrator see it. The Owner MUST NOT
-  change the status.
+- **FR-012** (conversation): Each complaint has one conversation. Its Driver, the Owner of its parking and the
+  Administrator MUST each be able to add a message (1–1000 characters) while the complaint is not closed
+  (`409 complaint_closed` once Résolue or Rejetée); all three see every message, oldest first, with the author's
+  role, display name and date. The Owner and the Driver MUST NOT change the status.
 - **FR-013** (status): The Administrator MUST be able to change a complaint's status with the transitions Ouverte →
   En cours / Rejetée and En cours → Résolue / Rejetée only; others are `409 invalid_transition`. Résolue and
   Rejetée are final. Each change records who and when.
@@ -338,7 +348,8 @@ FR and EN.
 - **Review reply** (M4): review, Owner (user id and display name), text, created, edited.
 - **Complaint** (M4): booking id, parking id, Driver, category, description, status, created, status changed at
   and by.
-- **Complaint message** (M4): complaint, author role (Owner or Administrator) and id, text, created.
+- **Complaint message** (M4): complaint, author role (Driver, Owner or Administrator), author id and display
+  name, text, created.
 - **Rating summary** (not stored): parking id, average, count, computed from visible reviews.
 
 ## Success Criteria *(mandatory)*

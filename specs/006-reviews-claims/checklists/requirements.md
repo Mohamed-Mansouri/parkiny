@@ -34,5 +34,6 @@
 - Open points (max 3 questions in total, for `/speckit-clarify`):
   1. ~~Which bookings can be complained about?~~ Answered (P-0167): any booking, any state.
   2. ~~Can the Administrator restore a hidden review, and can the author still edit it?~~ Answered (P-0168): restore yes with a history; the author can delete but not edit a hidden review.
+  3. ~~Can the Driver write more messages on a complaint?~~ Answered (P-0169): yes, one conversation per complaint while it is not closed.
 - Reviewed against the constitution: I (own schema, interfaces only), II (policies, CSRF), III (FR/EN, 360 px),
   IV (no AI here; 009 follows with its own fallback), V (tests listed in the success criteria).
