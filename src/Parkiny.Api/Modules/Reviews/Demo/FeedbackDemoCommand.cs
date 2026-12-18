@@ -7,6 +7,7 @@ using Parkiny.Api.Modules.Reviews.Data;
 namespace Parkiny.Api.Modules.Reviews.Demo;
 
 /// <summary>
+/// 009 adds the form <c>--reviews &lt;parkingA&gt; &lt;parkingB&gt;</c> (<see cref="FeedbackDemoReviews"/>).
 /// 006: <c>dotnet run --project src/Parkiny.Api -- seed-feedback-demo &lt;parkingId&gt; &lt;driverUserId&gt; [--remove]</c>.
 /// Gives a real Driver five labelled past bookings on a published parking (three Ended, one NoShow, one Cancelled)
 /// through M2's <see cref="IDemoBookingSeeder"/>, so « Laisser un avis » and « Signaler un problème » can be tried
@@ -34,6 +35,11 @@ public static class FeedbackDemoCommand
         {
             await error.WriteLineAsync($"{Name} only runs in the Development environment (ASPNETCORE_ENVIRONMENT=Development). Nothing was changed.");
             return Refused;
+        }
+
+        if (args.Length > 1 && args[1] == FeedbackDemoReviews.Flag)
+        {
+            return await FeedbackDemoReviews.RunAsync(services, args, output, error, ct);
         }
 
         var remove = args.Length == 4 && args[3] == RemoveFlag;

@@ -25,6 +25,10 @@ public sealed class FeedbackDbContext(DbContextOptions<FeedbackDbContext> option
 
     public DbSet<ComplaintMessage> ComplaintMessages => Set<ComplaintMessage>();
 
+    public DbSet<ReviewAnalysis> ReviewAnalyses => Set<ReviewAnalysis>();
+
+    public DbSet<ReviewTag> ReviewTags => Set<ReviewTag>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -95,6 +99,44 @@ public sealed class FeedbackDbContext(DbContextOptions<FeedbackDbContext> option
             e.Property(m => m.AuthorRole).HasConversion<byte>();
             e.Property(m => m.Text).HasMaxLength(FeedbackRules.MaxMessage).IsRequired();
             e.HasIndex(m => new { m.ComplaintId, m.CreatedAt }).HasDatabaseName("IX_ComplaintMessages_Complaint_Created");
+        });
+
+        // 009: the last AI (or rule-based) analysis of a parking and the tag of each analysed review.
+        modelBuilder.Entity<ReviewAnalysis>(e =>
+        {
+            e.ToTable("ReviewAnalyses");
+            e.HasKey(a => a.Id);
+            e.Property(a => a.Id).ValueGeneratedNever();
+            e.Property(a => a.Source).HasConversion<byte>();
+            e.Property(a => a.AiNote).HasMaxLength(20);
+            e.Property(a => a.SummaryFr).HasMaxLength(ReviewAnalysisRules.MaxSummary);
+            e.Property(a => a.SummaryEn).HasMaxLength(ReviewAnalysisRules.MaxSummary);
+            e.Property(a => a.SuggestionsJson).HasColumnType("nvarchar(max)");
+            e.Property(a => a.ThemesJson).HasColumnType("nvarchar(max)").IsRequired();
+            e.HasIndex(a => a.ParkingId).IsUnique().HasDatabaseName("IX_ReviewAnalyses_Parking");
+
+            e.HasMany(a => a.Tags).WithOne(t => t.Analysis).HasForeignKey(t => t.AnalysisId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ReviewTag>(e =>
+        {
+            // No foreign key to Reviews: the tag may outlive a deleted review. Flags are all null or all set.
+            e.ToTable("ReviewTags", t =>
+            {
+                t.HasCheckConstraint("CK_ReviewTags_Themes", "[Themes] BETWEEN 1 AND 255");
+                t.HasCheckConstraint(
+                    "CK_ReviewTags_Flag",
+                    "([FlagCode] IS NULL AND [FlagReasonFr] IS NULL AND [FlagReasonEn] IS NULL) "
+                    + "OR ([FlagCode] IS NOT NULL AND [FlagReasonFr] IS NOT NULL AND [FlagReasonEn] IS NOT NULL)");
+            });
+            e.HasKey(t => t.ReviewId);
+            e.Property(t => t.ReviewId).ValueGeneratedNever();
+            e.Property(t => t.Sentiment).HasConversion<byte>();
+            e.Property(t => t.Stamp).HasColumnType("datetime2");
+            e.Property(t => t.FlagCode).HasConversion<byte?>();
+            e.Property(t => t.FlagReasonFr).HasMaxLength(ReviewAnalysisRules.MaxFlagReason);
+            e.Property(t => t.FlagReasonEn).HasMaxLength(ReviewAnalysisRules.MaxFlagReason);
+            e.HasIndex(t => t.ParkingId).HasDatabaseName("IX_ReviewTags_Parking");
         });
     }
 }

@@ -1,0 +1,261 @@
+@using System.Globalization
+@using Parkiny.Shared.Bookings
+@inject ReviewsApi Api
+@* 009 (US1–US3, calls #24 and #25): « Analyser les avis » on /owner/avis. The AI proposes, the Owner reads: nothing here changes a review.
+   The stored analysis shows at once (no AI call); « Analyser les avis » appears when there is none, « Réanalyser » only when something
+   changed (or the AI is back after an automatic analysis). « Analyse… » while waiting, a calm line after 5 s, a stop at 20 s (the server
+   gives up at 18 s). The AI texts come in both languages and are shown as plain text in the page language. All other text comes from
+   UiText (ReviewAi_*); the server sends codes and numbers. *@
+
+<section class="panel review-analysis" id="review-analysis" aria-labelledby="review-ai-title">
+    <h2 id="review-ai-title" class="panel-title">@L["ReviewAi_Heading"]</h2>
+    <p class="panel-note" id="review-ai-intro">@L["ReviewAi_Intro"]</p>
+
+    @if (loadError is not null)
+    {
+        <p class="alert-error" id="review-ai-load-error" role="alert">@loadError</p>
+    }
+    else if (state is null)
+    {
+        <p id="review-ai-loading">@L["Common_Loading"]</p>
+    }
+    else
+    {
+        @if (state.Analysis is null && state.CommentedCount < state.Minimum)
+        {
+            <p class="panel-note" id="review-ai-not-enough">@string.Format(CultureInfo.CurrentCulture, L["ReviewAi_NotEnoughCount"].Value, state.CommentedCount, state.Minimum)</p>
+        }
+
+        @if (state.Analysis is null || state.CanReanalyse)
+        {
+            <div class="review-ai-actions">
+                <MudButton id="review-ai-run" Class="review-ai-run" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.AutoAwesome"
+                           Disabled="@(running || state.CommentedCount < state.Minimum)" OnClick="RunAsync">
+                    @(running ? L["ReviewAi_Analysing"] : L[state.Analysis is null ? "ReviewAi_Analyse" : "ReviewAi_Reanalyse"])
+                </MudButton>
+            </div>
+        }
+
+        <p class="review-ai-status" id="review-ai-status" aria-live="polite">@status</p>
+        @if (message is not null)
+        {
+            <p class="alert-error" id="review-ai-error" role="alert">@message</p>
+        }
+
+        @if (state.Analysis is { } analysis)
+        {
+            <div class="review-ai-result" id="review-ai-result">
+                <div class="review-ai-head">
+                    @if (analysis.Source == "ai")
+                    {
+                        <span class="badge badge-ai">@L["ReviewAi_BadgeAi"]</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-auto">@L["ReviewAi_BadgeAuto"]</span>
+                    }
+                    <span class="review-meta" id="review-ai-based">@string.Format(CultureInfo.CurrentCulture, L["ReviewAi_BasedOn"].Value, analysis.ReviewCount)</span>
+                    <span class="review-meta" id="review-ai-date">@string.Format(CultureInfo.CurrentCulture, L["ReviewAi_AnalysedOn"].Value, TunisTime.ToLocal(analysis.CreatedAt.UtcDateTime).ToString("d MMM yyyy HH:mm", CultureInfo.CurrentCulture))</span>
+                </div>
+
+                @if (NoteText(analysis.AiNote) is { } note)
+                {
+                    <p class="panel-note review-ai-note" id="review-ai-note">@note</p>
+                }
+
+                @if (state.ReplacedAi)
+                {
+                    <p class="panel-note review-ai-note" id="review-ai-replaced">@L["ReviewAi_NoteReplaced"]</p>
+                }
+
+                @if (state.NewReviews > 0)
+                {
+                    <p class="review-meta" id="review-ai-new">@string.Format(CultureInfo.CurrentCulture, L[state.NewReviews == 1 ? "ReviewAi_NewReviews" : "ReviewAi_NewReviewsMany"].Value, state.NewReviews)</p>
+                }
+
+                @if (state.ChangedReviews > 0)
+                {
+                    <p class="review-meta" id="review-ai-changed">@L["ReviewAi_ChangedReviews"]</p>
+                }
+
+                @if (!string.IsNullOrEmpty(English ? analysis.SummaryEn : analysis.SummaryFr))
+                {
+                    <section class="review-ai-summary" aria-labelledby="review-ai-summary-title">
+                        <h3 id="review-ai-summary-title" class="review-ai-subtitle">@L["ReviewAi_Summary"]</h3>
+                        <p id="review-ai-summary">@(English ? analysis.SummaryEn : analysis.SummaryFr)</p>
+                    </section>
+                }
+                else
+                {
+                    <p class="panel-note" id="review-ai-no-summary">@L["ReviewAi_NoSummaryAuto"]</p>
+                }
+
+                <section class="review-ai-shares" aria-labelledby="review-ai-shares-title">
+                    <h3 id="review-ai-shares-title" class="review-ai-subtitle">@L["ReviewAi_Shares"]</h3>
+                    @foreach (var (key, css, percent) in Shares(analysis.Shares))
+                    {
+                        <div class="share-row share-@css">
+                            <span class="share-label">@L[key]</span>
+                            <div class="share-track" aria-hidden="true"><div class="share-fill share-fill-@css" style="width: @(percent.ToString(CultureInfo.InvariantCulture))%"></div></div>
+                            <span class="share-value">@percent %</span>
+                        </div>
+                    }
+                </section>
+
+                @if (analysis.Themes.Count > 0)
+                {
+                    <section class="review-ai-themes" aria-labelledby="review-ai-themes-title">
+                        <h3 id="review-ai-themes-title" class="review-ai-subtitle">@L["ReviewAi_Themes"]</h3>
+                        <ul class="review-ai-theme-list" id="review-ai-themes">
+                            @foreach (var theme in analysis.Themes)
+                            {
+                                <li data-theme="@theme.Theme">@string.Format(CultureInfo.CurrentCulture, L["ReviewAi_ThemeLine"].Value,
+                                    L[$"ReviewAi_Theme_{ReviewChips.Capital(theme.Theme)}"].Value, theme.Count, L[$"ReviewAi_Sentiment_{ReviewChips.Capital(theme.Sentiment)}"].Value)</li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                @if (analysis.Suggestions.Count > 0)
+                {
+                    <section class="review-ai-suggestions" aria-labelledby="review-ai-suggestions-title">
+                        <h3 id="review-ai-suggestions-title" class="review-ai-subtitle">@L["ReviewAi_Suggestions"]</h3>
+                        <ul id="review-ai-suggestions">
+                            @foreach (var suggestion in analysis.Suggestions)
+                            {
+                                <li>@(English ? suggestion.En : suggestion.Fr)</li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+        }
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Guid ParkingId { get; set; }
+
+    /// <summary>Called with the state each time it is loaded or replaced, so the page can show the chips and filter.</summary>
+    [Parameter] public EventCallback<ReviewAnalysisStateDto?> OnState { get; set; }
+
+    /// <summary>When the calm line replaces « Analyse… » (5 s).</summary>
+    [Parameter] public TimeSpan SlowAfter { get; set; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>When the page stops waiting (20 s; the server gives up at 18 s).</summary>
+    [Parameter] public TimeSpan StopAfter { get; set; } = TimeSpan.FromSeconds(20);
+
+    private ReviewAnalysisStateDto? state;
+    private string? loadError;
+    private string? status;
+    private string? message;
+    private bool running;
+    private Guid loadedFor;
+
+    private static bool English => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedFor == ParkingId)
+        {
+            return;
+        }
+
+        loadedFor = ParkingId;
+        state = null;
+        loadError = message = status = null;
+        await OnState.InvokeAsync(null);
+        try
+        {
+            var result = await Api.GetAnalysisAsync(ParkingId);
+            if (result is { Succeeded: true, Value: { } loaded })
+            {
+                state = loaded;
+                await OnState.InvokeAsync(loaded);
+                return;
+            }
+
+            loadError = result.Message ?? L["ReviewAi_LoadError"];
+        }
+        catch (HttpRequestException)
+        {
+            loadError = L["Common_Unreachable"];
+        }
+    }
+
+    private string? NoteText(string? aiNote) => aiNote switch
+    {
+        ReviewAnalysisRules.AiOff => L["ReviewAi_NoteAiOff"].Value,
+        ReviewAnalysisRules.AiBusy => L["ReviewAi_NoteAiBusy"].Value,
+        ReviewAnalysisRules.AiTimeout => L["ReviewAi_NoteAiTimeout"].Value,
+        ReviewAnalysisRules.AiFailed => L["ReviewAi_NoteAiFailed"].Value,
+        _ => null,
+    };
+
+    private static IEnumerable<(string Key, string Css, int Percent)> Shares(ReviewSharesDto shares) =>
+    [
+        ("ReviewAi_Positive", "positive", shares.Positive),
+        ("ReviewAi_Neutral", "neutral", shares.Neutral),
+        ("ReviewAi_Negative", "negative", shares.Negative),
+    ];
+
+    private async Task RunAsync()
+    {
+        if (running || state is null)
+        {
+            return;
+        }
+
+        running = true;
+        message = null;
+        status = L["ReviewAi_Analysing"];
+        using var stop = new CancellationTokenSource(StopAfter);
+        _ = SayWhenSlowAsync(stop.Token);
+        try
+        {
+            var result = await Api.AnalyseAsync(ParkingId, stop.Token);
+            status = null;
+            if (result is { Succeeded: true, Value: { } run })
+            {
+                state = run;
+                await OnState.InvokeAsync(run);
+            }
+            else
+            {
+                message = result.Message;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            status = null;
+            message = L["ReviewAi_SlowLine"];
+        }
+        catch (HttpRequestException)
+        {
+            status = null;
+            message = L["Common_Unreachable"];
+        }
+        finally
+        {
+            running = false;
+            await stop.CancelAsync();
+        }
+    }
+
+    private async Task SayWhenSlowAsync(CancellationToken stop)
+    {
+        try
+        {
+            await Task.Delay(SlowAfter, stop);
+            if (running)
+            {
+                status = L["ReviewAi_SlowLine"];
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // answered (or stopped) before the calm line
+        }
+    }
+}

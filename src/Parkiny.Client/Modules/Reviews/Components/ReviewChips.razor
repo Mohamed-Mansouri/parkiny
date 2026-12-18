@@ -1,0 +1,20 @@
+@* 009: the chips of one analysed review: its sentiment, then its themes (1 to 3). They wrap at 360 px. Nothing is shown for a
+   review that has no current tag. All text comes from UiText (ReviewAi_Sentiment_*, ReviewAi_Theme_*). *@
+
+@if (Tag is not null)
+{
+    <div class="review-chips" data-chips="@Tag.ReviewId">
+        <span class="chip chip-sentiment chip-@Tag.Sentiment">@L[$"ReviewAi_Sentiment_{Capital(Tag.Sentiment)}"]</span>
+        @foreach (var theme in Tag.Themes)
+        {
+            <span class="chip chip-theme" data-theme="@theme">@L[$"ReviewAi_Theme_{Capital(theme)}"]</span>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public ReviewTagDto? Tag { get; set; }
+
+    /// <summary>The resource suffix of a wire code: <c>cleanliness</c> → <c>Cleanliness</c>.</summary>
+    public static string Capital(string code) => code.Length == 0 ? code : char.ToUpperInvariant(code[0]) + code[1..];
+}

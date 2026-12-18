@@ -407,3 +407,25 @@ text of its code, never as server text.
   under the card.
 - **360 px**: the cards, the thread and the filters are one column; the action buttons of a card stack at full width
   (≤ 480 px); the stars row and the status chip never wrap inside; no horizontal scroll.
+
+### 10. « Analyser les avis » panel and the AI flags (M4, feature 009, no mockup)
+
+New texts are in `UiText` (`ReviewAi_*`, FR + EN). The AI color (`--pk-ai`, as on the 007 and 008 panels) marks what the AI wrote or
+flagged; the automatic analysis uses the neutral badge. Colors are never the only signal: every share, chip and badge also has its text.
+- **Panel** (`ReviewAnalysisPanel`, on « Avis & réclamations », under the parking picker, same panel frame): title, a one-line intro, then
+  « Analyser les avis » (filled, sparkle icon). While it runs the label is « Analyse… » and the button is disabled; after 5 s a calm line says
+  it takes a moment (the page stops waiting at 20 s). With fewer than 5 commented reviews the button is disabled and the line « 4 avis avec
+  commentaire, 5 minimum » shows. A stored analysis shows at once; « Réanalyser » replaces the button only when the server offers it.
+- **Result**: badge « Proposé par l'IA » (`--pk-ai-light` fill) or « Analyse automatique (sans IA) » (page background, grey border), « Basé sur
+  N avis », the date in Tunisia time, then at most one muted note (AI off, busy, too slow, bad answer), « N nouveaux avis depuis l'analyse »
+  and « Des avis ont été modifiés ». When a failed « Réanalyser » replaced an AI analysis, a note says so. The AI summary (3 to 4
+  sentences) and the suggestions follow the page language without a new call; an automatic analysis has no summary and says so.
+- **Shares**: three rows (Positifs, Neutres, Négatifs), each a label, a bar and the percentage; they add up to 100. **Themes**: a list
+  « Propreté : 4 avis, plutôt négatif ».
+- **Chips** (`ReviewChips`) under each analysed review of the Owner's list: the sentiment, then 1 to 3 themes; a review without a current tag has
+  none. Two filters (theme, sentiment) above the list work alone and together; no match shows « Aucun avis ne correspond à ces filtres ».
+- **Administrator** (« Modération des avis »): the badge « Signalé par l'IA » next to the stars, the code and the AI's reason in the page
+  language under the comment, the checkbox « Signalés par l'IA », and one calm line when a listed review's parking has no AI analysis.
+  Hiding keeps the same dialog; the flag never hides anything by itself.
+- **360 px**: the panel, the share rows and the filters are one column; chips and the head wrap; « Analyser les avis » is full width
+  (≤ 480 px); no horizontal scroll.
