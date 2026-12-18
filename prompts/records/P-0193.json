@@ -1,0 +1,46 @@
+{
+  "id": "P-0193",
+  "timestamp": "2026-12-18T20:09:21",
+  "branch": "009-reviews-ai",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "009",
+  "stage": "tasks",
+  "raw_prompt": "(Autopilot for 009, step 4: /jira-push, one Epic for 009, run by the orchestrator on Med's instruction.)",
+  "sent_prompt": "Feature 009-reviews-ai, step 4d: Jira.\n\nRun /jira-push for 009: one Epic « 009 M4 Analyse IA des avis », with one Story per phase of tasks.md (Setup & Foundation, the Owner analysis story, the Admin flags story, the demo data and documentation story, Polish), each holding its tasks as a checklist, as for 006 and 008. Leave the Stories unassigned with the labels m4-reviews-ai and owner-alae-yakoubi (Jira stays Med's account only). Write the keys on the phase headers of tasks.md.\nIn your answer, give the Epic and Story keys.\n\nRecord: next number across all branches, \"feature\": \"009\", \"stage\": \"tasks\", parent P-0184. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "parent": "P-0184",
+  "changes": [
+    {
+      "file": "specs/009-reviews-ai/tasks.md",
+      "added": [
+        [
+          31,
+          32
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          69,
+          69
+        ],
+        [
+          148,
+          148
+        ],
+        [
+          174,
+          174
+        ],
+        [
+          197,
+          197
+        ]
+      ],
+      "deleted_lines": 6
+    }
+  ],
+  "completed": "2026-12-18T20:09:21"
+}

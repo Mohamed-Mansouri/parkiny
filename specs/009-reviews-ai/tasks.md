@@ -28,12 +28,13 @@ Polish.
 - Owner: Alae Yakoubi (M4). **No task touches M1, M2, M3 or Core**: the runner is consumed through `IAssistant` unchanged, and no menu is
   added (the panel lives on the existing `/owner/avis` page), so the navigation tests need no change; the resource tests do (T015, T019)
 - Each phase ends with its tests in Debug; the M1, M2 and M3 suites must stay green at every checkpoint
-- Jira: one Epic for 009 and one Story per phase, created later by `/jira-push` (keys written back on the phase headers); a Story whose
+- Jira: Epic PARK-159 "009 M4 Analyse IA des avis", one Story per phase (PARK-160 to PARK-164, key on each phase header), unassigned,
+  labels `m4-reviews-ai`, `owner-alae-yakoubi` and the phase label. Each Story holds its tasks as a checklist, ticked when done; a Story whose
   tasks are all done moves to In Review (never Done)
 
 ---
 
-## Phase 1: Setup & Foundation
+## Phase 1: Setup & Foundation [PARK-160]
 
 **Purpose**: shared types, the two tables and their migration, the options and gate, the id-bearing reader. Nothing is visible to users
 yet: no endpoint is mapped before Phase 2.
@@ -65,7 +66,7 @@ yet: no endpoint is mapped before Phase 2.
 
 ---
 
-## Phase 2: Story A - Owner analysis, fallback, minimum and cache (spec US1, US2, US3)
+## Phase 2: Story A - Owner analysis, fallback, minimum and cache (spec US1, US2, US3) [PARK-161]
 
 **Goal**: the Owner presses « Analyser les avis » on `/owner/avis`, gets the AI analysis (or the automatic one), sees chips and filters,
 and the stored analysis shows again without an AI call.
@@ -144,7 +145,7 @@ analyse a parking in the browser (Med checks with the demo data of Phase 4 or by
 
 ---
 
-## Phase 3: Story B - Administrator flags (spec US4)
+## Phase 3: Story B - Administrator flags (spec US4) [PARK-162]
 
 **Goal**: on « Modération des avis » the Administrator sees « Signalé par l'IA » with a reason on reviews the last AI analysis flagged, filters on them,
 and sees one calm line for a parking nobody analysed; nothing is hidden by the flag.
@@ -170,7 +171,7 @@ it with the usual flow; the flag is gone.
 
 ---
 
-## Phase 4: Story C - Demo reviews and documentation (spec US5)
+## Phase 4: Story C - Demo reviews and documentation (spec US5) [PARK-163]
 
 **Goal**: about 25 labelled sample reviews can be added to two parkings so the feature can be shown, and the README explains the AI lock-down.
 
@@ -193,7 +194,7 @@ it with the usual flow; the flag is gone.
 
 ---
 
-## Phase 5: Polish & cross-cutting
+## Phase 5: Polish & cross-cutting [PARK-164]
 
 - [ ] T022 [P] `specs/009-reviews-ai/validation.md` (template: 008's): the automated tests table (each Med requirement → the test that covers it), Med's browser checks
   (the quickstart scenarios at 1536 × 730 and 360 px, FR and EN, Owner, Administrator, Driver and anonymous; with the AI off and, if the CLI is signed in, with the
