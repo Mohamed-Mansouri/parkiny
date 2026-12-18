@@ -93,7 +93,8 @@ filters, and check that no review, reply or rating changed.
    language without a new AI call (the answer carries both languages).
 4. **Given** the Owner of another parking, an Administrator who is not the Owner, a Driver or an anonymous caller,
    **When** the analysis or its result is requested, **Then** another Owner's parking looks as if it did not exist
-   (`404`), a suspended Owner gets `403`, a Driver `403` and an anonymous caller `401`.
+   (`404`), a suspended Owner gets `403`, a Driver `403`, an Administrator who is not the Owner `403` and an anonymous
+   caller `401`.
 5. **Given** an AI run already in progress for the same user, **When** a second one is asked, **Then** it is
    refused (`409 analysis_running`) and the button is disabled while waiting. Requests that need no AI call (not
    enough reviews, AI off) are not refused.
@@ -134,7 +135,8 @@ the rule-based panel, chips and filters appear.
 
 ### User Story 3 - Not enough reviews, stored analysis, re-analysis (Priority: P2)
 
-With fewer than 5 reviews the Owner sees « Pas assez d'avis pour analyser » and the AI is not called. Once an
+With fewer than 5 reviews **with a comment** the Owner sees « Pas assez d'avis pour analyser » (with « N avis avec
+commentaire, 5 minimum ») and the AI is not called. Once an
 analysis exists, the page shows the last one at once when opened, with its date and « Basé sur 12 avis », and offers
 « Réanalyser » only when new reviews exist since, so the AI is not called on every page view.
 
@@ -156,6 +158,10 @@ add a review → « Réanalyser » appears.
 5. **Given** a review newer than the analysis, **Then** it shows no chip until the next analysis.
 6. **Given** the stored analysis was automatic because the AI failed or was off, **Then** « Réanalyser » stays
    available so the AI can be tried again, still without an AI call on a page view.
+7. **Given** a stored AI analysis and a « Réanalyser » that falls back (the AI is off, busy, too slow or answers invalid
+   text), **Then** the automatic analysis replaces the stored one, the AI summary, suggestions and flags of that parking are
+   gone, and the panel shows « L'analyse automatique a remplacé l'analyse IA précédente : appuyez sur Réanalyser pour
+   réessayer l'IA » next to the reason; pressing « Réanalyser » again tries the AI once more.
 
 ---
 
@@ -214,7 +220,7 @@ them; run again: no duplicates; remove: they are gone and the 006 demo bookings 
 - **Output validation**: not JSON, text around the JSON, an unknown field, a missing or repeated review number,
   a number outside the input, a sentiment outside the fixed set, a theme outside the fixed list, more than 3 themes
   on a review, a summary outside its length limits or with the wrong sentence count, fewer than 2 or more than 3
-  suggestions, an over-long reason, or counts that do not match the tags: the whole answer is rejected (one
+  suggestions, an over-long reason, or a review number tagged zero times or twice: the whole answer is rejected (one
   failure, no partial use).
 - Reviews with no comment (stars only) are not returned by `IReviewTexts` (006 D5): they are not analysed, not counted
   in the minimum, the shares or « Basé sur N avis », and show no chip (Clarifications, Q2).
@@ -263,8 +269,9 @@ them; run again: no duplicates; remove: they are gone and the 006 demo bookings 
 - **FR-006**: The numbers shown MUST be computed by the server from the validated per-review tags, never taken on
   trust from the AI: the shares of positive, neutral and negative reviews (whole percentages that add up to 100), the
   count of reviews per theme and each theme's sentiment (the most frequent sentiment among its reviews; ties:
-  neutral), and the top themes (at most 5, by count; « Autre » only when it is among them). Counts that the AI also
-  states MUST equal the computed ones, otherwise the answer is rejected.
+  neutral), and the top themes (at most 5, by count; « Autre » only when it is among them). The AI's answer carries
+  **no counts**: consistency with the input is guaranteed by construction, because the answer is accepted only when it
+  tags every review number `1..N` exactly once (FR-005), and every number shown comes from those tags.
 - **FR-007**: The panel MUST show the badge « Proposé par l'IA » for an AI analysis and « Analyse automatique (sans
   IA) » for a rule-based one (the badge style of 003, 007 and 008), the date, « Basé sur N avis », and a line saying
   that nothing was changed and the Owner decides. The review list MUST show each analysed review's sentiment and theme
@@ -281,7 +288,10 @@ them; run again: no duplicates; remove: they are gone and the 006 demo bookings 
   automatic), its date, the number of reviews it covered, the per-review tags and flags, the shares, themes, summaries
   and suggestions. Opening the page MUST show it without calling the AI. « Réanalyser » MUST be offered when a review
   was added, edited, hidden, restored or deleted since the analysis, or when the stored analysis is automatic because
-  the AI was unavailable; pressing it runs a new analysis.
+  the AI was unavailable; pressing it runs a new analysis. When a new run falls back (AI off, busy, slow or
+  rejected) while an AI analysis is stored, the automatic analysis replaces it (and its flags go with it) and the panel
+  MUST say so in a calm note (« L'analyse automatique a remplacé l'analyse IA précédente : appuyez sur Réanalyser pour
+  réessayer l'IA »), in addition to the usual reason note.
 - **FR-011**: The Administrator's « Modération des avis » page MUST show « Signalé par l'IA » and the short reason, in
   the page language, on each review flagged by the last AI analysis of its parking, and a filter to show only flagged
   reviews. A flag MUST NOT hide, edit, move or notify anything: hiding stays the existing flow (required reason,

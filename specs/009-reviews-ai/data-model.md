@@ -16,8 +16,8 @@ stored as `tinyint`. Shape per **D3 = A** (decided, P-0189): two tables; themes 
 | `ReviewCount` | `int` | number of commented reviews covered (5–50) |
 | `PositivePercent`, `NeutralPercent`, `NegativePercent` | `tinyint` | whole percentages, sum 100 |
 | `SummaryFr`, `SummaryEn` | `nvarchar(600)` null | AI only |
-| `SuggestionsJson` | `nvarchar(1500)` null | AI only: `[{"fr":"…","en":"…"}]`, 2–3 items |
-| `ThemesJson` | `nvarchar(600)` | top themes: `[{"theme":"cleanliness","count":7,"sentiment":"positive"}]`, at most 5 |
+| `SuggestionsJson` | `nvarchar(max)` null | AI only: `[{"fr":"…","en":"…"}]`, 2–3 items. `max`, because JSON escaping of accents can multiply the length (3 × 2 × 200 characters, each up to 6 when escaped); serialized with the relaxed encoder so accents stay readable |
+| `ThemesJson` | `nvarchar(max)` | top themes: `[{"theme":"cleanliness","count":7,"sentiment":"positive"}]`, at most 5 (short, but kept `max` like its sibling) |
 
 The prompt, the review texts sent and the raw answer are never stored (spec FR-003).
 

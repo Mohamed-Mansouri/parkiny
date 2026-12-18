@@ -56,6 +56,9 @@ Strings are trimmed and must be plain text (no markup is interpreted; the client
 
 ## Derived numbers (server side, for AI and rules alike, D2 = A)
 
+**The fixed theme order** (used for ties, for the top themes and for the bit values of data-model.md): cleanliness, safety, price,
+access, lighting, availability, staff, other. The AI's answer has no counts at all; the server counts from the validated tags.
+
 Given the N tags (one sentiment and 1–3 themes each):
 
 - **Shares**: counts of positive, neutral and negative divided by N, as whole percentages by the largest-remainder method (they add

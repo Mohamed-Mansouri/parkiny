@@ -46,7 +46,7 @@ time per user and at most 2 at once for this feature (FR-003), FR/EN resources, 
 | I. Modular ownership | Both new tables live in schema `feedback` and `FeedbackDbContext`; no foreign key out (ids are plain columns, as 006). Reviews are read from M4's own tables. The runner is consumed as a service seam (`IAssistant`), exactly as 008 did; nothing in M1, M2, M3 or Core changes. Demo reviews are written only into M4's tables (reviews hold ids as plain columns), so no M2 seeder is touched. | Pass |
 | II. Security by default | Owner group (policy `ParkingOwner`) and Administrator group (policy `Administrator`), never `IsInRole`; ownership by `IParkingDirectory` through `FeedbackAccess` (`404` otherwise); CSRF header on the POST; rate limit 5 per minute per user on the run. `claude` is started by the unchanged runner (`ArgumentList`, no shell, prompt on **stdin**, no tools, no MCP, no saved session, empty temp folder). The prompt holds no name, e-mail, plate, id, date or parking name. Nothing sent or received is logged. The demo form refuses outside Development. | Pass |
 | III. FR/EN, accessible, responsive | All text in `UiText.resx` / `UiText.en.resx` (keys `ReviewAi_*`); the API returns codes; AI texts come in both languages. `aria-live` on the analysing line; panel, chips and filters stack at 360 px. | Pass |
-| IV. AI suggests, human decides, fallback | The analysis changes nothing: no review, reply, rating or moderation state is written by it. It is shown only to the parking's Owner (analysis, chips) and to Administrators (flags); never to Drivers or the public. The rule-based analysis is the mandatory fallback on the same screen. Flags never hide: the Administrator hides with 006's flow. | Pass |
+| IV. AI suggests, human decides, fallback | **"Saved" and "shown to other users", read literally**: the analysis is stored only as a proposal, visible to the requesting Owner alone; the flags are proposals visible to the Administrator alone, who is the human who validates (the AI never hides anything). Nothing is applied, as with 003, 007 and 008 (008 stores its suggestions the same way). The analysis changes nothing: no review, reply, rating or moderation state is written by it. It is shown only to the parking's Owner (analysis, chips) and to Administrators (flags); never to Drivers or the public. The rule-based analysis is the mandatory fallback on the same screen. Flags never hide: the Administrator hides with 006's flow. | Pass |
 | V. Tests | Unit: input privacy and limits, prompt, parser, validation and derived numbers, rules and keywords, change detection. Integration: both endpoints with authorization (matrix), timeout, invalid-output, busy and off paths with `FakeAssistant`, caching, the minimum, flags on the Admin list, the demo form. bUnit: panel, chips, filters, badges, Admin flag badge. | Pass |
 
 Post-design re-check (after data-model.md and contracts/): no change, all Pass. Two small touches inside M4's own 006 code are
@@ -129,10 +129,10 @@ None.
 
 Five spec stories become **three task phases** after a short foundation: (A) Owner analysis, covering spec US1 + US2 + US3 because
 they are one endpoint pair, one service, one panel (the fallback, the minimum and the cache are branches of the same call);
-(B) Administrator flags (US4); (C) demo form and documentation (US5). Target: about 22 tasks: Foundation 5 (migration and
-entities, options and gate, reader, shared DTOs and rules, module registration), Phase A 11 (prompt, parser, numbers, rules,
-service, endpoints, API client, panel, chips and filters, FR/EN keys, tests), Phase B 3 (service and DTO change, page, tests),
-Phase C 3 (demo form, README and quickstart, final run). One ticket per phase on Jira, as for 006.
+(B) Administrator flags (US4); (C) demo form and documentation (US5). Result: **23 tasks** (tasks.md): Foundation 4 (shared types,
+entities and migration, options and gate, reader), Phase A 12 (rules, numbers, prompt, parser, service, endpoints, tests, client,
+keys, bUnit), Phase B 3 (service and DTO change, tests, page), Phase C 2 (demo form, README), Polish 2 (validation.md, final run).
+One ticket per phase on Jira, as for 006.
 
 ## Decisions (D1–D7 answered by Med in P-0189, all the recommended options)
 

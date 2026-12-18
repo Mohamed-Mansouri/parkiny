@@ -33,5 +33,7 @@
 
 ## Notes
 
+- P-0192 applied the consistency findings A1–A10 of P-0191 (storage size, no AI counts, the constitution wording, the « replaced » note, the log test, the rate-limit test and wording fixes).
+
 - Both open markers were answered by `/speckit-clarify` (2 questions used) and folded into the spec.
 - No e-mail address is written in the spec.
