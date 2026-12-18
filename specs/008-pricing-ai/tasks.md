@@ -168,24 +168,24 @@ suggestion labelled « Suggestion automatique (sans IA) », with the same apply 
 **Independent Test**: script the fake runner to fail, to time out and to answer invalid text; each time the automatic rows
 appear and apply and ignore work.
 
-- [ ] T029 [US2] `PriceSuggestionService.SuggestAsync` failure paths: `IAssistant.IsAvailable` false → `ai_off`; a refused
+- [x] T029 [US2] `PriceSuggestionService.SuggestAsync` failure paths: `IAssistant.IsAvailable` false → `ai_off`; a refused
   gate cap (the gate is taken just before the AI call, after the insufficient-data and `ai_off` checks) → `ai_busy`; the linked token cancelled by the 18 s limit (and not by the client) → `ai_timeout`;
   `AssistantUnavailableException` or a parser rejection → `ai_failed`; each stores `Rules` rows from `RuleBasedSuggester`
   with the `AiNote`, never a mix of AI and rules; only the client leaving cancels the request
-- [ ] T030 [US2] Integration tests (same file as T023, or `PriceSuggestionFallbackTests.cs`) with `FakeAssistant`:
+- [x] T030 [US2] Integration tests (same file as T023, or `PriceSuggestionFallbackTests.cs`) with `FakeAssistant`:
   `Fails` gives `ai_failed`; `Delay` beyond `PricingTimeoutSeconds` (a short value set by the factory) gives `ai_timeout`
   within the limit; invalid answers (not JSON, a type missing, a negative rate, a rate 4× the current one) give
   `ai_failed` with every row automatic; `IsAvailable = false` gives `ai_off` and the fake's `Calls` stays 0; a busy gate
   gives `ai_busy`; occupancy 85 % → +10 %, 25 % → −10 %, 50 % unchanged on seeded bookings; thresholds exactly at 80 %
   and 30 % unchanged; a result outside the range is clamped; the automatic rows are applied and ignored through the same
   calls and the apply goes through `RateService`
-- [ ] T031 [P] [US2] Client: badge « Suggestion automatique (sans IA) » (`.badge-auto`), the note lines for `ai_off`,
+- [x] T031 [P] [US2] Client: badge « Suggestion automatique (sans IA) » (`.badge-auto`), the note lines for `ai_off`,
   `ai_busy`, `ai_timeout` and `ai_failed`, the rule reasons rendered from `Pricing_Reason_*` with the occupancy
   percent, no confidence column for automatic rows; keys `Pricing_Note*`, `Pricing_BadgeAuto`, `Pricing_Reason_*` in both
   resource files
-- [ ] T032 [US2] bUnit tests: each `aiNote` shows its line and the automatic badge, the apply and ignore flow is the same
+- [x] T032 [US2] bUnit tests: each `aiNote` shows its line and the automatic badge, the apply and ignore flow is the same
   as for an AI row, no row mixes both badges
-- [ ] T033 [US2] Checkpoint: T030 and T032 in Debug; the whole pricing test set from Phases 1 and 2 still green
+- [x] T033 [US2] Checkpoint: T030 and T032 in Debug; the whole pricing test set from Phases 1 and 2 still green
 
 ---
 
