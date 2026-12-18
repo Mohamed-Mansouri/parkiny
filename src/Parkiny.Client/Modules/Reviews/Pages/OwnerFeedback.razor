@@ -1,0 +1,246 @@
+@page "/owner/avis"
+@attribute [Authorize(Roles = nameof(Role.ParkingOwner))]
+@using System.Globalization
+@inject ReviewsApi Api
+@* 006 (US3, FR-006, calls #11–#12): « Avis & réclamations » of the Owner. A selector of the Owner's active parkings, then two tabs:
+   « Avis » (the parking's visible reviews, each with an inline reply form: post, then edit) and « Réclamations » (filled in by the
+   complaint story). The Owner reads reviews and replies; nothing here edits or deletes a review. *@
+
+<PageTitle>@L["Owner_Feedback_PageTitle"]</PageTitle>
+
+<div class="page page-narrow owner-feedback">
+    <h1 class="page-title">@L["Owner_Feedback_Heading"]</h1>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="owner-feedback-error">@error</p>
+    }
+    else if (parkings is null)
+    {
+        <p id="owner-feedback-loading">@L["Common_Loading"]</p>
+    }
+    else if (parkings.Count == 0)
+    {
+        <section class="panel search-empty" id="owner-feedback-empty"><p>@L["Owner_NoParkings"]</p></section>
+    }
+    else
+    {
+        <label class="field-label" for="owner-parking">@L["Owner_Feedback_Parking"]</label>
+        <select id="owner-parking" class="field-input" @onchange="ParkingChanged">
+            @foreach (var parking in parkings)
+            {
+                <option value="@parking.Id" selected="@(parking.Id == selected)">@parking.Name@(parking.OpenComplaints > 0 ? $" ({parking.OpenComplaints})" : "")</option>
+            }
+        </select>
+
+        <div class="reviews-filter" role="tablist">
+            <button type="button" role="tab" id="tab-reviews" aria-selected="@(tab == Tab.Reviews ? "true" : "false")" aria-pressed="@(tab == Tab.Reviews ? "true" : "false")"
+                    @onclick="() => tab = Tab.Reviews">@L["Owner_Tab_Reviews"]</button>
+            <button type="button" role="tab" id="tab-complaints" aria-selected="@(tab == Tab.Complaints ? "true" : "false")" aria-pressed="@(tab == Tab.Complaints ? "true" : "false")"
+                    @onclick="() => tab = Tab.Complaints">@L["Owner_Tab_Complaints"]</button>
+        </div>
+
+        @if (tab == Tab.Complaints)
+        {
+            <p id="owner-no-complaints">@L["Owner_NoComplaints"]</p>
+        }
+        else if (reviewsError is not null)
+        {
+            <p class="alert-error" role="alert" id="owner-reviews-error">@reviewsError</p>
+        }
+        else if (items is null)
+        {
+            <p id="owner-reviews-loading">@L["Common_Loading"]</p>
+        }
+        else if (items.Count == 0)
+        {
+            <p id="owner-no-reviews">@L["Owner_NoReviews"]</p>
+        }
+        else
+        {
+            <ul class="review-list">
+                @foreach (var review in items)
+                {
+                    <li class="review-card" data-review="@review.Id">
+                        <div class="review-head">
+                            <StarsView Value="review.Stars" />
+                            <strong class="review-author">@(string.IsNullOrWhiteSpace(review.AuthorName) ? L["Reviews_Anonymous"].Value : review.AuthorName)</strong>
+                            <span class="review-meta">@review.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</span>
+                            @if (review.Edited)
+                            {
+                                <span class="review-meta review-edited">(@L["Reviews_Edited"])</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(review.Comment))
+                        {
+                            <p class="review-comment">@review.Comment</p>
+                        }
+                        @if (editing == review.Id)
+                        {
+                            <form class="review-form reply-form" @onsubmit="() => SaveAsync(review)" @onsubmit:preventDefault="true" novalidate>
+                                <label class="field-label" for="reply-text">@L["Owner_ReplyLabel"]</label>
+                                <textarea id="reply-text" class="field-input" rows="3" maxlength="@FeedbackRules.MaxReply" placeholder="@L["Owner_ReplyPlaceholder"]"
+                                          @bind="replyText" @bind:event="oninput"></textarea>
+                                <p class="comment-count">@string.Format(CultureInfo.CurrentCulture, L["Reviews_CommentHint"], replyText.Length, FeedbackRules.MaxReply)</p>
+                                @if (replyError is not null)
+                                {
+                                    <p class="alert-error" role="alert" id="reply-error">@replyError</p>
+                                }
+                                <div class="review-actions">
+                                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" id="reply-submit" Disabled="busy">
+                                        @L[review.Reply is null ? "Owner_ReplySend" : "Owner_ReplySave"]
+                                    </MudButton>
+                                    <MudButton Variant="Variant.Outlined" id="reply-cancel" Disabled="busy" OnClick="CloseForm">@L["Common_Cancel"]</MudButton>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            @if (review.Reply is { } reply)
+                            {
+                                <div class="reply">
+                                    <p class="reply-head">@string.Format(CultureInfo.CurrentCulture, L["Reviews_ReplyBy"], reply.OwnerName)@(reply.Edited ? $" ({L["Reviews_Edited"]})" : "")</p>
+                                    <p class="review-comment">@reply.Text</p>
+                                </div>
+                            }
+                            <div class="review-actions">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="reply-open" OnClick="() => Open(review)">
+                                    @L[review.Reply is null ? "Owner_Reply" : "Owner_ReplyEdit"]
+                                </MudButton>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+
+            @if (hasMore)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" id="owner-reviews-more" OnClick="LoadMoreAsync">@L["Reviews_Load_More"]</MudButton>
+            }
+        }
+    }
+</div>
+
+@code {
+    private enum Tab { Reviews, Complaints }
+
+    private IReadOnlyList<OwnerParkingDto>? parkings;
+    private Guid selected;
+    private Tab tab = Tab.Reviews;
+    private List<ReviewDto>? items;
+    private int pageNumber = 1;
+    private bool hasMore;
+    private string? error;
+    private string? reviewsError;
+    private Guid? editing;
+    private string replyText = "";
+    private string? replyError;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var reply = await Api.GetOwnerParkingsAsync();
+            if (!reply.Succeeded)
+            {
+                error = reply.Message;
+                return;
+            }
+
+            parkings = reply.Value!;
+            if (parkings.Count > 0)
+            {
+                selected = parkings[0].Id;
+                await LoadAsync(1);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private async Task ParkingChanged(ChangeEventArgs e)
+    {
+        if (Guid.TryParse(e.Value?.ToString(), out var id))
+        {
+            selected = id;
+            items = null;
+            editing = null;
+            await LoadAsync(1);
+        }
+    }
+
+    private Task LoadMoreAsync() => LoadAsync(pageNumber + 1);
+
+    private async Task LoadAsync(int number)
+    {
+        try
+        {
+            var reply = await Api.GetReviewsAsync(selected, null, number);
+            if (!reply.Succeeded)
+            {
+                reviewsError = reply.Message;
+                return;
+            }
+
+            reviewsError = null;
+            items = number == 1 ? [.. reply.Value!.Items] : [.. items!, .. reply.Value!.Items];
+            pageNumber = number;
+            hasMore = reply.Value.HasMore;
+        }
+        catch (HttpRequestException)
+        {
+            reviewsError = L["Common_Unreachable"];
+        }
+    }
+
+    private void Open(ReviewDto review)
+    {
+        editing = review.Id;
+        replyText = review.Reply?.Text ?? "";
+        replyError = null;
+    }
+
+    private void CloseForm() => editing = null;
+
+    private async Task SaveAsync(ReviewDto review)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        replyError = null;
+        if (replyText.Trim().Length == 0)
+        {
+            replyError = L[$"Feedback_Error_{FeedbackProblemTypes.ReplyLength}"];
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await Api.ReplyAsync(review.Id, replyText);
+            if (result.Succeeded)
+            {
+                var index = items!.FindIndex(r => r.Id == review.Id);
+                items[index] = review with { Reply = result.Value };
+                editing = null;
+            }
+            else
+            {
+                replyError = result.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            replyError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

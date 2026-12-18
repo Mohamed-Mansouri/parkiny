@@ -210,6 +210,74 @@ public sealed class ReviewService(FeedbackDbContext db, FeedbackAccess access, T
         return FeedbackResult<IReadOnlyList<BookingFeedbackState>>.Ok(states);
     }
 
+    // ---- Owner ----------------------------------------------------------------------------------------------
+
+    /// <summary>Call #11: the Owner's active parkings with the number of open complaints (filled in by the complaint story).</summary>
+    public async Task<IReadOnlyList<OwnerParkingDto>> GetOwnerParkingsAsync(Guid ownerId, CancellationToken ct = default)
+    {
+        var parkings = await access.GetOwnedParkingsAsync(ownerId, ct);
+        var ids = parkings.Select(p => p.Id).ToList();
+        var open = await db.Complaints.AsNoTracking()
+            .Where(c => ids.Contains(c.ParkingId) && (c.Status == ComplaintStatus.Open || c.Status == ComplaintStatus.InProgress))
+            .GroupBy(c => c.ParkingId)
+            .Select(g => new { ParkingId = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+        return parkings
+            .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(p => new OwnerParkingDto(p.Id, p.Name, open.FirstOrDefault(o => o.ParkingId == p.Id)?.Count ?? 0))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Call #12: the Owner of the review's parking posts the review's one reply, or edits it (sets « modifié »). 404 when the
+    /// review is not of one of their parkings, 409 <c>review_hidden</c>, 400 unless 1–500 characters after trimming.
+    /// </summary>
+    public async Task<FeedbackResult<ReplyDto>> ReplyAsync(Guid ownerId, Guid reviewId, ReplyRequest request, CancellationToken ct = default)
+    {
+        var review = await db.Reviews.Include(r => r.Reply).FirstOrDefaultAsync(r => r.Id == reviewId, ct);
+        var parking = review is null ? null : await access.FindParkingAsync(review.ParkingId, ct);
+        if (review is null || parking is null || parking.OwnerId != ownerId)
+        {
+            return FeedbackResult<ReplyDto>.NotFound();
+        }
+
+        if (review.IsHidden)
+        {
+            return FeedbackResult<ReplyDto>.Conflict(FeedbackProblemTypes.ReviewHidden);
+        }
+
+        var text = request.Text?.Trim() ?? "";
+        if (text.Length is 0 or > FeedbackRules.MaxReply)
+        {
+            return FeedbackResult<ReplyDto>.Invalid(new Dictionary<string, string> { ["text"] = FeedbackProblemTypes.ReplyLength });
+        }
+
+        var now = time.GetUtcNow();
+        if (review.Reply is { } reply)
+        {
+            reply.Text = text;
+            reply.EditedAt = now;
+        }
+        else
+        {
+            review.Reply = new ReviewReply { Id = Guid.NewGuid(), ReviewId = review.Id, OwnerId = ownerId, Text = text, CreatedAt = now };
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (IsUniqueViolation(e))
+        {
+            // Two first replies at once: the unique index let one through; this one is now an edit of it.
+            db.ChangeTracker.Clear();
+            return await ReplyAsync(ownerId, reviewId, request, ct);
+        }
+
+        var names = await access.GetNamesAsync([ownerId], ct);
+        return FeedbackResult<ReplyDto>.Ok(ToReplyDto(review.Reply, names)!);
+    }
+
     // ---- Helpers --------------------------------------------------------------------------------------------
 
     /// <summary>The wrong fields of a review body, or null: stars 1–5, comment at most 500 after trimming.</summary>

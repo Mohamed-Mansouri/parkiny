@@ -891,5 +891,21 @@
   <data name="Feedback_Error_comment_too_long" xml:space="preserve"><value>Le commentaire ne peut pas dépasser 500 caractères.</value></data>
   <data name="Feedback_Error_description_length" xml:space="preserve"><value>La description doit faire entre 10 et 1 000 caractères.</value></data>
   <data name="Feedback_Error_message_length" xml:space="preserve"><value>Le message doit faire entre 1 et 1 000 caractères.</value></data>
+  <data name="Nav_OwnerFeedback" xml:space="preserve"><value>Avis &amp; réclamations</value></data>
+  <data name="Owner_Feedback_Heading" xml:space="preserve"><value>Avis &amp; réclamations</value></data>
+  <data name="Owner_Feedback_PageTitle" xml:space="preserve"><value>Avis &amp; réclamations – Parkiny</value></data>
+  <data name="Owner_Feedback_Parking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Owner_NoParkings" xml:space="preserve"><value>Vous n'avez aucun parking actif : créez-en un depuis « Mes parkings ».</value></data>
+  <data name="Owner_Tab_Reviews" xml:space="preserve"><value>Avis</value></data>
+  <data name="Owner_Tab_Complaints" xml:space="preserve"><value>Réclamations</value></data>
+  <data name="Owner_Reply" xml:space="preserve"><value>Répondre</value></data>
+  <data name="Owner_ReplyEdit" xml:space="preserve"><value>Modifier ma réponse</value></data>
+  <data name="Owner_ReplyLabel" xml:space="preserve"><value>Votre réponse publique</value></data>
+  <data name="Owner_ReplySend" xml:space="preserve"><value>Publier la réponse</value></data>
+  <data name="Owner_ReplySave" xml:space="preserve"><value>Enregistrer la réponse</value></data>
+  <data name="Owner_ReplyPlaceholder" xml:space="preserve"><value>Remerciez ou répondez poliment : tout le monde verra votre réponse.</value></data>
+  <data name="Owner_NoReviews" xml:space="preserve"><value>Ce parking n'a pas encore d'avis.</value></data>
+  <data name="Owner_NoComplaints" xml:space="preserve"><value>Aucune réclamation pour ce parking.</value></data>
+  <data name="Feedback_Error_reply_length" xml:space="preserve"><value>La réponse doit faire entre 1 et 500 caractères.</value></data>
   <data name="Feedback_Error_reason_length" xml:space="preserve"><value>Le motif doit faire entre 5 et 300 caractères.</value></data>
 </root>

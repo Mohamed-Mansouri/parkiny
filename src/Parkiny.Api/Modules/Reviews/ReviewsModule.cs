@@ -81,7 +81,7 @@ public static class ReviewsModule
         {
             endpoints.MapPublicFeedbackGroup().MapPublicReviewEndpoints(); // #1
             endpoints.MapDriverFeedbackGroup().MapDriverReviewEndpoints(); // #2–#6
-            endpoints.MapOwnerFeedbackGroup();
+            endpoints.MapOwnerFeedbackGroup().MapOwnerReviewEndpoints(); // #11, #12
             endpoints.MapAdminFeedbackGroup();
         }
     }

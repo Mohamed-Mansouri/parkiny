@@ -140,18 +140,18 @@ ended one, check the public list, the rating and the M2 pages.
 **Goal**: the Owner of the parking posts and edits one public reply per review and reaches it from the menu.
 **Independent test**: reply, edit, and try the forbidden cases.
 
-- [ ] T023 `ReviewService` (reply part) and `ReviewEndpoints.cs` Owner calls #11 (`GET /owner/parkings`) and #12
+- [x] T023 `ReviewService` (reply part) and `ReviewEndpoints.cs` Owner calls #11 (`GET /owner/parkings`) and #12
   (`PUT /owner/reviews/{id}/reply`): the Owner of the review's parking through `IParkingDirectory`, `404` otherwise, `409
   review_hidden`, create or edit (sets `EditedAt`), 1–500 after trimming
-- [ ] T024 Integration tests `Integration/Feedback/ReplyTests.cs`: one reply per review and the second call edits it; **only
+- [x] T024 Integration tests `Integration/Feedback/ReplyTests.cs`: one reply per review and the second call edits it; **only
   the parking's Owner** (another Owner `404`, a Driver or an Administrator `403`, a suspended Owner `403`); no Owner call edits or
   deletes a review (the Owner is refused on the Driver routes and no Owner route exists); the reply shows on the public list with
   the Owner's name; it goes when the review is deleted; reply to a hidden review `409`; field errors
-- [ ] T025 [P] Client: `ReviewsApi` calls #11–#12, keys `Owner_*`, page
+- [x] T025 [P] Client: `ReviewsApi` calls #11–#12, keys `Owner_*`, page
   `Pages/OwnerFeedback.razor` (selector of **active** parkings, tabs « Avis » and « Réclamations » (the second filled in Story C), reviews with
   an inline reply form) and its entry `Nav_OwnerFeedback` (`/owner/avis`, Parking Owner); update `RealMenus` in
   `NavigationTests` and the nav key checks
-- [ ] T026 [P] bUnit tests `Components/Feedback/OwnerFeedbackTests.cs` (selector, reply form, edit, empty text) and matrix rows
+- [x] T026 [P] bUnit tests `Components/Feedback/OwnerFeedbackTests.cs` (selector, reply form, edit, empty text) and matrix rows
   for #11–#12 (running total **8**), with loading and error states
 
 **Checkpoint**: T024, T026 pass in Debug.

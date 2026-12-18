@@ -102,6 +102,7 @@ public sealed class BookingCardReviewButtonsTests : IAsyncDisposable
         Assert.Empty(page.FindAll(".edit-review"));
 
         page.Find(".leave-review").Click();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#review-form")), Wait);
         page.Find("[data-star='5']").Click();
         await page.Find("#review-form").SubmitAsync();
 

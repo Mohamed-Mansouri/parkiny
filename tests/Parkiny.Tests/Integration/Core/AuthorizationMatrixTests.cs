@@ -200,6 +200,11 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
             HttpStatusCode.NotFound, Drivers),
         ["GET /api/feedback/driver/booking-states"] = new("GET", _ => $"/api/feedback/driver/booking-states?ids={UnknownId}", _ => null,
             HttpStatusCode.OK, Drivers),
+
+        // 006 M4 Owner reply (Story B): policy ParkingOwner; the review is unknown, so an Owner gets 404 (the success is in ReplyTests).
+        ["GET /api/feedback/owner/parkings"] = new("GET", _ => "/api/feedback/owner/parkings", _ => null, HttpStatusCode.OK, Owners),
+        ["PUT /api/feedback/owner/reviews/{id}/reply"] = new("PUT", _ => $"/api/feedback/owner/reviews/{UnknownId}/reply",
+            _ => new { text = "Merci" }, HttpStatusCode.NotFound, Owners),
     };
 
     /// <summary>The builder endpoints that work on one parking.</summary>
@@ -293,8 +298,8 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // « Mes paiements ») + 1 (failed refunds) + 1 (earnings); the other
         // M3 endpoints come with their user stories.
         // 008 contracts/api.md: 4 price-suggestion calls (state, run, apply, ignore).
-        // 006 contracts/api.md: 6 review calls (the public list and the Driver's five); the rest come with Stories B–D.
-        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6, Endpoints.Count);
+        // 006 contracts/api.md: 6 review calls (the public list and the Driver's five); the rest come with Stories C and D; Story B adds 2 (the Owner's parkings and the reply).
+        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6 + 2, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

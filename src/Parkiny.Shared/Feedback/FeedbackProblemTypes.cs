@@ -39,6 +39,7 @@ public static class FeedbackProblemTypes
     public const string DescriptionLength = "description_length";
     public const string MessageLength = "message_length";
     public const string ReasonLength = "reason_length";
+    public const string ReplyLength = "reply_length";
 
     /// <summary>Codes of the 409 problems, in contracts/api.md order.</summary>
     public static readonly IReadOnlyList<string> Conflicts =
@@ -49,7 +50,7 @@ public static class FeedbackProblemTypes
     /// <summary>The field error codes of a 400.</summary>
     public static readonly IReadOnlyList<string> FieldCodes =
     [
-        StarsRange, CommentTooLong, DescriptionLength, MessageLength, ReasonLength,
+        StarsRange, CommentTooLong, DescriptionLength, MessageLength, ReasonLength, ReplyLength,
     ];
 
     /// <summary>Every code the client has a text for (<c>Feedback_Error_&lt;code&gt;</c>), besides the shared <c>not_found</c>.</summary>

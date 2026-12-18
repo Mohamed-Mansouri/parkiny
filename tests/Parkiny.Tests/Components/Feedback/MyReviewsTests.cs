@@ -92,14 +92,18 @@ public sealed class MyReviewsTests : IAsyncDisposable
         page.WaitForAssertion(() => Assert.Single(page.FindAll(".review-card")), Wait);
 
         page.Find(".edit-review").Click();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#review-form")), Wait);
         page.Find("[data-star='5']").Click();
         page.Find("#review-comment").Input("Finalement très bien");
         await page.Find("#review-form").SubmitAsync();
 
         page.WaitForAssertion(() => Assert.Equal(T(_ui, "Reviews_Saved"), page.Find("#reviews-saved").TextContent.Trim()), Wait);
-        Assert.Empty(page.FindAll("#review-form"));
-        Assert.Contains("Finalement très bien", page.Find(".review-card").TextContent);
-        Assert.Contains(T(_ui, "Reviews_Edited"), page.Find(".review-card").TextContent);
+        page.WaitForAssertion(() =>
+        {
+            Assert.Empty(page.FindAll("#review-form"));
+            Assert.Contains("Finalement très bien", page.Find(".review-card").TextContent);
+            Assert.Contains(T(_ui, "Reviews_Edited"), page.Find(".review-card").TextContent);
+        }, Wait);
     }
 
     [Fact]

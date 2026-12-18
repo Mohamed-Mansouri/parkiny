@@ -891,5 +891,21 @@
   <data name="Feedback_Error_comment_too_long" xml:space="preserve"><value>The comment cannot exceed 500 characters.</value></data>
   <data name="Feedback_Error_description_length" xml:space="preserve"><value>The description must be between 10 and 1,000 characters.</value></data>
   <data name="Feedback_Error_message_length" xml:space="preserve"><value>The message must be between 1 and 1,000 characters.</value></data>
+  <data name="Nav_OwnerFeedback" xml:space="preserve"><value>Reviews &amp; complaints</value></data>
+  <data name="Owner_Feedback_Heading" xml:space="preserve"><value>Reviews &amp; complaints</value></data>
+  <data name="Owner_Feedback_PageTitle" xml:space="preserve"><value>Reviews &amp; complaints – Parkiny</value></data>
+  <data name="Owner_Feedback_Parking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Owner_NoParkings" xml:space="preserve"><value>You have no active parking: create one from « My parkings ».</value></data>
+  <data name="Owner_Tab_Reviews" xml:space="preserve"><value>Reviews</value></data>
+  <data name="Owner_Tab_Complaints" xml:space="preserve"><value>Complaints</value></data>
+  <data name="Owner_Reply" xml:space="preserve"><value>Reply</value></data>
+  <data name="Owner_ReplyEdit" xml:space="preserve"><value>Edit my reply</value></data>
+  <data name="Owner_ReplyLabel" xml:space="preserve"><value>Your public reply</value></data>
+  <data name="Owner_ReplySend" xml:space="preserve"><value>Post the reply</value></data>
+  <data name="Owner_ReplySave" xml:space="preserve"><value>Save the reply</value></data>
+  <data name="Owner_ReplyPlaceholder" xml:space="preserve"><value>Thank or answer politely: everyone will see your reply.</value></data>
+  <data name="Owner_NoReviews" xml:space="preserve"><value>This parking has no review yet.</value></data>
+  <data name="Owner_NoComplaints" xml:space="preserve"><value>No complaint for this parking.</value></data>
+  <data name="Feedback_Error_reply_length" xml:space="preserve"><value>The reply must be between 1 and 500 characters.</value></data>
   <data name="Feedback_Error_reason_length" xml:space="preserve"><value>The reason must be between 5 and 300 characters.</value></data>
 </root>

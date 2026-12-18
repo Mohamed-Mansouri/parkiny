@@ -83,6 +83,22 @@ public sealed class ReviewsApi(HttpClient http, IStringLocalizer<UiText> localiz
         return await ReadAsync<IReadOnlyList<BookingFeedbackState>>(response, cancellationToken);
     }
 
+    public const string OwnerUrl = BaseUrl + "/owner";
+
+    /// <summary>#11: the Owner's active parkings with their open complaints.</summary>
+    public async Task<ReviewsResult<IReadOnlyList<OwnerParkingDto>>> GetOwnerParkingsAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{OwnerUrl}/parkings", cancellationToken);
+        return await ReadAsync<IReadOnlyList<OwnerParkingDto>>(response, cancellationToken);
+    }
+
+    /// <summary>#12: posts the Owner's reply to a review, or edits it.</summary>
+    public async Task<ReviewsResult<ReplyDto>> ReplyAsync(Guid reviewId, string text, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PutAsJsonAsync($"{OwnerUrl}/reviews/{reviewId}/reply", new ReplyRequest(text), cancellationToken);
+        return await ReadAsync<ReplyDto>(response, cancellationToken);
+    }
+
     /// <summary>The key of the message of a code: M4's own <c>Feedback_Error_&lt;code&gt;</c> when it exists.</summary>
     public static string ErrorKey(string code) => "Feedback_Error_" + code;
 

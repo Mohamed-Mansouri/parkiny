@@ -27,6 +27,18 @@ public static class ReviewEndpoints
         return group;
     }
 
+    /// <summary>#11 and #12 under <c>/api/feedback/owner</c> (policy <c>ParkingOwner</c>).</summary>
+    public static RouteGroupBuilder MapOwnerReviewEndpoints(this RouteGroupBuilder group)
+    {
+        group.MapGet("/parkings", async (ICurrentUser user, ReviewService reviews, CancellationToken ct) =>
+            Results.Ok(await reviews.GetOwnerParkingsAsync(user.UserId!.Value, ct)));
+        group.MapPut("/reviews/{id:guid}/reply", ReplyAsync).RequireRateLimiting(ReviewsModule.WriteLimit);
+        return group;
+    }
+
+    private static async Task<IResult> ReplyAsync(Guid id, ReplyRequest? request, ICurrentUser user, ReviewService reviews, CancellationToken ct) =>
+        FeedbackProblems.Ok(await reviews.ReplyAsync(user.UserId!.Value, id, request ?? new ReplyRequest(null), ct));
+
     private static async Task<IResult> GetPublicAsync(Guid parkingId, int? stars, int? page, ReviewService reviews, CancellationToken ct) =>
         FeedbackProblems.Ok(await reviews.GetPublicAsync(parkingId, stars, page ?? 1, ct));
 

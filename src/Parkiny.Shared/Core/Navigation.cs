@@ -38,6 +38,7 @@ public static class Navigation
         new("Nav_Parkings", "/parkings", [Role.ParkingOwner]),
         new("Nav_OwnerBookings", "/owner/bookings", [Role.ParkingOwner]),
         new("Nav_Earnings", "/revenus", [Role.ParkingOwner]),
+        new("Nav_OwnerFeedback", "/owner/avis", [Role.ParkingOwner]),
         new("Nav_Scanner", "/owner/scanner", [Role.ParkingOwner]),
         new("Nav_Users", "/admin/users", [Role.Administrator]),
         new("Nav_FailedRefunds", "/admin/remboursements", [Role.Administrator]),
