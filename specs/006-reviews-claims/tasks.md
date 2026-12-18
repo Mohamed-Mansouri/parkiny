@@ -40,41 +40,41 @@ entry points) is spread over A–D, each page with its story.
 **Purpose**: shared types and rules, the `feedback` schema and context, the module wiring, the two M4 interfaces and the
 shared access helper. Nothing is visible to users yet: no endpoint is mapped before Phase 2.
 
-- [ ] T001 [P] Shared types in `src/Parkiny.Shared/Feedback/`: `FeedbackDtos.cs` (every DTO and request of contracts/api.md,
+- [x] T001 [P] Shared types in `src/Parkiny.Shared/Feedback/`: `FeedbackDtos.cs` (every DTO and request of contracts/api.md,
   the enums `ComplaintCategory`, `ComplaintStatus`, `AuthorRole`, `ModerationAction`, `ComplaintPaymentState` (`Paid|RefundInProgress|Refunded|Unpaid|Unavailable`) and
   `ComplaintPaymentDto`), `FeedbackRules.cs`
   (limits: comment 500, reply 500, description 10–1000, message 1000, reason 5–300, stars 1–5, page size 20;
   `ReviewerName(displayName)` = « Sami B. » (R4); `RoundAverage` half up to one decimal), `ComplaintRules.cs`
   (`CanMove(from, to)`, `IsClosed`) and `FeedbackProblemTypes.cs` (the codes of plan.md "FR/EN keys")
-- [ ] T002 [P] Unit tests `tests/Parkiny.Tests/Unit/Feedback/FeedbackRulesTests.cs` and `ComplaintRulesTests.cs`
+- [x] T002 [P] Unit tests `tests/Parkiny.Tests/Unit/Feedback/FeedbackRulesTests.cs` and `ComplaintRulesTests.cs`
   (reviewer name with accents, double spaces, one word, empty; limits at both ends after trimming; average rounding half up;
   **every pair of statuses** for `CanMove`: exactly Open → InProgress | Rejected and InProgress → Resolved | Rejected are
   accepted, same status and anything from a final status refused (SC-005))
-- [ ] T003 Entities in `src/Parkiny.Api/Modules/Reviews/Data/` (`Review`, `ReviewReply`, `ReviewModeration`, `Complaint`,
+- [x] T003 Entities in `src/Parkiny.Api/Modules/Reviews/Data/` (`Review`, `ReviewReply`, `ReviewModeration`, `Complaint`,
   `ComplaintMessage`), `FeedbackDbContext` (schema `feedback`, data-model.md: stars check 1–5, unique `BookingId`, unique
   reply per review with cascade, **no foreign key on `ReviewModerations.ReviewId`** (D4), filtered unique index on
   non-final complaints, message cascade, the listed indexes) and the migration `InitialFeedback`
-- [ ] T004 `ReviewsModule.cs` (`AddReviews`: the context with its history table in `feedback`, the `feedback-write`
+- [x] T004 `ReviewsModule.cs` (`AddReviews`: the context with its history table in `feedback`, the `feedback-write`
   rate limiter 20 per minute per user with the setting `Feedback:PermitsPerMinute` for tests (R7), the four endpoint groups
   `/api/feedback`, `/driver`, `/owner`, `/admin` with policies `Driver`, `ParkingOwner`, `Administrator` and the fallback,
   an `IModuleEndpoints`); `Program.cs`: `AddReviews` after `AddPayments` and `Migrate()` for `FeedbackDbContext`;
   `SqlServerFixture`: `CreateFeedbackDbContext()` (180 s command timeout), migrate it with the others and clear `feedback.*`
   first in `ResetAsync`
-- [ ] T005 [P] `Contracts/IReviewsDirectory.cs` and `ReviewsDirectory.cs`: one grouped query over visible reviews, average to one
+- [x] T005 [P] `Contracts/IReviewsDirectory.cs` and `ReviewsDirectory.cs`: one grouped query over visible reviews, average to one
   decimal half up, parkings without visible review absent (services.md); registered in `AddReviews`
-- [ ] T006 [P] `Contracts/IReviewTexts.cs` and `ReviewTexts.cs`: **the 009 extension point**, `(Stars, Comment)` of visible,
+- [x] T006 [P] `Contracts/IReviewTexts.cs` and `ReviewTexts.cs`: **the 009 extension point**, `(Stars, Comment)` of visible,
   non-empty comments, newest first, default 50, cap 200, nothing else (D5); registered in `AddReviews`
-- [ ] T007 `FeedbackAccess.cs` (internal helper of the module): the booking of a Driver through `IBookingStates.GetForPaymentAsync`
+- [x] T007 `FeedbackAccess.cs` (internal helper of the module): the booking of a Driver through `IBookingStates.GetForPaymentAsync`
   and its display status through `BookingRules.StatusAt` with the clock (D1), the parking and its Owner through
   `IParkingDirectory.FindAsync`, names through `ICoreUserService.GetDisplayNamesAsync`, the payment state (`ComplaintPaymentDto`) through
   `IBookingPayments.GetAsync` with a try/catch giving `Unavailable`; every "not yours" answer is one `NotFound` outcome
-- [ ] T008 [P] Tests `tests/Parkiny.Tests/Integration/Feedback/FeedbackSchemaTests.cs` and `ReviewsDirectoryTests.cs`: the
+- [x] T008 [P] Tests `tests/Parkiny.Tests/Integration/Feedback/FeedbackSchemaTests.cs` and `ReviewsDirectoryTests.cs`: the
   unique index refuses a second review of a booking, the filtered index refuses a second non-final complaint but allows one after
   a final one; **the average ignores hidden reviews** (set `IsHidden` in the database) and changes back when restored,
   boundaries 0 reviews (absent), 1, only hidden (absent), rounding 3.25 → 3.3 (SC-003); one call answers several parkings;
   `IReviewTexts` leaves out hidden and empty comments, is newest first, honours the default and the cap, and its record type
   has no property besides stars and comment
-- [ ] T009 [P] Test data `tests/Parkiny.Tests/Integration/Feedback/FeedbackTestData.cs`: seed a booking in each of the eight
+- [x] T009 [P] Test data `tests/Parkiny.Tests/Integration/Feedback/FeedbackTestData.cs`: seed a booking in each of the eight
   `BookingStatus` states for a Driver and a parking with the test clock (existing `BookingTestData`), seed a review, a
   complaint and users (Driver, Owner of the parking, another Owner, Administrator, suspended Driver)
 

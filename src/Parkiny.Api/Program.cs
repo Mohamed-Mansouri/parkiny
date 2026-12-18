@@ -9,6 +9,8 @@ using Parkiny.Api.Modules.ParkingBuilder.Data;
 using Parkiny.Api.Modules.Payments;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Api.Modules.Payments.Pricing.Demo;
+using Parkiny.Api.Modules.Reviews;
+using Parkiny.Api.Modules.Reviews.Data;
 using Parkiny.Shared.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +21,7 @@ builder.Services.AddCore(builder.Configuration, builder.Environment);
 builder.Services.AddParkingBuilder(builder.Configuration);
 builder.Services.AddBookings(builder.Configuration);
 builder.Services.AddPayments(builder.Configuration); // after M2: replaces M2's ports to M3 (005)
+builder.Services.AddReviews(builder.Configuration); // M4 (006): after M2 and M3, whose interfaces it reads
 
 var app = builder.Build();
 
@@ -31,6 +34,7 @@ if (app.Environment.IsDevelopment())
     scope.ServiceProvider.GetRequiredService<ParkingBuilderDbContext>().Database.Migrate();
     scope.ServiceProvider.GetRequiredService<BookingsDbContext>().Database.Migrate();
     scope.ServiceProvider.GetRequiredService<PaymentsDbContext>().Database.Migrate();
+    scope.ServiceProvider.GetRequiredService<FeedbackDbContext>().Database.Migrate();
 }
 
 // 008 D5: `-- seed-pricing-demo <parkingId>` fills a parking with sample bookings and exits without serving.

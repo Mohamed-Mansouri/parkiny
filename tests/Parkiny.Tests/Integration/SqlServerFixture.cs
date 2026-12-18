@@ -4,6 +4,7 @@ using Parkiny.Api.Modules.Bookings.Data;
 using Parkiny.Api.Modules.Core.Data;
 using Parkiny.Api.Modules.ParkingBuilder.Data;
 using Parkiny.Api.Modules.Payments.Data;
+using Parkiny.Api.Modules.Reviews.Data;
 
 namespace Parkiny.Tests.Integration;
 
@@ -56,6 +57,12 @@ public sealed class SqlServerFixture : IAsyncLifetime
             await paymentsDb.Database.MigrateAsync();
         }
 
+        // M4 Avis & Réclamations: schema `feedback`, its own migrations (006 T003, T004).
+        await using (var feedbackDb = CreateFeedbackDbContext())
+        {
+            await feedbackDb.Database.MigrateAsync();
+        }
+
         await ResetAsync();
     }
 
@@ -88,10 +95,20 @@ public sealed class SqlServerFixture : IAsyncLifetime
             .UseSqlServer(ConnectionString, sql => sql.CommandTimeout(CommandTimeoutSeconds).MigrationsHistoryTable("__EFMigrationsHistory", PaymentsDbContext.Schema))
             .Options);
 
-    /// <summary>Empties the payments, bookings, builder and core tables.</summary>
+    public FeedbackDbContext CreateFeedbackDbContext() =>
+        new(new DbContextOptionsBuilder<FeedbackDbContext>()
+            .UseSqlServer(ConnectionString, sql => sql.CommandTimeout(CommandTimeoutSeconds).MigrationsHistoryTable("__EFMigrationsHistory", FeedbackDbContext.Schema))
+            .Options);
+
+    /// <summary>Empties the feedback, payments, bookings, builder and core tables.</summary>
     public async Task ResetAsync()
     {
         await using var db = CreateDbContext();
+        // M4 first: it points at bookings, parkings and users by id only, but its rows are the newest (messages before complaints,
+        // replies and moderations before reviews).
+        await db.Database.ExecuteSqlRawAsync(
+            "DELETE FROM feedback.ComplaintMessages; DELETE FROM feedback.Complaints; DELETE FROM feedback.ReviewModerations; "
+            + "DELETE FROM feedback.ReviewReplies; DELETE FROM feedback.Reviews;");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM payments.PriceSuggestions; DELETE FROM payments.Payments; DELETE FROM payments.BookingCharges; DELETE FROM payments.Rates;");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM bookings.Bookings;");
         // Builder first, children before parents (Spaces → Zones is NO ACTION, so spaces go before zones).
