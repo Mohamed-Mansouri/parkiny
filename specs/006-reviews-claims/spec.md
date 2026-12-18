@@ -21,11 +21,20 @@ and replies with a message; the Admin sees all complaints and changes the status
 Admin hides a review that breaks the rules (reason required, ConfirmDialog); hidden reviews leave the public list
 and the average and the author sees « Masqué par l'administrateur ». Pages: « Mes avis » and « Mes
 réclamations » (Driver), « Avis & réclamations » (Owner, per parking), an Admin moderation page; entry points
-« Laisser un avis » and « Signaler un problème » on an ended booking in « Mes réservations ». A complaint of
+« Laisser un avis » on an ended booking and « Signaler un problème » on every booking in « Mes réservations ». A complaint of
 category Paiement shows the booking's payment status, read-only, through M3's service; no refund comes from
 complaints. Own schema `feedback` and own DbContext; modules talk only through interfaces; an interface that
 returns the review texts of a parking is the extension point for feature 009. FR/EN, desktop-first, responsive at
 360 px, per design.md.
+
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which of a Driver's bookings can a complaint be filed on? → A: Option A (Med, P-0167, the recommended one):
+  any booking of the Driver, in any state; « Signaler un problème » shows on every booking card in « Mes
+  réservations » (the ended booking stays the main entry point but is not the only one); no
+  `not_complainable` error.
 
 ## Context
 
@@ -160,9 +169,9 @@ status line.
    payment change is possible from a complaint.
 6. **Given** a Driver who already has an open (not closed) complaint on the same booking, **Then** a new one is
    refused (`409 complaint_open`), to avoid duplicates.
-7. **Given** [NEEDS CLARIFICATION: which bookings can be complained about — any booking of the Driver in any
-   state (even cancelled, no-show or awaiting payment), or only started or ended ones?], **Then** the complaint
-   is accepted or refused accordingly (`409 not_complainable`).
+7. **Given** any booking of the Driver, in any state (Upcoming, Current, CheckedIn, Ended, NoShow, Cancelled,
+   AwaitingPayment or Expired), **When** the Driver files a complaint, **Then** it is accepted; there is no
+   state check. A booking that is not the Driver's looks as if it did not exist (`404`).
 
 ---
 
@@ -194,8 +203,9 @@ author's page; try as a non-Admin.
 ### User Story 6 - Pages and entry points (Priority: P2)
 
 « Mes avis » and « Mes réclamations » (Driver menu), « Avis & réclamations » (Owner, per parking, reached from
-the parking page), an Administrator page « Modération » (reviews) with the complaints list, and, on an ended
-booking in « Mes réservations », « Laisser un avis » and « Signaler un problème ».
+the parking page), an Administrator page « Modération » (reviews) with the complaints list, and, in « Mes
+réservations », « Laisser un avis » on an ended and checked-in booking and « Signaler un problème » on every
+booking card.
 
 **Why this priority**: the way users reach US1–US5; each page is small.
 
@@ -205,8 +215,9 @@ FR and EN.
 **Acceptance Scenarios**:
 
 1. **Given** an Ended and checked-in booking without review, **Then** « Mes réservations » shows « Laisser un
-   avis » and « Signaler un problème »; with a review it shows « Modifier mon avis »; on other states only
-   « Signaler un problème » when US4.7 allows it.
+   avis » and « Signaler un problème »; with a review it shows « Modifier mon avis » (and still « Signaler un
+   problème »); on every other state only « Signaler un problème » (US4.7), and on a booking with a non-closed
+   complaint it shows « Voir ma réclamation » in its place.
 2. **Given** every page, **Then** it uses `UiText` keys in FR and EN with the same keys, shows loading, empty and
    error states, and is usable at 360 px (cards stack, buttons full width, no horizontal scroll).
 
@@ -262,8 +273,8 @@ FR and EN.
 - **FR-010** (complaint): A Driver MUST be able to file a complaint on a booking of theirs with a category among
   Place occupée, Informations erronées, Sécurité, Paiement, Autre and a description of 10–1000 characters; the
   complaint starts as Ouverte, is linked to the booking and its parking, and at most one non-closed complaint
-  exists per booking (`409 complaint_open`). Which bookings qualify is FR-010a.
-- **FR-010a**: [NEEDS CLARIFICATION: eligible bookings for a complaint, see US4 scenario 7.]
+  exists per booking (`409 complaint_open`). A complaint MAY be filed on any booking of the caller, in any state
+  (no state check, no `not_complainable` error); a booking that is not the caller's is `404`.
 - **FR-011** (privacy): A complaint MUST be readable only by its Driver, the Owner of its parking and the
   Administrator; lists MUST be filtered by the policy and the caller's identity, and another caller gets `404`.
 - **FR-012** (Owner message): The Owner of the parking MUST be able to add a message (1–1000 characters) to a
@@ -286,7 +297,8 @@ FR and EN.
 - **FR-017** (pages): The app MUST provide « Mes avis », « Mes réclamations » (Driver), « Avis & réclamations »
   (Owner, per parking: reviews with reply forms, complaints with message forms), an Administrator moderation
   page (reviews, with the hide dialog) and complaints page (all, with status change), and the entry points
-  « Laisser un avis » / « Signaler un problème » on an ended booking in « Mes réservations ».
+  « Laisser un avis » (ended and checked-in booking) and « Signaler un problème » (every booking card) in « Mes
+  réservations ».
 - **FR-018** (texts): All text MUST be in FR and EN from the resource files with identical keys; the API returns
   codes; category, status and error labels come from keys.
 - **FR-019** (module boundaries): M4 MUST own the schema `feedback` and its own DbContext with its own migrations

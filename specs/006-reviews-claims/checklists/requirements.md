@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (3 left on purpose: complaint-eligible bookings, restore of a hidden review, author edit of a hidden review; the answers are asked in `/speckit-clarify`)
+- [ ] No [NEEDS CLARIFICATION] markers remain (1 left on purpose: restore and author edit of a hidden review, FR-015a; asked in `/speckit-clarify`; complaint-eligible bookings answered in P-0167)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
@@ -31,9 +31,8 @@
 
 ## Notes
 
-- Open points (max 3, for `/speckit-clarify`):
-  1. Which bookings can be complained about (any state, or only started/ended)? (FR-010a)
-  2. Can the Administrator restore a hidden review? (FR-015a)
-  3. Can the author still edit a hidden review? (FR-015a)
+- Open points (max 3 questions in total, for `/speckit-clarify`):
+  1. ~~Which bookings can be complained about?~~ Answered (P-0167): any booking, any state.
+  2. Can the Administrator restore a hidden review, and can the author still edit it? (FR-015a)
 - Reviewed against the constitution: I (own schema, interfaces only), II (policies, CSRF), III (FR/EN, 360 px),
   IV (no AI here; 009 follows with its own fallback), V (tests listed in the success criteria).
