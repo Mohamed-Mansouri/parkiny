@@ -1,0 +1,82 @@
+{
+  "id": "P-0181",
+  "timestamp": "2026-12-18T15:58:40",
+  "branch": "006-reviews-claims",
+  "author": "Alae Yakoubi",
+  "operator": "Mohamed Mansouri",
+  "feature": "006",
+  "stage": "implement",
+  "parent": "P-0164",
+  "raw_prompt": "[Autopilot for 006, step 5, run by the orchestrator on Med's instruction: \"Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit.\" (stage implement)] This prompt: Polish and cross-cutting (last phase) (PARK-158).",
+  "sent_prompt": "Feature 006-reviews-claims, implementation: Polish and cross-cutting (last phase) (PARK-158, tasks T042-T046).\n\nImplement the tasks of this phase from specs/006-reviews-claims/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. This is the last phase. Run the full suite in Debug (project default filter) and the Slow tests once with --filter Category=Slow; do not run Release or merge. validation.md must list the browser checks for Med (1536x730 and 360 px, FR and EN, each role) and the hand-over of the M2 changes for Baha Eddine Trabelsi (the optional rating fields, the two IReviewsDirectory calls, the client pages, T036 booking cards) and a note that Mohamed Chaouachi only needs to know M4 reads IBookingPayments. The README note and the design.md section must not contain any e-mail address.\n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113. Slow tests (Category=Slow) are excluded by the default filter.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-158 to In Review (never Done).\nIn your answer, give the record number, the commit, the test counts and any decisions you took.\n\nRecord: next number across all branches, \"feature\": \"006\", \"stage\": \"implement\", parent P-0164. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          254,
+          286
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/006-reviews-claims/tasks.md",
+      "added": [
+        [
+          229,
+          229
+        ],
+        [
+          232,
+          232
+        ],
+        [
+          234,
+          234
+        ],
+        [
+          237,
+          237
+        ],
+        [
+          240,
+          240
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "specs/006-reviews-claims/validation.md",
+      "added": [
+        [
+          1,
+          84
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          371,
+          409
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Feedback/FeedbackUiTextTests.cs",
+      "added": [
+        [
+          1,
+          112
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-18T16:32:56"
+}

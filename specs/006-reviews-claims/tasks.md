@@ -226,18 +226,18 @@ write from the three roles, change the statuses, check who can read what.
 
 ## Phase 6: Polish & cross-cutting [PARK-158]
 
-- [ ] T042 [P] README section « Avis & réclamations (006) »: what Drivers, Owners and Administrators can do, the eligibility rule
+- [x] T042 [P] README section « Avis & réclamations (006) »: what Drivers, Owners and Administrators can do, the eligibility rule
   (ended and checked in), the privacy of complaints, the interfaces `IReviewsDirectory` and `IReviewTexts` (the 009 extension
   point), the config key `Feedback:PermitsPerMinute`, and the M2 changes Baha reviews
-- [ ] T043 [P] `specs/design/design.md`: a section for the stars, the « Avis » section, the review card with the Owner's reply, the
+- [x] T043 [P] `specs/design/design.md`: a section for the stars, the « Avis » section, the review card with the Owner's reply, the
   complaint thread, the status chips, the moderation list and dialogs, and 360 px (no mockup, as for 005 and 008)
-- [ ] T044 [P] Key-parity test `tests/Parkiny.Tests/Unit/Feedback/FeedbackUiTextTests.cs` for every key built at run time
+- [x] T044 [P] Key-parity test `tests/Parkiny.Tests/Unit/Feedback/FeedbackUiTextTests.cs` for every key built at run time
   (categories, statuses, roles, payment lines, error codes, moderation actions) in FR and EN, plus the search for hard-coded
   text in the new components; every `Reviews_*`, `Claims_*`, `Moderation_*`, `Owner_*` and `Nav_*` key exists in both files
-- [ ] T045 [P] `specs/006-reviews-claims/validation.md` (template: 008's): the automated tests table, Med's browser checks (the
+- [x] T045 [P] `specs/006-reviews-claims/validation.md` (template: 008's): the automated tests table, Med's browser checks (the
   quickstart scenarios at 1536 × 730 and 360 px, FR and EN, each role), and the **hand-over to Baha Eddine Trabelsi** listing the M2
   changes (`BookingDtos.cs` fields, `SearchService`, `AvailabilityService`, the client pages and their tests)
-- [ ] T046 Full Debug run (default filter `Category!=Slow`) and the Slow tests once: the M1, M2, M3 (005, 008), 003 and 007 tests
+- [x] T046 Full Debug run (default filter `Category!=Slow`) and the Slow tests once: the M1, M2, M3 (005, 008), 003 and 007 tests
   and the new ones all pass (SC-008); note the counts in validation.md. The Release run and the merge are not part of this list
 
 ---
