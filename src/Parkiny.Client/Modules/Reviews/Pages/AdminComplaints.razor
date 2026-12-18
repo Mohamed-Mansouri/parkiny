@@ -1,0 +1,148 @@
+@page "/admin/reclamations"
+@attribute [Authorize(Roles = nameof(Role.Administrator))]
+@using System.Globalization
+@inject ReviewsApi Api
+@* 006 (US4, FR-013–FR-016, call #20–#23): « Réclamations » of the Administrator: every complaint, newest first, filtered by status.
+   A card opens the conversation below it; the Administrator writes in it and moves its status (Ouverte → En cours → Résolue,
+   or Rejetée). *@
+
+<PageTitle>@L["Moderation_ComplaintsPageTitle"]</PageTitle>
+
+<div class="page page-narrow admin-complaints">
+    <h1 class="page-title">@L["Moderation_Complaints"]</h1>
+
+    <label class="field-label" for="complaint-filter">@L["Claims_Status"]</label>
+    <select id="complaint-filter" class="field-input" @onchange="FilterChanged">
+        <option value="">@L["Claims_FilterAll"]</option>
+        @foreach (var status in Enum.GetValues<ComplaintStatus>())
+        {
+            <option value="@status" selected="@(filter == status)">@L[$"Claims_Status_{status}"]</option>
+        }
+    </select>
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="admin-complaints-error">@error</p>
+    }
+    else if (items is null)
+    {
+        <p id="admin-complaints-loading">@L["Common_Loading"]</p>
+    }
+    else if (items.Count == 0)
+    {
+        <p id="admin-complaints-empty">@L["Moderation_NoComplaints"]</p>
+    }
+    else
+    {
+        <ul class="review-list">
+            @foreach (var complaint in items)
+            {
+                <li class="review-card complaint-card" data-complaint="@complaint.Id">
+                    <h3 class="result-name">@complaint.ParkingName</h3>
+                    <p class="review-meta">
+                        @string.Format(CultureInfo.CurrentCulture, L["Claims_By"], complaint.DriverName) ·
+                        @L[$"Claims_Cat_{complaint.Category}"] ·
+                        <span class="claim-status claim-status-@complaint.Status.ToString().ToLowerInvariant()">@L[$"Claims_Status_{complaint.Status}"]</span> ·
+                        @complaint.LastMessageAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
+                    </p>
+                    @if (opened?.Id == complaint.Id)
+                    {
+                        <ComplaintThread Complaint="opened" Role="AuthorRole.Administrator" OnChanged="Changed" />
+                    }
+                    else
+                    {
+                        <div class="review-actions">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="open-complaint" OnClick="() => OpenAsync(complaint)">@L["Claims_View"]</MudButton>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+
+        @if (hasMore)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" id="admin-complaints-more" OnClick="LoadMoreAsync">@L["Reviews_Load_More"]</MudButton>
+        }
+    }
+
+    @if (openError is not null)
+    {
+        <p class="alert-error" role="alert" id="admin-complaint-error">@openError</p>
+    }
+</div>
+
+@code {
+    private List<ComplaintSummaryDto>? items;
+    private ComplaintStatus? filter;
+    private int pageNumber = 1;
+    private bool hasMore;
+    private string? error;
+    private string? openError;
+    private ComplaintDto? opened;
+
+    protected override Task OnInitializedAsync() => LoadAsync(1);
+
+    private async Task FilterChanged(ChangeEventArgs e)
+    {
+        filter = Enum.TryParse<ComplaintStatus>(e.Value?.ToString(), out var status) ? status : null;
+        items = null;
+        opened = null;
+        await LoadAsync(1);
+    }
+
+    private Task LoadMoreAsync() => LoadAsync(pageNumber + 1);
+
+    private async Task LoadAsync(int number)
+    {
+        try
+        {
+            var reply = await Api.GetAllComplaintsAsync(filter, null, number);
+            if (!reply.Succeeded)
+            {
+                error = reply.Message;
+                return;
+            }
+
+            error = null;
+            items = number == 1 ? [.. reply.Value!] : [.. items!, .. reply.Value!];
+            pageNumber = number;
+            hasMore = reply.Value!.Count >= FeedbackRules.PageSize;
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private async Task OpenAsync(ComplaintSummaryDto summary)
+    {
+        openError = null;
+        try
+        {
+            var reply = await Api.GetComplaintAsync(AuthorRole.Administrator, summary.Id);
+            if (reply.Succeeded)
+            {
+                opened = reply.Value;
+            }
+            else
+            {
+                openError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            openError = L["Common_Unreachable"];
+        }
+    }
+
+    private void Changed(ComplaintDto changed)
+    {
+        opened = changed;
+        var index = items!.FindIndex(c => c.Id == changed.Id);
+        if (index >= 0)
+        {
+            var last = changed.Messages.Count > 0 ? changed.Messages[^1].At : changed.CreatedAt;
+            items[index] = items[index] with { Status = changed.Status, LastMessageAt = last };
+        }
+    }
+}

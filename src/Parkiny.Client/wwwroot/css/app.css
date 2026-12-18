@@ -1497,3 +1497,56 @@ a.card.primary:hover, a.card.primary:focus-visible {
     color: #b3261e;
     margin: 0.25rem 0 0;
 }
+
+/* 006 US4: complaints (the conversation and the status badge) */
+.claim-status {
+    display: inline-block;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #e8eaf0;
+    color: #22304a;
+}
+
+.claim-status-open { background: #fff1d6; color: #7a4b00; }
+.claim-status-inprogress { background: #dbeafe; color: #1d3f7a; }
+.claim-status-resolved { background: #dcf5e3; color: #17512b; }
+.claim-status-rejected { background: #f9dcdc; color: #7a1d1d; }
+
+.thread-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.thread-messages {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.thread-message {
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: #f4f5f8;
+}
+
+.thread-message-owner { background: #eef6ff; }
+.thread-message-administrator { background: #fff7e6; }
+
+.thread-author {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin: 0;
+}
+
+.thread-role { font-size: 0.85rem; opacity: 0.75; }
+.claim-payment, .claim-closed { margin: 0.5rem 0; }
+.thread-status { margin-top: 1rem; }

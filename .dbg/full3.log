@@ -1,5 +1,0 @@
-Test run for C:\Users\chaou\OneDrive\Documents\Ai for software enginering\parkiny\.dbg\bin\Parkiny.Tests\debug\Parkiny.Tests.dll (.NETCoreApp,Version=v10.0)
-A total of 1 test files matched the specified pattern.
-[xUnit.net 00:00:35.55]     Parkiny.Tests.Components.Feedback.MyReviewsTests.Editing_a_review_saves_it_and_shows_the_confirmation [FAIL]
-
-Failed!  - Failed:     1, Passed:  2175, Skipped:     1, Total:  2177, Duration: 13 m 57 s - Parkiny.Tests.dll (net10.0)

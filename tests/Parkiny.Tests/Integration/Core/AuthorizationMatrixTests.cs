@@ -205,6 +205,29 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         ["GET /api/feedback/owner/parkings"] = new("GET", _ => "/api/feedback/owner/parkings", _ => null, HttpStatusCode.OK, Owners),
         ["PUT /api/feedback/owner/reviews/{id}/reply"] = new("PUT", _ => $"/api/feedback/owner/reviews/{UnknownId}/reply",
             _ => new { text = "Merci" }, HttpStatusCode.NotFound, Owners),
+
+        // 006 M4 complaints (Story C): the booking, parking or complaint is unknown, so each role gets 404 (the successes are in
+        // ComplaintTests, ComplaintAccessTests and ComplaintStatusTests). #7–#10 policy Driver, #13–#15 ParkingOwner, #20–#23 Administrator.
+        ["GET /api/feedback/driver/complaints"] = new("GET", _ => "/api/feedback/driver/complaints", _ => null, HttpStatusCode.OK, Drivers),
+        ["POST /api/feedback/driver/bookings/{id}/complaints"] = new("POST", _ => $"/api/feedback/driver/bookings/{UnknownId}/complaints",
+            _ => new { category = "Other", description = "Une description valable." }, HttpStatusCode.NotFound, Drivers),
+        ["GET /api/feedback/driver/complaints/{id}"] = new("GET", _ => $"/api/feedback/driver/complaints/{UnknownId}", _ => null,
+            HttpStatusCode.NotFound, Drivers),
+        ["POST /api/feedback/driver/complaints/{id}/messages"] = new("POST", _ => $"/api/feedback/driver/complaints/{UnknownId}/messages",
+            _ => new { text = "Bonjour" }, HttpStatusCode.NotFound, Drivers),
+        ["GET /api/feedback/owner/parkings/{id}/complaints"] = new("GET", _ => $"/api/feedback/owner/parkings/{UnknownId}/complaints", _ => null,
+            HttpStatusCode.NotFound, Owners),
+        ["GET /api/feedback/owner/complaints/{id}"] = new("GET", _ => $"/api/feedback/owner/complaints/{UnknownId}", _ => null,
+            HttpStatusCode.NotFound, Owners),
+        ["POST /api/feedback/owner/complaints/{id}/messages"] = new("POST", _ => $"/api/feedback/owner/complaints/{UnknownId}/messages",
+            _ => new { text = "Bonjour" }, HttpStatusCode.NotFound, Owners),
+        ["GET /api/feedback/admin/complaints"] = new("GET", _ => "/api/feedback/admin/complaints", _ => null, HttpStatusCode.OK, Admins),
+        ["GET /api/feedback/admin/complaints/{id}"] = new("GET", _ => $"/api/feedback/admin/complaints/{UnknownId}", _ => null,
+            HttpStatusCode.NotFound, Admins),
+        ["POST /api/feedback/admin/complaints/{id}/messages"] = new("POST", _ => $"/api/feedback/admin/complaints/{UnknownId}/messages",
+            _ => new { text = "Bonjour" }, HttpStatusCode.NotFound, Admins),
+        ["POST /api/feedback/admin/complaints/{id}/status"] = new("POST", _ => $"/api/feedback/admin/complaints/{UnknownId}/status",
+            _ => new { status = "InProgress" }, HttpStatusCode.NotFound, Admins),
     };
 
     /// <summary>The builder endpoints that work on one parking.</summary>
@@ -299,7 +322,7 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // M3 endpoints come with their user stories.
         // 008 contracts/api.md: 4 price-suggestion calls (state, run, apply, ignore).
         // 006 contracts/api.md: 6 review calls (the public list and the Driver's five); the rest come with Stories C and D; Story B adds 2 (the Owner's parkings and the reply).
-        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6 + 2, Endpoints.Count);
+        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6 + 2 + 11, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

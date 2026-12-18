@@ -99,6 +99,69 @@ public sealed class ReviewsApi(HttpClient http, IStringLocalizer<UiText> localiz
         return await ReadAsync<ReplyDto>(response, cancellationToken);
     }
 
+    public const string AdminUrl = BaseUrl + "/admin";
+
+    private static string AreaUrl(AuthorRole role) => role switch
+    {
+        AuthorRole.Owner => OwnerUrl,
+        AuthorRole.Administrator => AdminUrl,
+        _ => DriverUrl,
+    };
+
+    /// <summary>#7: the Driver's complaints, newest first.</summary>
+    public async Task<ReviewsResult<IReadOnlyList<ComplaintSummaryDto>>> GetMyComplaintsAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{DriverUrl}/complaints", cancellationToken);
+        return await ReadAsync<IReadOnlyList<ComplaintSummaryDto>>(response, cancellationToken);
+    }
+
+    /// <summary>#8: files a complaint on a booking of the Driver (201 with the complaint).</summary>
+    public async Task<ReviewsResult<ComplaintDto>> FileComplaintAsync(Guid bookingId, ComplaintRequest request, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync($"{DriverUrl}/bookings/{bookingId}/complaints", request, cancellationToken);
+        return await ReadAsync<ComplaintDto>(response, cancellationToken);
+    }
+
+    /// <summary>#9, #14, #21: one complaint with its conversation, through the endpoint group of <paramref name="role"/>.</summary>
+    public async Task<ReviewsResult<ComplaintDto>> GetComplaintAsync(AuthorRole role, Guid id, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{AreaUrl(role)}/complaints/{id}", cancellationToken);
+        return await ReadAsync<ComplaintDto>(response, cancellationToken);
+    }
+
+    /// <summary>#10, #15, #22: one message in the conversation, as <paramref name="role"/> (the server takes the role from the group).</summary>
+    public async Task<ReviewsResult<ComplaintMessageDto>> SendComplaintMessageAsync(
+        AuthorRole role, Guid id, string text, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync($"{AreaUrl(role)}/complaints/{id}/messages", new ComplaintMessageRequest(text), cancellationToken);
+        return await ReadAsync<ComplaintMessageDto>(response, cancellationToken);
+    }
+
+    /// <summary>#13: the complaints of one parking of the Owner, newest first, 20 a page.</summary>
+    public async Task<ReviewsResult<IReadOnlyList<ComplaintSummaryDto>>> GetParkingComplaintsAsync(
+        Guid parkingId, ComplaintStatus? status = null, int page = 1, CancellationToken cancellationToken = default)
+    {
+        var url = $"{OwnerUrl}/parkings/{parkingId}/complaints?page={page}" + (status is { } s ? $"&status={s}" : "");
+        using var response = await http.GetAsync(url, cancellationToken);
+        return await ReadAsync<IReadOnlyList<ComplaintSummaryDto>>(response, cancellationToken);
+    }
+
+    /// <summary>#20: every complaint for the Administrator, by status and parking, newest first, 20 a page.</summary>
+    public async Task<ReviewsResult<IReadOnlyList<ComplaintSummaryDto>>> GetAllComplaintsAsync(
+        ComplaintStatus? status = null, Guid? parkingId = null, int page = 1, CancellationToken cancellationToken = default)
+    {
+        var url = $"{AdminUrl}/complaints?page={page}" + (status is { } s ? $"&status={s}" : "") + (parkingId is { } p ? $"&parkingId={p}" : "");
+        using var response = await http.GetAsync(url, cancellationToken);
+        return await ReadAsync<IReadOnlyList<ComplaintSummaryDto>>(response, cancellationToken);
+    }
+
+    /// <summary>#23: the Administrator moves a complaint's status.</summary>
+    public async Task<ReviewsResult<ComplaintDto>> SetComplaintStatusAsync(Guid id, ComplaintStatus status, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync($"{AdminUrl}/complaints/{id}/status", new SetComplaintStatusRequest(status), cancellationToken);
+        return await ReadAsync<ComplaintDto>(response, cancellationToken);
+    }
+
     /// <summary>The key of the message of a code: M4's own <c>Feedback_Error_&lt;code&gt;</c> when it exists.</summary>
     public static string ErrorKey(string code) => "Feedback_Error_" + code;
 

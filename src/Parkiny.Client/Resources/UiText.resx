@@ -908,4 +908,49 @@
   <data name="Owner_NoComplaints" xml:space="preserve"><value>Aucune réclamation pour ce parking.</value></data>
   <data name="Feedback_Error_reply_length" xml:space="preserve"><value>La réponse doit faire entre 1 et 500 caractères.</value></data>
   <data name="Feedback_Error_reason_length" xml:space="preserve"><value>Le motif doit faire entre 5 et 300 caractères.</value></data>
+  <data name="Claims_Report" xml:space="preserve"><value>Signaler un problème</value></data>
+  <data name="Claims_View" xml:space="preserve"><value>Voir ma réclamation</value></data>
+  <data name="Claims_Mine" xml:space="preserve"><value>Mes réclamations</value></data>
+  <data name="Claims_MinePageTitle" xml:space="preserve"><value>Mes réclamations – Parkiny</value></data>
+  <data name="Claims_MineIntro" xml:space="preserve"><value>Suivez ici vos réclamations et échangez avec le propriétaire et l'équipe Parkiny.</value></data>
+  <data name="Claims_MineEmpty" xml:space="preserve"><value>Vous n'avez aucune réclamation. Pour en déposer une, ouvrez « Mes réservations » et choisissez « Signaler un problème ».</value></data>
+  <data name="Claims_Category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Claims_Cat_PlaceOccupied" xml:space="preserve"><value>Place occupée</value></data>
+  <data name="Claims_Cat_WrongInfo" xml:space="preserve"><value>Informations erronées</value></data>
+  <data name="Claims_Cat_Safety" xml:space="preserve"><value>Sécurité</value></data>
+  <data name="Claims_Cat_Payment" xml:space="preserve"><value>Paiement</value></data>
+  <data name="Claims_Cat_Other" xml:space="preserve"><value>Autre</value></data>
+  <data name="Claims_Description" xml:space="preserve"><value>Décrivez le problème</value></data>
+  <data name="Claims_Send" xml:space="preserve"><value>Envoyer la réclamation</value></data>
+  <data name="Claims_Sent" xml:space="preserve"><value>Votre réclamation est envoyée.</value></data>
+  <data name="Claims_Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Claims_Status_Open" xml:space="preserve"><value>Ouverte</value></data>
+  <data name="Claims_Status_InProgress" xml:space="preserve"><value>En cours</value></data>
+  <data name="Claims_Status_Resolved" xml:space="preserve"><value>Résolue</value></data>
+  <data name="Claims_Status_Rejected" xml:space="preserve"><value>Rejetée</value></data>
+  <data name="Claims_Messages" xml:space="preserve"><value>Échanges</value></data>
+  <data name="Claims_MessagePlaceholder" xml:space="preserve"><value>Écrivez votre message</value></data>
+  <data name="Claims_MessageSend" xml:space="preserve"><value>Envoyer</value></data>
+  <data name="Claims_Role_Driver" xml:space="preserve"><value>Conducteur</value></data>
+  <data name="Claims_Role_Owner" xml:space="preserve"><value>Propriétaire</value></data>
+  <data name="Claims_Role_Administrator" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="Claims_Closed" xml:space="preserve"><value>Cette réclamation est clôturée : plus de message possible.</value></data>
+  <data name="Claims_Payment" xml:space="preserve"><value>Paiement</value></data>
+  <data name="Claims_Payment_Paid" xml:space="preserve"><value>Payé</value></data>
+  <data name="Claims_Payment_RefundInProgress" xml:space="preserve"><value>Remboursement en cours</value></data>
+  <data name="Claims_Payment_Refunded" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Claims_Payment_Unpaid" xml:space="preserve"><value>Non payé</value></data>
+  <data name="Claims_Payment_Unavailable" xml:space="preserve"><value>Information de paiement indisponible</value></data>
+  <data name="Claims_Booking" xml:space="preserve"><value>Réservation du {0}</value></data>
+  <data name="Claims_By" xml:space="preserve"><value>Conducteur : {0}</value></data>
+  <data name="Claims_SetStatus" xml:space="preserve"><value>Changer le statut</value></data>
+  <data name="Claims_MoveTo" xml:space="preserve"><value>Passer à : {0}</value></data>
+  <data name="Claims_Back" xml:space="preserve"><value>Retour à mes réclamations</value></data>
+  <data name="Claims_FilterAll" xml:space="preserve"><value>Toutes</value></data>
+  <data name="Claims_OpenCount" xml:space="preserve"><value>{0} réclamation(s) ouverte(s)</value></data>
+  <data name="Nav_MyComplaints" xml:space="preserve"><value>Mes réclamations</value></data>
+  <data name="Nav_AdminComplaints" xml:space="preserve"><value>Réclamations</value></data>
+  <data name="Moderation_Complaints" xml:space="preserve"><value>Réclamations</value></data>
+  <data name="Moderation_ComplaintsPageTitle" xml:space="preserve"><value>Réclamations – Parkiny</value></data>
+  <data name="Moderation_NoComplaints" xml:space="preserve"><value>Aucune réclamation.</value></data>
 </root>

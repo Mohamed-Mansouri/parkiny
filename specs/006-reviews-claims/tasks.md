@@ -164,35 +164,35 @@ ended one, check the public list, the rating and the M2 pages.
 Administrator moves the status; a Paiement complaint shows the payment line. **Independent test**: file in each category,
 write from the three roles, change the statuses, check who can read what.
 
-- [ ] T027 `Complaints/ComplaintService.cs`: file (any state of a booking of the Driver, one non-final per booking →
+- [x] T027 `Complaints/ComplaintService.cs`: file (any state of a booking of the Driver, one non-final per booking →
   `complaint_open`, slot snapshot), Driver and Owner and Administrator lists and detail (the Owner through the parking's Owner
   id; calls by id answer for an archived parking the Owner owns, while the `/owner/avis` page lists active parkings only), messages (the role comes from the endpoint group, refused when final), the Administrator's
   `SetStatus` with `ComplaintRules.CanMove` and who/when, and the payment line of `Payment` complaints through `FeedbackAccess`
   (read-only: `OnCancelledAsync` is never called)
-- [ ] T028 `Complaints/ComplaintEndpoints.cs`: Driver #7–#10, Owner #13–#15, Administrator #20–#23 with the limiter and CSRF
-- [ ] T029 Integration tests `Integration/Feedback/ComplaintTests.cs`: **a theory over the eight booking states: a complaint is
+- [x] T028 `Complaints/ComplaintEndpoints.cs`: Driver #7–#10, Owner #13–#15, Administrator #20–#23 with the limiter and CSRF
+- [x] T029 Integration tests `Integration/Feedback/ComplaintTests.cs`: **a theory over the eight booking states: a complaint is
   accepted on every one** (clarify Q1), another Driver's booking `404`, one non-final per booking (`complaint_open`) and a new one
   after Résolue or Rejetée, field errors, the first message is the description
-- [ ] T030 Integration tests `Integration/Feedback/ComplaintAccessTests.cs` (**who can see complaints**): the Driver sees only
+- [x] T030 Integration tests `Integration/Feedback/ComplaintAccessTests.cs` (**who can see complaints**): the Driver sees only
   their own, the Owner only complaints of their parkings (read by id, an archived parking included), another Owner `404`, the Administrator
   all; the lists never contain a complaint the caller may not read; messages from the three roles carry the right
   `AuthorRole` and name, oldest first; a final complaint refuses messages (`complaint_closed`); a suspended user `403`
-- [ ] T031 Integration tests `Integration/Feedback/ComplaintStatusTests.cs` (SC-005): every accepted transition, every refused
+- [x] T031 Integration tests `Integration/Feedback/ComplaintStatusTests.cs` (SC-005): every accepted transition, every refused
   one through the endpoint (`invalid_transition`: same status, back from a final status, Open → Resolved), only the
   Administrator moves a status (the Driver and the Owner `403`), who and when are recorded
-- [ ] T032 Integration tests `Integration/Feedback/ComplaintPaymentTests.cs` (spec US4.5): the payment state (Payé, Remboursement en cours, Remboursé, Non payé) for a paid, a refund-in-progress, a refunded
+- [x] T032 Integration tests `Integration/Feedback/ComplaintPaymentTests.cs` (spec US4.5): the payment state (Payé, Remboursement en cours, Remboursé, Non payé) for a paid, a refund-in-progress, a refunded
   and an unpaid booking, `Unavailable` when the port throws (the complaint still opens), no line for other categories, and a spy
   port proves **no refund or payment change is ever called**
-- [ ] T033 [P] Client: `ReviewsApi` calls #7–#10, #13–#15, #20–#23, keys `Claims_*` (the two nav entries come with their pages in T035), styles (`.thread`, `.claim-status`)
-- [ ] T034 [P] Components `ComplaintForm.razor` (category, description with counter), `ComplaintThread.razor` (conversation oldest
+- [x] T033 [P] Client: `ReviewsApi` calls #7–#10, #13–#15, #20–#23, keys `Claims_*` (the two nav entries come with their pages in T035), styles (`.thread`, `.claim-status`)
+- [x] T034 [P] Components `ComplaintForm.razor` (category, description with counter), `ComplaintThread.razor` (conversation oldest
   first with role, name, date; message box; payment line; the Administrator's status buttons)
-- [ ] T035 Pages `MyComplaints.razor` (list and `/mes-reclamations/{id}`), `AdminComplaints.razor`, and the « Réclamations » tab
+- [x] T035 Pages `MyComplaints.razor` (list and `/mes-reclamations/{id}`), `AdminComplaints.razor`, and the « Réclamations » tab
   of `OwnerFeedback.razor` (status filter, open count), and the entries `Nav_MyComplaints` (`/mes-reclamations`, Driver) and
   `Nav_AdminComplaints` (`/admin/reclamations`, Administrator) in `Navigation.Items`; update `RealMenus` in `NavigationTests`
   and the nav key checks
-- [ ] T036 [M2] `BookingCard.razor` / `MyBookingsPage.razor`: « Signaler un problème » on every card, « Voir ma réclamation » in its
+- [x] T036 [M2] `BookingCard.razor` / `MyBookingsPage.razor`: « Signaler un problème » on every card, « Voir ma réclamation » in its
   place when the booking has a non-final complaint (from the same `booking-states` call)
-- [ ] T037 [P] bUnit tests `Components/Feedback/ComplaintFormTests.cs`, `ComplaintThreadTests.cs`, `MyComplaintsTests.cs`,
+- [x] T037 [P] bUnit tests `Components/Feedback/ComplaintFormTests.cs`, `ComplaintThreadTests.cs`, `MyComplaintsTests.cs`,
   `BookingCardComplaintButtonsTests.cs` (form validation, thread order and roles, closed state, status buttons only for the
   Administrator, the payment line, the two buttons for the eight states) loading and error states of the list and the thread, and matrix rows for #7–#10, #13–#15, #20–#23 (running total **19**)
 

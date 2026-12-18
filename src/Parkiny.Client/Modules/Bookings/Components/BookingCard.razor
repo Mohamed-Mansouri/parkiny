@@ -34,16 +34,28 @@
         <p class="result-price booking-price"><Money Millimes="price" /></p>
     }
     @* 006 US1: an ended booking can be reviewed once; the page that knows the states (booking-states) says whether it was. *@
-    @if (Booking.Status == BookingStatus.Ended && FeedbackLoaded)
+    @* 006 US4: every booking, in any state, can be reported; « Voir ma réclamation » replaces the button while a complaint of it is open. *@
+    @if (FeedbackLoaded)
     {
         <div class="review-actions">
-            @if (ReviewId is { } reviewId)
+            @if (Booking.Status == BookingStatus.Ended)
             {
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="edit-review" Href="@($"/mes-avis?edit={reviewId}")">@L["Reviews_EditMine"]</MudButton>
+                @if (ReviewId is { } reviewId)
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="edit-review" Href="@($"/mes-avis?edit={reviewId}")">@L["Reviews_EditMine"]</MudButton>
+                }
+                else
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="leave-review" OnClick="() => OnLeaveReview.InvokeAsync()">@L["Reviews_Leave"]</MudButton>
+                }
+            }
+            @if (ComplaintId is { } complaintId)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="view-complaint" Href="@($"/mes-reclamations/{complaintId}")">@L["Claims_View"]</MudButton>
             }
             else
             {
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="leave-review" OnClick="() => OnLeaveReview.InvokeAsync()">@L["Reviews_Leave"]</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="report-problem" OnClick="() => OnReport.InvokeAsync()">@L["Claims_Report"]</MudButton>
             }
         </div>
     }
@@ -60,6 +72,12 @@
 
     /// <summary>006: « Laisser un avis » was chosen.</summary>
     [Parameter] public EventCallback OnLeaveReview { get; set; }
+
+    /// <summary>006 US4: the booking's complaint that is not final, if there is one (« Voir ma réclamation »).</summary>
+    [Parameter] public Guid? ComplaintId { get; set; }
+
+    /// <summary>006 US4: « Signaler un problème » was chosen.</summary>
+    [Parameter] public EventCallback OnReport { get; set; }
 
     private string StatusText => Booking is { Status: BookingStatus.Cancelled, CancelledBy: CancelledBy.Owner }
         ? L["BookingStatus_CancelledByOwner"]

@@ -145,7 +145,7 @@ public sealed class OwnerFeedbackTests : IAsyncDisposable
         page.WaitForAssertion(() => Assert.Equal(T(_ui, "Owner_NoReviews"), page.Find("#owner-no-reviews").TextContent.Trim()), Wait);
         page.Find("#tab-complaints").Click();
 
-        Assert.Equal(T(_ui, "Owner_NoComplaints"), page.Find("#owner-no-complaints").TextContent.Trim());
+        page.WaitForAssertion(() => Assert.Equal(T(_ui, "Owner_NoComplaints"), page.Find("#owner-no-complaints").TextContent.Trim()), Wait);
     }
 
     [Fact]

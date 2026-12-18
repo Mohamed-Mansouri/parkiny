@@ -908,4 +908,49 @@
   <data name="Owner_NoComplaints" xml:space="preserve"><value>No complaint for this parking.</value></data>
   <data name="Feedback_Error_reply_length" xml:space="preserve"><value>The reply must be between 1 and 500 characters.</value></data>
   <data name="Feedback_Error_reason_length" xml:space="preserve"><value>The reason must be between 5 and 300 characters.</value></data>
+  <data name="Claims_Report" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="Claims_View" xml:space="preserve"><value>View my complaint</value></data>
+  <data name="Claims_Mine" xml:space="preserve"><value>My complaints</value></data>
+  <data name="Claims_MinePageTitle" xml:space="preserve"><value>My complaints – Parkiny</value></data>
+  <data name="Claims_MineIntro" xml:space="preserve"><value>Follow your complaints here and talk with the owner and the Parkiny team.</value></data>
+  <data name="Claims_MineEmpty" xml:space="preserve"><value>You have no complaint. To file one, open « My bookings » and choose « Report a problem ».</value></data>
+  <data name="Claims_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Claims_Cat_PlaceOccupied" xml:space="preserve"><value>Space taken</value></data>
+  <data name="Claims_Cat_WrongInfo" xml:space="preserve"><value>Wrong information</value></data>
+  <data name="Claims_Cat_Safety" xml:space="preserve"><value>Safety</value></data>
+  <data name="Claims_Cat_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Claims_Cat_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Claims_Description" xml:space="preserve"><value>Describe the problem</value></data>
+  <data name="Claims_Send" xml:space="preserve"><value>Send the complaint</value></data>
+  <data name="Claims_Sent" xml:space="preserve"><value>Your complaint is sent.</value></data>
+  <data name="Claims_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Claims_Status_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Claims_Status_InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="Claims_Status_Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="Claims_Status_Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Claims_Messages" xml:space="preserve"><value>Conversation</value></data>
+  <data name="Claims_MessagePlaceholder" xml:space="preserve"><value>Write your message</value></data>
+  <data name="Claims_MessageSend" xml:space="preserve"><value>Send</value></data>
+  <data name="Claims_Role_Driver" xml:space="preserve"><value>Driver</value></data>
+  <data name="Claims_Role_Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Claims_Role_Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Claims_Closed" xml:space="preserve"><value>This complaint is closed: no more messages.</value></data>
+  <data name="Claims_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Claims_Payment_Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Claims_Payment_RefundInProgress" xml:space="preserve"><value>Refund in progress</value></data>
+  <data name="Claims_Payment_Refunded" xml:space="preserve"><value>Refunded</value></data>
+  <data name="Claims_Payment_Unpaid" xml:space="preserve"><value>Unpaid</value></data>
+  <data name="Claims_Payment_Unavailable" xml:space="preserve"><value>Payment information unavailable</value></data>
+  <data name="Claims_Booking" xml:space="preserve"><value>Booking of {0}</value></data>
+  <data name="Claims_By" xml:space="preserve"><value>Driver: {0}</value></data>
+  <data name="Claims_SetStatus" xml:space="preserve"><value>Change the status</value></data>
+  <data name="Claims_MoveTo" xml:space="preserve"><value>Move to: {0}</value></data>
+  <data name="Claims_Back" xml:space="preserve"><value>Back to my complaints</value></data>
+  <data name="Claims_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="Claims_OpenCount" xml:space="preserve"><value>{0} open complaint(s)</value></data>
+  <data name="Nav_MyComplaints" xml:space="preserve"><value>My complaints</value></data>
+  <data name="Nav_AdminComplaints" xml:space="preserve"><value>Complaints</value></data>
+  <data name="Moderation_Complaints" xml:space="preserve"><value>Complaints</value></data>
+  <data name="Moderation_ComplaintsPageTitle" xml:space="preserve"><value>Complaints – Parkiny</value></data>
+  <data name="Moderation_NoComplaints" xml:space="preserve"><value>No complaint.</value></data>
 </root>

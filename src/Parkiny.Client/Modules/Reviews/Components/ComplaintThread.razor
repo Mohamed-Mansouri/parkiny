@@ -1,0 +1,164 @@
+@using System.Globalization
+@* 006 (US4, FR-013–FR-016): one complaint: the parking and the booking's slot, the category, the status, the payment line of a Payment
+   complaint (read-only), the conversation oldest first (the description is the first message) with each author's role, name and date,
+   and a message box while the complaint is not final. Role = the area the page reads it from: the Administrator (and only the
+   Administrator) also sees the status buttons, one per move the rule allows. *@
+@inject ReviewsApi Api
+
+<section class="thread" id="complaint-thread" data-complaint="@Complaint.Id">
+    <header class="thread-head">
+        <h2 class="result-name">@Complaint.ParkingName</h2>
+        <span class="claim-status claim-status-@Complaint.Status.ToString().ToLowerInvariant()" id="claim-status">@L[$"Claims_Status_{Complaint.Status}"]</span>
+    </header>
+    <p class="review-meta">@string.Format(CultureInfo.CurrentCulture, L["Claims_Booking"], Complaint.BookingStartUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</p>
+    <p class="review-meta">@L[$"Claims_Cat_{Complaint.Category}"]@(Role != AuthorRole.Driver ? $" · {string.Format(CultureInfo.CurrentCulture, L["Claims_By"], Complaint.DriverName)}" : "")</p>
+
+    @if (Complaint.Payment is { } payment)
+    {
+        <p class="claim-payment" id="claim-payment">
+            <strong>@L["Claims_Payment"]</strong> : @L[$"Claims_Payment_{payment.State}"]
+        </p>
+    }
+
+    <h3 class="field-label">@L["Claims_Messages"]</h3>
+    <ol class="thread-messages" id="claim-messages">
+        @foreach (var message in Complaint.Messages)
+        {
+            <li class="thread-message thread-message-@message.AuthorRole.ToString().ToLowerInvariant()" data-message="@message.Id">
+                <p class="thread-author">
+                    <strong>@message.AuthorName</strong>
+                    <span class="thread-role">@L[$"Claims_Role_{message.AuthorRole}"]</span>
+                    <span class="review-meta">@message.At.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</span>
+                </p>
+                <p class="review-comment">@message.Text</p>
+            </li>
+        }
+    </ol>
+
+    @if (closed)
+    {
+        <p class="claim-closed" role="status" id="claim-closed">@L["Claims_Closed"]</p>
+    }
+    else
+    {
+        <form class="review-form thread-form" id="claim-message-form" @onsubmit="SendAsync" @onsubmit:preventDefault="true" novalidate>
+            <label class="field-label" for="claim-message">@L["Claims_Messages"]</label>
+            <textarea id="claim-message" class="field-input" rows="3" maxlength="@FeedbackRules.MaxMessage" placeholder="@L["Claims_MessagePlaceholder"]"
+                      @bind="text" @bind:event="oninput"></textarea>
+            <p class="comment-count">@string.Format(CultureInfo.CurrentCulture, L["Reviews_CommentHint"], text.Length, FeedbackRules.MaxMessage)</p>
+            @if (messageError is not null)
+            {
+                <p class="alert-error" role="alert" id="claim-message-error">@messageError</p>
+            }
+            <div class="review-actions">
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" id="claim-message-send" Disabled="busy">@L["Claims_MessageSend"]</MudButton>
+            </div>
+        </form>
+    }
+
+    @if (Role == AuthorRole.Administrator && !closed)
+    {
+        <div class="thread-status" id="claim-status-actions">
+            <span class="field-label">@L["Claims_SetStatus"]</span>
+            <div class="review-actions">
+                @foreach (var target in Enum.GetValues<ComplaintStatus>().Where(s => ComplaintRules.CanMove(Complaint.Status, s)))
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="@($"claim-move claim-move-{target.ToString().ToLowerInvariant()}")" Disabled="busy"
+                               OnClick="() => MoveAsync(target)">@string.Format(CultureInfo.CurrentCulture, L["Claims_MoveTo"], L[$"Claims_Status_{target}"].Value)</MudButton>
+                }
+            </div>
+            @if (statusError is not null)
+            {
+                <p class="alert-error" role="alert" id="claim-status-error">@statusError</p>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    /// <summary>The complaint with its conversation.</summary>
+    [Parameter, EditorRequired] public ComplaintDto Complaint { get; set; } = default!;
+
+    /// <summary>The area the complaint is read from: it picks the endpoint group, hence the role of the messages written here.</summary>
+    [Parameter, EditorRequired] public AuthorRole Role { get; set; }
+
+    /// <summary>Called with the complaint as it is after a message or a status move.</summary>
+    [Parameter] public EventCallback<ComplaintDto> OnChanged { get; set; }
+
+    private string text = "";
+    private string? messageError;
+    private string? statusError;
+    private bool busy;
+
+    private bool closed => ComplaintRules.IsClosed(Complaint.Status);
+
+    private async Task SendAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        messageError = null;
+        var trimmed = text.Trim();
+        if (trimmed.Length == 0 || trimmed.Length > FeedbackRules.MaxMessage)
+        {
+            messageError = L[$"Feedback_Error_{FeedbackProblemTypes.MessageLength}"];
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var reply = await Api.SendComplaintMessageAsync(Role, Complaint.Id, text);
+            if (reply.Succeeded)
+            {
+                text = "";
+                await OnChanged.InvokeAsync(Complaint with { Messages = [.. Complaint.Messages, reply.Value!] });
+            }
+            else
+            {
+                messageError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            messageError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task MoveAsync(ComplaintStatus target)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        statusError = null;
+        busy = true;
+        try
+        {
+            var reply = await Api.SetComplaintStatusAsync(Complaint.Id, target);
+            if (reply.Succeeded)
+            {
+                await OnChanged.InvokeAsync(reply.Value!);
+            }
+            else
+            {
+                statusError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            statusError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
