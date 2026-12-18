@@ -336,6 +336,35 @@ decimals (`Money`).
 - **Cancel dialog**: the `ConfirmDialog` look plus one line « Vous serez remboursé intégralement. » or « Aucun
   remboursement : l'annulation a lieu moins de 2 heures avant le début. ».
 
+### 8. « Suggérer un prix » panel (M3, feature 008, no mockup)
+
+A panel (`PriceSuggestions`, same frame and panel look as the rates form) under the form on « Tarifs »; every text is
+in `UiText` (`Pricing_*`, FR + EN) and amounts are TND with 3 decimals. The AI color (`--pk-ai`, as on the 007
+assistant box) marks what the AI wrote; everything else is the usual neutral palette.
+- **Top**: title, a one-line intro, then « Suggérer un prix » (filled button with the sparkle icon). While it runs the label
+  is « Analyse… » and the button is disabled; after 5 s a calm line says it takes a moment (the page stops waiting at
+  20 s). Without any rate the button is disabled and a muted line (« Aucun type de place n'a de tarif… ») shows under it.
+- **One row per space type** (a bordered card, 12 px radius; the AI's rows have a dashed `--pk-ai` border): the type
+  name on the left and, on the right, the badge: « Proposé par l'IA » (`--pk-ai-light` fill, `--pk-ai` text and border)
+  for an AI row, « Suggestion automatique (sans IA) » (page background, muted text, grey border) for a rule row. Under
+  it a wrapping list of numbers: « Tarif actuel », « Tarif suggéré » (bold) and, for AI rows only, « Confiance »
+  (Faible / Moyenne / Élevée). Then, when the answer was clamped, a muted line (« Limité à ±30 % » or « Limité à la
+  plage autorisée »), and « Raison » with the AI's sentence or the rule's one (« Taux d'occupation de 85 % : … »).
+- **Buttons of a row**: « Appliquer » (filled primary) and « Ignorer » (outlined); when the suggestion equals the
+  current rate, « Tarif inchangé » replaces « Appliquer ». « Appliquer » opens the `ConfirmDialog` (« Appliquer ce
+  tarif ? », type, old → new rate, confirm label « Appliquer »). A decision shows « Tarif appliqué. » / « Suggestion
+  ignorée. » in the status line. A type without a rate shows the link « Définissez d'abord un tarif » to its field in
+  the form.
+- **Notes**: above the rows, one muted line says why the rows are automatic (AI off, busy, too slow, bad answer, fewer than 10
+  bookings in 30 days); a red line (`role="alert"`) for an error. A last line reminds that nothing is applied until the
+  Owner decides (« Rien n'est appliqué tant que vous n'avez pas décidé. »).
+- **History**: « Historique des décisions », a table (date in Tunisia time, type, old, suggested, source « IA » /
+  « Règles », decision « Appliquée » / « Ignorée »), newest first, at most 20, with an empty line when there is none.
+- **360 px**: the rows stay one column; the head wraps so the badge goes under the name if needed, the numbers wrap, and
+  « Appliquer » / « Ignorer » stack full width, one per line. Below 480 px the history table becomes stacked cards:
+  the header row is hidden and each cell shows its column name (`data-label`) on the left and the value on the right.
+  The dialog uses the standard `ConfirmDialog` width.
+
 **Dropped from the mockup:** the "Tarif horaire (TND)" field of the right panel. Prices are owned by M3
 (Paiement & Tarification) under the constitution's data ownership (principle I), so M1 shows and stores
 no price. M3 will set base rates per parking and space type (002-parking-builder spec, clarification Q1).

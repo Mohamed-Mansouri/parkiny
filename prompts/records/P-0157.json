@@ -1,0 +1,18 @@
+{
+  "id": "P-0157",
+  "timestamp": "2026-12-18T10:15:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "bug",
+  "parent": "P-0156",
+  "raw_prompt": "[Autopilot for 008, bug found while testing US2, run by the orchestrator on Med's instruction: \"a fix found while testing is its own prompt, stage bug\"] Flaky LevelImageSizeLimitTests.Ten_megabytes_plus_one_byte_is_too_large_and_the_level_is_unchanged (P-0156).",
+  "sent_prompt": "Feature 008-pricing-ai, bug found while testing US2 (parent P-0156). The test belongs to M1's parking builder, but it failed in the 008 full run.\n\nLevelImageSizeLimitTests.Ten_megabytes_plus_one_byte_is_too_large_and_the_level_is_unchanged failed once in the full Debug run: it took 1 m 23 s and got InternalServerError instead of OK at line 52 of the test. Alone it passes in about 2 seconds, so it looks load-related. Find the cause (a request-size or timeout limit, a shared test server or database under load, a 10 MB upload racing with another test) and fix the test, or the code if the code is at fault. Check the other tests in that class for the same pattern. If the cause is only load on the shared test database, make the test deterministic or mark it [Trait(\"Category\",\"Slow\")] like the other heavy upload tests (the README explains how), and say which you chose.\n- Run only the LevelImageSizeLimitTests class, 5 times in a row, in Debug (separate ignored build folder if Visual Studio locks Debug). Don't run the full suite. Report the 5 results.\n- Tick nothing in Jira.\nIn your answer, give the record number, the commit, the cause and the 5 results.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"bug\", parent P-0156. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "tests/Parkiny.Tests/Integration/ParkingBuilder/LevelImageSizeLimitTests.cs", "added": [[14, 18], [24, 24]], "deleted_lines": 2},
+    {"file": "tests/Parkiny.Tests/Integration/ParkinyApiFactory.cs", "added": [[61, 66], [70, 74]], "deleted_lines": 1}
+  ],
+  "completed": "2026-12-18T10:40:00"
+}

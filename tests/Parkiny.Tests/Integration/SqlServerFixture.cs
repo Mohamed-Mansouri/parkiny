@@ -61,31 +61,38 @@ public sealed class SqlServerFixture : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
+    /// <summary>
+    /// Command timeout of the fixture's own contexts (migrations, <see cref="ResetAsync"/>, the seed and check helpers
+    /// of the tests). SqlClient's default is 30 s, which a busy shared database goes past (P-0157, P-0159). The
+    /// app under test keeps its own connection string and timeout.
+    /// </summary>
+    public const int CommandTimeoutSeconds = 180;
+
     public CoreDbContext CreateDbContext() =>
         new(new DbContextOptionsBuilder<CoreDbContext>()
-            .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", CoreDbContext.Schema))
+            .UseSqlServer(ConnectionString, sql => sql.CommandTimeout(CommandTimeoutSeconds).MigrationsHistoryTable("__EFMigrationsHistory", CoreDbContext.Schema))
             .Options);
 
     public ParkingBuilderDbContext CreateBuilderDbContext() =>
         new(new DbContextOptionsBuilder<ParkingBuilderDbContext>()
-            .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", ParkingBuilderDbContext.Schema))
+            .UseSqlServer(ConnectionString, sql => sql.CommandTimeout(CommandTimeoutSeconds).MigrationsHistoryTable("__EFMigrationsHistory", ParkingBuilderDbContext.Schema))
             .Options);
 
     public BookingsDbContext CreateBookingsDbContext() =>
         new(new DbContextOptionsBuilder<BookingsDbContext>()
-            .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", BookingsDbContext.Schema))
+            .UseSqlServer(ConnectionString, sql => sql.CommandTimeout(CommandTimeoutSeconds).MigrationsHistoryTable("__EFMigrationsHistory", BookingsDbContext.Schema))
             .Options);
 
     public PaymentsDbContext CreatePaymentsDbContext() =>
         new(new DbContextOptionsBuilder<PaymentsDbContext>()
-            .UseSqlServer(ConnectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", PaymentsDbContext.Schema))
+            .UseSqlServer(ConnectionString, sql => sql.CommandTimeout(CommandTimeoutSeconds).MigrationsHistoryTable("__EFMigrationsHistory", PaymentsDbContext.Schema))
             .Options);
 
     /// <summary>Empties the payments, bookings, builder and core tables.</summary>
     public async Task ResetAsync()
     {
         await using var db = CreateDbContext();
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM payments.Payments; DELETE FROM payments.BookingCharges; DELETE FROM payments.Rates;");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM payments.PriceSuggestions; DELETE FROM payments.Payments; DELETE FROM payments.BookingCharges; DELETE FROM payments.Rates;");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM bookings.Bookings;");
         // Builder first, children before parents (Spaces → Zones is NO ACTION, so spaces go before zones).
         await db.Database.ExecuteSqlRawAsync(

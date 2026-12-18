@@ -295,7 +295,8 @@ public sealed class SimulatorPageTests : IAsyncDisposable
 
         var second = OpenStep1(a);
         second.Find("#sim-email-check").Change(false);
-        Assert.Empty(second.FindAll("#sim-email"));
+        // The box re-renders the page: wait for it (the assertion used to run at once and failed under load).
+        second.WaitForAssertion(() => Assert.Empty(second.FindAll("#sim-email")), Wait);
         FillCard(second, email: null);
         second.Find("#sim-pay").Click();
         second.WaitForAssertion(() => Assert.NotEmpty(second.FindAll("#sim-code")), Wait);

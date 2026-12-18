@@ -1146,3 +1146,173 @@ a.card.primary:hover, a.card.primary:focus-visible {
     .gw-page { padding: 0.75rem 0.5rem; }
     .gw-panel { padding: 1.1rem; }
 }
+
+/* 008 AI price suggestion under « Tarifs » (US1): AI colours and a dashed outline for what the AI proposes
+   (design.md "AI suggestions"); the rows stack at 360 px. */
+.price-suggestions {
+    margin-top: 1rem;
+    border: 1px dashed var(--pk-ai);
+    background: linear-gradient(0deg, var(--pk-surface), var(--pk-ai-light));
+}
+
+.price-suggestions .price-suggest:not(.mud-disabled) {
+    background: var(--pk-ai);
+    color: #FFFFFF;
+}
+
+.price-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 0.5rem;
+}
+
+.price-status {
+    min-height: 1.25rem;
+    margin: 0.25rem 0;
+    color: var(--pk-text-muted);
+}
+
+.price-rows {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.price-row {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+}
+
+.price-row.ai-suggestion {
+    border: 1px dashed var(--pk-ai);
+}
+
+.price-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.price-type {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.price-suggestions .badge-ai {
+    background: var(--pk-ai-light);
+    color: var(--pk-ai);
+    border: 1px solid var(--pk-ai);
+}
+
+.price-suggestions .badge-auto {
+    background: var(--pk-background);
+    color: var(--pk-text-muted);
+    border: 1px solid var(--pk-border);
+}
+
+.price-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 0;
+}
+
+    .price-numbers dt {
+        color: var(--pk-text-muted);
+        font-size: 0.875rem;
+    }
+
+    .price-numbers dd {
+        margin: 0;
+        font-weight: 600;
+    }
+
+.price-limited, .price-unchanged {
+    margin: 0;
+    color: var(--pk-text-muted);
+    font-size: 0.875rem;
+}
+
+.price-reason {
+    margin: 0;
+}
+
+.price-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (max-width: 480px) {
+    .price-row-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* 008 US4: history of decisions, a table on desktop, stacked cards from 480 px down */
+.price-history {
+    margin-top: 1.5rem;
+}
+
+.price-history-title {
+    font-size: 1.05rem;
+    margin: 0 0 0.5rem;
+}
+
+.price-history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.price-history-table th,
+.price-history-table td {
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+@media (max-width: 480px) {
+    .price-history-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .price-history-table,
+    .price-history-table tbody,
+    .price-history-table tr,
+    .price-history-table td {
+        display: block;
+    }
+
+    .price-history-table tr {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 0.4rem 0.6rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .price-history-table td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 0;
+        padding: 0.2rem 0;
+    }
+
+    .price-history-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+    }
+}

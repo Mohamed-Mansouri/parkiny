@@ -1,0 +1,86 @@
+{
+  "id": "P-0147",
+  "timestamp": "2026-12-17T23:35:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "plan",
+  "parent": "P-0140",
+  "raw_prompt": "[Autopilot for 008, step 3, run by the orchestrator on Med's instruction (see P-0140):] /speckit.plan; then one prompt answering its open decisions with the recommended options. (stage \"plan\")",
+  "sent_prompt": "Feature 008-pricing-ai, step 3: technical plan.\n\nRun /speckit.plan for 008 on this branch, in specs/008-pricing-ai/ (plan.md, research.md, data-model.md, contracts/, quickstart.md). Follow the constitution and the existing modules: M3 uses its own schema \"payments\" and its own DbContext (a new migration), M2's data is read only through the new IBookingStatistics and written (demo data) only through IDemoBookingSeeder, both in M2's Contracts folder, and applying a suggestion goes through the same M3 rates service as manual edits.\n\nThe plan must cover at least: how M3 reuses 007's claude -p runner (IAssistant, ClaudeCliAssistant, FakeAssistant) with the same lock-down (no tools, stdin, temp folder, timeouts, one request at a time per user, at most 2 concurrent) and what to share or move; the prompt and the strict output format and validation (clamping, rejection, French and English reasons, confidence); the aggregation built from IBookingStatistics (occupancy as defined in FR-002a, how a booking straddling the 30-day window is cut, whether M1 already gives the per-type space count); the rule-based fallback; storage of the suggestions and their history; the rate_changed check on Appliquer; the Development-only seeding command and its labelling; and the endpoints, client pages and FR/EN keys.\n\nStop after the plan. List the decisions it leaves open, each with options and your recommendation: they are answered in the next prompt. Don't run /speckit.tasks.\nIn your answer, give the record number and the list of open decisions.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"plan\", parent P-0140. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/008-pricing-ai/contracts/api.md",
+      "added": [
+        [
+          1,
+          53
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/008-pricing-ai/contracts/pricing-ai.md",
+      "added": [
+        [
+          1,
+          69
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/008-pricing-ai/contracts/services.md",
+      "added": [
+        [
+          1,
+          55
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/008-pricing-ai/data-model.md",
+      "added": [
+        [
+          1,
+          45
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/008-pricing-ai/plan.md",
+      "added": [
+        [
+          1,
+          139
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/008-pricing-ai/quickstart.md",
+      "added": [
+        [
+          1,
+          38
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/008-pricing-ai/research.md",
+      "added": [
+        [
+          1,
+          146
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-18T00:10:00"
+}

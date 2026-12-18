@@ -8,6 +8,7 @@ using Parkiny.Shared.Bookings;
 using Parkiny.Api.Modules.Payments.Checkout;
 using Parkiny.Api.Modules.Payments.Data;
 using Parkiny.Api.Modules.Payments.Pricing;
+using Parkiny.Api.Modules.Payments.Pricing.Suggestions;
 using Parkiny.Api.Modules.Payments.Receipts;
 using Parkiny.Shared.Core;
 using Parkiny.Shared.Payments;
@@ -30,6 +31,7 @@ internal sealed class PaymentsEndpoints : IModuleEndpoints
         owner.MapGet(RatesPath, GetRatesAsync);
         owner.MapPut(RatesPath, SaveRatesAsync);
         owner.MapGet("/earnings", EarningsAsync);
+        owner.MapPriceSuggestionEndpoints(); // 008: AI price suggestion
 
         var driver = endpoints.MapDriverPaymentsGroup();
         driver.MapPost(StartPath, StartAsync).RequireRateLimiting(PaymentsModule.StartLimit);

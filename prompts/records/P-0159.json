@@ -1,0 +1,17 @@
+{
+  "id": "P-0159",
+  "timestamp": "2026-12-18T11:30:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "bug",
+  "parent": "P-0158",
+  "raw_prompt": "[Autopilot for 008, bug found while testing US3, run by the orchestrator on Med's instruction: \"a fix found while testing is its own prompt, stage bug\"] ConcurrentBookingTests SQL timeout in SqlServerFixture.ResetAsync (P-0158).",
+  "sent_prompt": "Feature 008-pricing-ai, bug found while testing US3 (parent P-0158). It is test infrastructure shared by all modules.\n\nThe 4 ConcurrentBookingTests failed together with \"Execution Timeout Expired\" inside SqlServerFixture.ResetAsync() (line 94), the DELETE FROM core... statement the class's fixture runs at start-up, about 10 minutes into the full run. It passes alone (4 of 4). It is the same family as P-0157 (the 30-second SQL command timeout under load on the shared test database) and as the earlier SQL timeouts in the Core AdminEndpointsTests during the 005 runs.\nFix it once, centrally, instead of test by test: give the test fixtures' own SQL connections and commands a longer command timeout (for example 180 seconds) in SqlServerFixture, including ResetAsync and the helpers that seed or clean data. Check whether something else makes the reset slow (a missing index, a lock held by another class's fixture, a table with many rows left by earlier tests) and say what you found; only change code under tests/. Don't change production code.\n- Run only ConcurrentBookingTests and the AdminEndpointsTests class, Debug, 3 times in a row (separate ignored build folder if Visual Studio locks Debug; the project's default Category!=Slow filter applies). Don't run the full suite. Report the results.\n- Tick nothing in Jira.\nIn your answer, give the record number, the commit, what you found and the results.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"bug\", parent P-0158. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "tests/Parkiny.Tests/Integration/SqlServerFixture.cs", "added": [[64, 70], [73, 73], [78, 78], [83, 83], [88, 88]], "deleted_lines": 4}
+  ],
+  "completed": "2026-12-18T11:50:00"
+}

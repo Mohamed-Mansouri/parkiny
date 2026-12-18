@@ -20,9 +20,34 @@ public sealed class PaymentsDbContext(DbContextOptions<PaymentsDbContext> option
 
     public DbSet<Payment> Payments => Set<Payment>();
 
+    public DbSet<PriceSuggestion> PriceSuggestions => Set<PriceSuggestion>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
+
+        modelBuilder.Entity<PriceSuggestion>(e =>
+        {
+            e.ToTable("PriceSuggestions", t =>
+            {
+                t.HasCheckConstraint("CK_PriceSuggestions_OldMillimes", "[OldMillimes] BETWEEN 100 AND 100000");
+                t.HasCheckConstraint("CK_PriceSuggestions_SuggestedMillimes", "[SuggestedMillimes] BETWEEN 100 AND 100000");
+            });
+            e.HasKey(s => s.Id);
+            e.Property(s => s.Id).ValueGeneratedNever();
+            e.Property(s => s.SpaceType).HasConversion<string>().HasMaxLength(PriceSuggestion.SpaceTypeMaxLength);
+            e.Property(s => s.Source).HasConversion<string>().HasMaxLength(PriceSuggestion.SourceMaxLength);
+            e.Property(s => s.Confidence).HasConversion<string>().HasMaxLength(PriceSuggestion.ConfidenceMaxLength);
+            e.Property(s => s.Limited).HasConversion<string>().HasMaxLength(PriceSuggestion.LimitedMaxLength);
+            e.Property(s => s.ReasonCode).HasMaxLength(PriceSuggestion.ReasonCodeMaxLength);
+            e.Property(s => s.ReasonFr).HasMaxLength(Parkiny.Shared.Payments.PricingRules.MaxReasonLength);
+            e.Property(s => s.ReasonEn).HasMaxLength(Parkiny.Shared.Payments.PricingRules.MaxReasonLength);
+            e.Property(s => s.AiNote).HasMaxLength(PriceSuggestion.AiNoteMaxLength);
+            e.Property(s => s.Decision).HasConversion<string>().HasMaxLength(PriceSuggestion.DecisionMaxLength);
+
+            e.HasIndex(s => new { s.ParkingId, s.CreatedAt }).HasDatabaseName("IX_PriceSuggestions_Parking_Created");
+            e.HasIndex(s => s.ParkingId).HasFilter("[Decision] = 'None'").HasDatabaseName("IX_PriceSuggestions_Parking_Undecided");
+        });
 
         modelBuilder.Entity<Rate>(e =>
         {

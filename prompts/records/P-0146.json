@@ -1,0 +1,49 @@
+{
+  "id": "P-0146",
+  "timestamp": "2026-12-17T23:20:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "clarify",
+  "parent": "P-0140",
+  "in_reply_to": "P-0145: If the Owner changes a rate by hand after a suggestion and then presses Appliquer on the older one, what happens? Options: A (409 rate_changed, row says the rate changed, Appliquer disabled; recommended), B (apply anyway), C (apply only if still within +-30%), Short",
+  "raw_prompt": "[Autopilot for 008, clarify Q5 answered by the orchestrator with the recommended option, on Med's instruction: \"you answer each question in its own worker prompt with the recommended option\"] Q5: A.",
+  "sent_prompt": "Feature 008, clarify: answer to Q5 (asked in P-0145).\n\nAnswer: A. Refuse with 409 rate_changed. The row says « Le tarif a changé depuis la suggestion : demandez-en une nouvelle » and Appliquer is disabled for it.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). This was the last question: close clarify with the coverage summary. Don't run /speckit.plan yet; it is the next prompt.\nIn your answer, give the record number and the coverage summary.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"clarify\", parent P-0140, in_reply_to P-0145. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/008-pricing-ai/checklists/requirements.md",
+      "added": [
+        [
+          41,
+          43
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/008-pricing-ai/spec.md",
+      "added": [
+        [
+          75,
+          77
+        ],
+        [
+          118,
+          121
+        ],
+        [
+          215,
+          217
+        ],
+        [
+          290,
+          291
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-17T23:25:00"
+}

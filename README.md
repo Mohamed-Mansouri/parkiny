@@ -218,6 +218,39 @@ Owners set hourly rates, Drivers pay to confirm a booking, and money moves back 
   `orderStatus` codes and the error codes in `contracts/gateway.md` against SMT's documentation**, then pay and refund a test
   booking with SMT's test card: the names were written from the public description, not from a live account.
 
+## Tarification IA (008)
+
+On « Tarifs », the Owner's « Suggérer un prix » button proposes a new hourly rate per space type from the
+parking's last 30 days of bookings ([spec](specs/008-pricing-ai/spec.md),
+[quickstart](specs/008-pricing-ai/quickstart.md), [validation](specs/008-pricing-ai/validation.md)).
+
+- **The AI proposes, the Owner validates**: nothing changes a rate by itself. « Appliquer » opens a confirm
+  dialog and saves through the same `RateService.SaveAsync` as the form (same checks, same rate history);
+  « Ignorer » keeps the rate. The 20 latest decisions are listed under the suggestions.
+- **Limits**: the answer is strict JSON, clamped to ±30 % of the current rate and to 0.100–100.000 TND (a clamped
+  row says so). Fewer than 10 bookings in the last 30 days for a type: the AI is not called for it.
+- **Automatic fallback**: if the AI is off, busy, too slow (18 s) or answers badly, the rows come from a rule
+  (occupancy above 80 % → +10 %, below 30 % → −10 %) with an « Automatique » badge and a one-line reason.
+- **Setup**: `Assistant:Provider` (`None` by default, `ClaudeCli` to turn it on, same sign-in as 003 and 007) and
+  `Pricing:Ai` in `appsettings.Development.json`: `TimeoutSeconds` 18, `MaxConcurrent` 2.
+- **What is sent, and how**: aggregated numbers only (spaces and current rate per type, occupancy per type, by hour
+  and by weekday, number of bookings, share cancelled and expired): no names, e-mails, plates, user or booking ids,
+  parking name or address. `claude -p` runs locked down as
+  for 003 and 007: no tools, no MCP servers, project settings only, no saved session, prompt on stdin, empty
+  temp folder, 18 s limit. One request at a time per Owner, at most 2 at once. Nothing of the data sent is
+  logged or stored.
+- **Demo data** (Development only, never run automatically): to try the button on an empty database,
+
+  ```powershell
+  dotnet run --project src/Parkiny.Api -- seed-pricing-demo <parkingId>
+  ```
+
+  adds past bookings labelled `DEMO-nnnn` (plates) to the parking, for its types that have a rate. It refuses
+  to run outside Development (exit code 2) and is safe to re-run.
+- **API**: `/api/payments/owner/parkings/{id}/price-suggestions` and `/api/payments/owner/price-suggestions/{id}/apply|ignore` (policy `ParkingOwner`;
+  [contracts](specs/008-pricing-ai/contracts/api.md)). Data in schema `payments`. M2 provides two small interfaces
+  (`IBookingStatistics`, `IDemoBookingSeeder`).
+
 ## Working on the project
 
 - Specs (`spec.md`, `plan.md`, `tasks.md`) are the source of truth; work is tracked in Jira project

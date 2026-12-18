@@ -678,6 +678,12 @@
   <data name="Problem_payment_declined" xml:space="preserve"><value>Le paiement a été refusé.</value></data>
   <data name="Problem_booking_unpaid" xml:space="preserve"><value>Réservation non payée.</value></data>
   <data name="Problem_booking_expired" xml:space="preserve"><value>Réservation expirée.</value></data>
+  <data name="Problem_rate_changed" xml:space="preserve"><value>Le tarif a changé depuis la suggestion : demandez-en une nouvelle.</value></data>
+  <data name="Problem_already_decided" xml:space="preserve"><value>Cette suggestion a déjà été appliquée ou ignorée.</value></data>
+  <data name="Problem_pricing_running" xml:space="preserve"><value>Une suggestion est déjà en cours : patientez quelques secondes.</value></data>
+  <data name="Problem_no_rate" xml:space="preserve"><value>Définissez d'abord un tarif : sans tarif, il n'y a rien à suggérer.</value></data>
+  <data name="Problem_unchanged" xml:space="preserve"><value>La suggestion est identique au tarif actuel : rien à appliquer.</value></data>
+  <data name="Problem_stats_unavailable" xml:space="preserve"><value>Les réservations ne sont pas disponibles pour le moment : réessayez plus tard.</value></data>
   <data name="Payments_RatesPageTitle" xml:space="preserve"><value>Tarifs – Parkiny</value></data>
   <data name="Payments_RatesHeading" xml:space="preserve"><value>Tarifs</value></data>
   <data name="Payments_RatesBack" xml:space="preserve"><value>Détails du parking</value></data>
@@ -793,4 +799,50 @@
   <data name="Payments_SimMarkCard" xml:space="preserve"><value>CARTE</value></data>
   <data name="Payments_SimMarkDebit" xml:space="preserve"><value>DÉBIT</value></data>
   <data name="Payments_SimMarkCredit" xml:space="preserve"><value>CRÉDIT</value></data>
+  <data name="Pricing_Heading" xml:space="preserve"><value>Suggestion de prix</value></data>
+  <data name="Pricing_Intro" xml:space="preserve"><value>L'IA regarde vos 30 derniers jours de réservations et propose un tarif par type de place. Rien n'est appliqué tant que vous n'avez pas décidé.</value></data>
+  <data name="Pricing_Suggest" xml:space="preserve"><value>Suggérer un prix</value></data>
+  <data name="Pricing_Analysing" xml:space="preserve"><value>Analyse…</value></data>
+  <data name="Pricing_SlowLine" xml:space="preserve"><value>L'analyse prend un peu plus de temps que d'habitude. Rien n'est appliqué tant que vous n'avez pas décidé.</value></data>
+  <data name="Pricing_NothingApplied" xml:space="preserve"><value>Rien n'est appliqué tant que vous n'avez pas décidé.</value></data>
+  <data name="Pricing_BadgeAi" xml:space="preserve"><value>Proposé par l'IA</value></data>
+  <data name="Pricing_BadgeAuto" xml:space="preserve"><value>Suggestion automatique (sans IA)</value></data>
+  <data name="Pricing_Current" xml:space="preserve"><value>Tarif actuel</value></data>
+  <data name="Pricing_Suggested" xml:space="preserve"><value>Tarif suggéré</value></data>
+  <data name="Pricing_Confidence" xml:space="preserve"><value>Confiance</value></data>
+  <data name="Pricing_Confidence_Low" xml:space="preserve"><value>Faible</value></data>
+  <data name="Pricing_Confidence_Medium" xml:space="preserve"><value>Moyenne</value></data>
+  <data name="Pricing_Confidence_High" xml:space="preserve"><value>Élevée</value></data>
+  <data name="Pricing_LimitedPercent" xml:space="preserve"><value>Limité à ±30 %</value></data>
+  <data name="Pricing_LimitedRange" xml:space="preserve"><value>Limité à la plage autorisée</value></data>
+  <data name="Pricing_Unchanged" xml:space="preserve"><value>Tarif inchangé</value></data>
+  <data name="Pricing_NoRate" xml:space="preserve"><value>Définissez d'abord un tarif</value></data>
+  <data name="Pricing_NoRateAtAll" xml:space="preserve"><value>Aucun type de place n'a de tarif : définissez d'abord un tarif dans le formulaire ci-dessus.</value></data>
+  <data name="Pricing_Reason" xml:space="preserve"><value>Raison</value></data>
+  <data name="Pricing_Apply" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="Pricing_Ignore" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="Pricing_ConfirmTitle" xml:space="preserve"><value>Appliquer ce tarif ?</value></data>
+  <data name="Pricing_ConfirmBody" xml:space="preserve"><value>Le tarif {0} passera de {1} à {2} par heure. Les réservations existantes gardent leur prix.</value></data>
+  <data name="Pricing_Applied" xml:space="preserve"><value>Tarif appliqué.</value></data>
+  <data name="Pricing_Ignored" xml:space="preserve"><value>Suggestion ignorée.</value></data>
+  <data name="Pricing_Reason_occupancy_high" xml:space="preserve"><value>Occupation de {0} % : au-dessus de 80 %, une hausse de 10 % est proposée.</value></data>
+  <data name="Pricing_Reason_occupancy_low" xml:space="preserve"><value>Occupation de {0} % : en dessous de 30 %, une baisse de 10 % est proposée.</value></data>
+  <data name="Pricing_Reason_occupancy_stable" xml:space="preserve"><value>Occupation de {0} % : entre 30 % et 80 %, le tarif reste inchangé.</value></data>
+  <data name="Pricing_NoteAiOff" xml:space="preserve"><value>L'IA n'est pas disponible : voici la suggestion automatique.</value></data>
+  <data name="Pricing_NoteAiBusy" xml:space="preserve"><value>L'IA est occupée : voici la suggestion automatique.</value></data>
+  <data name="Pricing_NoteAiTimeout" xml:space="preserve"><value>L'IA a été trop lente : voici la suggestion automatique.</value></data>
+  <data name="Pricing_NoteAiFailed" xml:space="preserve"><value>L'IA n'a pas pu répondre correctement : voici la suggestion automatique.</value></data>
+  <data name="Pricing_NoteInsufficient" xml:space="preserve"><value>Pas assez de réservations (moins de 10 sur 30 jours) : voici la suggestion automatique, sans IA.</value></data>
+  <data name="Pricing_HistoryHeading" xml:space="preserve"><value>Historique des décisions</value></data>
+  <data name="Pricing_HistoryEmpty" xml:space="preserve"><value>Aucune décision pour l'instant : les suggestions appliquées et ignorées seront listées ici.</value></data>
+  <data name="Pricing_Col_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Pricing_Col_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Pricing_Col_Old" xml:space="preserve"><value>Ancien tarif</value></data>
+  <data name="Pricing_Col_Suggested" xml:space="preserve"><value>Tarif suggéré</value></data>
+  <data name="Pricing_Col_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Pricing_Col_Decision" xml:space="preserve"><value>Décision</value></data>
+  <data name="Pricing_Source_Ai" xml:space="preserve"><value>IA</value></data>
+  <data name="Pricing_Source_Rules" xml:space="preserve"><value>Automatique</value></data>
+  <data name="Pricing_DecisionApplied" xml:space="preserve"><value>Appliquée</value></data>
+  <data name="Pricing_DecisionIgnored" xml:space="preserve"><value>Ignorée</value></data>
 </root>

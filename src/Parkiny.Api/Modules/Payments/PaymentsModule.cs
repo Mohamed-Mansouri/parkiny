@@ -24,6 +24,11 @@ public static class PaymentsModule
 
     public const int StartPermitsPerMinute = 10;
 
+    /// <summary>Rate limit of <c>POST /api/payments/owner/parkings/{id}/price-suggestions</c> (008): 5 per minute per Owner.</summary>
+    public const string SuggestLimit = "pricing-suggest";
+
+    public const int SuggestPermitsPerMinute = 5;
+
     public static IServiceCollection AddPayments(this IServiceCollection services, IConfiguration config)
     {
         var connection = config.GetConnectionString("Parkiny")
@@ -46,6 +51,21 @@ public static class PaymentsModule
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = StartPermitsPerMinute,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                })));
+
+        // 008: AI price suggestion (the services and the endpoints come with the user stories).
+        services.Configure<Pricing.Suggestions.PricingAiOptions>(config.GetSection(Pricing.Suggestions.PricingAiOptions.Section));
+        services.AddSingleton<Pricing.Suggestions.PricingGate>(); // one AI run per Owner, a global cap (D2)
+        services.AddScoped<Pricing.Suggestions.PricingInputBuilder>();
+        services.AddScoped<Pricing.Suggestions.PriceSuggestionService>();
+        services.AddRateLimiter(o => o.AddPolicy(SuggestLimit, context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                context.User.FindFirst(CoreClaims.UserId)?.Value ?? string.Empty,
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = SuggestPermitsPerMinute,
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0,
                 })));

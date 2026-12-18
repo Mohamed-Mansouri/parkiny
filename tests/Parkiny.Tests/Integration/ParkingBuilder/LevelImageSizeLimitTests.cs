@@ -11,13 +11,17 @@ namespace Parkiny.Tests.Integration.ParkingBuilder;
 /// about 10 MB go through the test server and into SQL Server; under the load of the whole parallel run
 /// they once took longer than the HTTP client's timeout (P-0099). The load can't be taken out of the
 /// test itself, so it runs in its own collection with parallelization off: xUnit runs it after the
-/// parallel collections, alone (P-0100).
+/// parallel collections, alone (P-0100). A third time (P-0157) the second upload came back as a 500 after
+/// 1 m 23 s in a full run: writing 10 MB in one statement went past SqlClient's 30 s command timeout on a loaded
+/// machine (the app's default, which stays). The test app now gets a 180 s command timeout, so only a real
+/// failure fails it. That full run had also started the DLL directly, which ignores the project's default
+/// <c>Category!=Slow</c> filter: use <c>dotnet test</c> on the project, or pass a filter (README, Slow tests).
 /// </summary>
 [Collection(LargeUploadCollection.Name)]
 [Trait("Category", "Slow")] // left out of the default run (P-0102): dotnet test --filter Category=Slow
 public sealed class LevelImageSizeLimitTests(SqlServerFixture sql) : IDisposable
 {
-    private readonly ParkinyApiFactory _api = new(sql);
+    private readonly ParkinyApiFactory _api = new(sql) { SqlCommandTimeoutSeconds = 180 };
 
     public void Dispose() => _api.Dispose();
 

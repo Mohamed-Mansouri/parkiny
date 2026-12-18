@@ -1,0 +1,45 @@
+{
+  "id": "P-0144",
+  "timestamp": "2026-12-17T22:50:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "clarify",
+  "parent": "P-0140",
+  "in_reply_to": "P-0143: Which bookings count as occupied when the occupancy rate is computed, and over which hours? Options: A (took place or confirmed, not cancelled/expired, over available space-hours in opening hours; recommended), B (A plus bookings waiting for payment), C (all bookings over 24h x spaces x 30 days), Short",
+  "raw_prompt": "[Autopilot for 008, clarify Q3 answered by the orchestrator with the recommended option, on Med's instruction: \"you answer each question in its own worker prompt with the recommended option\"] Q3: A.",
+  "sent_prompt": "Feature 008, clarify: answer to Q3 (asked in P-0143).\n\nAnswer: A. Occupancy is the booked space-hours of bookings that took place or are confirmed (not cancelled, not expired) divided by the available space-hours (spaces of the type × the parking's opening hours) over the last 30 days. Hour-of-day and weekday occupancy use the same rule for the whole parking.\n\nRecord it in the spec the way /speckit.clarify does (Clarifications session and the requirements and scenarios it affects). Then ask the next question (Q4), with its options and your recommendation, and stop. If no question is worth asking any more, close clarify with the coverage summary instead and say so.\nIn your answer, give the record number and the next question (or the coverage summary).\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"clarify\", parent P-0140, in_reply_to P-0143. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/008-pricing-ai/checklists/requirements.md",
+      "added": [
+        [
+          40,
+          40
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/008-pricing-ai/spec.md",
+      "added": [
+        [
+          67,
+          70
+        ],
+        [
+          233,
+          239
+        ],
+        [
+          323,
+          325
+        ]
+      ],
+      "deleted_lines": 6
+    }
+  ],
+  "completed": "2026-12-17T22:55:00"
+}

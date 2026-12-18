@@ -40,6 +40,9 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>007: overrides the assistant's server limit (18 s) so the timeout test is quick; null keeps it.</summary>
     public int? AssistTimeoutSeconds { get; init; }
 
+    /// <summary>008: overrides the AI price suggestion's server limit (18 s) so the timeout test is quick; null keeps it.</summary>
+    public int? PricingTimeoutSeconds { get; init; }
+
     /// <summary>004: the clock of M2's rules; the real time until a test sets it (T019).</summary>
     public TestClock Clock { get; } = new();
 
@@ -55,10 +58,24 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
     /// <summary>005: makes every simulated refund fail (<c>Payments:Simulator:FailRefunds</c>).</summary>
     public bool FailRefunds { get; init; }
 
+    /// <summary>
+    /// SqlClient's command timeout for the app under test, in seconds. The default is
+    /// <see cref="DefaultSqlCommandTimeoutSeconds"/> for every test, not SqlClient's 30 s: in a full run the machine is
+    /// loaded (many parallel classes, a big test database) and a statement can pass 30 s and end as a 500 (P-0157 for
+    /// a 10 MB upload, P-0163 for the admin and concurrent-booking tests). A test that needs another value sets it
+    /// here (the 10 MB upload uses 180). Test infrastructure only: production keeps SqlClient's default.
+    /// </summary>
+    public int SqlCommandTimeoutSeconds { get; init; } = DefaultSqlCommandTimeoutSeconds;
+
+    /// <summary>The command timeout the app under test gets unless a test sets <see cref="SqlCommandTimeoutSeconds"/>.</summary>
+    public const int DefaultSqlCommandTimeoutSeconds = 120;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Parkiny", sql.ConnectionString);
+        builder.UseSetting(
+            "ConnectionStrings:Parkiny",
+            $"{sql.ConnectionString.TrimEnd(';')};Command Timeout={SqlCommandTimeoutSeconds}");
 
         // 005: the simulator, no background sweep (tests call PaymentsSweep.RunOnceAsync with the clock).
         builder.UseSetting("Payments:Provider", "Simulator");
@@ -71,6 +88,10 @@ public sealed class ParkinyApiFactory(SqlServerFixture sql) : WebApplicationFact
         if (BookingPermitsPerMinute is { } permits)
         {
             builder.UseSetting(Parkiny.Api.Modules.Bookings.BookingsModule.PermitsSetting, permits.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        if (PricingTimeoutSeconds is { } pricingSeconds)
+        {
+            builder.UseSetting("Pricing:Ai:TimeoutSeconds", pricingSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
         if (AssistTimeoutSeconds is { } seconds)
         {

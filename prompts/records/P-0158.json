@@ -1,0 +1,18 @@
+{
+  "id": "P-0158",
+  "timestamp": "2026-12-18T10:50:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "implement",
+  "parent": "P-0140",
+  "raw_prompt": "[Autopilot for 008, step 5, run by the orchestrator on Med's instruction: \"Implementation: one worker prompt per user story, Setup & Foundation first, Polish last; each ends with the tests in Debug only and a commit.\" (stage implement)] This prompt: US3 Not enough data (PARK-148).",
+  "sent_prompt": "Feature 008-pricing-ai, implementation: US3 Not enough data (PARK-148, tasks T034–T037).\n\nImplement the tasks of this phase from specs/008-pricing-ai/tasks.md, following the spec, the plan, the contracts and the decisions already recorded. \n- Run the full test suite in Debug only. If Visual Studio locks the Debug output folder, build into a separate ignored folder as in P-0113.\n- If the tests reveal a bug outside this phase's new code, don't fix it here: report it in your answer; it gets its own \"bug\" prompt.\n- Tick the finished tasks in tasks.md. When all of this phase's tasks are done, tick them in the Story's Jira checklist and move PARK-148 to In Review (never Done).\nIn your answer, give the record number, the commit, the test counts and any decisions you took.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"implement\", parent P-0140. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {"file": "specs/008-pricing-ai/tasks.md", "added": [[198, 198], [201, 201], [205, 205], [207, 207]], "deleted_lines": 4},
+    {"file": "tests/Parkiny.Tests/Integration/Payments/PriceSuggestionInsufficientDataTests.cs", "added": [[1, 156]], "deleted_lines": 0}
+  ],
+  "completed": "2026-12-18T11:20:00"
+}

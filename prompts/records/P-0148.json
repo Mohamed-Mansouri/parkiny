@@ -1,0 +1,183 @@
+{
+  "id": "P-0148",
+  "timestamp": "2026-12-18T00:30:00",
+  "branch": "008-pricing-ai",
+  "author": "Mohamed Chaouachi",
+  "operator": "Mohamed Mansouri",
+  "feature": "008",
+  "stage": "plan",
+  "parent": "P-0147",
+  "in_reply_to": "P-0147: open decisions D1-D6 of the 008 plan (runner reuse, concurrency cap, window clipping, out-of-service spaces, seeding command shape, atomic apply). Each with options A/B/(C); recommended A for all",
+  "raw_prompt": "[Autopilot for 008, step 3, run by the orchestrator on Med's instruction: \"then one prompt answering its open decisions with the recommended options\"] D1 to D6: all A.",
+  "sent_prompt": "Feature 008-pricing-ai, plan decisions: answers to the open decisions D1 to D6 (listed in P-0147).\n\nAnswers, all the recommended options:\n- D1: A. M3 consumes 007's IAssistant as is; nothing moves, Baha's files stay untouched.\n- D2: A. A separate gate for pricing, 2 at once.\n- D3: A. A booking straddling the window is counted by its start and its hours are clipped to the window, so occupancy stays between 0 and 100 %.\n- D4: A. Out-of-service spaces are excluded from the available space-hours, as in the search.\n- D5: A. The seeding command is a start argument of the API host, Development only.\n- D6: A. Applying checks the old rate and saves in one transaction, with no change to 005's RateService; document the millisecond race in research.md.\n\nRecord each decision in research.md, and update plan.md, data-model.md, the contracts and quickstart.md wherever they are affected. Add a review note: Baha Eddine Trabelsi reviews the M2 interfaces (IBookingStatistics, IDemoBookingSeeder and their implementations). Do not run /speckit.tasks yet; it is the next prompt.\nIn your answer, give the record number and anything the decisions changed in the plan.\n\nRecord: next number across all branches, \"feature\": \"008\", \"stage\": \"plan\", parent P-0147, in_reply_to P-0147. Commit with a plain git commit -m (the author and committer are already set by the environment: do not prefix GIT_* variables, which needs approval). Don't push.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/008-pricing-ai/contracts/api.md",
+      "added": [
+        [
+          45,
+          46
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/008-pricing-ai/contracts/pricing-ai.md",
+      "added": [
+        [
+          13,
+          13
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/008-pricing-ai/contracts/services.md",
+      "added": [
+        [
+          5,
+          6
+        ],
+        [
+          26,
+          29
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/008-pricing-ai/data-model.md",
+      "added": [
+        [
+          42,
+          46
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/008-pricing-ai/plan.md",
+      "added": [
+        [
+          4,
+          4
+        ],
+        [
+          44,
+          44
+        ],
+        [
+          77,
+          77
+        ],
+        [
+          88,
+          88
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          130,
+          130
+        ],
+        [
+          132,
+          132
+        ],
+        [
+          134,
+          142
+        ]
+      ],
+      "deleted_lines": 13
+    },
+    {
+      "file": "specs/008-pricing-ai/quickstart.md",
+      "added": [
+        [
+          3,
+          4
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/008-pricing-ai/research.md",
+      "added": [
+        [
+          3,
+          3
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          35,
+          35
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          102,
+          104
+        ],
+        [
+          106,
+          106
+        ],
+        [
+          108,
+          112
+        ],
+        [
+          114,
+          114
+        ],
+        [
+          116,
+          118
+        ],
+        [
+          120,
+          120
+        ],
+        [
+          122,
+          125
+        ],
+        [
+          127,
+          127
+        ],
+        [
+          129,
+          131
+        ],
+        [
+          133,
+          133
+        ],
+        [
+          135,
+          139
+        ],
+        [
+          141,
+          152
+        ]
+      ],
+      "deleted_lines": 39
+    }
+  ],
+  "completed": "2026-12-18T00:40:00"
+}
