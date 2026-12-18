@@ -1257,3 +1257,62 @@ a.card.primary:hover, a.card.primary:focus-visible {
         align-items: stretch;
     }
 }
+
+/* 008 US4: history of decisions, a table on desktop, stacked cards from 480 px down */
+.price-history {
+    margin-top: 1.5rem;
+}
+
+.price-history-title {
+    font-size: 1.05rem;
+    margin: 0 0 0.5rem;
+}
+
+.price-history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.price-history-table th,
+.price-history-table td {
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+@media (max-width: 480px) {
+    .price-history-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .price-history-table,
+    .price-history-table tbody,
+    .price-history-table tr,
+    .price-history-table td {
+        display: block;
+    }
+
+    .price-history-table tr {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 0.4rem 0.6rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .price-history-table td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 0;
+        padding: 0.2rem 0;
+    }
+
+    .price-history-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+    }
+}

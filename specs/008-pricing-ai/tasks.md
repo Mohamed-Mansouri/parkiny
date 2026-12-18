@@ -214,11 +214,11 @@ appear and apply and ignore work.
 
 **Independent Test**: apply one suggestion and ignore another; both appear with the right decision, newest first.
 
-- [ ] T038 [US4] History in `PriceSuggestions.razor` (date, type, old rate, suggested rate, source « IA » or
+- [x] T038 [US4] History in `PriceSuggestions.razor` (date, type, old rate, suggested rate, source « IA » or
   « Automatique », decision « Appliquée » or « Ignorée »; a table on desktop, stacked cards at 360 px; an empty-line
-  message); keys `Pricing_History*`, `Pricing_Col_*`, `Pricing_Source_*`, `Pricing_Applied`, `Pricing_Ignored` in both
-  resource files
-- [ ] T039 [US4] Tests: integration (the history returns decided rows only, newest first, at most 20, nothing of the data sent,
+  message); keys `Pricing_History*`, `Pricing_Col_*`, `Pricing_Source_*`, `Pricing_DecisionApplied`, `Pricing_DecisionIgnored` in
+  both resource files (`Pricing_Applied` and `Pricing_Ignored` stay the status sentences after a decision)
+- [x] T039 [US4] Tests: integration (the history returns decided rows only, newest first, at most 20, nothing of the data sent,
   another Owner gets `404`) and bUnit (both decisions listed after apply and ignore, the empty message, undecided rows
   absent from the list)
 

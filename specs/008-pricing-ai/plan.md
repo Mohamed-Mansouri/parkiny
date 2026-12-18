@@ -117,7 +117,9 @@ code in M2 is the two interfaces and their implementations.
 `Pricing_Cancel`, `Pricing_Applied`, `Pricing_Ignored`, `Pricing_RateChanged`, `Pricing_AlreadyDecided`,
 `Pricing_Running`, `Pricing_StatsUnavailable`, `Pricing_Reason_occupancy_high|low|stable` (with the occupancy %),
 `Pricing_HistoryHeading`, `Pricing_HistoryEmpty`, `Pricing_Col_Date|Type|Old|Suggested|Source|Decision`,
-`Pricing_Source_Ai` (« IA »), `Pricing_Source_Rules` (« Automatique »). The API returns codes (`rate_changed`,
+`Pricing_Source_Ai` (« IA »), `Pricing_Source_Rules` (« Automatique »), `Pricing_DecisionApplied` (« Appliquée »),
+`Pricing_DecisionIgnored` (« Ignorée ») for the history column (`Pricing_Applied` / `Pricing_Ignored` are the status
+sentences shown right after a decision). The API returns codes (`rate_changed`,
 `already_decided`, `pricing_running`, `no_rate`, `stats_unavailable`, the `aiNote` values); space-type names reuse
 `SpaceType_*`.
 

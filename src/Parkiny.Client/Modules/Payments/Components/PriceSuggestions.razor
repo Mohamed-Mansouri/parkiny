@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Parkiny.Shared.Bookings
 @using Parkiny.Shared.ParkingBuilder
 @using Parkiny.Shared.Payments
 @using Parkiny.Client.Modules.Payments
@@ -122,6 +123,42 @@
             </ul>
             <p class="panel-note" id="price-nothing-applied">@L["Pricing_NothingApplied"]</p>
         }
+
+        <section class="price-history" aria-labelledby="price-history-title">
+            <h3 id="price-history-title" class="price-history-title">@L["Pricing_HistoryHeading"]</h3>
+            @if (history.Count == 0)
+            {
+                <p class="panel-note" id="price-history-empty">@L["Pricing_HistoryEmpty"]</p>
+            }
+            else
+            {
+                <table class="price-history-table" id="price-history">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Pricing_Col_Date"]</th>
+                            <th scope="col">@L["Pricing_Col_Type"]</th>
+                            <th scope="col">@L["Pricing_Col_Old"]</th>
+                            <th scope="col">@L["Pricing_Col_Suggested"]</th>
+                            <th scope="col">@L["Pricing_Col_Source"]</th>
+                            <th scope="col">@L["Pricing_Col_Decision"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in history)
+                        {
+                            <tr class="price-history-row">
+                                <td class="history-date" data-label="@L["Pricing_Col_Date"]">@DateOf(item)</td>
+                                <td class="history-type" data-label="@L["Pricing_Col_Type"]">@L[$"SpaceType_{item.SpaceType}"]</td>
+                                <td class="history-old" data-label="@L["Pricing_Col_Old"]">@Format(item.OldMillimes)</td>
+                                <td class="history-new" data-label="@L["Pricing_Col_Suggested"]">@Format(item.SuggestedMillimes)</td>
+                                <td class="history-source" data-label="@L["Pricing_Col_Source"]">@(item.Source == PriceSource.Ai ? L["Pricing_Source_Ai"] : L["Pricing_Source_Rules"])</td>
+                                <td class="history-decision" data-label="@L["Pricing_Col_Decision"]">@(item.Decision == PriceDecision.Applied ? L["Pricing_DecisionApplied"] : L["Pricing_DecisionIgnored"])</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
     }
 </section>
 
@@ -139,6 +176,7 @@
 
     private PriceSuggestionsDto? page;
     private List<PriceSuggestionDto> rows = [];
+    private List<PriceSuggestionDto> history = [];
     private IReadOnlyList<SpaceType> withoutRate = [];
     private readonly Dictionary<Guid, string> rowMessages = [];
     private readonly HashSet<Guid> applyBlocked = [];
@@ -169,6 +207,7 @@
             {
                 page = state;
                 rows = state.Pending.ToList();
+                history = state.History.ToList();
                 return;
             }
 
@@ -193,6 +232,10 @@
 
     private static string RowClass(PriceSuggestionDto row) =>
         row.Source == PriceSource.Ai ? "price-row ai-suggestion" : "price-row auto-suggestion";
+
+    /// <summary>When the Owner decided, in Tunisia time.</summary>
+    private static string DateOf(PriceSuggestionDto item) =>
+        TunisTime.ToLocal((item.DecidedAt ?? item.CreatedAt).UtcDateTime).ToString("d MMM yyyy HH:mm", CultureInfo.CurrentCulture);
 
     private static string Format(int millimes) => Parkiny.Shared.Payments.Money.Format(millimes, CultureInfo.CurrentCulture);
 
@@ -297,6 +340,15 @@
             if (result.Succeeded)
             {
                 rows.Remove(row);
+                if (result.Value is { } decided)
+                {
+                    history.Insert(0, decided);
+                    if (history.Count > PricingRules.HistorySize)
+                    {
+                        history.RemoveRange(PricingRules.HistorySize, history.Count - PricingRules.HistorySize);
+                    }
+                }
+
                 status = L[doneKey];
                 if (applied)
                 {

@@ -833,4 +833,16 @@
   <data name="Pricing_NoteAiTimeout" xml:space="preserve"><value>The AI was too slow: here is the automatic suggestion.</value></data>
   <data name="Pricing_NoteAiFailed" xml:space="preserve"><value>The AI could not answer properly: here is the automatic suggestion.</value></data>
   <data name="Pricing_NoteInsufficient" xml:space="preserve"><value>Not enough bookings (fewer than 10 in 30 days): here is the automatic suggestion, without AI.</value></data>
+  <data name="Pricing_HistoryHeading" xml:space="preserve"><value>History of decisions</value></data>
+  <data name="Pricing_HistoryEmpty" xml:space="preserve"><value>No decision yet: applied and ignored suggestions will be listed here.</value></data>
+  <data name="Pricing_Col_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Pricing_Col_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Pricing_Col_Old" xml:space="preserve"><value>Old rate</value></data>
+  <data name="Pricing_Col_Suggested" xml:space="preserve"><value>Suggested rate</value></data>
+  <data name="Pricing_Col_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Pricing_Col_Decision" xml:space="preserve"><value>Decision</value></data>
+  <data name="Pricing_Source_Ai" xml:space="preserve"><value>AI</value></data>
+  <data name="Pricing_Source_Rules" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Pricing_DecisionApplied" xml:space="preserve"><value>Applied</value></data>
+  <data name="Pricing_DecisionIgnored" xml:space="preserve"><value>Ignored</value></data>
 </root>
