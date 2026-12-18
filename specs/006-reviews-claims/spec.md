@@ -36,6 +36,12 @@ returns the review texts of a parking is the extension point for feature 009. FR
   réservations » (the ended booking stays the main entry point but is not the only one); no
   `not_complainable` error.
 
+- Q: When the Administrator has hidden a review, can they put it back, and can its author still edit it? → A:
+  Option A (Med, P-0168, the recommended one): the Administrator can restore it, and the reason is kept in the
+  history; the author can delete a hidden review but not edit it; restoring puts it back in the list and the
+  average (with its Owner reply). The extra « Voir ma réclamation » on a booking with an open complaint
+  (Q1) is accepted.
+
 ## Context
 
 - This is M4's feature (the AI part of M4 is 009). It adds a module and changes nothing in M1, M2 or M3 except
@@ -193,8 +199,13 @@ author's page; try as a non-Admin.
    counts in the average, the count or the public list.
 2. **Given** no reason (or a too short one), **Then** `400` and the review stays visible.
 3. **Given** a hidden review, **Then** its author sees « Masqué par l'administrateur » and the reason in « Mes
-   avis », and can still delete it; [NEEDS CLARIFICATION: can the author still edit a hidden review, and can
-   the Administrator restore (un-hide) one?].
+   avis », and can delete it but not edit it (`409 review_hidden`).
+3a. **Given** a hidden review, **When** the Administrator restores it (« Rétablir », with a ConfirmDialog),
+   **Then** it is visible again, with its Owner reply, in the public list, the count and the average; the
+   author's « Masqué » notice goes away. Restoring a visible review is refused (`409 review_not_hidden`).
+3b. **Given** a review hidden and restored, **Then** the moderation page keeps its history: each hide (reason,
+   date, Administrator) and each restore (date, Administrator), oldest first, visible to Administrators only.
+   Hiding it again needs a new reason.
 4. **Given** a non-Administrator, **Then** the moderation endpoints answer `403` (suspended Administrator `403`,
    anonymous `401`).
 
@@ -255,7 +266,8 @@ FR and EN.
 - **FR-003** (content): A review has stars (integer 1–5, required) and an optional comment of at most 500
   characters after trimming; anything else is `400` with a code.
 - **FR-004** (author edits): The author MUST be able to edit stars and comment and delete the review; no one else
-  can (`404` for a booking or review that is not theirs). Deleting a review deletes its reply.
+  can (`404` for a booking or review that is not theirs). Editing is refused while the review is hidden
+  (FR-015); deleting a review deletes its reply.
 - **FR-005** (display name): A public review MUST show its author as first name + initial of the last name
   (derived from the display name; a single-word name is shown as is), and MUST NOT expose the e-mail, plate,
   booking id or user id in any response.
@@ -288,8 +300,12 @@ FR and EN.
   « Statut indisponible ». M4 MUST NOT start a refund or change a payment.
 - **FR-015** (moderation): The Administrator MUST be able to hide a review with a reason (5–300 characters, required);
   hiding records the reason, date and Administrator; hidden reviews are removed from the public list, the average
-  and the count, and the author sees « Masqué par l'administrateur » with the reason. Restoring is FR-015a.
-- **FR-015a**: [NEEDS CLARIFICATION: restore and author edit of a hidden review, see US5 scenario 3.]
+  and the count, and the author sees « Masqué par l'administrateur » with the reason. A hidden review MUST NOT
+  be editable by its author (`409 review_hidden`); the author MAY still delete it.
+- **FR-015a** (restore and history): The Administrator MUST be able to restore a hidden review (`409
+  review_not_hidden` otherwise); it returns to the public list, the count and the average with its Owner reply.
+  Every hide (reason, date, Administrator) and restore (date, Administrator) MUST be kept in a moderation
+  history, shown to Administrators only on the moderation page.
 - **FR-016** (access): Every endpoint MUST use authorization policies (Driver for the author actions, ParkingOwner
   for replies and the Owner's complaint views, Administrator for moderation and status), never
   `ICurrentUser.IsInRole`, so suspended users are refused; writes require the CSRF header; a resource that is
@@ -314,7 +330,11 @@ FR and EN.
 ### Key Entities
 
 - **Review** (M4): booking id (unique), parking id, author (user id, kept in M4's table, never returned), stars,
-  comment, created, edited, hidden flag with reason, hidden at and by.
+  comment, created, edited, hidden flag (the current state; the reason, date and Administrator of the current
+  hide are in the latest history entry).
+- **Review moderation entry** (M4): review, action (hidden or restored), reason (for a hide), Administrator id,
+  date; kept for every hide and restore, never returned to the public or to the author except the reason of the
+  current hide.
 - **Review reply** (M4): review, Owner (user id and display name), text, created, edited.
 - **Complaint** (M4): booking id, parking id, Driver, category, description, status, created, status changed at
   and by.
@@ -328,7 +348,7 @@ FR and EN.
 - **SC-001**: Only ended and checked-in bookings can be reviewed: tested for every booking state, with exactly
   one accepted state.
 - **SC-002**: A booking has at most one review even under two simultaneous requests (tested).
-- **SC-003**: The average and count ignore hidden reviews, and change again when a review is hidden, deleted or
+- **SC-003**: The average and count ignore hidden reviews, and change again when a review is hidden, restored, deleted or
   edited (tested on boundary values: 0 reviews, 1, hidden only).
 - **SC-004**: Ownership is enforced on every endpoint: who can edit and delete a review, reply, read a complaint,
   post a message and change a status (authorization matrix with every caller, 100 % of the new endpoints listed,
