@@ -205,19 +205,19 @@ write from the three roles, change the statuses, check who can read what.
 **Goal**: the Administrator hides and restores reviews with a history; hidden reviews leave the list and the average.
 **Independent test**: hide, check the public list, the rating and the author's page, restore.
 
-- [ ] T038 `Moderation/ModerationService.cs` and `ModerationEndpoints.cs`: Administrator #16–#19 (list with filters, hide with a
+- [x] T038 `Moderation/ModerationService.cs` and `ModerationEndpoints.cs`: Administrator #16–#19 (list with filters, hide with a
   5–300 reason and `already_hidden`, restore with `review_not_hidden`, history); hide and restore write a `ReviewModerations`
   entry and flip `IsHidden` in one transaction; `MyReviews` and `MyReviewDto` carry `Hidden` and the latest reason
-- [ ] T039 Integration tests `Integration/Feedback/ModerationTests.cs`: reason required (4 and 301 characters refused, 5 and 300
+- [x] T039 Integration tests `Integration/Feedback/ModerationTests.cs`: reason required (4 and 301 characters refused, 5 and 300
   accepted); **a hidden review leaves the public list, the count, the average (SC-003) and `IReviewTexts`**; the author sees
   « hidden » with the reason, **cannot edit it (`409 review_hidden`) but can delete it**; the Owner cannot reply to it; restoring
   brings it back with its reply; restoring a visible review is `409 review_not_hidden`, hiding a hidden one is `409 already_hidden` and adds no history entry; the history lists hide and restore
   oldest first; **the history survives the deletion of the review** (D4); non-Administrators `403`, a suspended Administrator `403`
-- [ ] T040 [P] Client: calls #16–#19, keys `Moderation_*`, page
+- [x] T040 [P] Client: calls #16–#19, keys `Moderation_*`, page
   `AdminModeration.razor` (filters, list, history), `HideDialog.razor` (reason, ConfirmDialog), the « Masqué par
   l'administrateur » notice and reason on `MyReviews.razor`, and the entry `Nav_Moderation` (`/admin/moderation`, Administrator);
   update `RealMenus` in `NavigationTests` and the nav key checks
-- [ ] T041 [P] bUnit tests `Components/Feedback/AdminModerationTests.cs` and `MyReviewsHiddenTests.cs` (dialog needs the reason,
+- [x] T041 [P] bUnit tests `Components/Feedback/AdminModerationTests.cs` and `MyReviewsHiddenTests.cs` (dialog needs the reason,
   restore, history list, hidden notice, the edit button absent and the delete button present) loading and error states, and matrix rows for #16–#19 (running total **23**, every call #1–#23)
 
 **Checkpoint**: T039 and T041 pass in Debug.

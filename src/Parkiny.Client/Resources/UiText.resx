@@ -953,4 +953,23 @@
   <data name="Moderation_Complaints" xml:space="preserve"><value>Réclamations</value></data>
   <data name="Moderation_ComplaintsPageTitle" xml:space="preserve"><value>Réclamations – Parkiny</value></data>
   <data name="Moderation_NoComplaints" xml:space="preserve"><value>Aucune réclamation.</value></data>
+  <data name="Nav_Moderation" xml:space="preserve"><value>Modération des avis</value></data>
+  <data name="Moderation_Heading" xml:space="preserve"><value>Modération des avis</value></data>
+  <data name="Moderation_PageTitle" xml:space="preserve"><value>Modération des avis – Parkiny</value></data>
+  <data name="Moderation_Visibility" xml:space="preserve"><value>Visibilité</value></data>
+  <data name="Moderation_All" xml:space="preserve"><value>Tous les avis</value></data>
+  <data name="Moderation_Visible" xml:space="preserve"><value>Visibles</value></data>
+  <data name="Moderation_Hidden" xml:space="preserve"><value>Masqués</value></data>
+  <data name="Moderation_Empty" xml:space="preserve"><value>Aucun avis.</value></data>
+  <data name="Moderation_Hide" xml:space="preserve"><value>Masquer</value></data>
+  <data name="Moderation_Restore" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="Moderation_History" xml:space="preserve"><value>Historique</value></data>
+  <data name="Moderation_NoHistory" xml:space="preserve"><value>Aucune action de modération.</value></data>
+  <data name="Moderation_Action_Hidden" xml:space="preserve"><value>Masqué</value></data>
+  <data name="Moderation_Action_Restored" xml:space="preserve"><value>Rétabli</value></data>
+  <data name="Moderation_ByAt" xml:space="preserve"><value>{0}, le {1}</value></data>
+  <data name="Moderation_HideTitle" xml:space="preserve"><value>Masquer cet avis ?</value></data>
+  <data name="Moderation_HideMessage" xml:space="preserve"><value>L'avis de {0} ne sera plus visible du public ni compté dans la note. Son auteur verra le motif.</value></data>
+  <data name="Moderation_Reason" xml:space="preserve"><value>Motif (5 à 300 caractères)</value></data>
+  <data name="Moderation_HideConfirm" xml:space="preserve"><value>Masquer</value></data>
 </root>

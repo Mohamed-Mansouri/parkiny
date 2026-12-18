@@ -108,6 +108,36 @@ public sealed class ReviewsApi(HttpClient http, IStringLocalizer<UiText> localiz
         _ => DriverUrl,
     };
 
+    /// <summary>#16: reviews of any parking for the Administrator, newest first, 20 a page; <paramref name="hidden"/> filters by visibility.</summary>
+    public async Task<ReviewsResult<IReadOnlyList<AdminReviewDto>>> GetAdminReviewsAsync(
+        bool? hidden = null, Guid? parkingId = null, int page = 1, CancellationToken cancellationToken = default)
+    {
+        var url = $"{AdminUrl}/reviews?page={page}" + (hidden is { } h ? $"&hidden={(h ? "true" : "false")}" : "") + (parkingId is { } p ? $"&parkingId={p}" : "");
+        using var response = await http.GetAsync(url, cancellationToken);
+        return await ReadAsync<IReadOnlyList<AdminReviewDto>>(response, cancellationToken);
+    }
+
+    /// <summary>#17: hides a review with its reason (5–300 characters).</summary>
+    public async Task<ReviewsResult<AdminReviewDto>> HideReviewAsync(Guid reviewId, string reason, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsJsonAsync($"{AdminUrl}/reviews/{reviewId}/hide", new HideReviewRequest(reason), cancellationToken);
+        return await ReadAsync<AdminReviewDto>(response, cancellationToken);
+    }
+
+    /// <summary>#18: restores a hidden review.</summary>
+    public async Task<ReviewsResult<AdminReviewDto>> RestoreReviewAsync(Guid reviewId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync($"{AdminUrl}/reviews/{reviewId}/restore", null, cancellationToken);
+        return await ReadAsync<AdminReviewDto>(response, cancellationToken);
+    }
+
+    /// <summary>#19: the hides and restores of a review, oldest first.</summary>
+    public async Task<ReviewsResult<IReadOnlyList<ModerationEntryDto>>> GetReviewHistoryAsync(Guid reviewId, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync($"{AdminUrl}/reviews/{reviewId}/history", cancellationToken);
+        return await ReadAsync<IReadOnlyList<ModerationEntryDto>>(response, cancellationToken);
+    }
+
     /// <summary>#7: the Driver's complaints, newest first.</summary>
     public async Task<ReviewsResult<IReadOnlyList<ComplaintSummaryDto>>> GetMyComplaintsAsync(CancellationToken cancellationToken = default)
     {

@@ -32,10 +32,10 @@ public sealed class NavigationTests
     {
         { [Role.Driver], [General, "NavGroup_Driver: Nav_FindSpace /search, Nav_MyBookings /bookings, Nav_MyPayments /mes-paiements, Nav_MyReviews /mes-avis, Nav_MyComplaints /mes-reclamations, Nav_Vehicles /vehicles"] },
         { [Role.ParkingOwner], [General, "NavGroup_Owner: Nav_Parkings /parkings, Nav_OwnerBookings /owner/bookings, Nav_Earnings /revenus, Nav_OwnerFeedback /owner/avis, Nav_Scanner /owner/scanner"] },
-        { [Role.Administrator], [General, "NavGroup_Admin: Nav_Users /admin/users, Nav_FailedRefunds /admin/remboursements, Nav_AdminComplaints /admin/reclamations"] },
+        { [Role.Administrator], [General, "NavGroup_Admin: Nav_Users /admin/users, Nav_FailedRefunds /admin/remboursements, Nav_AdminComplaints /admin/reclamations, Nav_Moderation /admin/moderation"] },
         {
             [Role.Administrator, Role.ParkingOwner, Role.Driver],
-            [General, "NavGroup_Driver: Nav_FindSpace /search, Nav_MyBookings /bookings, Nav_MyPayments /mes-paiements, Nav_MyReviews /mes-avis, Nav_MyComplaints /mes-reclamations, Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /parkings, Nav_OwnerBookings /owner/bookings, Nav_Earnings /revenus, Nav_OwnerFeedback /owner/avis, Nav_Scanner /owner/scanner", "NavGroup_Admin: Nav_Users /admin/users, Nav_FailedRefunds /admin/remboursements, Nav_AdminComplaints /admin/reclamations"]
+            [General, "NavGroup_Driver: Nav_FindSpace /search, Nav_MyBookings /bookings, Nav_MyPayments /mes-paiements, Nav_MyReviews /mes-avis, Nav_MyComplaints /mes-reclamations, Nav_Vehicles /vehicles", "NavGroup_Owner: Nav_Parkings /parkings, Nav_OwnerBookings /owner/bookings, Nav_Earnings /revenus, Nav_OwnerFeedback /owner/avis, Nav_Scanner /owner/scanner", "NavGroup_Admin: Nav_Users /admin/users, Nav_FailedRefunds /admin/remboursements, Nav_AdminComplaints /admin/reclamations, Nav_Moderation /admin/moderation"]
         },
     };
 

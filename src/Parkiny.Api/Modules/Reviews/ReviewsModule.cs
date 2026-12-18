@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Parkiny.Api.Modules.Core.Auth;
 using Parkiny.Api.Modules.Reviews.Complaints;
 using Parkiny.Api.Modules.Reviews.Contracts;
+using Parkiny.Api.Modules.Reviews.Moderation;
 using Parkiny.Api.Modules.Reviews.Data;
 using Parkiny.Api.Modules.Reviews.Reviews;
 
@@ -44,6 +45,7 @@ public static class ReviewsModule
         services.AddScoped<FeedbackAccess>();
         services.AddScoped<ReviewService>();
         services.AddScoped<ComplaintService>();
+        services.AddScoped<ModerationService>();
 
         var permits = config.GetValue(PermitsSetting, WritePermitsPerMinute);
         services.AddRateLimiter(o => o.AddPolicy(WriteLimit, context =>
@@ -84,7 +86,7 @@ public static class ReviewsModule
             endpoints.MapPublicFeedbackGroup().MapPublicReviewEndpoints(); // #1
             endpoints.MapDriverFeedbackGroup().MapDriverReviewEndpoints().MapDriverComplaintEndpoints(); // #2–#6, #7–#10
             endpoints.MapOwnerFeedbackGroup().MapOwnerReviewEndpoints().MapOwnerComplaintEndpoints(); // #11, #12, #13–#15
-            endpoints.MapAdminFeedbackGroup().MapAdminComplaintEndpoints(); // #20–#23
+            endpoints.MapAdminFeedbackGroup().MapModerationEndpoints().MapAdminComplaintEndpoints(); // #16–#19, #20–#23
         }
     }
 }

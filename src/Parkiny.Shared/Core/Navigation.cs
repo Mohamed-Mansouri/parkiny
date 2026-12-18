@@ -44,6 +44,7 @@ public static class Navigation
         new("Nav_Users", "/admin/users", [Role.Administrator]),
         new("Nav_FailedRefunds", "/admin/remboursements", [Role.Administrator]),
         new("Nav_AdminComplaints", "/admin/reclamations", [Role.Administrator]),
+        new("Nav_Moderation", "/admin/moderation", [Role.Administrator]),
     ];
 
     /// <summary>Role groups in menu order, with their title keys (contracts/navigation.md "Menu groups").</summary>

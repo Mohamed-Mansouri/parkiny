@@ -1,0 +1,254 @@
+@page "/admin/moderation"
+@attribute [Authorize(Roles = nameof(Role.Administrator))]
+@using System.Globalization
+@inject ReviewsApi Api
+@inject IDialogService Dialogs
+@* 006 (US5, FR-017–FR-019, calls #16–#19): « Modération des avis » of the Administrator: every review, newest first, filtered by
+   visibility. « Masquer » asks for a reason (HideDialog), « Rétablir » brings a hidden review back, « Historique » lists the hides and
+   restores of a review, oldest first, with who did them. A hidden review leaves the public list and the average. *@
+
+<PageTitle>@L["Moderation_PageTitle"]</PageTitle>
+
+<div class="page page-narrow admin-moderation">
+    <h1 class="page-title">@L["Moderation_Heading"]</h1>
+
+    <label class="field-label" for="moderation-filter">@L["Moderation_Visibility"]</label>
+    <select id="moderation-filter" class="field-input" @onchange="FilterChanged">
+        <option value="">@L["Moderation_All"]</option>
+        <option value="false" selected="@(filter == false)">@L["Moderation_Visible"]</option>
+        <option value="true" selected="@(filter == true)">@L["Moderation_Hidden"]</option>
+    </select>
+
+    @if (actionError is not null)
+    {
+        <p class="alert-error" role="alert" id="moderation-action-error">@actionError</p>
+    }
+
+    @if (error is not null)
+    {
+        <p class="alert-error" role="alert" id="moderation-error">@error</p>
+    }
+    else if (items is null)
+    {
+        <p id="moderation-loading">@L["Common_Loading"]</p>
+    }
+    else if (items.Count == 0)
+    {
+        <p id="moderation-empty">@L["Moderation_Empty"]</p>
+    }
+    else
+    {
+        <ul class="review-list">
+            @foreach (var review in items)
+            {
+                <li class="review-card @(review.Hidden ? "hidden-review" : null)" data-review="@review.Id">
+                    <h3 class="result-name">@review.ParkingName</h3>
+                    <div class="review-head">
+                        <StarsView Value="review.Stars" />
+                        <strong class="review-author">@(string.IsNullOrWhiteSpace(review.AuthorName) ? L["Reviews_Anonymous"].Value : review.AuthorName)</strong>
+                        <span class="review-meta">@review.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</span>
+                        @if (review.Hidden)
+                        {
+                            <span class="claim-status claim-status-rejected review-hidden-badge">@L["Moderation_Hidden"]</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(review.Comment))
+                    {
+                        <p class="review-comment">@review.Comment</p>
+                    }
+                    @if (review.Reply is { } reply)
+                    {
+                        <div class="reply">
+                            <p class="reply-head">@string.Format(CultureInfo.CurrentCulture, L["Reviews_ReplyBy"], reply.OwnerName)</p>
+                            <p class="review-comment">@reply.Text</p>
+                        </div>
+                    }
+                    <div class="review-actions">
+                        @if (review.Hidden)
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="restore-review" Disabled="busy" OnClick="() => RestoreAsync(review)">@L["Moderation_Restore"]</MudButton>
+                        }
+                        else
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" Class="hide-review" Disabled="busy" OnClick="() => HideAsync(review)">@L["Moderation_Hide"]</MudButton>
+                        }
+                        <MudButton Variant="Variant.Text" Class="history-review" OnClick="() => ToggleHistoryAsync(review)">@L["Moderation_History"]</MudButton>
+                    </div>
+                    @if (historyOf == review.Id)
+                    {
+                        @if (historyError is not null)
+                        {
+                            <p class="alert-error" role="alert" id="history-error">@historyError</p>
+                        }
+                        else if (history is null)
+                        {
+                            <p id="history-loading">@L["Common_Loading"]</p>
+                        }
+                        else if (history.Count == 0)
+                        {
+                            <p id="history-empty">@L["Moderation_NoHistory"]</p>
+                        }
+                        else
+                        {
+                            <ol class="thread-messages moderation-history" id="moderation-history">
+                                @foreach (var entry in history)
+                                {
+                                    <li class="thread-message" data-action="@entry.Action">
+                                        <p class="thread-author">
+                                            <strong>@L[$"Moderation_Action_{entry.Action}"]</strong>
+                                            <span class="review-meta">@string.Format(CultureInfo.CurrentCulture, L["Moderation_ByAt"], entry.AdminName, entry.At.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</span>
+                                        </p>
+                                        @if (!string.IsNullOrEmpty(entry.Reason))
+                                        {
+                                            <p class="review-comment">@string.Format(CultureInfo.CurrentCulture, L["Reviews_HiddenReason"], entry.Reason)</p>
+                                        }
+                                    </li>
+                                }
+                            </ol>
+                        }
+                    }
+                </li>
+            }
+        </ul>
+
+        @if (hasMore)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" id="moderation-more" OnClick="() => LoadAsync(pageNumber + 1)">@L["Reviews_Load_More"]</MudButton>
+        }
+    }
+</div>
+
+@code {
+    private List<AdminReviewDto>? items;
+    private bool? filter;
+    private int pageNumber = 1;
+    private bool hasMore;
+    private string? error;
+    private string? actionError;
+    private bool busy;
+    private Guid? historyOf;
+    private IReadOnlyList<ModerationEntryDto>? history;
+    private string? historyError;
+
+    protected override Task OnInitializedAsync() => LoadAsync(1);
+
+    private async Task FilterChanged(ChangeEventArgs e)
+    {
+        filter = bool.TryParse(e.Value?.ToString(), out var hidden) ? hidden : null;
+        items = null;
+        historyOf = null;
+        await LoadAsync(1);
+    }
+
+    private async Task LoadAsync(int number)
+    {
+        try
+        {
+            var reply = await Api.GetAdminReviewsAsync(filter, null, number);
+            if (!reply.Succeeded)
+            {
+                error = reply.Message;
+                return;
+            }
+
+            error = null;
+            items = number == 1 ? [.. reply.Value!] : [.. items!, .. reply.Value!];
+            pageNumber = number;
+            hasMore = reply.Value!.Count >= FeedbackRules.PageSize;
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common_Unreachable"];
+        }
+    }
+
+    private async Task HideAsync(AdminReviewDto review)
+    {
+        actionError = null;
+        var reason = await HideDialog.ShowAsync(Dialogs, L["Moderation_HideTitle"], review.AuthorName);
+        if (reason is null)
+        {
+            return;
+        }
+
+        await ApplyAsync(review, () => Api.HideReviewAsync(review.Id, reason));
+    }
+
+    private Task RestoreAsync(AdminReviewDto review)
+    {
+        actionError = null;
+        return ApplyAsync(review, () => Api.RestoreReviewAsync(review.Id));
+    }
+
+    private async Task ApplyAsync(AdminReviewDto review, Func<Task<ReviewsResult<AdminReviewDto>>> call)
+    {
+        busy = true;
+        try
+        {
+            var reply = await call();
+            if (reply.Succeeded)
+            {
+                var index = items!.FindIndex(r => r.Id == review.Id);
+                if (filter is { } wanted && reply.Value!.Hidden != wanted)
+                {
+                    items.RemoveAt(index);
+                }
+                else
+                {
+                    items[index] = reply.Value!;
+                }
+
+                if (historyOf == review.Id)
+                {
+                    await LoadHistoryAsync(review.Id);
+                }
+            }
+            else
+            {
+                actionError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            actionError = L["Common_Unreachable"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ToggleHistoryAsync(AdminReviewDto review)
+    {
+        if (historyOf == review.Id)
+        {
+            historyOf = null;
+            return;
+        }
+
+        historyOf = review.Id;
+        await LoadHistoryAsync(review.Id);
+    }
+
+    private async Task LoadHistoryAsync(Guid reviewId)
+    {
+        history = null;
+        historyError = null;
+        try
+        {
+            var reply = await Api.GetReviewHistoryAsync(reviewId);
+            if (reply.Succeeded)
+            {
+                history = reply.Value;
+            }
+            else
+            {
+                historyError = reply.Message;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            historyError = L["Common_Unreachable"];
+        }
+    }
+}

@@ -221,6 +221,14 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
             HttpStatusCode.NotFound, Owners),
         ["POST /api/feedback/owner/complaints/{id}/messages"] = new("POST", _ => $"/api/feedback/owner/complaints/{UnknownId}/messages",
             _ => new { text = "Bonjour" }, HttpStatusCode.NotFound, Owners),
+        // 006 M4 moderation (Story D): policy Administrator; the review is unknown, so an Administrator gets 404 (the successes are in ModerationTests).
+        ["GET /api/feedback/admin/reviews"] = new("GET", _ => "/api/feedback/admin/reviews", _ => null, HttpStatusCode.OK, Admins),
+        ["POST /api/feedback/admin/reviews/{id}/hide"] = new("POST", _ => $"/api/feedback/admin/reviews/{UnknownId}/hide",
+            _ => new { reason = "Propos injurieux" }, HttpStatusCode.NotFound, Admins),
+        ["POST /api/feedback/admin/reviews/{id}/restore"] = new("POST", _ => $"/api/feedback/admin/reviews/{UnknownId}/restore", _ => null,
+            HttpStatusCode.NotFound, Admins),
+        ["GET /api/feedback/admin/reviews/{id}/history"] = new("GET", _ => $"/api/feedback/admin/reviews/{UnknownId}/history", _ => null,
+            HttpStatusCode.NotFound, Admins),
         ["GET /api/feedback/admin/complaints"] = new("GET", _ => "/api/feedback/admin/complaints", _ => null, HttpStatusCode.OK, Admins),
         ["GET /api/feedback/admin/complaints/{id}"] = new("GET", _ => $"/api/feedback/admin/complaints/{UnknownId}", _ => null,
             HttpStatusCode.NotFound, Admins),
@@ -322,7 +330,7 @@ public sealed class AuthorizationMatrixTests(SqlServerFixture sql) : IDisposable
         // M3 endpoints come with their user stories.
         // 008 contracts/api.md: 4 price-suggestion calls (state, run, apply, ignore).
         // 006 contracts/api.md: 6 review calls (the public list and the Driver's five); the rest come with Stories C and D; Story B adds 2 (the Owner's parkings and the reply).
-        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6 + 2 + 11, Endpoints.Count);
+        Assert.Equal(15 + 13 + 7 + 2 + 5 + 2 + 1 + 1 + 4 + 6 + 2 + 11 + 4, Endpoints.Count);
         Assert.Equal(13 + 7, Endpoints.Keys.Count(k => k.Contains(" /api/builder/", StringComparison.Ordinal)));
     }
 

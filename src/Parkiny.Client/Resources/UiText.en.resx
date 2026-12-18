@@ -953,4 +953,23 @@
   <data name="Moderation_Complaints" xml:space="preserve"><value>Complaints</value></data>
   <data name="Moderation_ComplaintsPageTitle" xml:space="preserve"><value>Complaints – Parkiny</value></data>
   <data name="Moderation_NoComplaints" xml:space="preserve"><value>No complaint.</value></data>
+  <data name="Nav_Moderation" xml:space="preserve"><value>Review moderation</value></data>
+  <data name="Moderation_Heading" xml:space="preserve"><value>Review moderation</value></data>
+  <data name="Moderation_PageTitle" xml:space="preserve"><value>Review moderation – Parkiny</value></data>
+  <data name="Moderation_Visibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="Moderation_All" xml:space="preserve"><value>All reviews</value></data>
+  <data name="Moderation_Visible" xml:space="preserve"><value>Visible</value></data>
+  <data name="Moderation_Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Moderation_Empty" xml:space="preserve"><value>No review.</value></data>
+  <data name="Moderation_Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="Moderation_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Moderation_History" xml:space="preserve"><value>History</value></data>
+  <data name="Moderation_NoHistory" xml:space="preserve"><value>No moderation action.</value></data>
+  <data name="Moderation_Action_Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Moderation_Action_Restored" xml:space="preserve"><value>Restored</value></data>
+  <data name="Moderation_ByAt" xml:space="preserve"><value>{0}, on {1}</value></data>
+  <data name="Moderation_HideTitle" xml:space="preserve"><value>Hide this review?</value></data>
+  <data name="Moderation_HideMessage" xml:space="preserve"><value>The review by {0} will no longer be public nor counted in the rating. Its author will see the reason.</value></data>
+  <data name="Moderation_Reason" xml:space="preserve"><value>Reason (5 to 300 characters)</value></data>
+  <data name="Moderation_HideConfirm" xml:space="preserve"><value>Hide</value></data>
 </root>
