@@ -26,7 +26,7 @@
     private void Close() => Dialog.Close();
 
     /// <summary>Escape closes it (MudBlazor listens for the key); the overlay keeps the focus inside while it is open.</summary>
-    public static readonly DialogOptions Options = new() { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true, CloseButton = false };
+    public static readonly DialogOptions Options = new() { MaxWidth = MaxWidth.Large, FullWidth = true, CloseOnEscapeKey = true, CloseButton = false };
 
     public static async Task ShowAsync(IDialogService dialogs, string feature, string title)
     {

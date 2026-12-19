@@ -246,6 +246,38 @@ public sealed class AiHelpTests : IAsyncDisposable
         Assert.NotEmpty(_dialogs.FindAll(".mud-overlay-dialog, .mud-dialog-container")); // the overlay that holds the focus
     }
 
+    // ---- P-0206: width and table layout ----
+
+    [Fact]
+    public void The_dialog_is_wide_enough_for_the_tables_and_stays_a_full_width_dialog()
+    {
+        var options = client::Parkiny.Client.Layout.AiHelpDialog.Options;
+
+        Assert.Equal(MaxWidth.Large, options.MaxWidth); // not Small (600 px): the tables need about 1000 px
+        Assert.True(options.FullWidth);
+    }
+
+    private static string HelpCss()
+    {
+        var css = File.ReadAllText(Path.Combine(HelpFolder(), "..", "..", "wwwroot", "css", "app.css"));
+        return css[css.IndexOf(".ai-help-head", StringComparison.Ordinal)..];
+    }
+
+    [Fact]
+    public void The_help_css_keeps_label_cells_on_one_line_and_never_breaks_a_word_anywhere()
+    {
+        var css = System.Text.RegularExpressions.Regex.Replace(HelpCss(), @"\s+", " ");
+
+        Assert.Matches(@"\.ai-help tr > :first-child \{[^}]*white-space: nowrap;", css);
+        Assert.Matches(@"\.ai-help tr > :first-child \{[^}]*min-width: ", css);
+        Assert.Matches(@"\.mud-dialog\.ai-help-dialog \{[^}]*width: min\(1000px, calc\(100vw - 1rem\)\)", css);
+        Assert.DoesNotContain("break-all", css);
+        Assert.DoesNotContain("overflow-wrap: anywhere", css);
+        Assert.DoesNotContain("word-break: break-word", css);
+        Assert.Matches(@"\.ai-help code \{[^}]*overflow-wrap: break-word;", css); // only long code tokens may break
+        Assert.Matches(@"\.ai-help pre \{[^}]*overflow-x: auto;", css); // a code block scrolls inside itself
+    }
+
     // ---- where the "?" sits ----
 
     private sealed class Quiet : HttpMessageHandler

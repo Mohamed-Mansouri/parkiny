@@ -2344,7 +2344,27 @@ th[aria-sort="ascending"] .sort-arrow, th[aria-sort="descending"] .sort-arrow { 
     vertical-align: top;
     padding: .35rem .6rem;
     border: 1px solid var(--pk-border, rgba(255, 255, 255, .15));
-    overflow-wrap: anywhere;
+    overflow-wrap: normal; /* P-0206: a normal word is never cut; only long code tokens may break (see "code") */
+}
+
+/* P-0206: the label column (first cell of each row) stays on one line */
+.ai-help tr > :first-child {
+    white-space: nowrap;
+    min-width: 7rem;
+}
+
+/* P-0206: wider dialog (about 1000 px), full width minus a small margin on a phone; the body scrolls inside */
+.mud-dialog.ai-help-dialog {
+    width: min(1000px, calc(100vw - 1rem));
+    max-width: min(1000px, calc(100vw - 1rem));
+}
+
+/* P-0206: below 700 px a table scrolls inside its own block; its words are still whole */
+@media (max-width: 700px) {
+    .ai-help table {
+        display: block;
+        overflow-x: auto;
+    }
 }
 
 .ai-help th {
@@ -2358,7 +2378,7 @@ th[aria-sort="ascending"] .sort-arrow, th[aria-sort="descending"] .sort-arrow { 
     background: var(--pk-surface-2, rgba(255, 255, 255, .08));
     padding: .05rem .3rem;
     border-radius: 4px;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .ai-help pre {
