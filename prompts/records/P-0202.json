@@ -1,0 +1,389 @@
+{
+  "id": "P-0202",
+  "timestamp": "2026-12-19T11:15:02",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "[Screenshot of /bookings Grid view] not accepted the grid view should sterch at width i dont wont see horitzontal scrolls on verticall ones and only if the items passes screen height also handle others all in one run\n",
+  "sent_prompt": "Context: branch v1.1. P-0201 added the shared Cards / Grid toggle (ViewToggle.razor) on /search results and on My bookings. Med reviewed the Grid on /bookings and REJECTED it (screenshot): the page is only about 690 px wide in the middle of the screen, the table is squeezed into its own scroll box with a horizontal scrollbar, a vertical scrollbar inside the box, the Space column wraps into 5 lines (\"Level / Ground / floor / space / P259\"), and the Payment column is cut off.\n\nMed's requirements, exactly:\n- The grid view must STRETCH to the full available width of the page. No horizontal scrollbar, ever, on desktop widths.\n- No scrollbar inside the table or its container. The page itself scrolls vertically, and only when the rows are taller than the screen. So remove the inner scroll box (overflow and max-height on the table wrapper) and let the table sit in the normal page flow.\n- Handle ALL the other list views in the same run: add the Cards / Grid toggle (the shared ViewToggle, remembered per list in localStorage with a key per page, default Cards) to every other page that shows a list of items. Look through all pages and list at least: Driver: My payments, My reviews, My complaints, My vehicles. Owner: My parkings, Bookings (day view), Earnings, Reviews and complaints (the Owner feedback page and its lists). Admin: Users, Failed refunds, Complaints, Review moderation. Also the 009 Owner analysis lists and flags if they are lists of rows. Skip pages where a list has fewer than about 3 columns of meaning or where a grid makes no sense (say which and why in the report). Search results and My bookings already have the toggle: fix their grids.\n\nWhat to do:\n1. Wide container: use the wide page container (page-wide, about 1400 px max, introduced in P-0201) for every page that now has a grid, so the table gets the width. Keep the narrow container for forms and detail pages.\n2. Grid design (shared styles in app.css, one table style for all pages): table width 100%, table-layout auto, columns sized by content with sensible rules: short columns (date and time, space, status, payment, price, hours, rating) no-wrap, with a min-width; the main text columns (parking name plus address, reason, comment, message) take the remaining width and may wrap. Combine long pieces into one cell where it reads better (for example Space = \"Ground floor / P259\" on one line, the plate or code as a small muted second line). Rows with a clear but compact height (single line when possible), sticky header only if it works with the page scroll (position: sticky relative to the page, not an inner box), row hover, readable on the dark theme. Action buttons in the last column in one row, compact (icon plus short label or small buttons), never wrapping into the cell below.\n3. Below about 900 px width the Grid automatically shows the Cards layout instead (no table at all, no horizontal scroll). The toggle may be hidden there.\n4. Forms that open inside a booking (review, complaint) keep working in grid mode: they open in a full-width row under the booking row.\n5. Keep all behaviour, texts and API calls. Dark theme, compact sizes and the hidden page titles stay. FR and EN resx keys for new texts with key parity. No new packages.\n6. Tests: bUnit tests for the new toggles (cards by default, grid columns, remembered choice, below-900 fallback is CSS so just check both markups exist as designed), update the tests that assumed the old scroll wrapper, do not delete or weaken any. Targeted Debug tests only, built into .dbg/ (filters on the pages you touched, ViewToggle, BookingPages, UiText, Navigation, Responsive, Css). No full suite, no Slow tests, no Release. No Jira ticket. Update specs/design/design.md (grid rules and the list of pages with the toggle).\nFinal report: the shared grid rules, the list of pages that got the toggle (and the ones skipped, with the reason), tests run, and what Med should look at in the browser (/bookings Past grid first, then each page, at 1536x730 and at 360 px).\n\n\nRecord: next number across all branches (P-0202), \"feature\": \"000\", \"stage\": \"other\", parent P-0201. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "parent": "P-0201",
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          484,
+          510
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/MyBookingsPage.razor",
+      "added": [
+        [
+          12,
+          12
+        ],
+        [
+          71,
+          72
+        ],
+        [
+          88,
+          88
+        ],
+        [
+          92,
+          94
+        ],
+        [
+          97,
+          99
+        ]
+      ],
+      "deleted_lines": 10
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/OwnerDay.razor",
+      "added": [
+        [
+          14,
+          14
+        ],
+        [
+          63,
+          63
+        ],
+        [
+          68,
+          124
+        ],
+        [
+          145,
+          145
+        ],
+        [
+          159,
+          163
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/Search.razor",
+      "added": [
+        [
+          160,
+          160
+        ],
+        [
+          193,
+          194
+        ],
+        [
+          210,
+          210
+        ],
+        [
+          227,
+          227
+        ],
+        [
+          241,
+          241
+        ],
+        [
+          247,
+          248
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/MyParkings.razor",
+      "added": [
+        [
+          44,
+          77
+        ],
+        [
+          104,
+          104
+        ],
+        [
+          109,
+          109
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Payments/Pages/FailedRefunds.razor",
+      "added": [
+        [
+          15,
+          15
+        ],
+        [
+          35,
+          69
+        ],
+        [
+          90,
+          90
+        ],
+        [
+          95,
+          95
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Payments/Pages/MyPayments.razor",
+      "added": [
+        [
+          15,
+          15
+        ],
+        [
+          35,
+          83
+        ],
+        [
+          115,
+          115
+        ],
+        [
+          120,
+          120
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/AdminComplaints.razor",
+      "added": [
+        [
+          11,
+          11
+        ],
+        [
+          37,
+          78
+        ],
+        [
+          103,
+          103
+        ],
+        [
+          125,
+          125
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/AdminModeration.razor",
+      "added": [
+        [
+          12,
+          12
+        ],
+        [
+          51,
+          158
+        ],
+        [
+          242,
+          242
+        ],
+        [
+          253,
+          253
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/MyComplaints.razor",
+      "added": [
+        [
+          12,
+          12
+        ],
+        [
+          52,
+          84
+        ],
+        [
+          101,
+          101
+        ],
+        [
+          107,
+          107
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/MyReviews.razor",
+      "added": [
+        [
+          13,
+          13
+        ],
+        [
+          44,
+          109
+        ],
+        [
+          162,
+          162
+        ],
+        [
+          167,
+          167
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/OwnerFeedback.razor",
+      "added": [
+        [
+          11,
+          11
+        ],
+        [
+          74,
+          113
+        ],
+        [
+          137,
+          137
+        ],
+        [
+          196,
+          270
+        ],
+        [
+          329,
+          329
+        ],
+        [
+          345,
+          346
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          1071,
+          1082
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          1071,
+          1082
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          2199,
+          2204
+        ],
+        [
+          2209,
+          2209
+        ],
+        [
+          2217,
+          2217
+        ],
+        [
+          2229,
+          2231
+        ],
+        [
+          2235,
+          2236
+        ],
+        [
+          2239,
+          2241
+        ],
+        [
+          2244,
+          2244
+        ],
+        [
+          2246,
+          2269
+        ],
+        [
+          2271,
+          2275
+        ]
+      ],
+      "deleted_lines": 16
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/OwnerPagesTests.cs",
+      "added": [
+        [
+          180,
+          200
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/MyComplaintsTests.cs",
+      "added": [
+        [
+          61,
+          81
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Feedback/MyReviewsTests.cs",
+      "added": [
+        [
+          52,
+          77
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Layout/DataGridCssTests.cs",
+      "added": [
+        [
+          1,
+          58
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-19T11:23:01"
+}

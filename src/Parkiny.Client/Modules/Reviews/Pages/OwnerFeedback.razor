@@ -8,7 +8,7 @@
 
 <PageTitle>@L["Owner_Feedback_PageTitle"]</PageTitle>
 
-<div class="page page-narrow owner-feedback">
+<div class="page page-wide owner-feedback">
     <h1 class="page-title">@L["Owner_Feedback_Heading"]</h1>
 
     @if (error is not null)
@@ -71,6 +71,46 @@
             }
             else
             {
+                <div class="list-head"><ViewToggle StorageKey="owner-complaints" @bind-Mode="complaintsView" /></div>
+                @if (complaintsView == ViewMode.Grid)
+                {
+                    <div class="grid-wrap">
+                        <table class="data-grid complaints-grid" aria-label="@L["Owner_Tab_Complaints"]">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Grid_Driver"]</th>
+                                    <th scope="col">@L["Grid_Category"]</th>
+                                    <th scope="col">@L["Grid_Status"]</th>
+                                    <th scope="col">@L["Grid_LastActivity"]</th>
+                                    <th scope="col"><span class="visually-hidden">@L["Grid_Actions"]</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var complaint in complaints)
+                                {
+                                    <tr class="complaint-row" data-complaint="@complaint.Id">
+                                        <th scope="row" class="main"><span class="result-name">@complaint.DriverName</span></th>
+                                        <td class="nw" data-label="@L["Grid_Category"]">@L[$"Claims_Cat_{complaint.Category}"]</td>
+                                        <td class="nw" data-label="@L["Grid_Status"]"><span class="claim-status claim-status-@complaint.Status.ToString().ToLowerInvariant()">@L[$"Claims_Status_{complaint.Status}"]</span></td>
+                                        <td class="nw" data-label="@L["Grid_LastActivity"]">@complaint.LastMessageAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</td>
+                                        <td class="grid-actions">
+                                            @if (openedComplaint?.Id != complaint.Id)
+                                            {
+                                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Class="open-complaint" OnClick="() => OpenComplaintAsync(complaint)">@L["Claims_View"]</MudButton>
+                                            }
+                                        </td>
+                                    </tr>
+                                    @if (openedComplaint?.Id == complaint.Id)
+                                    {
+                                        <tr class="grid-form" data-complaint="@complaint.Id"><td colspan="5"><ComplaintThread Complaint="openedComplaint" Role="AuthorRole.Owner" OnChanged="ComplaintChanged" /></td></tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
                 <ul class="review-list">
                     @foreach (var complaint in complaints)
                     {
@@ -94,6 +134,7 @@
                         </li>
                     }
                 </ul>
+                }
 
                 @if (moreComplaints)
                 {
@@ -152,6 +193,81 @@
                 <p id="owner-no-match">@L["ReviewAi_NoMatch"]</p>
             }
 
+            <div class="list-head"><ViewToggle StorageKey="owner-reviews" @bind-Mode="reviewsView" /></div>
+            @if (reviewsView == ViewMode.Grid)
+            {
+                <div class="grid-wrap">
+                    <table class="data-grid reviews-grid" aria-label="@L["Owner_Tab_Reviews"]">
+                        <thead>
+                            <tr>
+                                <th scope="col">@L["Grid_Rating"]</th>
+                                <th scope="col">@L["Grid_Author"]</th>
+                                <th scope="col">@L["Grid_Comment"]</th>
+                                <th scope="col"><span class="visually-hidden">@L["Grid_Actions"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var review in Visible)
+                            {
+                                <tr class="review-row" data-review="@review.Id">
+                                    <td class="nw"><StarsView Value="review.Stars" /></td>
+                                    <th scope="row" class="nw">
+                                        <strong class="review-author">@(string.IsNullOrWhiteSpace(review.AuthorName) ? L["Reviews_Anonymous"].Value : review.AuthorName)</strong>
+                                        <span class="grid-sub">@review.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)@(review.Edited ? $" ({L["Reviews_Edited"]})" : "")</span>
+                                    </th>
+                                    <td class="main" data-label="@L["Grid_Comment"]">
+                                        @if (!string.IsNullOrEmpty(review.Comment))
+                                        {
+                                            <span class="review-comment">@review.Comment</span>
+                                        }
+                                        @if (tags.TryGetValue(review.Id, out var tag))
+                                        {
+                                            <ReviewChips Tag="tag" />
+                                        }
+                                        @if (review.Reply is { } reply)
+                                        {
+                                            <span class="grid-sub">@string.Format(CultureInfo.CurrentCulture, L["Reviews_ReplyBy"], reply.OwnerName): @reply.Text</span>
+                                        }
+                                    </td>
+                                    <td class="grid-actions">
+                                        @if (editing != review.Id)
+                                        {
+                                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Class="reply-open" OnClick="() => Open(review)">
+                                                @L[review.Reply is null ? "Owner_Reply" : "Owner_ReplyEdit"]
+                                            </MudButton>
+                                        }
+                                    </td>
+                                </tr>
+                                @if (editing == review.Id)
+                                {
+                                    <tr class="grid-form" data-review="@review.Id">
+                                        <td colspan="4">
+                                            <form class="review-form reply-form" @onsubmit="() => SaveAsync(review)" @onsubmit:preventDefault="true" novalidate>
+                                                <label class="field-label" for="reply-text">@L["Owner_ReplyLabel"]</label>
+                                                <textarea id="reply-text" class="field-input" rows="3" maxlength="@FeedbackRules.MaxReply" placeholder="@L["Owner_ReplyPlaceholder"]"
+                                                          @bind="replyText" @bind:event="oninput"></textarea>
+                                                <p class="comment-count">@string.Format(CultureInfo.CurrentCulture, L["Reviews_CommentHint"], replyText.Length, FeedbackRules.MaxReply)</p>
+                                                @if (replyError is not null)
+                                                {
+                                                    <p class="alert-error" role="alert" id="reply-error">@replyError</p>
+                                                }
+                                                <div class="review-actions">
+                                                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" id="reply-submit" Disabled="busy">
+                                                        @L[review.Reply is null ? "Owner_ReplySend" : "Owner_ReplySave"]
+                                                    </MudButton>
+                                                    <MudButton Variant="Variant.Outlined" id="reply-cancel" Disabled="busy" OnClick="CloseForm">@L["Common_Cancel"]</MudButton>
+                                                </div>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
             <ul class="review-list">
                 @foreach (var review in Visible)
                 {
@@ -210,6 +326,7 @@
                     </li>
                 }
             </ul>
+            }
 
             @if (hasMore)
             {
@@ -225,6 +342,8 @@
     private IReadOnlyList<OwnerParkingDto>? parkings;
     private Guid selected;
     private Tab tab = Tab.Reviews;
+    private ViewMode reviewsView;
+    private ViewMode complaintsView;
     private List<ReviewDto>? items;
     private int pageNumber = 1;
     private bool hasMore;

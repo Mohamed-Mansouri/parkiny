@@ -59,6 +59,27 @@ public sealed class MyComplaintsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task The_complaints_can_be_shown_as_a_grid_with_category_status_and_last_activity()
+    {
+        var (actors, _, bookings) = await ArrangeAsync();
+        var complaint = await _api.SeedComplaintAsync(bookings[BookingStatus.Upcoming], ComplaintCategory.Payment, createdAt: BookingTestData.Now.AddDays(-1));
+        SetUp(_ui, _api, actors.Driver.Id);
+        _ui.JSInterop.Mode = Bunit.JSRuntimeMode.Loose;
+        _ui.JSInterop.Setup<string?>("localStorage.getItem", "parkiny.view.complaints-mine").SetResult("grid");
+
+        var page = _ui.Render<MyComplaints>();
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find(".complaints-grid")), Wait);
+        Assert.Empty(page.FindAll(".complaint-card"));
+        Assert.Equal(
+            [T(_ui, "Grid_Parking"), T(_ui, "Grid_Category"), T(_ui, "Grid_Status"), T(_ui, "Grid_LastActivity"), T(_ui, "Grid_Actions")],
+            page.FindAll(".complaints-grid thead th").Select(h => h.TextContent.Trim()));
+        var row = page.Find($"[data-complaint='{complaint.Id}']");
+        Assert.Contains(T(_ui, "Claims_Cat_Payment"), row.TextContent);
+        Assert.Equal($"/mes-reclamations/{complaint.Id}", row.QuerySelector(".open-complaint")!.GetAttribute("href"));
+    }
+
+    [Fact]
     public async Task The_list_shows_each_complaint_newest_first_with_category_and_status()
     {
         var (actors, _, bookings) = await ArrangeAsync();

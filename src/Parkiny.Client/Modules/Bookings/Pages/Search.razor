@@ -157,7 +157,7 @@
     </section>
 
     @* Results (left, about 55 %) and the map (right, sticky, about 45 %); below 900 px the map comes first and can be hidden. *@
-    <div class="search-main @(mapHidden ? "map-off" : null) @(results is null ? "no-results" : null)">
+    <div class="search-main @(mapHidden ? "map-off" : null) @(results is null ? "no-results" : null) @(searchView == ViewMode.Grid ? "grid-mode" : null)">
         <div class="search-main-tools">
             <MudButton id="map-toggle" Class="map-toggle" Variant="Variant.Outlined" Size="Size.Small"
                        StartIcon="@(mapHidden ? Icons.Material.Filled.Map : Icons.Material.Filled.Layers)"
@@ -190,8 +190,8 @@
                 }
                 else if (searchView == ViewMode.Grid)
                 {
-                    <div class="grid-scroll" tabindex="0" role="region" aria-labelledby="results-title">
-                        <table class="data-grid result-grid" id="result-grid">
+                    <div class="grid-wrap">
+                        <table class="data-grid result-grid" id="result-grid" aria-labelledby="results-title">
                             <thead>
                                 <tr>
                                     <th scope="col">@L["Grid_Parking"]</th>
@@ -207,7 +207,7 @@
                                 {
                                     var recommended = results.Recommended?.ParkingId == result.Id;
                                     <tr class="@(result.Full ? "full" : null) @(recommended ? "recommended" : null)" data-parking="@result.Id">
-                                        <th scope="row" class="grid-name">
+                                        <th scope="row" class="grid-name main">
                                             <span class="result-name">@result.Name</span>
                                             <span class="grid-badges">
                                                 @if (recommended)
@@ -224,7 +224,7 @@
                                                 }
                                             </span>
                                         </th>
-                                        <td>
+                                        <td class="main" data-label="@L["Grid_ReasonAddress"]">
                                             @if (recommended)
                                             {
                                                 <span class="result-reason" id="recommended-reason">@ReasonLine(result, results.Recommended!)</span>
@@ -238,14 +238,14 @@
                                                 <span class="grid-sub result-distance">@string.Format(L["Search_Distance"], BookingText.Distance(km))</span>
                                             }
                                         </td>
-                                        <td>
+                                        <td class="nw" data-label="@(result.RatingAverage is null ? null : L["Grid_Rating"].Value)">
                                             @if (result.RatingAverage is not null)
                                             {
                                                 <RatingBadge Average="result.RatingAverage" ReviewCount="result.ReviewCount" />
                                             }
                                         </td>
-                                        <td class="grid-price"><span class="result-price"><PriceText Millimes="result.PriceFromMillimes" From="result.PriceVaries" Note="@result.PriceNote" /></span></td>
-                                        <td class="grid-hours">
+                                        <td class="nw" data-label="@L["Grid_Price"]"><span class="result-price"><PriceText Millimes="result.PriceFromMillimes" From="result.PriceVaries" Note="@result.PriceNote" /></span></td>
+                                        <td class="hours" data-label="@L["Grid_Hours"]">
                                             @if (result.AlwaysOpen)
                                             {
                                                 @L["Search_AlwaysOpen"]

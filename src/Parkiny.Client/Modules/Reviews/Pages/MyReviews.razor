@@ -10,7 +10,7 @@
 
 <PageTitle>@L["Reviews_MinePageTitle"]</PageTitle>
 
-<div class="page page-narrow my-reviews">
+<div class="page page-wide my-reviews">
     <h1 class="page-title">@L["Reviews_Mine"]</h1>
     <p class="page-intro">@L["Reviews_MineIntro"]</p>
 
@@ -41,6 +41,72 @@
     }
     else
     {
+<div class="list-head"><ViewToggle StorageKey="reviews-mine" @bind-Mode="view" /></div>
+@if (view == ViewMode.Grid)
+{
+<div class="grid-wrap">
+    <table class="data-grid reviews-grid" aria-label="@L["Reviews_Mine"]">
+        <thead>
+            <tr>
+                <th scope="col">@L["Grid_Parking"]</th>
+                <th scope="col">@L["Grid_When"]</th>
+                <th scope="col">@L["Grid_Rating"]</th>
+                <th scope="col">@L["Grid_Comment"]</th>
+                <th scope="col"><span class="visually-hidden">@L["Grid_Actions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var review in reviews)
+            {
+                <tr class="review-row @(review.Hidden ? "hidden-review" : null)" data-review="@review.Id">
+                    <th scope="row" class="main"><span class="result-name">@review.ParkingName</span></th>
+                    <td class="nw" data-label="@L["Grid_When"]">@review.StartUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</td>
+                    <td class="nw" data-label="@L["Grid_Rating"]">
+                        <StarsView Value="review.Stars" />
+                        <span class="grid-sub">@review.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)@(review.Edited ? $" ({L["Reviews_Edited"]})" : "")</span>
+                    </td>
+                    <td class="main" data-label="@L["Grid_Comment"]">
+                        @if (review.Hidden)
+                        {
+                            <span class="alert-error review-hidden" role="status">
+                                @L["Reviews_HiddenNotice"]
+                                @if (!string.IsNullOrWhiteSpace(review.HiddenReason))
+                                {
+                                    <span> — @string.Format(CultureInfo.CurrentCulture, L["Reviews_HiddenReason"], review.HiddenReason)</span>
+                                }
+                            </span>
+                        }
+                        @if (!string.IsNullOrEmpty(review.Comment))
+                        {
+                            <span class="review-comment">@review.Comment</span>
+                        }
+                        @if (review.Reply is { } reply)
+                        {
+                            <span class="grid-sub">@string.Format(CultureInfo.CurrentCulture, L["Reviews_ReplyBy"], reply.OwnerName): @reply.Text</span>
+                        }
+                    </td>
+                    <td class="grid-actions">
+                        @if (editing != review.Id)
+                        {
+                            @if (!review.Hidden)
+                            {
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Class="edit-review" OnClick="() => Edit(review.Id)">@L["Reviews_EditMine"]</MudButton>
+                            }
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" Class="delete-review" OnClick="() => DeleteAsync(review)">@L["Reviews_Delete"]</MudButton>
+                        }
+                    </td>
+                </tr>
+                @if (editing == review.Id)
+                {
+                    <tr class="grid-form" data-review="@review.Id"><td colspan="5"><ReviewForm Review="review" OnSaved="Saved" OnCancel="CloseForm" /></td></tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+}
+else
+{
         <ul class="review-list">
             @foreach (var review in reviews)
             {
@@ -93,10 +159,12 @@
                 </li>
             }
         </ul>
+}
     }
 </div>
 
 @code {
+    private ViewMode view;
     /// <summary>Opens the form of this review (the link of « Modifier mon avis » on « Mes réservations »).</summary>
     [SupplyParameterFromQuery(Name = "edit")] public Guid? EditId { get; set; }
 

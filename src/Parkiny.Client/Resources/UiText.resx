@@ -1068,4 +1068,16 @@
   <data name="Grid_Payment" xml:space="preserve"><value>Paiement</value></data>
   <data name="Grid_PaymentDue" xml:space="preserve"><value>À payer</value></data>
   <data name="Grid_PaymentPaid" xml:space="preserve"><value>Payé</value></data>
+  <data name="Grid_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Grid_Reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="Grid_Amount" xml:space="preserve"><value>Montant</value></data>
+  <data name="Grid_Category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Grid_LastActivity" xml:space="preserve"><value>Dernière activité</value></data>
+  <data name="Grid_Driver" xml:space="preserve"><value>Conducteur</value></data>
+  <data name="Grid_Booking" xml:space="preserve"><value>Réservation</value></data>
+  <data name="Grid_Tries" xml:space="preserve"><value>Essais</value></data>
+  <data name="Grid_Error" xml:space="preserve"><value>Erreur</value></data>
+  <data name="Grid_Comment" xml:space="preserve"><value>Commentaire</value></data>
+  <data name="Grid_Author" xml:space="preserve"><value>Auteur</value></data>
+  <data name="Grid_Spaces" xml:space="preserve"><value>Places</value></data>
 </root>

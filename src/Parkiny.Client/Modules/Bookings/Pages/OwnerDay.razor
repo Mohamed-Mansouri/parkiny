@@ -11,7 +11,7 @@
 
 <PageTitle>@L["OwnerDay_PageTitle"]</PageTitle>
 
-<div class="page owner-day">
+<div class="page page-wide owner-day">
     <h1 class="page-title">@L["OwnerDay_Heading"]</h1>
     <p class="page-intro">@L["OwnerDay_Intro"]</p>
 
@@ -60,10 +60,68 @@
     }
     else
     {
+        <div class="list-head"><ViewToggle StorageKey="owner-day" @bind-Mode="view" /></div>
         @foreach (var group in groups)
         {
             <section class="booking-group" aria-label="@group.Parking.Name">
                 <h2 class="panel-title">@group.Parking.Name <span class="group-count">(@group.Bookings.Count)</span></h2>
+                @if (view == ViewMode.Grid)
+                {
+                    <div class="grid-wrap">
+                        <table class="data-grid owner-day-grid" aria-label="@group.Parking.Name">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Grid_When"]</th>
+                                    <th scope="col">@L["Grid_Space"]</th>
+                                    <th scope="col">@L["Grid_Driver"]</th>
+                                    <th scope="col">@L["Grid_Status"]</th>
+                                    <th scope="col"><span class="visually-hidden">@L["Grid_Actions"]</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var booking in group.Bookings)
+                                {
+                                    <tr class="owner-booking" data-booking="@booking.Id">
+                                        <th scope="row" class="nw"><span class="result-name">@BookingText.Slot(booking.StartLocal, booking.EndLocal)</span></th>
+                                        <td class="nw" data-label="@L["Grid_Space"]">
+                                            @booking.LevelName / @booking.SpaceCode
+                                            @if (booking.SpaceType != SpaceType.Standard)
+                                            {
+                                                <span class="grid-sub">@L[$"SpaceType_{booking.SpaceType}"]</span>
+                                            }
+                                        </td>
+                                        <td class="main" data-label="@L["Grid_Driver"]"><strong class="owner-plate">@booking.Plate</strong> <span class="grid-sub">@booking.DriverName</span></td>
+                                        <td class="nw" data-label="@L["Grid_Status"]">
+                                            <span class="badge status-@booking.Status.ToString().ToLowerInvariant()">@OwnerStatusText(booking)</span>
+                                            @if (booking.CheckedInAt is { } checkedIn)
+                                            {
+                                                <span class="grid-sub">@string.Format(L["Owner_CheckedInAt"], TunisTime.FormatUtc(checkedIn.UtcDateTime)[11..])</span>
+                                            }
+                                            @if (booking is { Status: BookingStatus.Cancelled, CancelReason: { } reason })
+                                            {
+                                                <span class="grid-sub">@string.Format(L["MyBookings_OwnerReason"], reason)</span>
+                                            }
+                                        </td>
+                                        <td class="grid-actions">
+                                            @if (booking.Status is BookingStatus.Upcoming or BookingStatus.Current)
+                                            {
+                                                <MudButton Class="owner-checkin" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Disabled="busy"
+                                                           OnClick="() => CheckInAsync(booking)">@L["Owner_CheckIn"]</MudButton>
+                                            }
+                                            @if (booking.Status is BookingStatus.Upcoming or BookingStatus.AwaitingPayment)
+                                            {
+                                                <MudButton Class="owner-cancel" Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Disabled="busy"
+                                                           OnClick="() => CancelAsync(booking)">@L["OwnerDay_Cancel"]</MudButton>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
                 <ul class="result-list">
                     @foreach (var booking in group.Bookings)
                     {
@@ -84,6 +142,7 @@
                         </li>
                     }
                 </ul>
+                }
             </section>
         }
     }
@@ -97,6 +156,11 @@
     private string? error;
     private string? status;
     private bool busy;
+    private ViewMode view;
+
+    private string OwnerStatusText(OwnerBookingDto booking) => booking is { Status: BookingStatus.Cancelled, CancelledBy: CancelledBy.Owner }
+        ? L["BookingStatus_CancelledByOwner"]
+        : L[$"BookingStatus_{booking.Status}"];
 
     // Days are Tunisia days, whatever the device's time zone (the server groups by them too).
     private DateOnly Today =>

@@ -2196,26 +2196,25 @@ td, th { border-bottom-color: var(--pk-border); }
 .view-toggle-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--pk-text); }
 .view-toggle-btn[aria-pressed="true"] { background: var(--pk-primary-light); color: var(--pk-primary); }
 
-/* The compact grid: sticky header, scrolls inside its own box (never the page). */
-.grid-scroll {
-    overflow: auto;
-    max-height: min(70vh, 42rem);
+/* The data grid (one style for every list that has a Cards / Grid toggle, P-0202). Full width of the page, no inner
+   scroll box: the page scrolls. Short columns (.nw) never wrap, text columns (.main) take the rest and may wrap.
+   Below 900 px the same markup is shown as stacked cards (a row = a card, the td's data-label is its caption). */
+.grid-wrap {
+    width: 100%;
+    overflow: clip; /* rounds the corners without becoming a scroll container (so the sticky header follows the page) */
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-card);
     background: var(--pk-surface);
 }
-.data-grid { width: 100%; min-width: 38rem; border-collapse: separate; border-spacing: 0; font-size: 0.92rem; }
+.data-grid { width: 100%; table-layout: auto; border-collapse: separate; border-spacing: 0; font-size: 0.92rem; }
 .data-grid thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
     padding: 0.5rem 0.75rem;
     background: var(--pk-surface-2);
     text-align: left;
     white-space: nowrap;
 }
 .data-grid td, .data-grid tbody th {
-    padding: 0.5rem 0.75rem;
+    padding: 0.4rem 0.75rem;
     border-bottom: 1px solid var(--pk-border);
     vertical-align: middle;
     text-align: left;
@@ -2227,19 +2226,50 @@ td, th { border-bottom-color: var(--pk-border); }
 }
 .data-grid tbody tr:last-child > * { border-bottom: 0; }
 .data-grid tbody tr:hover > * { background: rgba(255, 255, 255, 0.03); }
-.data-grid .grid-name { min-width: 10rem; }
+.data-grid .nw { white-space: nowrap; }
+.data-grid .main { width: 32%; min-width: 11rem; overflow-wrap: anywhere; }
+.data-grid .num { text-align: right; font-variant-numeric: tabular-nums; }
 .data-grid .result-name { display: block; font-size: 1rem; font-weight: 500; color: var(--pk-text); }
 .data-grid .result-reason, .data-grid .result-address { display: block; margin: 0; }
 .data-grid .result-price { margin: 0; color: var(--pk-text); font-size: inherit; }
+.data-grid .review-comment { margin: 0; color: var(--pk-text-secondary); }
+.data-grid .badge { vertical-align: middle; }
 .grid-badges { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; }
 .grid-sub { display: block; color: var(--pk-text-muted); font-size: 0.85rem; }
-.grid-price, .grid-hours { white-space: nowrap; }
-.grid-actions { text-align: right; }
+.grid-actions { white-space: nowrap; text-align: right; }
+.grid-actions > * + * { margin-left: 0.25rem; }
+.data-grid .grid-actions .mud-button-root { min-height: 32px; padding-top: 0; padding-bottom: 0; }
 .data-grid tr.recommended > :first-child { box-shadow: inset 3px 0 0 var(--pk-primary); }
 .data-grid tr.full { opacity: 0.75; }
-.data-grid tr.grid-form > td { background: var(--pk-surface-2); }
+.data-grid tr.grid-form > td { background: var(--pk-surface-2); white-space: normal; }
 
-@media (max-width: 480px) {
-    .data-grid .mud-button-root { min-height: 44px; }
-    .grid-scroll { max-height: 75vh; }
+/* The header follows the page scroll (no top bar on wide screens). */
+@media (min-width: 1025px) {
+    .data-grid thead th { position: sticky; top: 0; z-index: 1; }
 }
+
+@media (max-width: 900px) {
+    .view-toggle { display: none; }
+    .grid-wrap { border: 0; background: transparent; }
+    .data-grid, .data-grid tbody, .data-grid tr, .data-grid td, .data-grid tbody th { display: block; width: auto; }
+    .data-grid thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .data-grid tbody tr {
+        margin-bottom: 0.5rem;
+        padding: 0.5rem 0.875rem;
+        border: 1px solid var(--pk-border);
+        border-radius: var(--pk-radius-card);
+        background: var(--pk-surface);
+    }
+    .data-grid td, .data-grid tbody th { padding: 0.125rem 0; border: 0; white-space: normal; text-align: left; }
+    .data-grid .nw, .data-grid .main { white-space: normal; width: auto; min-width: 0; }
+    .data-grid td[data-label]::before { content: attr(data-label) ": "; color: var(--pk-text-muted); font-size: 0.85rem; }
+    .data-grid tr.grid-form > td { padding: 0; background: transparent; }
+    .grid-actions { text-align: left; padding-top: 0.25rem !important; }
+    .data-grid tbody tr:hover > * { background: transparent; }
+    .data-grid .grid-actions .mud-button-root { min-height: 44px; }
+}
+
+.list-head > :only-child { margin-left: auto; }
+.data-grid .hours { min-width: 8rem; }
+.search-main.grid-mode { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "list" "map"; }
+.search-main.grid-mode .search-map-col { position: static; height: clamp(18rem, 45vh, 28rem); }

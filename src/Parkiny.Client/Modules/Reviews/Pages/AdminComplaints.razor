@@ -8,7 +8,7 @@
 
 <PageTitle>@L["Moderation_ComplaintsPageTitle"]</PageTitle>
 
-<div class="page page-narrow admin-complaints">
+<div class="page page-wide admin-complaints">
     <h1 class="page-title">@L["Moderation_Complaints"]</h1>
 
     <label class="field-label" for="complaint-filter">@L["Claims_Status"]</label>
@@ -34,6 +34,48 @@
     }
     else
     {
+        <div class="list-head"><ViewToggle StorageKey="admin-complaints" @bind-Mode="view" /></div>
+        @if (view == ViewMode.Grid)
+        {
+            <div class="grid-wrap">
+                <table class="data-grid complaints-grid" aria-label="@L["Moderation_Complaints"]">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Grid_Parking"]</th>
+                            <th scope="col">@L["Grid_Driver"]</th>
+                            <th scope="col">@L["Grid_Category"]</th>
+                            <th scope="col">@L["Grid_Status"]</th>
+                            <th scope="col">@L["Grid_LastActivity"]</th>
+                            <th scope="col"><span class="visually-hidden">@L["Grid_Actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var complaint in items)
+                        {
+                            <tr class="complaint-row" data-complaint="@complaint.Id">
+                                <th scope="row" class="main"><span class="result-name">@complaint.ParkingName</span></th>
+                                <td class="nw" data-label="@L["Grid_Driver"]">@complaint.DriverName</td>
+                                <td class="nw" data-label="@L["Grid_Category"]">@L[$"Claims_Cat_{complaint.Category}"]</td>
+                                <td class="nw" data-label="@L["Grid_Status"]"><span class="claim-status claim-status-@complaint.Status.ToString().ToLowerInvariant()">@L[$"Claims_Status_{complaint.Status}"]</span></td>
+                                <td class="nw" data-label="@L["Grid_LastActivity"]">@complaint.LastMessageAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</td>
+                                <td class="grid-actions">
+                                    @if (opened?.Id != complaint.Id)
+                                    {
+                                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Class="open-complaint" OnClick="() => OpenAsync(complaint)">@L["Claims_View"]</MudButton>
+                                    }
+                                </td>
+                            </tr>
+                            @if (opened?.Id == complaint.Id)
+                            {
+                                <tr class="grid-form" data-complaint="@complaint.Id"><td colspan="6"><ComplaintThread Complaint="opened" Role="AuthorRole.Administrator" OnChanged="Changed" /></td></tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
         <ul class="review-list">
             @foreach (var complaint in items)
             {
@@ -58,6 +100,7 @@
                 </li>
             }
         </ul>
+        }
 
         @if (hasMore)
         {
@@ -79,6 +122,7 @@
     private string? error;
     private string? openError;
     private ComplaintDto? opened;
+    private ViewMode view;
 
     protected override Task OnInitializedAsync() => LoadAsync(1);
 

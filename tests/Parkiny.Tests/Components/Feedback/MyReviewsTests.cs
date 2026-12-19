@@ -50,6 +50,32 @@ public sealed class MyReviewsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task The_reviews_are_cards_by_default_and_a_grid_when_chosen_with_the_edit_form_under_the_row()
+    {
+        var (_, bookings) = await ArrangeAsync();
+        await _api.SeedReviewAsync(bookings[BookingStatus.Ended], 4, "Très bien");
+        _ui.JSInterop.Mode = Bunit.JSRuntimeMode.Loose;
+        var cards = _ui.Render<MyReviews>();
+        cards.WaitForAssertion(() => Assert.Single(cards.FindAll(".review-card")), Wait);
+        Assert.Empty(cards.FindAll(".reviews-grid"));
+        Assert.Equal("true", cards.Find(".view-cards").GetAttribute("aria-pressed"));
+
+        _ui.JSInterop.Setup<string?>("localStorage.getItem", "parkiny.view.reviews-mine").SetResult("grid");
+        var page = _ui.Render<MyReviews>();
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find(".reviews-grid")), Wait);
+        Assert.Empty(page.FindAll(".review-card"));
+        Assert.Equal(
+            [T(_ui, "Grid_Parking"), T(_ui, "Grid_When"), T(_ui, "Grid_Rating"), T(_ui, "Grid_Comment"), T(_ui, "Grid_Actions")],
+            page.FindAll(".reviews-grid thead th").Select(h => h.TextContent.Trim()));
+        Assert.Contains("Très bien", page.Find(".reviews-grid tbody").TextContent);
+
+        page.Find(".reviews-grid .edit-review").Click();
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".reviews-grid tr.grid-form")), Wait);
+    }
+
+    [Fact]
     public async Task Without_review_the_page_explains_how_to_leave_one()
     {
         await ArrangeAsync();

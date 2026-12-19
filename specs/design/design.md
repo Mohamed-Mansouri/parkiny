@@ -481,8 +481,30 @@ On a 15.6 inch screen (about 1536x730 visible) the results must be visible witho
 (`parkiny.view.<key>`, default Cards) and applied after the first render. Used by the search results (`search`) and
 by each group of "Mes réservations" (`bookings-group-upcoming`, `-current`, `-past`); other lists can adopt it later.
 
-- Search grid (`#result-grid`): Parking (name + badges "Recommandé" and free places), Raison ou adresse (+ distance),
-  Note, Prix, Horaires and a "Voir les places" button; sticky header; the table scrolls inside its own box
-  (`.grid-scroll`, focusable) rather than the page.
-- Bookings grid (`.bookings-grid`): Parking, Date et heure, Place, Statut, Paiement, Prix, Actions (details / QR /
-  pay, leave or edit a review, report or view a complaint); the review and complaint forms open in a row under the booking.
+**The data grid** (P-0202, replaces the first version of P-0201, rejected by Med): one table style for every list
+that has the toggle (`.grid-wrap` > `table.data-grid` in `app.css`).
+
+- It stretches to the full width of the page (the pages with a grid use `page-wide`, up to 1400 px) and has **no scroll
+  box of its own**: no `overflow` or `max-height` on the wrapper, no horizontal scrollbar; the page scrolls. The header is
+  sticky relative to the page from 1025 px.
+- Column rules: short columns (date and time, space, status, payment, price, rating) carry `.nw` (never wrap); text
+  columns (parking name and address, comment, driver) carry `.main` and take the rest, wrapping if needed. Related
+  pieces share one cell ("Rez-de-chaussée / P259", with the plate or address as a small muted second line, `.grid-sub`).
+  Actions are in the last column, one row, small buttons (`.grid-actions`), never wrapped under each other.
+- Below 900 px the same markup is shown as stacked cards (a row is a card, each cell shows its `data-label`); the toggle
+  is hidden there. A review or complaint form opens in a full-width row under the row (`tr.grid-form`).
+- Search results: in Grid the list takes the full width and the map goes under it (Cards keep list and map side by side).
+
+Search grid (`#result-grid`): Parking (name + badges "Recommandé" and free places), Raison ou adresse (+ distance), Note,
+Prix, Horaires, "Voir les places". Bookings grid (`.bookings-grid`): Parking, Date et heure, Place, Statut, Paiement, Prix,
+Actions (details / QR / pay, leave or edit a review, report or view a complaint).
+
+**Pages with the toggle** (key in `localStorage` `parkiny.view.<key>`, default Cards): search results (`search`), My
+bookings groups (`bookings-group-upcoming|current|past`), My payments (`payments`), My reviews (`reviews-mine`), My
+complaints (`complaints-mine`), My parkings (`parkings`), Owner day view (`owner-day`), Owner reviews and complaints
+(`owner-reviews`, `owner-complaints`), Admin review moderation (`admin-moderation`), Admin complaints
+(`admin-complaints`), Failed refunds (`failed-refunds`).
+
+**Pages without it, on purpose**: My vehicles (two data columns, plate and type, a card is already one line), Users and
+Earnings (already real tables), the 009 analysis panel (chips and short summaries, not rows), the Scanner and every
+detail or form page.
