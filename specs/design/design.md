@@ -9,22 +9,22 @@ Implementation: MudBlazor with a `MudTheme` built from the values below
 
 ## Colors
 
-Dark theme only (v1.1, P-0198): `MudThemeProvider IsDarkMode="true"`, `<html class="dark">`, one teal accent.
+Dark theme only (v1.1, P-0198; softened in P-0199: slate instead of near-black, calmer teal, no glows): `MudThemeProvider IsDarkMode="true"`, `<html class="dark">`, one teal accent.
 
 | Use | Value |
 |---|---|
-| Primary (buttons, links, focus, current menu entry, highlighted card) | `#1DE9C8` |
-| Primary hover | `#5CF2DB` |
-| Text on primary | `#04201B` |
-| Primary light (current menu entry background, badges, avatar) | `#123A36` |
-| Page background | `#0F1112` |
-| Surface (cards, panels, menu, header) / surface 2 (inputs, hover) | `#181B1C` / `#202425` |
-| Border | `#2B2F30` |
-| Text: main / secondary / muted | `#F2F5F5` / `#B4BDBD` / `#8A9595` |
-| Success / Error / Warning / Info | `#34D399` / `#FF6B7A` / `#FBBF24` / `#60A5FA` |
-| AI suggestions only: outline (dashed) / text / background | `#7A5AF8` / `#A78BFA` / `#1C1A2A` |
+| Primary (buttons, links, focus, current menu entry, highlighted card) | `#3FBFAA` |
+| Primary hover / pressed (a little darker) | `#34A793` |
+| Text on primary | `#0D1F1C` |
+| Primary light (current menu entry background, badges, avatar) | `#203A3A` (tint `rgba(63,191,170,.14)`) |
+| Page background | `#171A1F` |
+| Surface (cards, panels, menu, header) / raised surface 2 (inputs, hover) | `#1F2329` / `#272C33` |
+| Border (hairline) / input border | `#363C45` (white 14 %) / `#737B89` (3:1) |
+| Text: main / secondary / muted | `#E6E8EC` / `#B0B7C2` / `#9AA2AF` |
+| Success / Error / Warning / Info | `#5BBF8F` / `#EB8F98` / `#D9B45E` / `#8DB4E6` |
+| AI suggestions only: outline (dashed) and text / background | `#B1A3E8` / `#252338` |
 
-Text keeps at least 4.5:1 against its background (WCAG AA); focus outlines stay visible (teal). Status
+Text keeps at least 4.5:1 against its background (WCAG AA; lowest pair 4.66:1, error text on a tinted raised surface); input borders 3:1; focus is a 2 px solid teal outline, never a glow. No text-shadow, no coloured box-shadow, no gradients on the hero, landing, welcome or call-to-action surfaces; shadows are neutral and soft. Status
 colours are used as tinted badges with a dot, on translucent backgrounds. Lists (search results,
 bookings, reviews) are one joined block with hairline dividers; vehicles and parkings stay separate cards.
 The QR code, the scanner video and the white-label payment gateway pages keep their own light look on
@@ -242,7 +242,7 @@ the Owner is back on "Mes parkings"; after unpublishing, a success line says it 
   cela peut prendre jusqu'à une minute… », with a text button "Annuler"; "Détecter" is disabled. A
   failure (unavailable, too long, already running) is a red line; none found or all already drawn is a
   grey line; each comes with a text button "Réessayer".
-- **Suggestion layer**: dashed `#7A5AF8` outline and `#F6F2FE` fill above the drawing. A header bar
+- **Suggestion layer**: dashed `#B1A3E8` outline and `#252338` fill above the drawing. A header bar
   above the canvas: sparkle icon, « Suggestion IA · N places détectées » (with « · M déjà dessinées »
   when some lie on drawn spaces), "Accepter" (filled AI color, all of them, one undo step) and
   "Ignorer" (outlined AI color).
@@ -292,7 +292,7 @@ text is in `UiText` (FR + EN).
   « Réservations ». » and one line per booking (space · slot).
 
 **Search assistant (feature 007, P-0108, no mockup).** On « Trouver une place », above the form and map:
-- **The box**: a panel with the AI dashed outline (`#7A5AF8`) and a light AI wash at the top, title
+- **The box**: a panel with the AI dashed outline (`#B1A3E8`) and a light AI wash at the top, title
   « Décrivez votre recherche », a two-line field (300 characters, an example as placeholder), then
   « Dicter » (outlined AI color, mic icon; « Arrêter » with a mic-off icon and a pale AI fill while
   listening, `aria-pressed`) and « Analyser » (filled AI color, sparkle icon) on the right. Under them,

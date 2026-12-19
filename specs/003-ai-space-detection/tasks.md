@@ -228,7 +228,7 @@ integration test for every endpoint, including its authorization rules.
   - waiting suggestions follow the image placement;
   - drop them on a new detection or on an image replace or remove.
 - [x] T045 [US2] Create `SuggestionLayer.razor` in `src/Parkiny.Client/Modules/ParkingBuilder/Canvas/` and render it in `LevelCanvas.razor`, as in mockup 5:
-  - dashed `#7A5AF8` outline and `#F6F2FE` fill;
+  - dashed `#B1A3E8` outline and `#252338` fill;
   - a header "Suggestion IA · <wording>" with "Accepter" (filled AI colour) and "Ignorer".
 - [x] T046 [US2] Add "Détecter" and the FR-023 notice line (always visible, from `DetectionInfo.sendsImageOutside`) to `AssistantPanel.razor`
 - [x] T047 [US2] Unreviewed-suggestion warnings (FR-021, FR-022, D5):

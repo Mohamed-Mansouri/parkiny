@@ -8,7 +8,7 @@ const TUNIS_ZOOM = 12;
 
 const PLACE_SVG =
     '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">' +
-    '<circle cx="11" cy="11" r="8" fill="#14161C" stroke="#fff" stroke-width="3"/></svg>';
+    '<circle cx="11" cy="11" r="8" fill="#171A1F" stroke="#fff" stroke-width="3"/></svg>';
 
 function pinSvg(color) {
     return '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 32 42" aria-hidden="true">' +
@@ -36,8 +36,8 @@ export function create(element, dotNet, lat, lng, radiusKm, attribution) {
         }).addTo(map);
 
         const placeIcon = new L.DivIcon({ html: PLACE_SVG, className: "search-place", iconSize: [22, 22], iconAnchor: [11, 11] });
-        const freeIcon = new L.DivIcon({ html: pinSvg("#1DE9C8"), className: "search-pin", iconSize: [30, 40], iconAnchor: [15, 39] });
-        const fullIcon = new L.DivIcon({ html: pinSvg("#98A2B3"), className: "search-pin full", iconSize: [30, 40], iconAnchor: [15, 39] });
+        const freeIcon = new L.DivIcon({ html: pinSvg("#3FBFAA"), className: "search-pin", iconSize: [30, 40], iconAnchor: [15, 39] });
+        const fullIcon = new L.DivIcon({ html: pinSvg("#9AA2AF"), className: "search-pin full", iconSize: [30, 40], iconAnchor: [15, 39] });
 
         let place = null;
         let circle = null;
@@ -55,7 +55,7 @@ export function create(element, dotNet, lat, lng, radiusKm, attribution) {
                 circle.setRadius(radius * 1000);
             } else {
                 place = new L.Marker(latLng, { icon: placeIcon, keyboard: false, interactive: false }).addTo(map);
-                circle = new L.Circle(latLng, { radius: radius * 1000, color: "#1DE9C8", weight: 1.5, fillOpacity: 0.06 }).addTo(map);
+                circle = new L.Circle(latLng, { radius: radius * 1000, color: "#3FBFAA", weight: 1.5, fillOpacity: 0.06 }).addTo(map);
             }
             if (fit) {
                 map.fitBounds(circle.getBounds(), { padding: [12, 12] });

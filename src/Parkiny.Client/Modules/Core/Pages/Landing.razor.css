@@ -149,30 +149,18 @@
     }
 }
 
-/* v2: teal glow behind the hero, gradient headline, flat feature tiles. */
+/* v2: flat hero (no glow, no gradient), flat feature tiles. */
 .hero {
     position: relative;
     padding-top: clamp(1rem, 4vw, 3rem);
 }
-
-    .hero::before {
-        content: "";
-        position: absolute;
-        inset: -4rem -2rem auto -2rem;
-        height: 26rem;
-        background: radial-gradient(40rem 16rem at 30% 40%, rgba(29, 233, 200, 0.16), transparent 70%);
-        pointer-events: none;
-    }
 
     .hero > * {
         position: relative;
     }
 
 .hero-title {
-    background: linear-gradient(180deg, #FFFFFF 30%, #1DE9C8 140%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--pk-text);
 }
 
 .hero-text ::deep .google-button {
@@ -182,7 +170,6 @@
 
     .hero-text ::deep .google-button:hover {
         border-color: var(--pk-primary);
-        box-shadow: var(--pk-glow);
     }
 
 .features .card {

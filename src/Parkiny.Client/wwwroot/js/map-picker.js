@@ -9,7 +9,7 @@ const PIN_ZOOM = 16;
 // The pin is drawn in SVG with the primary color (design.md), so Leaflet's marker images are not needed.
 const PIN_SVG =
     '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" aria-hidden="true">' +
-    '<path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1z" fill="#1DE9C8" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1z" fill="#3FBFAA" stroke="#fff" stroke-width="2"/>' +
     '<circle cx="16" cy="15.5" r="5.5" fill="#fff"/></svg>';
 
 /**

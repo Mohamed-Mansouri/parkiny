@@ -8,23 +8,23 @@ namespace Parkiny.Client.Theme;
 /// </summary>
 public static class ParkinyTheme
 {
-    public const string Primary = "#1DE9C8";
-    public const string PrimaryHover = "#5CF2DB";
-    public const string OnPrimary = "#04201B";
-    public const string PrimaryLight = "#123A36";
-    public const string Background = "#0F1112";
-    public const string Surface = "#181B1C";
-    public const string Surface2 = "#202425";
-    public const string Border = "#2B2F30";
-    public const string Text = "#F2F5F5";
-    public const string TextSecondary = "#B4BDBD";
-    public const string TextMuted = "#8A9595";
-    public const string Success = "#34D399";
-    public const string Error = "#FF6B7A";
+    public const string Primary = "#3FBFAA";
+    public const string PrimaryHover = "#34A793";
+    public const string OnPrimary = "#0D1F1C";
+    public const string PrimaryLight = "#203A3A";
+    public const string Background = "#171A1F";
+    public const string Surface = "#1F2329";
+    public const string Surface2 = "#272C33";
+    public const string Border = "#363C45";
+    public const string Text = "#E6E8EC";
+    public const string TextSecondary = "#B0B7C2";
+    public const string TextMuted = "#9AA2AF";
+    public const string Success = "#5BBF8F";
+    public const string Error = "#EB8F98";
 
     /// <summary>AI suggestions only (dashed outline); <see cref="AiLight"/> as their background.</summary>
-    public const string Ai = "#A78BFA";
-    public const string AiLight = "#1C1A2A";
+    public const string Ai = "#B1A3E8";
+    public const string AiLight = "#252338";
 
     private static readonly string[] HeadingFont = ["Ubuntu", "system-ui", "sans-serif"];
     private static readonly string[] TextFont = ["Ubuntu", "system-ui", "sans-serif"];
@@ -53,7 +53,7 @@ public static class ParkinyTheme
             TextDisabled = TextMuted,
             ActionDefault = TextSecondary,
             LinesDefault = Border,
-            LinesInputs = "#3A3F40",
+            LinesInputs = "#454C57",
             Divider = Border,
             DividerLight = Border,
             TableLines = Border,

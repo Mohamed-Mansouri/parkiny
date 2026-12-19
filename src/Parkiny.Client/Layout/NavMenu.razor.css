@@ -37,7 +37,7 @@
     }
 
     .nav-menu ::deep a.active {
-        background: linear-gradient(90deg, rgba(29, 233, 200, 0.16), rgba(29, 233, 200, 0.03));
+        background: var(--pk-primary-light);
         color: var(--pk-primary);
         font-weight: 500;
     }
@@ -51,7 +51,6 @@
             width: 3px;
             border-radius: 3px;
             background: var(--pk-primary);
-            box-shadow: 0 0 10px var(--pk-primary);
         }
 
 .nav-menu ::deep .nav-bullet {

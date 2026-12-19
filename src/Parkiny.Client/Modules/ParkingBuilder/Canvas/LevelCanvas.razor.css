@@ -11,7 +11,8 @@
 }
 
     .canvas-scroll:focus-visible {
-        box-shadow: 0 0 0 3px var(--pk-primary-light);
+        outline: 2px solid var(--pk-primary);
+        outline-offset: 2px;
         border-color: var(--pk-primary);
     }
 
@@ -36,7 +37,7 @@ pattern circle {
 }
 
 .draw-preview {
-    fill: rgba(29, 233, 200, 0.06);
+    fill: rgba(63, 191, 170, 0.06);
     stroke: var(--pk-primary);
     stroke-width: 2;
     stroke-dasharray: 8 6;
@@ -53,7 +54,7 @@ pattern circle {
 
 ::deep .zone.selected rect {
     stroke: var(--pk-primary);
-    fill: rgba(29, 233, 200, 0.10);
+    fill: rgba(63, 191, 170, 0.10);
 }
 
 ::deep .zone-label {
@@ -72,7 +73,7 @@ pattern circle {
 
 ::deep .aisle.selected rect {
     stroke: var(--pk-primary);
-    fill: rgba(29, 233, 200, 0.14);
+    fill: rgba(63, 191, 170, 0.14);
 }
 
 ::deep .aisle-label {
@@ -259,7 +260,7 @@ pattern circle {
     pointer-events: none;
 }
 
-/* 003 US2: AI suggestions (design.md: dashed #7A5AF8 outline, #F6F2FE fill), above the layout. */
+/* 003 US2: AI suggestions (design.md: dashed var(--pk-ai) outline, var(--pk-ai-light) fill), above the layout. */
 ::deep .suggestion {
     fill: var(--pk-ai-light);
     fill-opacity: 0.85;

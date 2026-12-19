@@ -3,36 +3,36 @@
    Layout/MainLayout.razor.css and Layout/NavMenu.razor.css. */
 :root {
     color-scheme: dark;
-    --pk-primary: #1DE9C8;
-    --pk-primary-hover: #5CF2DB;
-    --pk-primary-light: rgba(29, 233, 200, 0.12);
-    --pk-on-primary: #04201B;
-    --pk-background: #0F1112;
-    --pk-surface: #181B1C;
-    --pk-surface-2: #202425;
-    --pk-border: rgba(255, 255, 255, 0.09);
-    --pk-border-strong: rgba(255, 255, 255, 0.18);
-    --pk-text: #F2F5F5;
-    --pk-text-secondary: #B4BDBD;
-    --pk-text-muted: #8A9595;
-    --pk-success: #34D399;
-    --pk-success-light: rgba(52, 211, 153, 0.12);
-    --pk-error: #FF6B7A;
-    --pk-error-light: rgba(255, 107, 122, 0.12);
-    --pk-warning: #FBBF24;
-    --pk-warning-light: rgba(251, 191, 36, 0.12);
-    --pk-info: #60A5FA;
-    --pk-info-light: rgba(96, 165, 250, 0.12);
-    --pk-ai: #A78BFA;
-    --pk-ai-light: rgba(167, 139, 250, 0.10);
+    --pk-primary: #3FBFAA;
+    --pk-primary-hover: #34A793;
+    --pk-primary-light: rgba(63, 191, 170, 0.12);
+    --pk-on-primary: #0D1F1C;
+    --pk-background: #171A1F;
+    --pk-surface: #1F2329;
+    --pk-surface-2: #272C33;
+    --pk-border: rgba(255, 255, 255, 0.14);
+    --pk-border-strong: #737B89; /* 3:1 on inputs */
+    --pk-text: #E6E8EC;
+    --pk-text-secondary: #B0B7C2;
+    --pk-text-muted: #9AA2AF;
+    --pk-success: #5BBF8F;
+    --pk-success-light: rgba(91, 191, 143, 0.12);
+    --pk-error: #EB8F98;
+    --pk-error-light: rgba(235, 143, 152, 0.12);
+    --pk-warning: #D9B45E;
+    --pk-warning-light: rgba(217, 180, 94, 0.12);
+    --pk-info: #8DB4E6;
+    --pk-info-light: rgba(141, 180, 230, 0.12);
+    --pk-ai: #B1A3E8;
+    --pk-ai-light: rgba(177, 163, 232, 0.10);
     --pk-radius-control: 10px;
     --pk-radius-card: 14px;
     --pk-radius-panel: 18px;
     --pk-touch: 40px; /* v1.1 compact: 44 px again on phones, see the 480 px rule */
     --pk-font-heading: "Ubuntu", system-ui, sans-serif;
     --pk-font-text: "Ubuntu", system-ui, sans-serif;
-    --pk-shadow-panel: 0 16px 48px rgba(0, 0, 0, 0.45);
-    --pk-glow: 0 0 0 1px var(--pk-primary), 0 0 20px rgba(29, 233, 200, 0.25);
+    --pk-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.28);
+    --pk-glow: 0 4px 14px rgba(0, 0, 0, 0.28); /* neutral soft shadow, no accent glow */
 }
 
 /* Base, and usable down to 360 px with no horizontal scroll (T048, FR-014, SC-006). */
@@ -1874,7 +1874,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
 /* ==========================================================================
-   Parkiny v2 (v1.1): dark theme with one teal accent (the SmartPark mock-up). Rules of the look: near-black base,
+   Parkiny v2 (v1.1): dark theme with one teal accent (the SmartPark mock-up). Rules of the look: soft slate base,
    hairline borders instead of shadows, teal only for what can be acted on, surfaces only where the user acts (forms,
    search, assistant, AI panels); lists are joined rows, not one card per item. The v1.1 compact sizes above stay:
    where this block and the compact rules both set a size, the compact one is kept.
@@ -1883,14 +1883,11 @@ a.card.primary:hover, a.card.primary:focus-visible {
 html { scrollbar-color: var(--pk-border-strong) transparent; }
 
 body {
-    background:
-        radial-gradient(60rem 28rem at 70% -8rem, rgba(29, 233, 200, 0.10), transparent 70%),
-        var(--pk-background);
-    background-attachment: fixed;
+    background: var(--pk-background);
     -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: rgba(29, 233, 200, 0.3); }
+::selection { background: rgba(63, 191, 170, 0.3); }
 
 a { color: var(--pk-primary); }
 a:hover { color: var(--pk-primary-hover); }
@@ -1912,14 +1909,14 @@ a:hover { color: var(--pk-primary-hover); }
 
 /* Public header and mobile top bar: translucent, blurred. */
 .public-header, .topbar {
-    background: rgba(15, 17, 18, 0.72);
+    background: rgba(23, 26, 31, 0.72);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
 }
 .public-header { position: sticky; top: 0; z-index: 10; }
 
-/* Brand mark glows a little. */
-.brand-mark { box-shadow: 0 0 18px rgba(29, 233, 200, 0.35); }
+/* Brand mark: flat, no glow. */
+.brand-mark { box-shadow: none; }
 
 /* Buttons ---------------------------------------------------------------- */
 .mud-button-filled.mud-button-filled-primary {
@@ -1935,17 +1932,16 @@ a:hover { color: var(--pk-primary-hover); }
     color: var(--pk-text);
     border-color: var(--pk-border-strong);
 }
-.mud-button-outlined.mud-button-outlined-primary { color: var(--pk-primary); border-color: rgba(29, 233, 200, 0.45); }
+.mud-button-outlined.mud-button-outlined-primary { color: var(--pk-primary); border-color: rgba(63, 191, 170, 0.45); }
 .mud-button-outlined.mud-button-outlined-default:hover,
 .mud-button-outlined.mud-button-outlined-primary:hover { border-color: var(--pk-primary); background: var(--pk-primary-light); }
 
-/* Inputs: dark, teal glow on focus (MudBlazor outlined fields and plain fields). */
+/* Inputs: dark, 2 px teal border on focus (MudBlazor outlined fields and plain fields). */
 .mud-input-outlined .mud-input-outlined-border { border-color: var(--pk-border-strong); }
 .mud-input-outlined:hover:not(.mud-disabled):not(.mud-input-error) .mud-input-outlined-border { border-color: var(--pk-text-muted); }
 .mud-input-outlined.mud-focused:not(.mud-input-error) .mud-input-outlined-border {
     border-color: var(--pk-primary);
-    border-width: 1px;
-    box-shadow: 0 0 0 3px rgba(29, 233, 200, 0.18);
+    border-width: 2px;
 }
 .mud-input-label.mud-input-label-outlined { background: transparent; }
 .mud-input-control > .mud-input-control-input-container > .mud-input-label-inputcontrol.mud-focused,
@@ -1961,9 +1957,9 @@ a:hover { color: var(--pk-primary-hover); }
 }
 .field input:focus, .field select:focus, .field textarea:focus, select:focus, textarea:focus,
 input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
-    outline: none;
+    outline: 2px solid var(--pk-primary);
+    outline-offset: 1px;
     border-color: var(--pk-primary);
-    box-shadow: 0 0 0 3px rgba(29, 233, 200, 0.18);
 }
 
 /* Panels and cards ------------------------------------------------------- */
@@ -1980,12 +1976,12 @@ input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
 .card-title { font-size: 1.1rem; font-weight: 500; }
 a.card:hover, a.card:focus-visible { border-color: var(--pk-primary); box-shadow: var(--pk-glow); transform: translateY(-1px); }
 
-/* The highlighted card becomes a teal gradient call to action. */
+/* The highlighted card becomes a flat teal call to action. */
 .card.primary {
-    background: linear-gradient(135deg, #1DE9C8 0%, #12B89E 100%);
+    background: var(--pk-primary);
     border-color: transparent;
 }
-a.card.primary:hover, a.card.primary:focus-visible { background: linear-gradient(135deg, #5CF2DB 0%, #1DE9C8 100%); }
+a.card.primary:hover, a.card.primary:focus-visible { background: var(--pk-primary-hover); }
 
 /* Lists: one joined block, hairline dividers, no card per row ------------- */
 .result-list, .review-list {
@@ -2033,14 +2029,14 @@ a.card.primary:hover, a.card.primary:focus-visible { background: linear-gradient
 .status-ended, .status-noshow, .status-cancelled, .badge-full { border-color: var(--pk-border); }
 .status-noshow { color: var(--pk-warning); background: var(--pk-warning-light); }
 .status-cancelled { color: var(--pk-error); background: var(--pk-error-light); }
-.parking-status.published { border-color: rgba(29, 233, 200, 0.3); }
+.parking-status.published { border-color: rgba(63, 191, 170, 0.3); }
 
 .alert-info { background: var(--pk-info-light); color: var(--pk-text); border-left: 4px solid var(--pk-info); border-radius: var(--pk-radius-control); }
 
-/* AI surfaces: dashed violet outline kept, now a soft glow. */
+/* AI surfaces: dashed violet outline kept, soft tint, no glow. */
 .ai-suggestion, .assist-box, .review-analysis, .price-suggestions {
-    border-color: rgba(167, 139, 250, 0.55);
-    background: linear-gradient(180deg, rgba(167, 139, 250, 0.10), rgba(167, 139, 250, 0.03));
+    border-color: rgba(177, 163, 232, 0.55);
+    background: rgba(177, 163, 232, 0.08);
 }
 .assist-box { border-style: dashed; }
 
@@ -2052,9 +2048,9 @@ td, th { border-bottom-color: var(--pk-border); }
 .mud-table, .mud-table-container { background: transparent; }
 
 /* Maps: dark tiles from the standard OSM layer (no extra tile server). Pins/circle stay in colour. */
-.leaflet-container { background: #0c0e0f; font-family: var(--pk-font-text); }
-.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.7); }
-.leaflet-control-attribution { background: rgba(15, 17, 18, 0.8) !important; color: var(--pk-text-muted) !important; }
+.leaflet-container { background: #12151A; font-family: var(--pk-font-text); }
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55); }
+.leaflet-control-attribution { background: rgba(23, 26, 31, 0.8) !important; color: var(--pk-text-muted) !important; }
 .leaflet-control-attribution a { color: var(--pk-text-secondary) !important; }
 .leaflet-bar a { background: var(--pk-surface-2); color: var(--pk-text); border-bottom-color: var(--pk-border); }
 .leaflet-bar a:hover { background: var(--pk-surface); color: var(--pk-primary); }
