@@ -290,7 +290,7 @@ public sealed class BookingPagesTests : IAsyncDisposable
         Assert.Single(page.FindAll("section[aria-labelledby=group-upcoming] .booking-item")); // upcoming stays cards
         Assert.Equal(
             [T("Grid_Parking"), T("Grid_When"), T("Grid_Space"), T("Grid_Status"), T("Grid_Payment"), T("Grid_Price"), T("Grid_Actions")],
-            page.FindAll("section[aria-labelledby=group-past] thead th").Select(h => h.TextContent.Trim()));
+            page.FindAll("section[aria-labelledby=group-past] thead th").Select(h => h.TextContent.Trim().TrimEnd('↕', '↑', '↓').Trim())); // P-0203: sortable headers end with an arrow
         var row = page.Find("section[aria-labelledby=group-past] tbody tr");
         Assert.Equal(T("BookingStatus_Cancelled"), row.QuerySelector(".badge")!.TextContent.Trim());
         Assert.NotNull(row.QuerySelector("a")); // « Détails »

@@ -6,6 +6,7 @@
    no booking, the page says so with a link to search. *@
 @inject BookingsApi Api
 @inject ReviewsApi Reviews
+@inject NavigationManager Nav
 
 <PageTitle>@L["MyBookings_PageTitle"]</PageTitle>
 
@@ -52,19 +53,27 @@
     }
     else
     {
-        @foreach (var (key, list, id) in Groups)
+        <ListFilterBar Model="filter" Shown="FilteredTotal" Total="AllTotal" OnChanged="FilterChanged" />
+
+        @foreach (var (key, all, id) in Groups)
         {
+            var list = Visible(id, all);
+            var shown = list.Take(LimitOf(id)).ToList();
             <section class="booking-group" aria-labelledby="@id">
                 <div class="list-head">
                     <h2 id="@id" class="panel-title">@L[key] <span class="group-count">(@list.Count)</span></h2>
-                    @if (list.Count > 0)
+                    @if (all.Count > 0)
                     {
                         <ViewToggle StorageKey="@("bookings-" + id)" Mode="ModeOf(id)" ModeChanged="m => modes[id] = m" />
                     }
                 </div>
-                @if (list.Count == 0)
+                @if (all.Count == 0)
                 {
                     <p class="slot-hint">@L["MyBookings_GroupEmpty"]</p>
+                }
+                else if (list.Count == 0)
+                {
+                    <p class="slot-hint group-no-match">@L["Filter_NoMatch"]</p>
                 }
                 else if (ModeOf(id) == ViewMode.Grid)
                 {
@@ -72,17 +81,17 @@
                         <table class="data-grid bookings-grid" aria-labelledby="@id">
                             <thead>
                                 <tr>
-                                    <th scope="col">@L["Grid_Parking"]</th>
-                                    <th scope="col">@L["Grid_When"]</th>
+                                    @SortHeader(id, "parking", "Grid_Parking")
+                                    @SortHeader(id, "date", "Grid_When")
                                     <th scope="col">@L["Grid_Space"]</th>
-                                    <th scope="col">@L["Grid_Status"]</th>
+                                    @SortHeader(id, "status", "Grid_Status")
                                     <th scope="col">@L["Grid_Payment"]</th>
-                                    <th scope="col">@L["Grid_Price"]</th>
+                                    @SortHeader(id, "price", "Grid_Price")
                                     <th scope="col">@L["Grid_Actions"]</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var booking in list)
+                                @foreach (var booking in shown)
                                 {
                                     <tr class="booking-row" data-booking="@booking.Id">
                                         <th scope="row" class="grid-name main">
@@ -154,7 +163,7 @@
                 else
                 {
                     <ul class="result-list">
-                        @foreach (var booking in list)
+                        @foreach (var booking in shown)
                         {
                             <li class="card result-card booking-item" data-booking="@booking.Id">
                                 <BookingCard Booking="booking" FeedbackLoaded="feedback?.ContainsKey(booking.Id) == true" ReviewId="ReviewOf(booking.Id)"
@@ -176,6 +185,14 @@
                             </li>
                         }
                     </ul>
+                }
+                @if (list.Count > shown.Count)
+                {
+                    <div class="show-more">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="show-more-btn" OnClick="() => ShowMore(id)">
+                            @string.Format(L["Filter_ShowMore"], shown.Count, list.Count)
+                        </MudButton>
+                    </div>
                 }
             </section>
         }
@@ -292,6 +309,195 @@
         ("MyBookings_Past", mine.Past, "group-past"),
     ];
 
+    // ---- P-0203: filters, sort and paging (all client side, the bookings are already loaded) ----
+
+    private const int PageSize = 25;
+
+    [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
+    [SupplyParameterFromQuery(Name = "status")] public string? StatusQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "pay")] public string? PayQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "parking")] public string? ParkingQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? FromQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? ToQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "sort")] public string? SortQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "dir")] public string? DirQuery { get; set; }
+
+    private static readonly string[] SortKeys = ["date", "price", "status", "parking"];
+
+    private readonly ListFilterModel filter = new();
+    private readonly Dictionary<string, int> limits = [];
+    private string lastText = string.Empty;
+
+    private int AllTotal => mine is null ? 0 : mine.Upcoming.Count + mine.Current.Count + mine.Past.Count;
+
+    private int FilteredTotal => mine is null ? 0 : Groups.Sum(g => Visible(g.Id, g.List).Count);
+
+    private int LimitOf(string group) => limits.GetValueOrDefault(group, PageSize);
+
+    private void ShowMore(string group) => limits[group] = LimitOf(group) + PageSize;
+
+    private void BuildFilter()
+    {
+        if (filter.Multis.Count > 0)
+        {
+            return;
+        }
+
+        filter.Multis.Add(new MultiFilter("status", L["Grid_Status"],
+            Enum.GetValues<BookingStatus>().Select(s => new FilterOption(s.ToString(), L[$"BookingStatus_{s}"])).ToList()));
+        filter.Multis.Add(new MultiFilter("pay", L["Grid_Payment"],
+        [
+            new(nameof(PaymentDisplayState.Paid), L["Grid_PaymentPaid"]),
+            new(nameof(PaymentDisplayState.RefundInProgress), L["Payments_Refund_InProgress"]),
+            new(nameof(PaymentDisplayState.Refunded), L["Payments_Refund_Refunded"]),
+            new(nameof(PaymentDisplayState.None), L["Filter_PaymentNone"]),
+        ]));
+        filter.Selects.Add(new SelectFilter("parking", L["Grid_Parking"], L["Filter_ParkingAll"]));
+        filter.SortOptions =
+        [
+            new("date", L["Grid_When"]), new("price", L["Grid_Price"]), new("status", L["Grid_Status"]), new("parking", L["Grid_Parking"]),
+        ];
+    }
+
+    /// <summary>Reads the URL into the filter model; unknown values are ignored.</summary>
+    private void ApplyQuery()
+    {
+        BuildFilter();
+        filter.Text = Q?.Trim() ?? string.Empty;
+        lastText = filter.Text;
+        foreach (var (multi, raw) in new[] { (filter.Multis[0], StatusQuery), (filter.Multis[1], PayQuery) })
+        {
+            multi.Selected.Clear();
+            foreach (var value in (raw ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (multi.Options.Any(o => o.Value == value))
+                {
+                    multi.Selected.Add(value);
+                }
+            }
+        }
+
+        filter.Selects[0].Value = ParkingQuery;
+        filter.From = ListFilterBar.Parse(FromQuery);
+        filter.To = ListFilterBar.Parse(ToQuery);
+        filter.SortKey = SortKeys.Contains(SortQuery) ? SortQuery : null;
+        filter.Descending = filter.SortKey is not null && string.Equals(DirQuery, "desc", StringComparison.OrdinalIgnoreCase);
+        SetParkingOptions();
+    }
+
+    private void SetParkingOptions()
+    {
+        if (mine is null || filter.Selects.Count == 0)
+        {
+            return;
+        }
+
+        var parking = filter.Selects[0];
+        parking.Options = mine.Upcoming.Concat(mine.Current).Concat(mine.Past)
+            .Select(b => b.Parking).GroupBy(p => p.Id).Select(g => g.First())
+            .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(p => new FilterOption(p.Id.ToString(), p.Name)).ToList();
+        if (parking.Value is not null && parking.Options.All(o => o.Value != parking.Value))
+        {
+            parking.Value = null;
+        }
+    }
+
+    private void FilterChanged()
+    {
+        limits.Clear();
+        var textOnly = filter.Text != lastText;
+        lastText = filter.Text;
+        static string? Csv(MultiFilter m) => m.Selected.Count == 0 ? null : string.Join(',', m.Options.Select(o => o.Value).Where(m.Selected.Contains));
+        var uri = Nav.GetUriWithQueryParameters(new Dictionary<string, object?>
+        {
+            ["q"] = filter.Text.Trim().Length == 0 ? null : filter.Text.Trim(),
+            ["status"] = Csv(filter.Multis[0]),
+            ["pay"] = Csv(filter.Multis[1]),
+            ["parking"] = filter.Selects[0].Value,
+            ["from"] = filter.From is null ? null : ListFilterBar.Format(filter.From),
+            ["to"] = filter.To is null ? null : ListFilterBar.Format(filter.To),
+            ["sort"] = filter.SortKey,
+            ["dir"] = filter.SortKey is not null && filter.Descending ? "desc" : null,
+        });
+        Nav.NavigateTo(uri, replace: textOnly);
+    }
+
+    private (string Key, bool Desc) SortOf(string group) =>
+        filter.SortKey is { } key ? (key, filter.Descending) : ("date", group == "group-past");
+
+    private List<BookingDto> Visible(string group, IReadOnlyList<BookingDto> all)
+    {
+        var parking = filter.Selects.Count > 0 ? filter.Selects[0].Value : null;
+        var status = filter.Multis.Count > 0 ? filter.Multis[0].Selected : [];
+        var pay = filter.Multis.Count > 0 ? filter.Multis[1].Selected : [];
+        var rows = all.Where(b =>
+            filter.MatchesText(b.Parking.Name, b.Parking.Address, b.SpaceCode, b.LevelName, b.Plate)
+            && (status.Count == 0 || status.Contains(b.Status.ToString()))
+            && (pay.Count == 0 || pay.Contains(b.Payment.ToString()))
+            && (parking is null || b.Parking.Id.ToString() == parking)
+            && (filter.From is null || StartDate(b) >= filter.From)
+            && (filter.To is null || StartDate(b) <= filter.To));
+        var (key, desc) = SortOf(group);
+        IOrderedEnumerable<BookingDto> sorted = key switch
+        {
+            "price" => Order(rows, b => b.PriceMillimes ?? -1, desc),
+            "status" => Order(rows, b => ListFilterModel.Fold(StatusText(b)), desc),
+            "parking" => Order(rows, b => ListFilterModel.Fold(b.Parking.Name), desc),
+            _ => Order(rows, b => b.StartUtc, desc),
+        };
+        return sorted.ThenBy(b => b.StartUtc).ToList();
+    }
+
+    /// <summary>The booking's start day on the parking's clock (Tunis), which is the day the Driver sees.</summary>
+    private static DateOnly StartDate(BookingDto b) =>
+        DateTime.TryParseExact(b.StartLocal, TunisTime.LocalFormat, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var local)
+            ? DateOnly.FromDateTime(local)
+            : DateOnly.FromDateTime(b.StartUtc);
+
+    private static IOrderedEnumerable<BookingDto> Order<TKey>(IEnumerable<BookingDto> rows, Func<BookingDto, TKey> by, bool desc) =>
+        desc ? rows.OrderByDescending(by) : rows.OrderBy(by);
+
+    private void SortBy(string key)
+    {
+        if (filter.SortKey == key)
+        {
+            filter.Descending = !filter.Descending;
+        }
+        else
+        {
+            filter.SortKey = key;
+            filter.Descending = false;
+        }
+
+        FilterChanged();
+    }
+
+    private RenderFragment SortHeader(string group, string key, string labelKey) => builder =>
+    {
+        var (current, desc) = SortOf(group);
+        var active = current == key;
+        builder.OpenElement(0, "th");
+        builder.AddAttribute(1, "scope", "col");
+        builder.AddAttribute(2, "aria-sort", active ? (desc ? "descending" : "ascending") : "none");
+        builder.AddAttribute(3, "class", "sortable");
+        builder.OpenElement(4, "button");
+        builder.AddAttribute(5, "type", "button");
+        builder.AddAttribute(6, "class", "sort-btn");
+        builder.AddAttribute(7, "data-sort", key);
+        builder.AddAttribute(8, "onclick", EventCallback.Factory.Create(this, () => SortBy(key)));
+        builder.AddContent(9, L[labelKey].Value);
+        builder.OpenElement(10, "span");
+        builder.AddAttribute(11, "class", "sort-arrow");
+        builder.AddAttribute(12, "aria-hidden", "true");
+        builder.AddContent(13, active ? (desc ? "↓" : "↑") : "↕");
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.CloseElement();
+    };
+
+    protected override void OnParametersSet() => ApplyQuery();
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -300,6 +506,7 @@
             if (reply.Succeeded)
             {
                 mine = reply.Value;
+                SetParkingOptions();
                 await LoadFeedbackAsync();
             }
             else

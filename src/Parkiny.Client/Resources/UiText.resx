@@ -1080,4 +1080,22 @@
   <data name="Grid_Comment" xml:space="preserve"><value>Commentaire</value></data>
   <data name="Grid_Author" xml:space="preserve"><value>Auteur</value></data>
   <data name="Grid_Spaces" xml:space="preserve"><value>Places</value></data>
+  <data name="Filter_Region" xml:space="preserve"><value>Filtrer les réservations</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Recherche</value></data>
+  <data name="Filter_SearchHint" xml:space="preserve"><value>Parking, adresse, place, plaque</value></data>
+  <data name="Filter_Any" xml:space="preserve"><value>Tous</value></data>
+  <data name="Filter_From" xml:space="preserve"><value>Du</value></data>
+  <data name="Filter_To" xml:space="preserve"><value>Au</value></data>
+  <data name="Filter_ParkingAll" xml:space="preserve"><value>Tous les parkings</value></data>
+  <data name="Filter_PaymentNone" xml:space="preserve"><value>Non payé</value></data>
+  <data name="Filter_Sort" xml:space="preserve"><value>Trier par</value></data>
+  <data name="Filter_SortDefault" xml:space="preserve"><value>Date (par défaut)</value></data>
+  <data name="Filter_SortAsc" xml:space="preserve"><value>Ordre croissant</value></data>
+  <data name="Filter_SortDesc" xml:space="preserve"><value>Ordre décroissant</value></data>
+  <data name="Filter_Count" xml:space="preserve"><value>{0} sur {1} réservations</value></data>
+  <data name="Filter_Clear" xml:space="preserve"><value>Effacer tous les filtres</value></data>
+  <data name="Filter_Active" xml:space="preserve"><value>Filtres actifs</value></data>
+  <data name="Filter_Remove" xml:space="preserve"><value>Retirer le filtre : {0}</value></data>
+  <data name="Filter_NoMatch" xml:space="preserve"><value>Aucune réservation ne correspond à vos filtres.</value></data>
+  <data name="Filter_ShowMore" xml:space="preserve"><value>Afficher plus ({0} sur {1})</value></data>
 </root>

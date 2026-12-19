@@ -508,3 +508,26 @@ complaints (`complaints-mine`), My parkings (`parkings`), Owner day view (`owner
 **Pages without it, on purpose**: My vehicles (two data columns, plate and type, a card is already one line), Users and
 Earnings (already real tables), the 009 analysis panel (chips and short summaries, not rows), the Scanner and every
 detail or form page.
+
+### 13. List header and filter bar (v1.1, P-0203)
+
+**List header** (`.list-head`): the group heading sits on the LEFT, directly followed by its content (small gap below);
+only the Cards/Grid toggle is pushed to the right (`.list-head > .view-toggle:only-child`). A heading with no toggle
+(an empty group) is never pushed right. The page's intro text and its main action ("Trouver une place") are one toolbar
+row (`.bookings-head`: intro left, button right).
+
+**Filter bar** (`ListFilterBar` + `ListFilterModel` in `Layout/`, used on My bookings only for now): a compact dark panel
+above the groups, one row at 1536 px, wrapping below, one column at 480 px; every control 40/44 px high.
+- Controls: free text (parking, address, space, level, plate; case and accent insensitive, every word must match),
+  multi-selects as `<details>` with checkboxes (Statut = the 8 booking statuses, Paiement = Payé / Remboursement en
+  cours / Remboursé / Non payé), a Parking select (parkings present in the bookings), Du / Au dates (on the start day,
+  Tunis time) and a sort select with an ascending/descending button.
+- Below: result count "7 sur 10 réservations" (`role=status`, `aria-live=polite`), "Effacer tous les filtres" (disabled
+  when no filter is active) and the active filters as chips (buttons; × removes only that filter).
+- The filters apply to all groups and both views. A group with rows but no match says "Aucune réservation ne correspond
+  à vos filtres." (not "Aucune."). A group over 25 rows shows 25 and "Afficher plus".
+- URL: `q`, `status`, `pay` (comma lists), `parking`, `from`, `to`, `sort` (`date|price|status|parking`), `dir`
+  (`desc`); read on load and on every navigation, invalid values ignored; typing replaces the history entry, other
+  changes add one. The Cards/Grid choice stays in localStorage.
+- Sort: default per group is date (Past newest first, Upcoming and Current soonest first); grid headers Parking, Date et
+  heure, Statut and Prix are buttons (`aria-sort`, ↑ ↓ ↕) and the same sort applies to Cards.

@@ -30,6 +30,15 @@ public sealed class DataGridCssTests
     }
 
     [Fact]
+    public void Only_the_view_toggle_is_pushed_right_in_a_list_head_so_group_headings_stay_left()
+    {
+        var css = Css();
+
+        Assert.Contains(".list-head > .view-toggle:only-child { margin-left: auto; }", css);
+        Assert.DoesNotContain(".list-head > :only-child", css);
+    }
+
+    [Fact]
     public void The_grid_is_full_width_and_has_no_inner_scroll_box()
     {
         var css = Css();
