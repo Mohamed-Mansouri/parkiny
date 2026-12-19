@@ -23,6 +23,9 @@
 
     [Parameter] public IReadOnlyList<ParkingResult> Results { get; set; } = [];
 
+    /// <summary>False while the page hides the map; showing it again makes Leaflet measure its box again.</summary>
+    [Parameter] public bool Visible { get; set; } = true;
+
     [Parameter] public EventCallback<(double Lat, double Lng)> OnPlaceChosen { get; set; }
 
     [Parameter] public EventCallback<Guid> OnResultChosen { get; set; }
@@ -36,6 +39,7 @@
     private (double? Lat, double? Lng, int Radius) shownPlace;
     private IReadOnlyList<ParkingResult>? shownResults;
     private bool unavailable;
+    private bool wasVisible = true;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -66,6 +70,13 @@
         {
             return;
         }
+
+        if (Visible && !wasVisible)
+        {
+            await map.InvokeVoidAsync("invalidate");
+        }
+
+        wasVisible = Visible;
 
         if (shownPlace != (Lat, Lng, RadiusKm))
         {

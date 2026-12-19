@@ -18,7 +18,7 @@ function pinSvg(color) {
 
 /**
  * Creates the map in `element`; `dotNet` receives `OnPlaceChosenJs(lat, lng)`, `OnResultChosenJs(id)` and
- * `OnLocateFailedJs()`. Returns an object with `setPlace`, `setResults`, `locate` and `dispose`, or null
+ * `OnLocateFailedJs()`. Returns an object with `setPlace`, `setResults`, `invalidate`, `locate` and `dispose`, or null
  * when Leaflet is not available (the list still works, spec US1 scenario 8).
  */
 export function create(element, dotNet, lat, lng, radiusKm, attribution) {
@@ -78,6 +78,9 @@ export function create(element, dotNet, lat, lng, radiusKm, attribution) {
                 radius = newRadiusKm;
                 showPlace(newLat, newLng, true);
             },
+            invalidate() {
+                map.invalidateSize();
+            },
             setResults(results) {
                 pins.clearLayers();
                 for (const r of results ?? []) {
@@ -85,6 +88,7 @@ export function create(element, dotNet, lat, lng, radiusKm, attribution) {
                     marker.on("click", () => dotNet.invokeMethodAsync("OnResultChosenJs", r.id));
                     pins.addLayer(marker);
                 }
+                setTimeout(() => map.invalidateSize(), 0); // the map's column changes size when results appear
             },
             locate() {
                 if (!navigator.geolocation) {

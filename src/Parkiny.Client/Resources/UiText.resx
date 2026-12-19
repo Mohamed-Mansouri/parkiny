@@ -1048,4 +1048,24 @@
   <data name="Home_Feature_Assistant_Title" xml:space="preserve"><value>Assistant de recherche</value></data>
   <data name="Home_Feature_Assistant_Text" xml:space="preserve"><value>Décrivez votre besoin en une phrase : il remplit la recherche, sans rien réserver.</value></data>
   <data name="Home_ShortcutsLabel" xml:space="preserve"><value>Raccourcis</value></data>
+  <data name="View_Label" xml:space="preserve"><value>Affichage de la liste</value></data>
+  <data name="View_Cards" xml:space="preserve"><value>Cartes</value></data>
+  <data name="View_Grid" xml:space="preserve"><value>Grille</value></data>
+  <data name="Assist_Expand" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Assist_Collapse" xml:space="preserve"><value>Réduire</value></data>
+  <data name="Search_Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Search_MapShow" xml:space="preserve"><value>Afficher la carte</value></data>
+  <data name="Search_MapHide" xml:space="preserve"><value>Masquer la carte</value></data>
+  <data name="Grid_Parking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Grid_ReasonAddress" xml:space="preserve"><value>Raison ou adresse</value></data>
+  <data name="Grid_Rating" xml:space="preserve"><value>Note</value></data>
+  <data name="Grid_Price" xml:space="preserve"><value>Prix</value></data>
+  <data name="Grid_Hours" xml:space="preserve"><value>Horaires</value></data>
+  <data name="Grid_Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Grid_When" xml:space="preserve"><value>Date et heure</value></data>
+  <data name="Grid_Space" xml:space="preserve"><value>Place</value></data>
+  <data name="Grid_Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Grid_Payment" xml:space="preserve"><value>Paiement</value></data>
+  <data name="Grid_PaymentDue" xml:space="preserve"><value>À payer</value></data>
+  <data name="Grid_PaymentPaid" xml:space="preserve"><value>Payé</value></data>
 </root>

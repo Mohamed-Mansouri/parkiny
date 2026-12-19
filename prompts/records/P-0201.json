@@ -1,0 +1,277 @@
+{
+  "id": "P-0201",
+  "timestamp": "2026-12-19T10:56:01",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "[Screenshot of /search] add a toggle button for both cards and grids , also let us discuss this view the map and the date pciker card at the left are taking so much of the screen can we like split the view in collapbsible sections o?\noption B, toggle on search and bookings first, AI bar collapsed\n",
+  "sent_prompt": "Context: branch v1.1 (dark theme, compact sizes, page titles hidden: P-0195 to P-0200). Med reviewed /search on a 15.6 inch screen (about 1536x730 visible) and finds it takes too much space: the \"Describe your search\" card is about 230 px tall, the form (narrow tall column on the left) and the map are about 475 px tall, so the results start at the very bottom and barely show. Med chose this design (\"option B\"), plus a cards/grid toggle on search results and on My bookings.\n\nDo the following, in ONE commit. Keep all existing behaviour of the search (query parameters in the URL, map click, My position, radius circle, pins, filters, assistant analysis and dictation, recommended parking, ratings, errors, empty states, the sort rules). This is a layout change plus a view toggle.\n\nA. Search page layout (/search)\n1. The \"Describe your search\" assistant card (AssistantBox) becomes a slim collapsible bar, COLLAPSED by default: one row with an icon, the title, and an expand button. When expanded it shows the text field, Dictate and Analyse in one compact row (the voice-privacy sentence becomes a tooltip or small muted text). Keep every existing behaviour, the browser speech and the callback that fills the form.\n2. The time slot and place form becomes one compact filter bar above the results: date, start, end (with end date if the component has one), radius, My position, Disabled (PMR) space, Vehicle, and the Search button, on one row (wrapping to two rows if needed at 1536 px). It is collapsible: after a search the bar can fold into a one-line summary (for example \"Sat 19 Dec 11:15 - 13:15 / 5 km / Any vehicle\") with an \"Edit\" button; it is open when the page loads without search parameters. Keep the existing \"no place chosen\" hint but short.\n3. Results and map side by side: the results list on the left (about 55 percent of the width) and the map on the right (about 45 percent), the map sticky (position: sticky, full available height, with a sensible min and max height) so it stays visible while the list scrolls. The map has a collapse button (when collapsed the list takes the full width). The first results must be visible without scrolling at 1536x730 with the AI bar collapsed and the filter bar folded or open.\n4. Below about 900 px width: stack everything (filter bar, then a \"Map\" toggle that shows or hides the map above the list, then results). At 360 px no horizontal scroll, touch targets at least 44 px.\n5. Use a wider page container for this page (about 1400 px max) so the 15.6 inch width is used; keep the other pages' container as is.\n\nB. Cards / grid toggle (shared component)\n1. Create one reusable component (for example ViewToggle) with two buttons Cards and Grid (icons plus accessible labels, aria-pressed), placed at the right of a list heading. The choice is remembered per list in localStorage (a small JS interop helper, key per page, default Cards), and survives reload.\n2. Search results: Cards = the current rich rows; Grid = a compact table with columns Parking (name plus badges Recommended and free spaces), Reason or address, Rating, Price, Hours, and a \"See the spaces\" button, with a sticky header, and keyboard accessible. Pins and the list stay in sync as today. Note the narrower list column: in Grid keep the columns few and let the table scroll horizontally inside its own container rather than overflow the page.\n3. My bookings (/bookings): the toggle sits at the heading of the Past list (and also Upcoming and Current if simple). Cards = current look. Grid = a table with columns Parking, Date and time, Space, Status, Payment, Price, Actions (Details, Leave a review, Report a problem and the payment links as today). Upcoming and Current default to Cards, Past defaults to Grid? NO: keep one default for all, Cards, remembered per list; Med will choose.\n4. At 360 px the grid tables fall back to the card layout automatically (or scroll inside their container); no horizontal page scroll.\n5. The toggle is a shared component so other list pages (payments, reviews, complaints, owner and admin lists) can adopt it later; do not add it to those now.\n\nC. Constraints\n- Dark theme variables and compact sizes stay; follow the existing css variables. FR and EN resx keys for all new texts with key parity (tests check it). No new packages.\n- Do not change the search API, query parameters or business rules.\n- Tests: add or update bUnit tests (toggle remembers the choice and switches the markup, grid has the right columns, the AI bar is collapsed by default and expands, the filter bar summary and Edit, the map collapse, bookings toggle). Update existing tests that assumed the old layout, without deleting or weakening them. Run only targeted Debug tests built into .dbg/ (filters on Search, Assistant, MyBookings, Bookings, ViewToggle, UiText, Navigation, Responsive, Css). No full suite, no Slow tests, no Release. No Jira ticket. Update specs/design/design.md (search layout and the toggle).\nFinal report: what the search page layout now is, the toggle component and where it is used, files changed, tests run, and what Med should look at in the browser (/search with and without parameters, AI bar expand, filter bar fold and edit, map collapse, both toggles, /bookings toggle, at 1536x730 and 360 px).\n\n\nRecord: next number across all branches (P-0201), \"feature\": \"000\", \"stage\": \"other\", parent P-0200. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "parent": "P-0200",
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          458,
+          488
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/ViewMode.cs",
+      "added": [
+        [
+          1,
+          8
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/ViewToggle.razor",
+      "added": [
+        [
+          1,
+          71
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/AssistantBox.razor",
+      "added": [
+        [
+          11,
+          23
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          64,
+          64
+        ],
+        [
+          87,
+          87
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/SearchMap.razor",
+      "added": [
+        [
+          26,
+          28
+        ],
+        [
+          42,
+          42
+        ],
+        [
+          74,
+          80
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/MyBookingsPage.razor",
+      "added": [
+        [
+          58,
+          64
+        ],
+        [
+          69,
+          153
+        ],
+        [
+          202,
+          220
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/Search.razor",
+      "added": [
+        [
+          18,
+          18
+        ],
+        [
+          24,
+          85
+        ],
+        [
+          87,
+          127
+        ],
+        [
+          129,
+          129
+        ],
+        [
+          131,
+          131
+        ],
+        [
+          133,
+          133
+        ],
+        [
+          135,
+          135
+        ],
+        [
+          137,
+          137
+        ],
+        [
+          139,
+          140
+        ],
+        [
+          142,
+          142
+        ],
+        [
+          144,
+          144
+        ],
+        [
+          146,
+          146
+        ],
+        [
+          148,
+          148
+        ],
+        [
+          150,
+          177
+        ],
+        [
+          179,
+          206
+        ],
+        [
+          208,
+          271
+        ],
+        [
+          273,
+          303
+        ],
+        [
+          305,
+          305
+        ],
+        [
+          307,
+          308
+        ],
+        [
+          310,
+          310
+        ],
+        [
+          312,
+          347
+        ],
+        [
+          350,
+          357
+        ],
+        [
+          393,
+          415
+        ],
+        [
+          518,
+          518
+        ],
+        [
+          588,
+          588
+        ]
+      ],
+      "deleted_lines": 194
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          1051,
+          1070
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          1051,
+          1070
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          2094,
+          2245
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/search-map.js",
+      "added": [
+        [
+          21,
+          21
+        ],
+        [
+          81,
+          83
+        ],
+        [
+          91,
+          91
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/BookingPagesTests.cs",
+      "added": [
+        [
+          164,
+          303
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Layout/ViewToggleTests.cs",
+      "added": [
+        [
+          1,
+          72
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-19T11:09:28"
+}

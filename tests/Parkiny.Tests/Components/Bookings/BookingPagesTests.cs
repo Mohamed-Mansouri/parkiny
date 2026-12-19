@@ -161,6 +161,146 @@ public sealed class BookingPagesTests : IAsyncDisposable
         }
     }
 
+    // ---- P-0201: search layout, Cards / Grid toggle ----
+
+    [Fact]
+    public void The_assistant_is_a_slim_bar_collapsed_by_default_and_opens_on_demand()
+    {
+        SetUp(Guid.NewGuid());
+        var page = _ui.Render<Search>();
+
+        Assert.NotNull(page.Find("#assist-body").GetAttribute("hidden"));
+        Assert.Equal("false", page.Find("#assist-toggle").GetAttribute("aria-expanded"));
+        Assert.NotNull(page.Find("#assist-sentence")); // the box keeps all its elements in the page
+
+        page.Find("#assist-toggle").Click();
+
+        Assert.Null(page.Find("#assist-body").GetAttribute("hidden"));
+        Assert.Equal("true", page.Find("#assist-toggle").GetAttribute("aria-expanded"));
+    }
+
+    private async Task<IRenderedComponent<Search>> OpenSearchWithResultsAsync(double latOffset, string? storedView = null)
+    {
+        var owner = await _api.SeedOwnerAsync();
+        var (lat, lng) = (LacLatitude + latOffset, LacLongitude + latOffset);
+        await _api.SeedBookingParkingAsync(owner, name: "Lake A", latitude: lat, longitude: lng);
+        await _api.SeedBookingParkingAsync(owner, name: "Lake B", latitude: lat + OneKmLatitude, longitude: lng);
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1"]);
+        SetUp(driver.Id);
+        if (storedView is not null)
+        {
+            _ui.JSInterop.Setup<string?>("localStorage.getItem", "parkiny.view.search").SetResult(storedView);
+        }
+
+        Nav.NavigateTo($"/search?{SlotUrl}&lat={lat.ToString(CultureInfo.InvariantCulture)}&lng={lng.ToString(CultureInfo.InvariantCulture)}&radiusKm=5");
+        return _ui.Render<Search>();
+    }
+
+    [Fact]
+    public async Task The_filter_bar_folds_into_a_summary_after_a_search_and_Edit_opens_it_again()
+    {
+        var page = await OpenSearchWithResultsAsync(1.3);
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".result-card")), Wait);
+        Assert.Contains("filter-bar", page.Find(".search-form").ClassList);
+        Assert.Contains("folded", page.Find(".search-form").ClassList);
+        Assert.NotNull(page.Find(".filter-form").GetAttribute("hidden"));
+        var summary = page.Find("#filter-summary .filter-summary-text").TextContent;
+        Assert.Contains(T("Search_RadiusOption", 5), summary);
+        Assert.Contains(T("Search_VehicleAny"), summary);
+
+        page.Find("#filter-edit").Click();
+
+        page.WaitForAssertion(() => Assert.Null(page.Find(".filter-form").GetAttribute("hidden")), Wait);
+        Assert.Empty(page.FindAll("#filter-summary"));
+    }
+
+    [Fact]
+    public async Task The_filter_bar_is_open_without_search_parameters()
+    {
+        SetUp((await _api.SeedDriverAsync(plates: ["111TU1"])).Id);
+        var page = _ui.Render<Search>();
+
+        Assert.Null(page.Find(".filter-form").GetAttribute("hidden"));
+        Assert.Empty(page.FindAll("#filter-summary"));
+        Assert.Contains("no-results", page.Find(".search-main").ClassList); // the map alone until there are results
+    }
+
+    [Fact]
+    public async Task The_map_can_be_collapsed_and_the_list_takes_the_full_width()
+    {
+        var page = await OpenSearchWithResultsAsync(1.6);
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".result-card")), Wait);
+        Assert.Null(page.Find("#search-map-col").GetAttribute("hidden"));
+        Assert.Equal("true", page.Find("#map-toggle").GetAttribute("aria-pressed"));
+
+        page.Find("#map-toggle").Click();
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#search-map-col").GetAttribute("hidden")), Wait);
+        Assert.Contains("map-off", page.Find(".search-main").ClassList);
+        Assert.Equal("false", page.Find("#map-toggle").GetAttribute("aria-pressed"));
+        Assert.Contains(T("Search_MapShow"), page.Find("#map-toggle").TextContent);
+    }
+
+    [Fact]
+    public async Task Search_results_show_cards_by_default_and_a_grid_with_the_right_columns_when_chosen()
+    {
+        var page = await OpenSearchWithResultsAsync(1.9);
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll(".result-card").Count), Wait);
+        Assert.Empty(page.FindAll("#result-grid"));
+        Assert.Equal("true", page.Find(".view-cards").GetAttribute("aria-pressed"));
+
+        page.Find(".view-grid").Click();
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#result-grid")), Wait);
+        Assert.Empty(page.FindAll(".result-card"));
+        Assert.Equal(
+            [T("Grid_Parking"), T("Grid_ReasonAddress"), T("Grid_Rating"), T("Grid_Price"), T("Grid_Hours"), T("Grid_Actions")],
+            page.FindAll("#result-grid thead th").Select(h => h.TextContent.Trim()));
+        Assert.Equal(["Lake A", "Lake B"], page.FindAll("#result-grid tbody .result-name").Select(n => n.TextContent.Trim()));
+        Assert.Equal("true", page.Find(".view-grid").GetAttribute("aria-pressed"));
+        _ui.JSInterop.VerifyInvoke("localStorage.setItem");
+    }
+
+    [Fact]
+    public async Task The_remembered_view_is_applied_when_the_page_opens()
+    {
+        var page = await OpenSearchWithResultsAsync(2.2, storedView: "grid");
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#result-grid")), Wait);
+        Assert.Empty(page.FindAll(".result-card"));
+        Assert.Equal(2, page.FindAll("#result-grid tbody tr").Count);
+        Assert.NotEmpty(page.FindAll("#result-grid tbody a")); // « Voir les places » stays a link
+    }
+
+    [Fact]
+    public async Task My_bookings_has_a_Cards_Grid_toggle_per_group_and_the_grid_has_the_booking_columns()
+    {
+        var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync());
+        var driver = await _api.SeedDriverAsync(plates: ["111TU1", "222TU2"]);
+        await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(1, 10), Utc(1, 11));
+        await _api.SeedBookingAsync(parking, parking.Space("A03"), driver, Utc(-1, 10), Utc(-1, 11), BookingState.Cancelled);
+        SetUp(driver.Id);
+        _ui.JSInterop.Setup<string?>("localStorage.getItem", "parkiny.view.bookings-group-past").SetResult("grid");
+
+        var page = _ui.Render<MyBookingsPage>();
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("section[aria-labelledby=group-past] .bookings-grid")), Wait);
+        Assert.Equal(2, page.FindAll(".view-toggle").Count); // one per non-empty group
+        Assert.Single(page.FindAll("section[aria-labelledby=group-upcoming] .booking-item")); // upcoming stays cards
+        Assert.Equal(
+            [T("Grid_Parking"), T("Grid_When"), T("Grid_Space"), T("Grid_Status"), T("Grid_Payment"), T("Grid_Price"), T("Grid_Actions")],
+            page.FindAll("section[aria-labelledby=group-past] thead th").Select(h => h.TextContent.Trim()));
+        var row = page.Find("section[aria-labelledby=group-past] tbody tr");
+        Assert.Equal(T("BookingStatus_Cancelled"), row.QuerySelector(".badge")!.TextContent.Trim());
+        Assert.NotNull(row.QuerySelector("a")); // « Détails »
+
+        page.Find("section[aria-labelledby=group-past] .view-cards").Click();
+
+        page.WaitForAssertion(() => Assert.Single(page.FindAll("section[aria-labelledby=group-past] .booking-item")), Wait);
+        Assert.Empty(page.FindAll(".bookings-grid"));
+    }
+
     // ---- US2: booking page ----
 
     private async Task<(TestParking Parking, SeededDriver Driver, IRenderedComponent<ParkingBooking> Page)> OpenParkingAsync(params string[] plates)

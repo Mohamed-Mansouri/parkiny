@@ -8,8 +8,19 @@
    browser's Web Speech API (wwwroot/js/speech.js); the button is hidden where it isn't supported or the
    microphone was refused. *@
 
-<section class="panel assist-box" aria-labelledby="assist-title">
-    <h2 id="assist-title" class="panel-title">@L["Assist_Title"]</h2>
+@* v1.1 (P-0201): a slim bar, collapsed by default (icon, title, expand button); the box below it keeps all its
+   elements in the page, hidden while collapsed. *@
+<section class="panel assist-box @(expanded ? "open" : "collapsed")" aria-labelledby="assist-title">
+    <div class="assist-bar">
+        <MudIcon Icon="@Icons.Material.Filled.AutoAwesome" Size="Size.Small" Class="assist-icon" />
+        <h2 id="assist-title" class="panel-title">@L["Assist_Title"]</h2>
+        <button type="button" id="assist-toggle" class="assist-toggle" aria-expanded="@(expanded ? "true" : "false")" aria-controls="assist-body"
+                @onclick="() => expanded = !expanded">
+            <span>@(expanded ? L["Assist_Collapse"] : L["Assist_Expand"])</span>
+            <MudIcon Icon="@(expanded ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small" />
+        </button>
+    </div>
+    <div id="assist-body" class="assist-body" hidden="@(!expanded)">
     @if (available == false)
     {
         <p class="assist-off" id="assist-off">@L["Assist_Off"]</p>
@@ -17,7 +28,7 @@
     <form class="assist-form" @onsubmit="AnalyseAsync" novalidate>
         <label class="field assist-field">
             <span>@L["Assist_Label"]</span>
-            <textarea id="assist-sentence" rows="2" maxlength="@AssistRules.MaxSentenceLength"
+            <textarea id="assist-sentence" rows="1" maxlength="@AssistRules.MaxSentenceLength"
                       placeholder="@L["Assist_Placeholder"]" value="@text" readonly="@(available != true)"
                       @oninput="e => text = e.Value as string ?? string.Empty"></textarea>
         </label>
@@ -50,6 +61,7 @@
             <p class="alert-error" role="alert" id="assist-error">@message</p>
         }
     </form>
+    </div>
 </section>
 
 @code {
@@ -72,6 +84,7 @@
     private string text = string.Empty;
     private string? status;
     private string? message;
+    private bool expanded;
 
     private bool ShowVoice => available == true && voiceSupported && !voiceRefused;
 

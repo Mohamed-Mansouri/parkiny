@@ -455,3 +455,34 @@ Inspired by a landing-page reference (structure only: the theme stays light with
   without the Driver role sees only the greeting, the intro and that row.
 - **1536 × 730**: hero, strip and the first row of step cards are in the first screen. **360 px (≤ 480)**: the search fields stack, « Rechercher » and
   the strip link are full width and 44 px high, the cards are one column.
+
+### 12. « Trouver une place » layout and the Cards / Grid toggle (v1.1, P-0201, Med's "option B")
+
+On a 15.6 inch screen (about 1536x730 visible) the results must be visible without scrolling.
+
+- **Page**: `page page-wide` (container up to 1400 px; other pages keep their width).
+- **Assistant** (`AssistantBox`): a slim bar, collapsed by default: AI icon, title "Décrivez votre recherche", an
+  expand button (`#assist-toggle`, `aria-expanded`). Open: the sentence field, "Dicter" and "Analyser" on one row;
+  the voice-privacy sentence stays as small muted text. All its elements stay in the page (hidden while collapsed).
+- **Filter bar** (`.filter-bar`, one panel): date, start, end, end date, radius, "Ma position", PMR box, vehicle
+  and "Rechercher" on one wrapping row (two rows at 1536 px). It is open without search parameters; after a
+  successful search it folds into one line ("sam. 19 déc. 11:15 – 13:15 · 5 km · Tout véhicule") with an
+  "Modifier" / "Edit" button (`#filter-edit`); applying an assistant suggestion opens it again. The form's fields stay in
+  the page when it is folded. The "no place chosen" line is one small muted line.
+- **Results and map**: the list on the left (about 55 %), the map on the right (about 45 %), sticky (full height of
+  the screen, between 22 and 48 rem), so it stays while the list scrolls. A "Masquer la carte" button
+  (`#map-toggle`, `aria-pressed`) collapses the map and the list takes the full width; Leaflet measures the map again
+  when it is shown. Before the first search the map is alone, full width.
+- **Below 900 px**: filter bar, then the map button, the map (16 rem high) above the results; everything stacks,
+  no horizontal scroll at 360 px, touch targets 44 px.
+
+**Cards / Grid toggle** (`Layout/ViewToggle.razor`, shared): two buttons "Cartes" / "Grille" (icon + label,
+`aria-pressed`) at the right of a list heading (`.list-head`). The choice is kept per list in `localStorage`
+(`parkiny.view.<key>`, default Cards) and applied after the first render. Used by the search results (`search`) and
+by each group of "Mes réservations" (`bookings-group-upcoming`, `-current`, `-past`); other lists can adopt it later.
+
+- Search grid (`#result-grid`): Parking (name + badges "Recommandé" and free places), Raison ou adresse (+ distance),
+  Note, Prix, Horaires and a "Voir les places" button; sticky header; the table scrolls inside its own box
+  (`.grid-scroll`, focusable) rather than the page.
+- Bookings grid (`.bookings-grid`): Parking, Date et heure, Place, Statut, Paiement, Prix, Actions (details / QR /
+  pay, leave or edit a review, report or view a complaint); the review and complaint forms open in a row under the booking.
