@@ -588,6 +588,11 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 .result-card {
     display: flex;
+    /* .card is a column with min-height and height: 100%; a result card is a wrapping row sized by its content (V11-001, V11-002):
+       left as a column, the 260px flex-basis below became a height and space-between spread the lines. */
+    flex-direction: row;
+    height: auto;
+    min-height: 0;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
@@ -596,6 +601,12 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
     .result-card > :first-child {
         flex: 1 1 260px;
+        min-width: 0;
+    }
+
+    /* The review and complaint forms that open inside a booking card take a full line. */
+    .result-card.booking-item > :not(.booking-card-body):not(.result-actions) {
+        flex: 1 1 100%;
         min-width: 0;
     }
 

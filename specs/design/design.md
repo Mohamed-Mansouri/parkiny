@@ -408,6 +408,8 @@ text of its code, never as server text.
 - **360 px**: the cards, the thread and the filters are one column; the action buttons of a card stack at full width
   (≤ 480 px); the stars row and the status chip never wrap inside; no horizontal scroll.
 
+> Layout rule (v1.1): `.card.result-card` (search results, bookings, payments) is a wrapping row sized by its content (`flex-direction: row`, `height: auto`, `min-height: 0`); it must not keep `.card`'s column, or the 260 px flex-basis of its first child becomes a height.
+
 ### 10. « Analyser les avis » panel and the AI flags (M4, feature 009, no mockup)
 
 New texts are in `UiText` (`ReviewAi_*`, FR + EN). The AI color (`--pk-ai`, as on the 007 and 008 panels) marks what the AI wrote or

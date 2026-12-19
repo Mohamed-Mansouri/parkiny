@@ -1,0 +1,39 @@
+{
+  "id": "P-0195",
+  "timestamp": "2026-12-19T08:33:31",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "bug",
+  "raw_prompt": "[Screenshot of /search] i will now be prompting you with viual bugs record them maybe in a folder to be fixed one after the other the first one is this there is a huge white space in the palisted parkings\n[Screenshot of /bookings] same big white sapce in my bookings\nlets continue by fixing the bugs\n",
+  "sent_prompt": "Context: the project is finished and tagged v1.0. We are now on branch v1.1 (general fixes, visual bugs reported by Med one after the other). This prompt fixes two visual bugs that very probably share one cause. Do them in ONE commit.\n\nBug V11-001 - page /search (Driver, \"Open parkings\" list): each parking card is very tall. The card has a large empty block above the parking name; the name and its badges (Recommended, \"351 free space(s)\") sit in the middle of the card; the lines under it (reason, address, rating \"3.3 (14)\", price \"5.100 TND\", \"Open 24/7\") are spread over a big height with large gaps; the \"See the spaces\" button is at the bottom right.\n\nBug V11-002 - page /bookings (Driver, \"Past\" list, also probably Upcoming and Current): each booking card is very tall. The left part of the card is an empty block, the text (parking name, status badge, address, dates, level and space, payment state, price, \"Report a problem\") starts far to the right, and there is a large empty area under the text before the \"Details\" button at the bottom right.\n\nExpected: compact cards. The content starts at the top and left of the card, gaps between lines are small, the card height follows its content, and any image or media element has a proper size (or takes no room when there is no image). The action buttons stay next to the content.\n\nHow to work:\n- You cannot open a browser, so find the cause by reading the Razor components and the CSS of the two pages (and any shared card component or style, for example a media or image slot with no size, a grid or flex layout with stretch or space-between, a min-height, or a MudBlazor layout that changed when the 006 rating line and the booking card buttons were added). Fix the root cause in the shared place if there is one, rather than patching each page.\n- Keep the behaviour and the texts unchanged. Do not touch other modules' logic. FR and EN must still work; no new text unless needed (then add both resx keys).\n- Check the result at 1536x730 and 360 px mentally from the CSS (no horizontal scroll at 360 px).\n- Tests: run only the targeted Debug tests that relate to these components (filters on Search, Bookings, Navigation and the component tests of the cards), built into the ignored folder .dbg/. Do not run the full suite, the Slow tests or Release.\n- No Jira ticket for this one (v1.1 general fixes). Do not touch specs of the finished features except a one line note in specs/design/design.md if a layout rule is worth keeping.\n- Update the bug notes: none (they are kept outside this repo).\n- Final report: the cause found, the files changed, the tests run, and what Med should look at in the browser (/search and /bookings).\n\nRecord: next number across all branches (P-0195), \"feature\": \"000\", \"stage\": \"bug\", parent P-0194. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push.",
+  "enhanced": true,
+  "parent": "P-0194",
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          411,
+          412
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          591,
+          595
+        ],
+        [
+          607,
+          612
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-19T08:39:35"
+}
