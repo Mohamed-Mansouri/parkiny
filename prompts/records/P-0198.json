@@ -1,0 +1,481 @@
+{
+  "id": "P-0198",
+  "timestamp": "2026-12-19T09:41:47",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "check this patch file from claude use it to update the ui be careful of the existing items curently modeifed  [file Parkiny-ui-v2.patch]\n",
+  "sent_prompt": "Context: branch v1.1 (general fixes after v1.0). Med has a patch file made by another Claude to restyle the UI: a DARK theme with a teal accent (#1DE9C8), the Ubuntu font, restyled layout, side menu, landing and welcome pages, parking builder canvas panels, and the map pin colours. The patch is copied for you at .dbg/Parkiny-ui-v2.patch (ignored folder, never commit it). Med wants it applied. The reference is the SmartPark dark mock-up we already discussed for the Driver home page (P-0197), so the dark theme is now wanted.\n\nIMPORTANT: the patch was made against the code of v1.0 (main 9939f2c). Since then THREE commits changed some of the same files: P-0195 (result cards as rows), P-0196 (compact sizes for a 15.6 inch screen: app.css, ParkinyTheme.cs heading sizes, page css files, dense MudBlazor fields) and P-0197 (the new Driver home page: Home.razor and a home block in app.css). `git apply --check` already fails on wwwroot/css/app.css and Theme/ParkinyTheme.cs. Be careful: those existing changes must be KEPT.\n\nHow to proceed:\n1. Read the whole patch first (git apply --stat, then read it). Apply the files that apply cleanly with `git apply` (the layout, nav menu, landing, welcome, canvas css, index.html, map js files).\n2. For app.css and ParkinyTheme.cs, apply the patch's intent by hand, hunk by hunk: take the new dark palette, variables, fonts and component styles from the patch, and keep the compact sizes, the .result-card row layout, the .panel-title rule and the home block from P-0195/0196/0197 (adapted to the dark variables: make sure the home page, the booking strip, step cards and feature cards read well in dark mode, with enough contrast). The MudBlazor heading sizes from P-0196 stay (the patch may change font family and colours, not those sizes, unless the patch clearly intends it; if two values conflict, keep the compact one).\n3. The patch adds a UTF-8 BOM at the start of map-picker.js and search-map.js: remove the BOM (keep the files plain UTF-8 without BOM).\n4. Check that the other pages and components that are not in the patch still look right in dark mode: look for hard-coded light colours (white backgrounds, #fff, #F6F7F9, dark text colours, light borders) in the .razor.css files and inline styles of all pages (Driver, Owner, Admin, Builder, 006 reviews and 009 analysis panels, the 005 price suggestion, 007 assistant box, dialogs, tables, alerts, badges and chips) and switch them to the theme variables or the dark values. Keep accessible contrast (WCAG AA, 4.5:1 for text) and visible focus outlines.\n5. Update the tests that check the old palette or theme values (theme tests, CSS contrast tests, components that check IsDarkMode or colours) to the new values; do not delete tests. Do not weaken contrast checks: if a pair fails, change the colour.\n6. Update specs/design/design.md (palette, font, dark mode, the compact sizes stay) so the doc matches the code.\n7. No change of behaviour, routes, texts or resx keys. No new packages. The Google Fonts link replaces Barlow with Ubuntu as in the patch (the project already loads fonts from Google Fonts).\n\nTests: only targeted Debug tests built into .dbg/ (filters on Theme, Css, Contrast, Navigation, NavMenu, Landing, Welcome, Home, Search, Responsive, UiText, and the component tests of shared components). No full suite, no Slow tests, no Release. No Jira ticket.\nFinal report: for each file of the patch, whether it applied as is or was merged by hand (and what you kept from P-0195/0196/0197), the extra files you changed for dark mode, the tests run, and what Med should look at in the browser (landing, welcome, /home, /search, /bookings, /profile, an Owner page with the 006/009 panels, an Admin page, the Parking Builder canvas, a dialog, at 1536x730 and 360 px).\n\n\nRecord: next number across all branches (P-0198), \"feature\": \"000\", \"stage\": \"other\", parent P-0197. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "parent": "P-0197",
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          12,
+          13
+        ],
+        [
+          16,
+          31
+        ],
+        [
+          38,
+          39
+        ],
+        [
+          60,
+          60
+        ]
+      ],
+      "deleted_lines": 15
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/MainLayout.razor",
+      "added": [
+        [
+          10,
+          10
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/MainLayout.razor.css",
+      "added": [
+        [
+          41,
+          41
+        ],
+        [
+          69,
+          69
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/NavMenu.razor.css",
+      "added": [
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          35,
+          35
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          45,
+          56
+        ],
+        [
+          58,
+          59
+        ],
+        [
+          61,
+          62
+        ]
+      ],
+      "deleted_lines": 17
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Landing.razor.css",
+      "added": [
+        [
+          86,
+          86
+        ],
+        [
+          108,
+          108
+        ],
+        [
+          110,
+          110
+        ],
+        [
+          114,
+          115
+        ],
+        [
+          151,
+          190
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Welcome.razor.css",
+      "added": [
+        [
+          29,
+          29
+        ],
+        [
+          39,
+          39
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor.css",
+      "added": [
+        [
+          35,
+          35
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          67,
+          68
+        ],
+        [
+          75,
+          75
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          129,
+          129
+        ],
+        [
+          133,
+          133
+        ],
+        [
+          150,
+          151
+        ],
+        [
+          165,
+          165
+        ],
+        [
+          169,
+          169
+        ],
+        [
+          173,
+          173
+        ],
+        [
+          189,
+          189
+        ],
+        [
+          315,
+          315
+        ],
+        [
+          339,
+          340
+        ]
+      ],
+      "deleted_lines": 20
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelTabs.razor.css",
+      "added": [
+        [
+          32,
+          32
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/PropertiesPanel.razor.css",
+      "added": [
+        [
+          73,
+          73
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/SuggestionBar.razor.css",
+      "added": [
+        [
+          42,
+          42
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Theme/ParkinyTheme.cs",
+      "added": [
+        [
+          11,
+          23
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          34,
+          34
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          54,
+          54
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          80,
+          80
+        ]
+      ],
+      "deleted_lines": 18
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          5,
+          27
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          32,
+          35
+        ],
+        [
+          104,
+          104
+        ],
+        [
+          297,
+          297
+        ],
+        [
+          301,
+          301
+        ],
+        [
+          715,
+          715
+        ],
+        [
+          719,
+          719
+        ],
+        [
+          806,
+          807
+        ],
+        [
+          1034,
+          1034
+        ],
+        [
+          1096,
+          1096
+        ],
+        [
+          1200,
+          1200
+        ],
+        [
+          1320,
+          1320
+        ],
+        [
+          1340,
+          1340
+        ],
+        [
+          1371,
+          1371
+        ],
+        [
+          1384,
+          1384
+        ],
+        [
+          1423,
+          1423
+        ],
+        [
+          1425,
+          1425
+        ],
+        [
+          1445,
+          1445
+        ],
+        [
+          1448,
+          1448
+        ],
+        [
+          1459,
+          1459
+        ],
+        [
+          1478,
+          1478
+        ],
+        [
+          1503,
+          1503
+        ],
+        [
+          1530,
+          1530
+        ],
+        [
+          1537,
+          1537
+        ],
+        [
+          1548,
+          1549
+        ],
+        [
+          1552,
+          1555
+        ],
+        [
+          1576,
+          1576
+        ],
+        [
+          1579,
+          1580
+        ],
+        [
+          1604,
+          1604
+        ],
+        [
+          1875,
+          2070
+        ]
+      ],
+      "deleted_lines": 53
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/index.html",
+      "added": [
+        [
+          2,
+          2
+        ],
+        [
+          13,
+          13
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/map-picker.js",
+      "added": [
+        [
+          12,
+          12
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/search-map.js",
+      "added": [
+        [
+          39,
+          39
+        ],
+        [
+          58,
+          58
+        ]
+      ],
+      "deleted_lines": 2
+    }
+  ],
+  "completed": "2026-12-19T09:51:45"
+}

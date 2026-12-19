@@ -29,7 +29,7 @@
         background: var(--pk-surface);
         color: var(--pk-text);
         font-weight: 600;
-        box-shadow: 0 1px 3px rgba(20, 22, 28, 0.08);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     }
 
     .level-tab:focus-visible {

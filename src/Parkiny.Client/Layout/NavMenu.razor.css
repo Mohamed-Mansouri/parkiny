@@ -1,58 +1,71 @@
-/* T044, mockups 3 and 4: uppercase group titles, entries with a small square bullet, the current page
-   on a light primary background. NavLink renders its <a> in a child component, hence ::deep. */
+/* v2: slim, quiet menu. Group titles are small caps, entries have no bullet, the current page gets a
+   teal bar and a faint teal wash. NavLink renders its <a> in a child component, hence ::deep. */
 
 .nav-menu ul {
     list-style: none;
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.5rem;
     padding: 0;
 }
 
 .nav-group-title {
-    margin: 0.75rem 0.25rem 0.25rem;
-    font-size: 0.8rem;
-    font-weight: 600;
+    margin: 1.1rem 0.75rem 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     color: var(--pk-text-muted);
 }
 
 .nav-menu ::deep a {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    min-height: 2.75rem; /* touch target ≥ 44 px */
-    padding: 0.5rem 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.75rem;
     border-radius: var(--pk-radius-control);
     color: var(--pk-text-secondary);
-    font-size: 1.05rem;
+    font-size: 0.98rem;
     text-decoration: none;
+    transition: background 0.12s, color 0.12s;
 }
 
     .nav-menu ::deep a:hover,
     .nav-menu ::deep a:focus-visible {
-        background: var(--pk-background);
+        background: rgba(255, 255, 255, 0.05);
         color: var(--pk-text);
     }
 
     .nav-menu ::deep a.active {
-        background: var(--pk-primary-light);
+        background: linear-gradient(90deg, rgba(29, 233, 200, 0.16), rgba(29, 233, 200, 0.03));
         color: var(--pk-primary);
         font-weight: 500;
     }
 
+        .nav-menu ::deep a.active::before {
+            content: "";
+            position: absolute;
+            left: -0.5rem;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            border-radius: 3px;
+            background: var(--pk-primary);
+            box-shadow: 0 0 10px var(--pk-primary);
+        }
+
 .nav-menu ::deep .nav-bullet {
-    width: 0.55rem;
-    height: 0.55rem;
+    width: 0.4rem;
+    height: 0.4rem;
     flex: none;
-    border-radius: 2px;
-    background: var(--pk-border);
+    border-radius: 50%;
+    background: var(--pk-border-strong);
 }
 
 .nav-menu ::deep a.active .nav-bullet {
     background: var(--pk-primary);
 }
 
-/* Drawer (mockup 4): no bullets. */
 @media (max-width: 1023.98px) {
     .nav-menu ::deep .nav-bullet {
         display: none;

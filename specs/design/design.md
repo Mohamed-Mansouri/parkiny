@@ -9,28 +9,34 @@ Implementation: MudBlazor with a `MudTheme` built from the values below
 
 ## Colors
 
+Dark theme only (v1.1, P-0198): `MudThemeProvider IsDarkMode="true"`, `<html class="dark">`, one teal accent.
+
 | Use | Value |
 |---|---|
-| Primary (buttons, links, current menu entry, highlighted card) | `#2448C9` |
-| Primary hover | `#1A3599` |
-| Primary light (current menu entry background, badges, avatar) | `#E8EDFC` |
-| Page background | `#F6F7F9` |
-| Surface (cards, panels, menu, header) | `#FFFFFF` |
-| Border | `#E4E7EC` |
-| Text: main / secondary / muted | `#14161C` / `#475467` / `#667085` |
-| Success (free space, success messages) | `#12B76A` |
-| Error (error messages, "Sign out" in the drawer) | `#B42318` |
-| AI suggestions only: outline (dashed) / background | `#7A5AF8` / `#F6F2FE` |
+| Primary (buttons, links, focus, current menu entry, highlighted card) | `#1DE9C8` |
+| Primary hover | `#5CF2DB` |
+| Text on primary | `#04201B` |
+| Primary light (current menu entry background, badges, avatar) | `#123A36` |
+| Page background | `#0F1112` |
+| Surface (cards, panels, menu, header) / surface 2 (inputs, hover) | `#181B1C` / `#202425` |
+| Border | `#2B2F30` |
+| Text: main / secondary / muted | `#F2F5F5` / `#B4BDBD` / `#8A9595` |
+| Success / Error / Warning / Info | `#34D399` / `#FF6B7A` / `#FBBF24` / `#60A5FA` |
+| AI suggestions only: outline (dashed) / text / background | `#7A5AF8` / `#A78BFA` / `#1C1A2A` |
+
+Text keeps at least 4.5:1 against its background (WCAG AA); focus outlines stay visible (teal). Status
+colours are used as tinted badges with a dot, on translucent backgrounds. Lists (search results,
+bookings, reviews) are one joined block with hairline dividers; vehicles and parkings stay separate cards.
+The QR code, the scanner video and the white-label payment gateway pages keep their own light look on
+purpose. Map tiles are darkened with a CSS filter; pins are teal (free) and grey (full).
 
 AI suggestions (constitution IV) are always shown with the AI color and a dashed outline until a person
 accepts them, so they are never mistaken for saved data.
 
 ## Fonts
 
-From Google Fonts:
-
-- Headings and card titles: **Barlow Semi Condensed** 600 / 700.
-- Text, buttons, menu: **Barlow** 400 / 500 / 600. Buttons are not upper-cased.
+From Google Fonts: **Ubuntu** 400 / 500 / 700 for headings, text, buttons and menu. Buttons are not
+upper-cased. (Barlow was used before v1.1.)
 
 ## Shapes and sizes
 
@@ -51,7 +57,7 @@ From Google Fonts:
   - Content: a title (a question, e.g. "Supprimer ce véhicule ?"), one sentence naming what is affected
     (e.g. the plate, or the user's name and email), a **red filled** button named after the action
     ("Supprimer", "Suspendre") on the right, and an outlined "Annuler" / "Cancel" on its left.
-  - Look: white dialog, 20 px radius, title in the heading font, narrow (extra-small width, full width
+  - Look: dark surface dialog with a border, 20 px radius, title in the heading font, narrow (extra-small width, full width
     on phones).
   - Use: `await ConfirmDialog.ShowAsync(dialogs, title, message, confirmText)` → true only when the red
     button is chosen; cancel, Escape or a click outside → false and nothing happens. All texts come

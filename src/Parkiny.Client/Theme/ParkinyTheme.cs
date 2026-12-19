@@ -8,36 +8,41 @@ namespace Parkiny.Client.Theme;
 /// </summary>
 public static class ParkinyTheme
 {
-    public const string Primary = "#2448C9";
-    public const string PrimaryHover = "#1A3599";
-    public const string PrimaryLight = "#E8EDFC";
-    public const string Background = "#F6F7F9";
-    public const string Surface = "#FFFFFF";
-    public const string Border = "#E4E7EC";
-    public const string Text = "#14161C";
-    public const string TextSecondary = "#475467";
-    public const string TextMuted = "#667085";
-    public const string Success = "#12B76A";
-    public const string Error = "#B42318";
+    public const string Primary = "#1DE9C8";
+    public const string PrimaryHover = "#5CF2DB";
+    public const string OnPrimary = "#04201B";
+    public const string PrimaryLight = "#123A36";
+    public const string Background = "#0F1112";
+    public const string Surface = "#181B1C";
+    public const string Surface2 = "#202425";
+    public const string Border = "#2B2F30";
+    public const string Text = "#F2F5F5";
+    public const string TextSecondary = "#B4BDBD";
+    public const string TextMuted = "#8A9595";
+    public const string Success = "#34D399";
+    public const string Error = "#FF6B7A";
 
     /// <summary>AI suggestions only (dashed outline); <see cref="AiLight"/> as their background.</summary>
-    public const string Ai = "#7A5AF8";
-    public const string AiLight = "#F6F2FE";
+    public const string Ai = "#A78BFA";
+    public const string AiLight = "#1C1A2A";
 
-    private static readonly string[] HeadingFont = ["Barlow Semi Condensed", "Barlow", "system-ui", "sans-serif"];
-    private static readonly string[] TextFont = ["Barlow", "system-ui", "sans-serif"];
+    private static readonly string[] HeadingFont = ["Ubuntu", "system-ui", "sans-serif"];
+    private static readonly string[] TextFont = ["Ubuntu", "system-ui", "sans-serif"];
 
     public static MudTheme Create() => new()
     {
-        PaletteLight = new PaletteLight
+        PaletteDark = new PaletteDark
         {
             Primary = Primary,
+            PrimaryContrastText = OnPrimary,
             PrimaryDarken = PrimaryHover,
             PrimaryLighten = PrimaryLight,
+            Secondary = Surface2,
             Tertiary = Ai,
             Success = Success,
             Error = Error,
             Background = Background,
+            BackgroundGray = Surface2,
             Surface = Surface,
             AppbarBackground = Surface,
             AppbarText = Text,
@@ -46,10 +51,13 @@ public static class ParkinyTheme
             TextPrimary = Text,
             TextSecondary = TextSecondary,
             TextDisabled = TextMuted,
+            ActionDefault = TextSecondary,
             LinesDefault = Border,
-            LinesInputs = Border,
+            LinesInputs = "#3A3F40",
             Divider = Border,
+            DividerLight = Border,
             TableLines = Border,
+            OverlayDark = "rgba(0,0,0,0.65)",
         },
         Typography = new Typography
         {
@@ -69,7 +77,7 @@ public static class ParkinyTheme
         },
         LayoutProperties = new LayoutProperties
         {
-            DefaultBorderRadius = "10px", // inputs and buttons; cards 16 px and panels 20 px in app.css
+            DefaultBorderRadius = "10px", // inputs and buttons; cards 14 px and panels 18 px in app.css
             DrawerWidthLeft = "16rem",
         },
     };

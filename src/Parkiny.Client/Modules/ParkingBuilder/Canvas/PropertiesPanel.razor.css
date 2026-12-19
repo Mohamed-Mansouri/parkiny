@@ -70,7 +70,7 @@
 }
 
     .choice:hover {
-        border-color: #C9CED6;
+        border-color: var(--pk-border-strong);
     }
 
     .choice.selected {

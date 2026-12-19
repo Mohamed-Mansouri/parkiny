@@ -38,7 +38,7 @@
     gap: 0.5rem;
     padding: 1.25rem 1rem 1rem;
     overflow-y: auto;
-    background: var(--pk-surface);
+    background: rgba(24, 27, 28, 0.85);
     border-right: 1px solid var(--pk-border);
     transform: translateX(-100%);
     visibility: hidden;
@@ -66,7 +66,7 @@
     position: fixed;
     inset: 0;
     z-index: 20;
-    background: rgba(20, 22, 28, 0.45);
+    background: rgba(0, 0, 0, 0.65);
 }
 
 .sidebar-foot {

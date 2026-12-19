@@ -36,7 +36,7 @@ export function create(element, dotNet, lat, lng, radiusKm, attribution) {
         }).addTo(map);
 
         const placeIcon = new L.DivIcon({ html: PLACE_SVG, className: "search-place", iconSize: [22, 22], iconAnchor: [11, 11] });
-        const freeIcon = new L.DivIcon({ html: pinSvg("#2448C9"), className: "search-pin", iconSize: [30, 40], iconAnchor: [15, 39] });
+        const freeIcon = new L.DivIcon({ html: pinSvg("#1DE9C8"), className: "search-pin", iconSize: [30, 40], iconAnchor: [15, 39] });
         const fullIcon = new L.DivIcon({ html: pinSvg("#98A2B3"), className: "search-pin full", iconSize: [30, 40], iconAnchor: [15, 39] });
 
         let place = null;
@@ -55,7 +55,7 @@ export function create(element, dotNet, lat, lng, radiusKm, attribution) {
                 circle.setRadius(radius * 1000);
             } else {
                 place = new L.Marker(latLng, { icon: placeIcon, keyboard: false, interactive: false }).addTo(map);
-                circle = new L.Circle(latLng, { radius: radius * 1000, color: "#2448C9", weight: 1.5, fillOpacity: 0.06 }).addTo(map);
+                circle = new L.Circle(latLng, { radius: radius * 1000, color: "#1DE9C8", weight: 1.5, fillOpacity: 0.06 }).addTo(map);
             }
             if (fit) {
                 map.fitBounds(circle.getBounds(), { padding: [12, 12] });

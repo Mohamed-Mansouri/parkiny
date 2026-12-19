@@ -83,7 +83,7 @@
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
     background: var(--pk-success-light);
-    color: #067647;
+    color: var(--pk-success);
     font-weight: 500;
 }
 
@@ -105,14 +105,14 @@
 }
 
 .space.free, .space-dot.free {
-    border-color: #75E0A7;
+    border-color: var(--pk-success);
     background: var(--pk-success-light);
-    color: #067647;
+    color: var(--pk-success);
 }
 
 .space.occupied, .space-dot.occupied {
-    border-color: #D0D5DD;
-    background: #F2F4F7;
+    border-color: var(--pk-border-strong);
+    background: var(--pk-surface-2);
     color: var(--pk-text-secondary);
 }
 
@@ -147,4 +147,44 @@
     .hero {
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     }
+}
+
+/* v2: teal glow behind the hero, gradient headline, flat feature tiles. */
+.hero {
+    position: relative;
+    padding-top: clamp(1rem, 4vw, 3rem);
+}
+
+    .hero::before {
+        content: "";
+        position: absolute;
+        inset: -4rem -2rem auto -2rem;
+        height: 26rem;
+        background: radial-gradient(40rem 16rem at 30% 40%, rgba(29, 233, 200, 0.16), transparent 70%);
+        pointer-events: none;
+    }
+
+    .hero > * {
+        position: relative;
+    }
+
+.hero-title {
+    background: linear-gradient(180deg, #FFFFFF 30%, #1DE9C8 140%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-text ::deep .google-button {
+    border-color: var(--pk-border-strong);
+    color: var(--pk-text);
+}
+
+    .hero-text ::deep .google-button:hover {
+        border-color: var(--pk-primary);
+        box-shadow: var(--pk-glow);
+    }
+
+.features .card {
+    background: transparent;
 }
