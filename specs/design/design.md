@@ -268,8 +268,8 @@ text is in `UiText` (FR + EN).
 - **Booking page** (`/search/parkings/{id}`): the M1 read-only canvas with each space coloured free /
   taken / unavailable, an accessible list of the free spaces, « Choisir pour moi » and the « Place PMR »
   toggle, then a summary naming the space; a PMR space needs the permit box ticked.
-- **« Mes réservations »** and the booking detail: three groups (à venir, en cours, passées) of booking
-  cards with a status badge; the detail shows the QR code inline (220 px, white background) with the
+- **« Mes réservations »** and the booking detail: one filtered list (since P-0207; no more groups à venir / en cours /
+  passées) of booking cards with a status badge; the detail shows the QR code inline (220 px, white background) with the
   short code under it (« ABCDE-FGHJK ») and « Annuler » for an upcoming booking through `ConfirmDialog`
   naming the space in bold.
 - **« Scanner »** (`/owner/scanner`, Parking Owner, narrow column): a « Caméra » panel with « Démarrer la
@@ -479,7 +479,8 @@ On a 15.6 inch screen (about 1536x730 visible) the results must be visible witho
 **Cards / Grid toggle** (`Layout/ViewToggle.razor`, shared): two buttons "Cartes" / "Grille" (icon + label,
 `aria-pressed`) at the right of a list heading (`.list-head`). The choice is kept per list in `localStorage`
 (`parkiny.view.<key>`, default Cards) and applied after the first render. Used by the search results (`search`) and
-by each group of "Mes réservations" (`bookings-group-upcoming`, `-current`, `-past`); other lists can adopt it later.
+by "Mes réservations" (one switch in the filter bar, key `bookings-group-past`, the old « past » group's key so the choice
+stays); other lists can adopt it later.
 
 **The data grid** (P-0202, replaces the first version of P-0201, rejected by Med): one table style for every list
 that has the toggle (`.grid-wrap` > `table.data-grid` in `app.css`).
@@ -500,7 +501,7 @@ Prix, Horaires, "Voir les places". Bookings grid (`.bookings-grid`): Parking, Da
 Actions (details / QR / pay, leave or edit a review, report or view a complaint).
 
 **Pages with the toggle** (key in `localStorage` `parkiny.view.<key>`, default Cards): search results (`search`), My
-bookings groups (`bookings-group-upcoming|current|past`), My payments (`payments`), My reviews (`reviews-mine`), My
+bookings (`bookings-group-past`, one list), My payments (`payments`), My reviews (`reviews-mine`), My
 complaints (`complaints-mine`), My parkings (`parkings`), Owner day view (`owner-day`), Owner reviews and complaints
 (`owner-reviews`, `owner-complaints`), Admin review moderation (`admin-moderation`), Admin complaints
 (`admin-complaints`), Failed refunds (`failed-refunds`).
@@ -517,19 +518,24 @@ only the Cards/Grid toggle is pushed to the right (`.list-head > .view-toggle:on
 row (`.bookings-head`: intro left, button right).
 
 **Filter bar** (`ListFilterBar` + `ListFilterModel` in `Layout/`, used on My bookings only for now): a compact dark panel
-above the groups, one row at 1536 px, wrapping below, one column at 480 px; every control 40/44 px high.
+above the list, one row at 1536 px, wrapping below, one column at 480 px; every control 40/44 px high.
 - Controls: free text (parking, address, space, level, plate; case and accent insensitive, every word must match),
   multi-selects as `<details>` with checkboxes (Statut = the 8 booking statuses, Paiement = Payé / Remboursement en
   cours / Remboursé / Non payé), a Parking select (parkings present in the bookings), Du / Au dates (on the start day,
   Tunis time) and a sort select with an ascending/descending button.
 - Below: result count "7 sur 10 réservations" (`role=status`, `aria-live=polite`), "Effacer tous les filtres" (disabled
-  when no filter is active) and the active filters as chips (buttons; × removes only that filter).
-- The filters apply to all groups and both views. A group with rows but no match says "Aucune réservation ne correspond
-  à vos filtres." (not "Aucune."). A group over 25 rows shows 25 and "Afficher plus".
+  when no filter is active) and the active filters as chips (buttons; × removes only that filter). **P-0207**: the
+  Cards/Grid switch sits at the right end of this count row (`ListFilterBar` `Extra` slot, `.filter-extra`).
+- **One list (P-0207)**: the three group sections (À venir / En cours / Passées, their counts and "Aucune." lines) are gone
+  from /bookings; Med: "there is already a filter". All the Driver's bookings are in one list, in Cards or Grid, with no
+  headings between rows; the status badge of each row shows its phase and the Statut filter and the date range cover what
+  the groups gave. A list with no match says "Aucune réservation ne correspond à vos filtres."; a Driver with no booking
+  sees the plain empty state with « Trouver une place ». Over 25 rows it shows 25 and "Afficher plus" (one button).
+  Filters apply to both views.
 - URL: `q`, `status`, `pay` (comma lists), `parking`, `from`, `to`, `sort` (`date|price|status|parking`), `dir`
   (`desc`); read on load and on every navigation, invalid values ignored; typing replaces the history entry, other
   changes add one. The Cards/Grid choice stays in localStorage.
-- Sort: default per group is date (Past newest first, Upcoming and Current soonest first); grid headers Parking, Date et
+- Sort: default is date and time, newest first (upcoming and current bookings come before the past ones); grid headers Parking, Date et
   heure, Statut and Prix are buttons (`aria-sort`, ↑ ↓ ↕) and the same sort applies to Cards.
 
 ### 14. « ? » help on the AI features (v1.1, P-0204)

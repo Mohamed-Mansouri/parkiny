@@ -78,6 +78,10 @@
     <div class="filter-status">
         <p class="filter-count" role="status" aria-live="polite">@string.Format(L["Filter_Count"], Shown, Total)</p>
         <button type="button" class="filter-clear" disabled="@(!Model.IsActive)" @onclick="() => ChangeAsync(Model.Clear)">@L["Filter_Clear"]</button>
+        @if (Extra is not null)
+        {
+            <div class="filter-extra">@Extra</div>
+        }
     </div>
 
     @if (Model.IsActive)
@@ -124,6 +128,9 @@
     [Parameter] public int Shown { get; set; }
 
     [Parameter] public int Total { get; set; }
+
+    /// <summary>P-0207: optional content at the right end of the status row (the Cards / Grid switch of a page).</summary>
+    [Parameter] public RenderFragment? Extra { get; set; }
 
     /// <summary>Raised after every change of the model; the page applies it and updates the URL.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }

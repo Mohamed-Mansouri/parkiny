@@ -1,9 +1,9 @@
 @page "/bookings"
 @page "/mes-reservations"
 @attribute [Authorize(Roles = nameof(Role.Driver))]
-@* T041 (US3, FR-014–FR-016): « Mes réservations » in three groups: upcoming (soonest first), current,
-   past (most recent first; ended, no-show and cancelled). Each opens its detail (QR code, cancel). With
-   no booking, the page says so with a link to search. *@
+@* T041 (US3, FR-014–FR-016), P-0207: « Mes réservations » is ONE filtered list of all the Driver's bookings (default sort: date and
+   time, newest first, so upcoming and current ones come before the past ones; the status badge of each row tells the phase). Each
+   opens its detail (QR code, cancel). With no booking, the page says so with a link to search. *@
 @inject BookingsApi Api
 @inject ReviewsApi Reviews
 @inject NavigationManager Nav
@@ -53,40 +53,33 @@
     }
     else
     {
-        <ListFilterBar Model="filter" Shown="FilteredTotal" Total="AllTotal" OnChanged="FilterChanged" />
+        var list = Visible(AllBookings);
+        var shown = list.Take(limit).ToList();
+        <ListFilterBar Model="filter" Shown="list.Count" Total="AllTotal" OnChanged="FilterChanged">
+            <Extra>
+                @* P-0207: the one list has no group heading to hold the switch; it sits at the right end of the filter bar. The key is the
+                   old « past » group's, so the Driver's remembered choice stays. *@
+                <ViewToggle StorageKey="bookings-group-past" Mode="mode" ModeChanged="m => mode = m" />
+            </Extra>
+        </ListFilterBar>
 
-        @foreach (var (key, all, id) in Groups)
-        {
-            var list = Visible(id, all);
-            var shown = list.Take(LimitOf(id)).ToList();
-            <section class="booking-group" aria-labelledby="@id">
-                <div class="list-head">
-                    <h2 id="@id" class="panel-title">@L[key] <span class="group-count">(@list.Count)</span></h2>
-                    @if (all.Count > 0)
-                    {
-                        <ViewToggle StorageKey="@("bookings-" + id)" Mode="ModeOf(id)" ModeChanged="m => modes[id] = m" />
-                    }
-                </div>
-                @if (all.Count == 0)
-                {
-                    <p class="slot-hint">@L["MyBookings_GroupEmpty"]</p>
-                }
-                else if (list.Count == 0)
+        <section class="booking-list" aria-label="@L["MyBookings_Heading"]">
+                @if (list.Count == 0)
                 {
                     <p class="slot-hint group-no-match">@L["Filter_NoMatch"]</p>
                 }
-                else if (ModeOf(id) == ViewMode.Grid)
+                else if (mode == ViewMode.Grid)
                 {
                     <div class="grid-wrap">
-                        <table class="data-grid bookings-grid" aria-labelledby="@id">
+                        <table class="data-grid bookings-grid" aria-label="@L["MyBookings_Heading"]">
                             <thead>
                                 <tr>
-                                    @SortHeader(id, "parking", "Grid_Parking")
-                                    @SortHeader(id, "date", "Grid_When")
+                                    @SortHeader("parking", "Grid_Parking")
+                                    @SortHeader("date", "Grid_When")
                                     <th scope="col">@L["Grid_Space"]</th>
-                                    @SortHeader(id, "status", "Grid_Status")
+                                    @SortHeader("status", "Grid_Status")
                                     <th scope="col">@L["Grid_Payment"]</th>
-                                    @SortHeader(id, "price", "Grid_Price")
+                                    @SortHeader("price", "Grid_Price")
                                     <th scope="col">@L["Grid_Actions"]</th>
                                 </tr>
                             </thead>
@@ -189,13 +182,12 @@
                 @if (list.Count > shown.Count)
                 {
                     <div class="show-more">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="show-more-btn" OnClick="() => ShowMore(id)">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="show-more-btn" OnClick="ShowMore">
                             @string.Format(L["Filter_ShowMore"], shown.Count, list.Count)
                         </MudButton>
                     </div>
                 }
-            </section>
-        }
+        </section>
     }
 </div>
 
@@ -216,10 +208,8 @@
     private Guid? reporting;
     private string? complaintInfo;
 
-    /// <summary>P-0201: « Cartes » or « Grille » per group (the shared ViewToggle keeps the choice in localStorage).</summary>
-    private readonly Dictionary<string, ViewMode> modes = [];
-
-    private ViewMode ModeOf(string group) => modes.GetValueOrDefault(group);
+    /// <summary>P-0207: « Cartes » or « Grille » for the one list (the shared ViewToggle keeps the choice in localStorage).</summary>
+    private ViewMode mode;
 
     private string StatusText(BookingDto booking) => booking is { Status: BookingStatus.Cancelled, CancelledBy: CancelledBy.Owner }
         ? L["BookingStatus_CancelledByOwner"]
@@ -302,12 +292,8 @@
         }
     }
 
-    private IEnumerable<(string Key, IReadOnlyList<BookingDto> List, string Id)> Groups =>
-    [
-        ("MyBookings_Upcoming", mine!.Upcoming, "group-upcoming"),
-        ("MyBookings_Current", mine.Current, "group-current"),
-        ("MyBookings_Past", mine.Past, "group-past"),
-    ];
+    /// <summary>P-0207: every booking of the Driver in one list (the server's upcoming, current and past groups put together).</summary>
+    private IReadOnlyList<BookingDto> AllBookings => mine is null ? [] : [.. mine.Upcoming, .. mine.Current, .. mine.Past];
 
     // ---- P-0203: filters, sort and paging (all client side, the bookings are already loaded) ----
 
@@ -325,16 +311,12 @@
     private static readonly string[] SortKeys = ["date", "price", "status", "parking"];
 
     private readonly ListFilterModel filter = new();
-    private readonly Dictionary<string, int> limits = [];
+    private int limit = PageSize;
     private string lastText = string.Empty;
 
     private int AllTotal => mine is null ? 0 : mine.Upcoming.Count + mine.Current.Count + mine.Past.Count;
 
-    private int FilteredTotal => mine is null ? 0 : Groups.Sum(g => Visible(g.Id, g.List).Count);
-
-    private int LimitOf(string group) => limits.GetValueOrDefault(group, PageSize);
-
-    private void ShowMore(string group) => limits[group] = LimitOf(group) + PageSize;
+    private void ShowMore() => limit += PageSize;
 
     private void BuildFilter()
     {
@@ -405,7 +387,7 @@
 
     private void FilterChanged()
     {
-        limits.Clear();
+        limit = PageSize;
         var textOnly = filter.Text != lastText;
         lastText = filter.Text;
         static string? Csv(MultiFilter m) => m.Selected.Count == 0 ? null : string.Join(',', m.Options.Select(o => o.Value).Where(m.Selected.Contains));
@@ -423,10 +405,11 @@
         Nav.NavigateTo(uri, replace: textOnly);
     }
 
-    private (string Key, bool Desc) SortOf(string group) =>
-        filter.SortKey is { } key ? (key, filter.Descending) : ("date", group == "group-past");
+    /// <summary>The chosen sort; by default the date and time, newest first (upcoming and current bookings, then the past ones).</summary>
+    private (string Key, bool Desc) SortOf() =>
+        filter.SortKey is { } key ? (key, filter.Descending) : ("date", true);
 
-    private List<BookingDto> Visible(string group, IReadOnlyList<BookingDto> all)
+    private List<BookingDto> Visible(IReadOnlyList<BookingDto> all)
     {
         var parking = filter.Selects.Count > 0 ? filter.Selects[0].Value : null;
         var status = filter.Multis.Count > 0 ? filter.Multis[0].Selected : [];
@@ -438,7 +421,7 @@
             && (parking is null || b.Parking.Id.ToString() == parking)
             && (filter.From is null || StartDate(b) >= filter.From)
             && (filter.To is null || StartDate(b) <= filter.To));
-        var (key, desc) = SortOf(group);
+        var (key, desc) = SortOf();
         IOrderedEnumerable<BookingDto> sorted = key switch
         {
             "price" => Order(rows, b => b.PriceMillimes ?? -1, desc),
@@ -473,9 +456,9 @@
         FilterChanged();
     }
 
-    private RenderFragment SortHeader(string group, string key, string labelKey) => builder =>
+    private RenderFragment SortHeader(string key, string labelKey) => builder =>
     {
-        var (current, desc) = SortOf(group);
+        var (current, desc) = SortOf();
         var active = current == key;
         builder.OpenElement(0, "th");
         builder.AddAttribute(1, "scope", "col");

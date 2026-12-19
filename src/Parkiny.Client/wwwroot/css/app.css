@@ -2292,6 +2292,7 @@ td, th { border-bottom-color: var(--pk-border); }
 .filter-dir { min-width: var(--pk-touch); min-height: var(--pk-touch); font: inherit; color: var(--pk-text); background: var(--pk-surface-2); border: 1px solid var(--pk-border-strong); border-radius: var(--pk-radius-control); cursor: pointer; }
 .filter-dir:disabled { opacity: 0.5; cursor: default; }
 .filter-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.filter-extra { margin-left: auto; }
 .filter-count { margin: 0; font-size: 0.875rem; color: var(--pk-text-muted, #A5ABB6); }
 .filter-clear { min-height: var(--pk-touch); padding: 0 0.75rem; font: inherit; color: var(--pk-primary); background: transparent; border: 1px solid var(--pk-border-strong); border-radius: var(--pk-radius-control); cursor: pointer; }
 .filter-clear:disabled { opacity: 0.5; cursor: default; color: inherit; }

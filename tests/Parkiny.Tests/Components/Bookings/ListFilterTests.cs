@@ -102,7 +102,7 @@ public sealed class ListFilterTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task Status_filter_keeps_the_chosen_statuses_and_the_empty_groups_say_no_match()
+    public async Task Status_filter_keeps_the_chosen_statuses_and_no_match_says_so()
     {
         await SeedAsync();
         var page = Open();
@@ -110,9 +110,16 @@ public sealed class ListFilterTests : IAsyncDisposable
         page.Find("[data-filter=status] input[value=Cancelled]").Change(true);
 
         page.WaitForAssertion(() => Assert.Equal(Count(2, 4), page.Find(".filter-count").TextContent.Trim()), Wait);
-        Assert.Equal(T("Filter_NoMatch"), page.Find("section[aria-labelledby=group-upcoming] .group-no-match").TextContent.Trim());
-        Assert.Equal(2, page.FindAll("section[aria-labelledby=group-past] .booking-item").Count);
+        Assert.Equal(2, page.FindAll("section.booking-list .booking-item").Count);
+        Assert.Empty(page.FindAll(".group-no-match"));
         Assert.Single(page.FindAll(".filter-chip[data-chip=status]"));
+
+        page.Find("[data-filter=status] input[value=Cancelled]").Change(false);
+        page.Find("[data-filter=status] input[value=Current]").Change(true);
+
+        page.WaitForAssertion(() => Assert.Equal(Count(0, 4), page.Find(".filter-count").TextContent.Trim()), Wait);
+        Assert.Equal(T("Filter_NoMatch"), page.Find("section.booking-list .group-no-match").TextContent.Trim());
+        Assert.Empty(page.FindAll(".booking-list h2")); // one list: no group headings
     }
 
     [Fact]
@@ -200,21 +207,22 @@ public sealed class ListFilterTests : IAsyncDisposable
         await SeedAsync();
         _ui.JSInterop.Setup<string?>("localStorage.getItem", "parkiny.view.bookings-group-past").SetResult("grid");
         var page = Open();
-        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("section[aria-labelledby=group-past] .bookings-grid")), Wait);
-        string First() => page.Find("section[aria-labelledby=group-past] tbody .result-name").TextContent.Trim();
-        Assert.Equal("Alpha Lac", First()); // past: most recent first
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("section.booking-list .bookings-grid")), Wait);
+        string First() => page.Find("section.booking-list tbody .result-name").TextContent.Trim();
+        Assert.Equal("Béta Centre", First()); // default: date and time, newest first (Béta's upcoming booking is the latest)
+        Assert.Equal("date", page.Find("th.sortable[aria-sort=descending] .sort-btn").GetAttribute("data-sort")); // the date header shows the default sort
 
-        page.Find("section[aria-labelledby=group-past] [data-sort=parking]").Click();
-        page.WaitForAssertion(() => Assert.Equal("ascending", page.Find("section[aria-labelledby=group-past] th.sortable[aria-sort=ascending]").GetAttribute("aria-sort")), Wait);
+        page.Find("section.booking-list [data-sort=parking]").Click();
+        page.WaitForAssertion(() => Assert.Equal("ascending", page.Find("section.booking-list th.sortable[aria-sort=ascending]").GetAttribute("aria-sort")), Wait);
         Assert.Equal("Alpha Lac", First());
 
-        page.Find("section[aria-labelledby=group-past] [data-sort=parking]").Click();
+        page.Find("section.booking-list [data-sort=parking]").Click();
         page.WaitForAssertion(() => Assert.Equal("Béta Centre", First()), Wait);
-        Assert.NotNull(page.Find("section[aria-labelledby=group-past] th[aria-sort=descending]"));
+        Assert.NotNull(page.Find("section.booking-list th[aria-sort=descending]"));
     }
 
     [Fact]
-    public async Task A_group_with_more_than_25_rows_shows_25_and_a_show_more_button()
+    public async Task The_one_list_with_more_than_25_rows_shows_25_and_a_show_more_button()
     {
         var owner = await _api.SeedOwnerAsync();
         var parking = await _api.SeedBookingParkingAsync(owner, name: "Many");

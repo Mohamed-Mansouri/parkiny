@@ -563,10 +563,6 @@
   <data name="MyBookings_Intro" xml:space="preserve"><value>Your upcoming, current and past bookings.</value></data>
   <data name="MyBookings_Find" xml:space="preserve"><value>Find a space</value></data>
   <data name="MyBookings_Empty" xml:space="preserve"><value>You have no booking.</value></data>
-  <data name="MyBookings_GroupEmpty" xml:space="preserve"><value>None.</value></data>
-  <data name="MyBookings_Upcoming" xml:space="preserve"><value>Upcoming</value></data>
-  <data name="MyBookings_Current" xml:space="preserve"><value>Current</value></data>
-  <data name="MyBookings_Past" xml:space="preserve"><value>Past</value></data>
   <data name="MyBookings_Where" xml:space="preserve"><value>Level {0} · space {1}</value></data>
   <data name="MyBookings_OwnerReason" xml:space="preserve"><value>Reason: {0}</value></data>
   <data name="MyBookings_Open" xml:space="preserve"><value>Details</value></data>

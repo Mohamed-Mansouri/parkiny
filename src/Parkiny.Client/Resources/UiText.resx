@@ -563,10 +563,6 @@
   <data name="MyBookings_Intro" xml:space="preserve"><value>Vos réservations à venir, en cours et passées.</value></data>
   <data name="MyBookings_Find" xml:space="preserve"><value>Trouver une place</value></data>
   <data name="MyBookings_Empty" xml:space="preserve"><value>Vous n'avez aucune réservation.</value></data>
-  <data name="MyBookings_GroupEmpty" xml:space="preserve"><value>Aucune.</value></data>
-  <data name="MyBookings_Upcoming" xml:space="preserve"><value>À venir</value></data>
-  <data name="MyBookings_Current" xml:space="preserve"><value>En cours</value></data>
-  <data name="MyBookings_Past" xml:space="preserve"><value>Passées</value></data>
   <data name="MyBookings_Where" xml:space="preserve"><value>Niveau {0} · place {1}</value></data>
   <data name="MyBookings_OwnerReason" xml:space="preserve"><value>Motif : {0}</value></data>
   <data name="MyBookings_Open" xml:space="preserve"><value>Détails</value></data>

@@ -274,7 +274,7 @@ public sealed class BookingPagesTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task My_bookings_has_a_Cards_Grid_toggle_per_group_and_the_grid_has_the_booking_columns()
+    public async Task My_bookings_has_one_Cards_Grid_toggle_in_the_filter_bar_and_the_grid_has_the_booking_columns()
     {
         var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync());
         var driver = await _api.SeedDriverAsync(plates: ["111TU1", "222TU2"]);
@@ -285,19 +285,20 @@ public sealed class BookingPagesTests : IAsyncDisposable
 
         var page = _ui.Render<MyBookingsPage>();
 
-        page.WaitForAssertion(() => Assert.NotNull(page.Find("section[aria-labelledby=group-past] .bookings-grid")), Wait);
-        Assert.Equal(2, page.FindAll(".view-toggle").Count); // one per non-empty group
-        Assert.Single(page.FindAll("section[aria-labelledby=group-upcoming] .booking-item")); // upcoming stays cards
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("section.booking-list .bookings-grid")), Wait);
+        Assert.Single(page.FindAll(".view-toggle")); // P-0207: one for the page, in the filter bar (no group headings any more)
+        Assert.NotNull(page.Find(".filter-bar .view-toggle"));
+        Assert.Empty(page.FindAll(".booking-list h2")); // no group heading
         Assert.Equal(
             [T("Grid_Parking"), T("Grid_When"), T("Grid_Space"), T("Grid_Status"), T("Grid_Payment"), T("Grid_Price"), T("Grid_Actions")],
-            page.FindAll("section[aria-labelledby=group-past] thead th").Select(h => h.TextContent.Trim().TrimEnd('↕', '↑', '↓').Trim())); // P-0203: sortable headers end with an arrow
-        var row = page.Find("section[aria-labelledby=group-past] tbody tr");
-        Assert.Equal(T("BookingStatus_Cancelled"), row.QuerySelector(".badge")!.TextContent.Trim());
+            page.FindAll("section.booking-list thead th").Select(h => h.TextContent.Trim().TrimEnd('↕', '↑', '↓').Trim())); // P-0203: sortable headers end with an arrow
+        Assert.Equal(2, page.FindAll("section.booking-list tbody tr").Count); // upcoming and past in the same table
+        var row = page.FindAll("section.booking-list tbody tr").Single(r => r.QuerySelector(".badge")!.TextContent.Trim() == T("BookingStatus_Cancelled"));
         Assert.NotNull(row.QuerySelector("a")); // « Détails »
 
-        page.Find("section[aria-labelledby=group-past] .view-cards").Click();
+        page.Find(".filter-bar .view-cards").Click();
 
-        page.WaitForAssertion(() => Assert.Single(page.FindAll("section[aria-labelledby=group-past] .booking-item")), Wait);
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("section.booking-list .booking-item").Count), Wait);
         Assert.Empty(page.FindAll(".bookings-grid"));
     }
 
@@ -480,7 +481,7 @@ public sealed class BookingPagesTests : IAsyncDisposable
     // ---- US3: Mes réservations ----
 
     [Fact]
-    public async Task Bookings_are_shown_in_their_groups()
+    public async Task Bookings_are_shown_in_one_list_newest_first_with_their_status_badge()
     {
         var parking = await _api.SeedBookingParkingAsync(await _api.SeedOwnerAsync());
         var driver = await _api.SeedDriverAsync(plates: ["111TU1", "222TU2"]);
@@ -492,10 +493,12 @@ public sealed class BookingPagesTests : IAsyncDisposable
         var page = _ui.Render<MyBookingsPage>();
 
         page.WaitForAssertion(() => Assert.Equal(3, page.FindAll(".booking-item").Count), Wait);
-        Assert.Single(page.FindAll("section[aria-labelledby=group-upcoming] .booking-item"));
-        Assert.Single(page.FindAll("section[aria-labelledby=group-current] .booking-item"));
-        var past = page.Find("section[aria-labelledby=group-past] .booking-item");
-        Assert.Equal(T("BookingStatus_Cancelled"), past.QuerySelector(".badge")!.TextContent.Trim());
+        Assert.Empty(page.FindAll(".booking-list h2")); // P-0207: no group headings, counts or "None." lines
+        Assert.Equal(3, page.FindAll(".booking-list > ul > li.booking-item").Count);
+        var items = page.FindAll(".booking-list .booking-item");
+        Assert.Equal(1, items.Count(i => i.QuerySelector(".badge")!.TextContent.Trim() == T("BookingStatus_Cancelled")));
+        // default sort: date and time, newest first (the upcoming booking, then the current one, then the past one)
+        Assert.Equal(T("BookingStatus_Cancelled"), items[^1].QuerySelector(".badge")!.TextContent.Trim());
     }
 
     [Fact]
