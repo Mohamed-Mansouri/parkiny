@@ -1026,4 +1026,26 @@
   <data name="ReviewAi_Flag_Spam" xml:space="preserve"><value>Spam</value></data>
   <data name="Feedback_Error_analysis_running" xml:space="preserve"><value>Une analyse est déjà en cours. Patientez quelques secondes.</value></data>
   <data name="Feedback_Error_not_enough_reviews" xml:space="preserve"><value>Il faut au moins 5 avis avec commentaire pour lancer une analyse.</value></data>
+  <data name="Home_HeroText" xml:space="preserve"><value>Choisissez un créneau : nous cherchons les parkings ouverts avec des places libres.</value></data>
+  <data name="Home_StripLabel" xml:space="preserve"><value>Votre réservation</value></data>
+  <data name="Home_StripUpcoming" xml:space="preserve"><value>À venir</value></data>
+  <data name="Home_StripCurrent" xml:space="preserve"><value>En cours</value></data>
+  <data name="Home_StripOpen" xml:space="preserve"><value>Voir la réservation</value></data>
+  <data name="Home_StepsTitle" xml:space="preserve"><value>Comment ça marche</value></data>
+  <data name="Home_Step_Search_Title" xml:space="preserve"><value>1. Rechercher</value></data>
+  <data name="Home_Step_Search_Text" xml:space="preserve"><value>Indiquez la date et l'heure, puis choisissez un lieu sur la carte.</value></data>
+  <data name="Home_Step_Reserve_Title" xml:space="preserve"><value>2. Réserver</value></data>
+  <data name="Home_Step_Reserve_Text" xml:space="preserve"><value>Choisissez une place libre sur le plan du parking et payez en ligne.</value></data>
+  <data name="Home_Step_Park_Title" xml:space="preserve"><value>3. Se garer</value></data>
+  <data name="Home_Step_Park_Text" xml:space="preserve"><value>Présentez votre code QR à l'arrivée.</value></data>
+  <data name="Home_FeaturesTitle" xml:space="preserve"><value>Ce que Parkiny vous apporte</value></data>
+  <data name="Home_Feature_Availability_Title" xml:space="preserve"><value>Places libres pour votre créneau</value></data>
+  <data name="Home_Feature_Availability_Text" xml:space="preserve"><value>La recherche indique les places libres de chaque parking pour l'heure choisie.</value></data>
+  <data name="Home_Feature_Prices_Title" xml:space="preserve"><value>Tarif clair avant de payer</value></data>
+  <data name="Home_Feature_Prices_Text" xml:space="preserve"><value>Le tarif de chaque type de place et le remboursement en cas d'annulation sont affichés.</value></data>
+  <data name="Home_Feature_Reviews_Title" xml:space="preserve"><value>Avis et notes</value></data>
+  <data name="Home_Feature_Reviews_Text" xml:space="preserve"><value>La note des parkings s'affiche dans la recherche ; après une réservation terminée, laissez votre avis.</value></data>
+  <data name="Home_Feature_Assistant_Title" xml:space="preserve"><value>Assistant de recherche</value></data>
+  <data name="Home_Feature_Assistant_Text" xml:space="preserve"><value>Décrivez votre besoin en une phrase : il remplit la recherche, sans rien réserver.</value></data>
+  <data name="Home_ShortcutsLabel" xml:space="preserve"><value>Raccourcis</value></data>
 </root>

@@ -1705,3 +1705,161 @@ a.card.primary:hover, a.card.primary:focus-visible {
     .share-row { grid-template-columns: 5rem 1fr 3rem; }
     .review-ai-filter { flex-basis: 100%; }
 }
+
+/* v1.1 Home (/home): hero with the slot search, the booking strip, step and feature cards, the shortcuts as a compact row.
+   Compact for a 15.6" screen; everything stacks at 480 px and below (buttons 44 px high there). */
+.home-hero .page-intro {
+    margin-bottom: 0.625rem;
+}
+
+.home-search {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 12rem)) auto;
+    align-items: end;
+    justify-content: start;
+    gap: 0.5rem 0.75rem;
+}
+
+.home-search .field select, .home-search .field input {
+    min-width: 0;
+}
+
+.home-search-button.mud-button-root {
+    min-width: 8rem;
+}
+
+.home-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--pk-border);
+    border-left: 4px solid var(--pk-primary);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+}
+
+.home-strip-badge {
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--pk-primary-light);
+    color: var(--pk-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.home-strip-name {
+    font-family: var(--pk-font-heading);
+    font-size: 1.1rem;
+}
+
+.home-strip-when {
+    color: var(--pk-text-secondary);
+}
+
+.home-strip-link {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--pk-touch);
+    color: var(--pk-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+}
+
+.home-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-primary-light);
+    color: var(--pk-primary);
+}
+
+.home-card-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.home-card-title {
+    font-family: var(--pk-font-heading);
+    font-size: 1.05rem;
+}
+
+.home-card .card-text {
+    font-size: 0.9rem;
+}
+
+.home-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--pk-touch);
+    padding: 0.4rem 0.875rem;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-surface);
+    color: var(--pk-text);
+    text-decoration: none;
+}
+
+    .home-link:hover, .home-link:focus-visible {
+        border-color: var(--pk-primary);
+    }
+
+    .home-link .card-title {
+        font-size: 1rem;
+    }
+
+    .home-link .card-text {
+        font-size: 0.85rem;
+    }
+
+@media (max-width: 480px) {
+    .home-search {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-search-button.mud-button-root {
+        width: 100%;
+    }
+
+    .home-strip-link {
+        margin-left: 0;
+        width: 100%;
+    }
+}

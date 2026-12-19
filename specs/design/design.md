@@ -433,3 +433,18 @@ flagged; the automatic analysis uses the neutral badge. Colors are never the onl
   Hiding keeps the same dialog; the flag never hides anything by itself.
 - **360 px**: the panel, the share rows and the filters are one column; chips and the head wrap; « Analyser les avis » is full width
   (≤ 480 px); no horizontal scroll.
+
+### 11. Home page « Accueil » (v1.1, no mockup)
+
+Inspired by a landing-page reference (structure only: the theme stays light with the blue accent). All sizes follow the v1.1 compact rules above.
+- **Driver**: a hero panel (« Bonjour <prénom> » as the usual compact page title, one sentence, then one row of date, start, end and « Rechercher »)
+  that opens `/search?startDate&start&endDate&end&radiusKm=5`, exactly the URL the search page writes (the search page has no place or name
+  field: the place is chosen there); the end must be after the start, as on the search page. Under it, a strip with the current booking, else the next
+  upcoming one (badge, parking name, slot, « Voir la réservation »), absent when there is none or the bookings can't be read. Then « Comment ça marche »
+  (3 step cards with an icon) and « Ce que Parkiny vous apporte » (availability for the slot, clear prices and refund, reviews and ratings, and the
+  search assistant card only when the assistant is on). Nothing invented: no figures, testimonials or FAQ. The assistant box itself stays on the
+  search page.
+- **Shortcuts**: below, a compact row of small link cards per role held (Driver, Owner, Administration) then General, same links as the menu. A user
+  without the Driver role sees only the greeting, the intro and that row.
+- **1536 × 730**: hero, strip and the first row of step cards are in the first screen. **360 px (≤ 480)**: the search fields stack, « Rechercher » and
+  the strip link are full width and 44 px high, the cards are one column.

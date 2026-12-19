@@ -1,40 +1,208 @@
 @page "/home"
 @attribute [Authorize(Policy = ClientPolicies.SignedIn)]
-@* T039, styled per mockup 3 (specs/design/design.md): greeting, then the shortcuts of the user's roles,
-   one titled group per role (menu order), then General. The first card is highlighted. The full menu
-   comes from Navigation.BuildMenu (T042) in the layout; these are just quick links. *@
+@* T039, styled per mockup 3 (specs/design/design.md), reworked in v1.1: a Driver gets a hero with a compact slot search that opens
+   /search with the same query parameters the search page reads (startDate, start, endDate, end, radiusKm; the page has no place
+   or name field, the place is chosen there), a strip for the current or next booking, « Comment ça marche » and the features the
+   product really has today; the assistant card only when the assistant is on. The shortcuts of the roles (menu order, then General)
+   stay as a compact row of links. Users without the Driver role see the greeting and that row. Nothing here changes a search or a
+   booking; the full menu comes from Navigation.BuildMenu (T042) in the layout. *@
+@using Parkiny.Client.Modules.Bookings
+@using Parkiny.Shared.Bookings
 @inject BffAuthenticationStateProvider Session
+@inject BookingsApi Api
+@inject NavigationManager Nav
+@inject IServiceProvider Services
 
 <PageTitle>@L["Home_PageTitle"]</PageTitle>
 
-<div class="page">
-    <h1 class="page-title">
-        @(string.IsNullOrEmpty(Session.Session.DisplayName) ? L["Home_HelloNoName"] : string.Format(L["Home_Hello"], FirstName(Session.Session.DisplayName)))
-    </h1>
-    <p class="page-intro">@L["Home_Intro"]</p>
-
-    @{ var first = true; }
-    @foreach (var group in Shortcuts.GroupsFor(Session.Session.Roles))
+<div class="page home">
+    @if (IsDriver)
     {
-        <section aria-labelledby="@($"group-{group.TitleKey}")">
-            <h2 class="section-title" id="@($"group-{group.TitleKey}")">@L[group.TitleKey]</h2>
-            <ul class="card-grid">
-                @foreach (var shortcut in group.Shortcuts)
+        <section class="panel home-hero" id="home-hero" aria-labelledby="home-title">
+            <h1 id="home-title" class="page-title">@Greeting</h1>
+            <p class="page-intro">@L["Home_HeroText"]</p>
+            <form class="home-search" id="home-search-form" @onsubmit="SearchAsync" novalidate>
+                <label class="field">
+                    <span>@L["Search_Date"]</span>
+                    <input id="home-start-date" type="date" value="@slot.StartDateText" @onchange="e => slot.SetStartDate(e.Value as string)" />
+                </label>
+                <label class="field">
+                    <span>@L["Search_Start"]</span>
+                    <select id="home-start" value="@slot.StartText" @onchange="e => slot.SetStart(e.Value as string)">
+                        @foreach (var time in SlotChoice.Times)
+                        {
+                            <option value="@time">@time</option>
+                        }
+                    </select>
+                </label>
+                <label class="field">
+                    <span>@L["Search_End"]</span>
+                    <select id="home-end" value="@slot.EndText" @onchange="e => slot.SetEnd(e.Value as string)">
+                        @foreach (var time in SlotChoice.Times)
+                        {
+                            <option value="@time">@time</option>
+                        }
+                    </select>
+                </label>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" id="home-search"
+                           StartIcon="@Icons.Material.Filled.Search" Class="home-search-button">@L["Search_Submit"]</MudButton>
+            </form>
+            @if (slot.EndDate != slot.StartDate)
+            {
+                <p class="slot-hint" id="home-next-day">@L["Search_EndsNextDay"]</p>
+            }
+            @if (formError is not null)
+            {
+                <p class="alert-error" role="alert" id="home-error">@formError</p>
+            }
+        </section>
+
+        @if (next is not null)
+        {
+            <section class="home-strip" id="home-strip" aria-label="@L["Home_StripLabel"]">
+                <span class="badge home-strip-badge">@L[next.Status == BookingStatus.Upcoming || next.Status == BookingStatus.AwaitingPayment ? "Home_StripUpcoming" : "Home_StripCurrent"]</span>
+                <strong class="home-strip-name">@next.Parking.Name</strong>
+                <span class="home-strip-when">@BookingText.Slot(next.StartLocal, next.EndLocal)</span>
+                <a class="home-strip-link" id="home-strip-link" href="@BookingHref(next)">@L["Home_StripOpen"]</a>
+            </section>
+        }
+
+        <section class="home-section" id="home-steps" aria-labelledby="home-steps-title">
+            <h2 class="section-title" id="home-steps-title">@L["Home_StepsTitle"]</h2>
+            <ol class="home-cards home-steps">
+                @foreach (var (icon, key) in Steps)
                 {
-                    <li>
-                        <a class="card @(first ? "primary" : null)" href="@shortcut.Href">
-                            <span class="card-title">@L[shortcut.TitleKey]</span>
-                            <span class="card-text">@L[shortcut.TextKey]</span>
-                        </a>
+                    <li class="home-card">
+                        <span class="home-icon" aria-hidden="true"><MudIcon Icon="@icon" /></span>
+                        <span class="home-card-text">
+                            <strong class="home-card-title">@L[$"Home_Step_{key}_Title"]</strong>
+                            <span class="card-text">@L[$"Home_Step_{key}_Text"]</span>
+                        </span>
                     </li>
-                    first = false;
+                }
+            </ol>
+        </section>
+
+        <section class="home-section" id="home-features" aria-labelledby="home-features-title">
+            <h2 class="section-title" id="home-features-title">@L["Home_FeaturesTitle"]</h2>
+            <ul class="home-cards home-features">
+                @foreach (var (icon, key) in Features)
+                {
+                    <li class="home-card">
+                        <span class="home-icon" aria-hidden="true"><MudIcon Icon="@icon" /></span>
+                        <span class="home-card-text">
+                            <strong class="home-card-title">@L[$"Home_Feature_{key}_Title"]</strong>
+                            <span class="card-text">@L[$"Home_Feature_{key}_Text"]</span>
+                        </span>
+                    </li>
                 }
             </ul>
         </section>
     }
+    else
+    {
+        <h1 class="page-title">@Greeting</h1>
+        <p class="page-intro">@L["Home_Intro"]</p>
+    }
+
+    <nav class="home-shortcuts" id="home-shortcuts" aria-label="@L["Home_ShortcutsLabel"]">
+        @foreach (var group in Shortcuts.GroupsFor(Session.Session.Roles))
+        {
+            <section aria-labelledby="@($"group-{group.TitleKey}")">
+                <h2 class="section-title" id="@($"group-{group.TitleKey}")">@L[group.TitleKey]</h2>
+                <ul class="home-links">
+                    @foreach (var shortcut in group.Shortcuts)
+                    {
+                        <li>
+                            <a class="home-link" href="@shortcut.Href">
+                                <span class="card-title">@L[shortcut.TitleKey]</span>
+                                <span class="card-text">@L[shortcut.TextKey]</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </nav>
 </div>
 
 @code {
+    private static readonly (string Icon, string Key)[] Steps =
+    [
+        (Icons.Material.Filled.Search, "Search"),
+        (Icons.Material.Filled.EventAvailable, "Reserve"),
+        (Icons.Material.Filled.LocalParking, "Park"),
+    ];
+
+    private SlotChoice slot = default!;
+    private BookingDto? next;
+    private bool assistantOn;
+    private string? formError;
+
+    private bool IsDriver => Session.Session.Roles.Contains(Role.Driver);
+
+    private string Greeting => string.IsNullOrEmpty(Session.Session.DisplayName)
+        ? L["Home_HelloNoName"]
+        : string.Format(L["Home_Hello"], FirstName(Session.Session.DisplayName));
+
+    // Only features the product has today; the assistant only when it is on (the search page shows its box).
+    private (string Icon, string Key)[] Features =>
+    [
+        (Icons.Material.Filled.EventSeat, "Availability"),
+        (Icons.Material.Filled.Payments, "Prices"),
+        (Icons.Material.Filled.StarRate, "Reviews"),
+        .. assistantOn ? [(Icons.Material.Filled.AutoAwesome, "Assistant")] : Array.Empty<(string, string)>(),
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var now = (Services.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System).GetLocalNow().DateTime;
+        slot = SlotChoice.Default(now);
+        if (!IsDriver)
+        {
+            return;
+        }
+
+        try
+        {
+            var mine = await Api.GetMineAsync();
+            if (mine.Succeeded && mine.Value is { } bookings)
+            {
+                next = bookings.Current.FirstOrDefault() ?? bookings.Upcoming.OrderBy(b => b.StartUtc).FirstOrDefault();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            next = null; // the strip is only a convenience: nothing shown when the bookings can't be read
+        }
+
+        try
+        {
+            var info = await Api.AssistInfoAsync();
+            assistantOn = info.Succeeded && info.Value is { Available: true };
+        }
+        catch (HttpRequestException)
+        {
+            assistantOn = false;
+        }
+    }
+
+    // Same URL the search page writes itself (slot, radius), so it searches at once on arrival.
+    private void SearchAsync()
+    {
+        formError = null;
+        if (!slot.EndsAfterStart)
+        {
+            formError = L["Search_EndAfterStart"];
+            return;
+        }
+
+        Nav.NavigateTo($"/search?{BookingsApi.SlotQuery(slot.ToDto())}&radiusKm=5");
+    }
+
+    private static string BookingHref(BookingDto booking) =>
+        booking.Status == BookingStatus.AwaitingPayment ? $"/reservations/{booking.Id}/payer" : $"/bookings/{booking.Id}";
+
     // "Bonjour Mohamed" (mockup 3): the first word of the display name.
     private static string FirstName(string name) => name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? name;
 }

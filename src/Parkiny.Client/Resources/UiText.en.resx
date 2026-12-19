@@ -1026,4 +1026,26 @@
   <data name="ReviewAi_Flag_Spam" xml:space="preserve"><value>Spam</value></data>
   <data name="Feedback_Error_analysis_running" xml:space="preserve"><value>An analysis is already running. Please wait a few seconds.</value></data>
   <data name="Feedback_Error_not_enough_reviews" xml:space="preserve"><value>At least 5 reviews with a comment are needed to run an analysis.</value></data>
+  <data name="Home_HeroText" xml:space="preserve"><value>Pick a time slot: we look for open parkings with free spaces.</value></data>
+  <data name="Home_StripLabel" xml:space="preserve"><value>Your booking</value></data>
+  <data name="Home_StripUpcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="Home_StripCurrent" xml:space="preserve"><value>In progress</value></data>
+  <data name="Home_StripOpen" xml:space="preserve"><value>View booking</value></data>
+  <data name="Home_StepsTitle" xml:space="preserve"><value>How it works</value></data>
+  <data name="Home_Step_Search_Title" xml:space="preserve"><value>1. Search</value></data>
+  <data name="Home_Step_Search_Text" xml:space="preserve"><value>Enter the date and time, then choose a place on the map.</value></data>
+  <data name="Home_Step_Reserve_Title" xml:space="preserve"><value>2. Reserve</value></data>
+  <data name="Home_Step_Reserve_Text" xml:space="preserve"><value>Pick a free space on the parking plan and pay online.</value></data>
+  <data name="Home_Step_Park_Title" xml:space="preserve"><value>3. Park</value></data>
+  <data name="Home_Step_Park_Text" xml:space="preserve"><value>Show your QR code on arrival.</value></data>
+  <data name="Home_FeaturesTitle" xml:space="preserve"><value>What Parkiny gives you</value></data>
+  <data name="Home_Feature_Availability_Title" xml:space="preserve"><value>Free spaces for your time slot</value></data>
+  <data name="Home_Feature_Availability_Text" xml:space="preserve"><value>The search shows the free spaces of each parking for the time you choose.</value></data>
+  <data name="Home_Feature_Prices_Title" xml:space="preserve"><value>Clear price before you pay</value></data>
+  <data name="Home_Feature_Prices_Text" xml:space="preserve"><value>The price of each space type and the refund if you cancel are shown.</value></data>
+  <data name="Home_Feature_Reviews_Title" xml:space="preserve"><value>Reviews and ratings</value></data>
+  <data name="Home_Feature_Reviews_Text" xml:space="preserve"><value>Parking ratings show in the search; after a finished booking, leave your review.</value></data>
+  <data name="Home_Feature_Assistant_Title" xml:space="preserve"><value>Search assistant</value></data>
+  <data name="Home_Feature_Assistant_Text" xml:space="preserve"><value>Describe what you need in one sentence: it fills the search, and books nothing.</value></data>
+  <data name="Home_ShortcutsLabel" xml:space="preserve"><value>Shortcuts</value></data>
 </root>
