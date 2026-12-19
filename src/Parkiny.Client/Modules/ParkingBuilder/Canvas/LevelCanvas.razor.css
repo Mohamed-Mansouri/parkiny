@@ -11,7 +11,8 @@
 }
 
     .canvas-scroll:focus-visible {
-        box-shadow: 0 0 0 3px var(--pk-primary-light);
+        outline: 2px solid var(--pk-primary);
+        outline-offset: 2px;
         border-color: var(--pk-primary);
     }
 
@@ -32,11 +33,11 @@
 }
 
 pattern circle {
-    fill: #C9CED6;
+    fill: var(--pk-border-strong);
 }
 
 .draw-preview {
-    fill: rgba(36, 72, 201, 0.06);
+    fill: rgba(63, 191, 170, 0.06);
     stroke: var(--pk-primary);
     stroke-width: 2;
     stroke-dasharray: 8 6;
@@ -45,15 +46,15 @@ pattern circle {
 
 /* Zones */
 ::deep .zone rect {
-    fill: rgba(246, 247, 249, 0.6);
-    stroke: #C9CED6;
+    fill: rgba(255, 255, 255, 0.03);
+    stroke: var(--pk-border-strong);
     stroke-width: 2;
     stroke-dasharray: 6 6;
 }
 
 ::deep .zone.selected rect {
     stroke: var(--pk-primary);
-    fill: rgba(232, 237, 252, 0.5);
+    fill: rgba(63, 191, 170, 0.10);
 }
 
 ::deep .zone-label {
@@ -64,15 +65,15 @@ pattern circle {
 
 /* Aisles */
 ::deep .aisle rect {
-    fill: #EEF0F3;
-    stroke: #C9CED6;
+    fill: var(--pk-surface-2);
+    stroke: var(--pk-border-strong);
     stroke-width: 2;
     stroke-dasharray: 6 5;
 }
 
 ::deep .aisle.selected rect {
     stroke: var(--pk-primary);
-    fill: #E8EDFC;
+    fill: rgba(63, 191, 170, 0.14);
 }
 
 ::deep .aisle-label {
@@ -97,7 +98,7 @@ pattern circle {
 /* Spaces */
 ::deep .space rect {
     fill: var(--pk-surface);
-    stroke: #98A2B3;
+    stroke: var(--pk-text-muted);
     stroke-width: 1.5;
 }
 
@@ -126,11 +127,11 @@ pattern circle {
 }
 
 ::deep .space.electric .space-marker {
-    fill: #067647;
+    fill: var(--pk-success);
 }
 
 ::deep .space.out-of-service rect {
-    fill: #F2F4F7;
+    fill: var(--pk-surface-2);
     stroke-dasharray: 5 4;
 }
 
@@ -147,8 +148,8 @@ pattern circle {
 }
 
 ::deep .space.avail-taken rect {
-    fill: #EAECF0;
-    stroke: #98A2B3;
+    fill: var(--pk-surface-2);
+    stroke: var(--pk-text-muted);
 }
 
 ::deep .space.avail-taken .space-code {
@@ -162,15 +163,15 @@ pattern circle {
 }
 
 ::deep .space.avail-chosen .space-code, ::deep .space.avail-chosen .space-marker {
-    fill: #FFFFFF;
+    fill: var(--pk-on-primary);
 }
 
 ::deep .space.avail-chosen .space-marker-icon {
-    fill: #FFFFFF;
+    fill: var(--pk-on-primary);
 }
 
 ::deep .space-cross {
-    stroke: #D0D5DD;
+    stroke: var(--pk-border-strong);
     stroke-width: 1.5;
     pointer-events: none;
 }
@@ -186,7 +187,7 @@ pattern circle {
 }
 
 ::deep .entrance-label {
-    fill: #FFFFFF;
+    fill: var(--pk-on-primary);
     font-size: 15px;
     font-weight: 600;
     text-anchor: middle;
@@ -259,7 +260,7 @@ pattern circle {
     pointer-events: none;
 }
 
-/* 003 US2: AI suggestions (design.md: dashed #7A5AF8 outline, #F6F2FE fill), above the layout. */
+/* 003 US2: AI suggestions (design.md: dashed var(--pk-ai) outline, var(--pk-ai-light) fill), above the layout. */
 ::deep .suggestion {
     fill: var(--pk-ai-light);
     fill-opacity: 0.85;
@@ -312,7 +313,7 @@ pattern circle {
 
     .suggestion-own-accept {
         background: var(--pk-ai);
-        color: #fff;
+        color: #12081F;
     }
 
         .suggestion-own-accept:disabled {
@@ -336,8 +337,8 @@ pattern circle {
 }
 
 ::deep .space.avail-unavailable rect {
-    fill: #FFFFFF;
-    stroke: #98A2B3;
+    fill: transparent;
+    stroke: var(--pk-text-muted);
     stroke-dasharray: 6 4;
 }
 

@@ -563,10 +563,6 @@
   <data name="MyBookings_Intro" xml:space="preserve"><value>Your upcoming, current and past bookings.</value></data>
   <data name="MyBookings_Find" xml:space="preserve"><value>Find a space</value></data>
   <data name="MyBookings_Empty" xml:space="preserve"><value>You have no booking.</value></data>
-  <data name="MyBookings_GroupEmpty" xml:space="preserve"><value>None.</value></data>
-  <data name="MyBookings_Upcoming" xml:space="preserve"><value>Upcoming</value></data>
-  <data name="MyBookings_Current" xml:space="preserve"><value>Current</value></data>
-  <data name="MyBookings_Past" xml:space="preserve"><value>Past</value></data>
   <data name="MyBookings_Where" xml:space="preserve"><value>Level {0} · space {1}</value></data>
   <data name="MyBookings_OwnerReason" xml:space="preserve"><value>Reason: {0}</value></data>
   <data name="MyBookings_Open" xml:space="preserve"><value>Details</value></data>
@@ -1026,4 +1022,83 @@
   <data name="ReviewAi_Flag_Spam" xml:space="preserve"><value>Spam</value></data>
   <data name="Feedback_Error_analysis_running" xml:space="preserve"><value>An analysis is already running. Please wait a few seconds.</value></data>
   <data name="Feedback_Error_not_enough_reviews" xml:space="preserve"><value>At least 5 reviews with a comment are needed to run an analysis.</value></data>
+  <data name="Home_HeroText" xml:space="preserve"><value>Pick a time slot: we look for open parkings with free spaces.</value></data>
+  <data name="Home_StripLabel" xml:space="preserve"><value>Your booking</value></data>
+  <data name="Home_StripUpcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="Home_StripCurrent" xml:space="preserve"><value>In progress</value></data>
+  <data name="Home_StripOpen" xml:space="preserve"><value>View booking</value></data>
+  <data name="Home_StepsTitle" xml:space="preserve"><value>How it works</value></data>
+  <data name="Home_Step_Search_Title" xml:space="preserve"><value>1. Search</value></data>
+  <data name="Home_Step_Search_Text" xml:space="preserve"><value>Enter the date and time, then choose a place on the map.</value></data>
+  <data name="Home_Step_Reserve_Title" xml:space="preserve"><value>2. Reserve</value></data>
+  <data name="Home_Step_Reserve_Text" xml:space="preserve"><value>Pick a free space on the parking plan and pay online.</value></data>
+  <data name="Home_Step_Park_Title" xml:space="preserve"><value>3. Park</value></data>
+  <data name="Home_Step_Park_Text" xml:space="preserve"><value>Show your QR code on arrival.</value></data>
+  <data name="Home_FeaturesTitle" xml:space="preserve"><value>What Parkiny gives you</value></data>
+  <data name="Home_Feature_Availability_Title" xml:space="preserve"><value>Free spaces for your time slot</value></data>
+  <data name="Home_Feature_Availability_Text" xml:space="preserve"><value>The search shows the free spaces of each parking for the time you choose.</value></data>
+  <data name="Home_Feature_Prices_Title" xml:space="preserve"><value>Clear price before you pay</value></data>
+  <data name="Home_Feature_Prices_Text" xml:space="preserve"><value>The price of each space type and the refund if you cancel are shown.</value></data>
+  <data name="Home_Feature_Reviews_Title" xml:space="preserve"><value>Reviews and ratings</value></data>
+  <data name="Home_Feature_Reviews_Text" xml:space="preserve"><value>Parking ratings show in the search; after a finished booking, leave your review.</value></data>
+  <data name="Home_Feature_Assistant_Title" xml:space="preserve"><value>Search assistant</value></data>
+  <data name="Home_Feature_Assistant_Text" xml:space="preserve"><value>Describe what you need in one sentence: it fills the search, and books nothing.</value></data>
+  <data name="Home_ShortcutsLabel" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="View_Label" xml:space="preserve"><value>List view</value></data>
+  <data name="View_Cards" xml:space="preserve"><value>Cards</value></data>
+  <data name="View_Grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Assist_Expand" xml:space="preserve"><value>Open</value></data>
+  <data name="Assist_Collapse" xml:space="preserve"><value>Collapse</value></data>
+  <data name="Search_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Search_MapShow" xml:space="preserve"><value>Show map</value></data>
+  <data name="Search_MapHide" xml:space="preserve"><value>Hide map</value></data>
+  <data name="Grid_Parking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Grid_ReasonAddress" xml:space="preserve"><value>Reason or address</value></data>
+  <data name="Grid_Rating" xml:space="preserve"><value>Rating</value></data>
+  <data name="Grid_Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Grid_Hours" xml:space="preserve"><value>Hours</value></data>
+  <data name="Grid_Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Grid_When" xml:space="preserve"><value>Date and time</value></data>
+  <data name="Grid_Space" xml:space="preserve"><value>Space</value></data>
+  <data name="Grid_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Grid_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Grid_PaymentDue" xml:space="preserve"><value>To pay</value></data>
+  <data name="Grid_PaymentPaid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Grid_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Grid_Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Grid_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Grid_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Grid_LastActivity" xml:space="preserve"><value>Last activity</value></data>
+  <data name="Grid_Driver" xml:space="preserve"><value>Driver</value></data>
+  <data name="Grid_Booking" xml:space="preserve"><value>Booking</value></data>
+  <data name="Grid_Tries" xml:space="preserve"><value>Tries</value></data>
+  <data name="Grid_Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Grid_Comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="Grid_Author" xml:space="preserve"><value>Author</value></data>
+  <data name="Grid_Spaces" xml:space="preserve"><value>Spaces</value></data>
+  <data name="Filter_Region" xml:space="preserve"><value>Filter bookings</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Filter_SearchHint" xml:space="preserve"><value>Parking, address, space, plate</value></data>
+  <data name="Filter_Any" xml:space="preserve"><value>Any</value></data>
+  <data name="Filter_From" xml:space="preserve"><value>From</value></data>
+  <data name="Filter_To" xml:space="preserve"><value>To</value></data>
+  <data name="Filter_ParkingAll" xml:space="preserve"><value>All parkings</value></data>
+  <data name="Filter_PaymentNone" xml:space="preserve"><value>Not paid</value></data>
+  <data name="Filter_Sort" xml:space="preserve"><value>Sort by</value></data>
+  <data name="Filter_SortDefault" xml:space="preserve"><value>Date (default)</value></data>
+  <data name="Filter_SortAsc" xml:space="preserve"><value>Ascending order</value></data>
+  <data name="Filter_SortDesc" xml:space="preserve"><value>Descending order</value></data>
+  <data name="Filter_Count" xml:space="preserve"><value>{0} of {1} bookings</value></data>
+  <data name="Filter_Clear" xml:space="preserve"><value>Clear all filters</value></data>
+  <data name="Filter_Active" xml:space="preserve"><value>Active filters</value></data>
+  <data name="Filter_Remove" xml:space="preserve"><value>Remove filter: {0}</value></data>
+  <data name="Filter_NoMatch" xml:space="preserve"><value>No booking matches your filters.</value></data>
+  <data name="Filter_ShowMore" xml:space="preserve"><value>Show more ({0} of {1})</value></data>
+  <data name="AiHelp_Button" xml:space="preserve"><value>How does this work?</value></data>
+  <data name="AiHelp_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="AiHelp_Title_builder-detect" xml:space="preserve"><value>AI space detection</value></data>
+  <data name="AiHelp_Title_search-assistant" xml:space="preserve"><value>Search assistant</value></data>
+  <data name="AiHelp_Title_price-suggestion" xml:space="preserve"><value>AI price suggestion</value></data>
+  <data name="AiHelp_Title_review-analysis" xml:space="preserve"><value>AI review analysis</value></data>
+  <data name="AiHelp_Title_review-flags" xml:space="preserve"><value>AI flags on reviews</value></data>
 </root>

@@ -1,4 +1,4 @@
-/* 003 T045: the suggestion header of mockup 5, in the AI colours (design.md: #7A5AF8, #F6F2FE). */
+/* 003 T045: the suggestion header of mockup 5, in the AI colours (design.md: --pk-ai, --pk-ai-light). */
 
 .suggestion-bar {
     display: flex;
@@ -39,7 +39,7 @@
 
 .suggestion-accept {
     background: var(--pk-ai);
-    color: #fff;
+    color: #12081F;
 }
 
 .suggestion-ignore {

@@ -178,6 +178,27 @@ public sealed class OwnerPagesTests : IAsyncDisposable
     // ---- US5: day view ----
 
     [Fact]
+    public async Task The_day_view_can_be_a_grid_with_the_actions_in_the_last_column()
+    {
+        var owner = await _api.SeedOwnerAsync();
+        var (parking, driver) = await ArrangeAsync(owner);
+        await _api.SeedBookingAsync(parking, parking.Space("A01"), driver, Utc(0, 16), Utc(0, 18), plate: "111TU1");
+        SetUp(owner);
+        _ui.JSInterop.Mode = Bunit.JSRuntimeMode.Loose;
+        _ui.JSInterop.Setup<string?>("localStorage.getItem", "parkiny.view.owner-day").SetResult("grid");
+
+        var page = _ui.Render<OwnerDay>();
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find(".owner-day-grid")), Wait);
+        Assert.Empty(page.FindAll(".result-card"));
+        Assert.Equal(
+            [T("Grid_When"), T("Grid_Space"), T("Grid_Driver"), T("Grid_Status"), T("Grid_Actions")],
+            page.FindAll(".owner-day-grid thead th").Select(h => h.TextContent.Trim()));
+        Assert.Contains("111TU1", page.Find(".owner-day-grid .owner-plate").TextContent);
+        Assert.NotNull(page.Find(".owner-day-grid td.grid-actions .owner-cancel"));
+    }
+
+    [Fact]
     public async Task The_day_view_lists_bookings_and_checks_one_in()
     {
         var owner = await _api.SeedOwnerAsync();

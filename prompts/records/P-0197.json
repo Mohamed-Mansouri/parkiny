@@ -1,0 +1,99 @@
+{
+  "id": "P-0197",
+  "timestamp": "2026-12-19T09:24:05",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "skipt the screen shots what needs to be enhanced is the the drivers home page check this pdf for ui enhqcments  [PDF \"Blue Professional Business Project Presentation\": one slide showing the SmartPark landing page, dark theme, hero with search bar, feature cards, how it works, CTA, FAQ, and a Parking Assistant chat box]\n",
+  "sent_prompt": "Context: branch v1.1 (general fixes after v1.0). UI enhancement of the Driver home page (/home, \"Accueil\"), inspired by a reference design Med gave (a slide showing the \"SmartPark\" landing page; you cannot see it, so use this description).\n\nToday /home is: a greeting, then one group of shortcut cards per role (the same links as the side menu), the first card highlighted. It is white, empty and only repeats the menu.\n\nReference design (description): a landing page with\n1. a hero in the centre: a big two-line headline (\"Find & Reserve\" in the accent colour, \"Parking in Seconds\" below), one short sentence under it, and a single search bar (a text field \"Enter location or parking name\" plus an accent \"Search\" button);\n2. a section \"Smart features for a better parking experience\": a grid of small feature cards (real-time availability, smart pricing, community feedback, and similar);\n3. a section \"How it works\": three numbered step cards (Search, Reserve, Park) with an icon each;\n4. a closing call to action with the search bar again;\n5. a floating \"Parking Assistant\" chat box in the bottom right corner (header with title and close button, message bubbles, input with a send button).\nThe reference is a dark theme with a teal accent. DO NOT switch Parkiny to a dark theme and do not change the brand colours: keep the current light theme and the blue accent; take the structure and the feeling only.\n\nWhat to build (for users who have the Driver role; keep it working for users who are only Owner or Admin by keeping their role shortcut groups below):\n- Hero at the top: greeting \"Bonjour <first name>\" as a compact heading (no huge text), a short sentence, and a search bar that sends the driver to /search. Reuse exactly the query parameters the Search page already understands (place or name if supported, dates and times, radius) with sensible defaults; read Search.razor and the existing search form to see what exists and do not change the search behaviour. If a place or name field does not exist on the search page, offer date, time range and a Search button only.\n- Under the hero, a compact \"your parking\" strip when the Driver has a current or an upcoming booking (read the existing bookings client/API; show parking name, time range and a link to the booking); show nothing when there is none.\n- \"How it works\": three compact step cards (Search, Reserve, Park) with a simple icon each (MudBlazor icons or inline SVG, no new packages, no images to download).\n- \"Smart features\": 3 or 4 small cards that describe what the product really does today (real-time availability, price suggestion, reviews and ratings, the assistant if the Driver has it on the search page). Do not invent features and do not invent figures (no \"100,000 happy drivers\", no fake testimonials, no fake FAQ).\n- The Parking Assistant: it already exists on the search page (AssistantBox). Do not build a new one and do not change its behaviour; only reuse it on the home page if that is trivial and safe, otherwise leave it out and say so.\n- Role shortcuts for Owner and Admin (and General) stay, but as a compact row of small link cards below, not the main content. A Driver sees only the Driver ones plus General in that compact row.\n- Layout for a 15.6 inch screen (about 1536x730): the hero, the strip and the first row of cards visible without scrolling; compact sizes consistent with the v1.1 compact rules already in app.css and design.md. At 360 px everything stacks, no horizontal scroll, touch targets at least 44 px.\n- All texts in FR and EN resx with key parity (tests check it). Keep the existing Home_* keys that are still used; remove unused ones if a test allows it.\n- No behaviour or API changes. No new NuGet or npm packages.\n\nHow to work: you cannot open a browser, so reason from Razor and CSS. Create Home.razor.css or reuse app.css as the project does. Add or update bUnit component tests for the home page (hero search navigates with the right parameters, booking strip shown or hidden, role shortcut groups per role, FR/EN keys). Run only targeted Debug tests (filters on Home, Navigation, NavMenu, Shortcuts, UiText, Search) built into .dbg/. No full suite, no Slow tests, no Release. No Jira ticket. Add a short section about the home page layout to specs/design/design.md.\nFinal report: what the home page now contains, files changed, tests run, and what Med should look at in the browser (/home as Driver, as Owner only and as Admin, at 1536x730 and 360 px, FR and EN).\n\n\nRecord: next number across all branches (P-0197), \"feature\": \"000\", \"stage\": \"other\", parent P-0196. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "parent": "P-0196",
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          436,
+          450
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Home.razor",
+      "added": [
+        [
+          3,
+          10
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          21,
+          89
+        ],
+        [
+          91,
+          96
+        ],
+        [
+          102,
+          126
+        ],
+        [
+          130,
+          205
+        ]
+      ],
+      "deleted_lines": 21
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          1029,
+          1050
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          1029,
+          1050
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          1708,
+          1865
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Home/HomeTests.cs",
+      "added": [
+        [
+          1,
+          226
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-19T09:24:49"
+}

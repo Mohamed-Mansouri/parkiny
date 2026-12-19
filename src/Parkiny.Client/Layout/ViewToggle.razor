@@ -1,0 +1,71 @@
+@inject IJSRuntime JS
+@* v1.1 (P-0201): the shared « Cartes / Grille » switch at the right of a list heading. Two buttons with an icon and an
+   accessible label (aria-pressed). The choice is kept per list in localStorage under "parkiny.view.<StorageKey>"
+   (default: cards) and read again after the first render. The page owns the Mode and shows cards or a table. *@
+
+<div class="view-toggle" role="group" aria-label="@L["View_Label"]">
+    <button type="button" class="view-toggle-btn view-cards" aria-pressed="@(Mode == ViewMode.Cards ? "true" : "false")"
+            title="@L["View_Cards"]" @onclick="() => ChooseAsync(ViewMode.Cards)">
+        <MudIcon Icon="@Icons.Material.Filled.ViewAgenda" Size="Size.Small" />
+        <span class="view-toggle-text">@L["View_Cards"]</span>
+    </button>
+    <button type="button" class="view-toggle-btn view-grid" aria-pressed="@(Mode == ViewMode.Grid ? "true" : "false")"
+            title="@L["View_Grid"]" @onclick="() => ChooseAsync(ViewMode.Grid)">
+        <MudIcon Icon="@Icons.Material.Filled.GridView" Size="Size.Small" />
+        <span class="view-toggle-text">@L["View_Grid"]</span>
+    </button>
+</div>
+
+@code {
+    /// <summary>One key per list ("search", "bookings-past", …).</summary>
+    [Parameter, EditorRequired] public string StorageKey { get; set; } = string.Empty;
+
+    [Parameter] public ViewMode Mode { get; set; }
+
+    [Parameter] public EventCallback<ViewMode> ModeChanged { get; set; }
+
+    private string Key => "parkiny.view." + StorageKey;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            var stored = await JS.InvokeAsync<string?>("localStorage.getItem", Key);
+            var wanted = string.Equals(stored, "grid", StringComparison.OrdinalIgnoreCase) ? ViewMode.Grid : ViewMode.Cards;
+            if (wanted != Mode)
+            {
+                Mode = wanted;
+                await ModeChanged.InvokeAsync(wanted);
+                StateHasChanged();
+            }
+        }
+        catch (Exception e) when (e is JSException or InvalidOperationException or JSDisconnectedException)
+        {
+            // storage blocked or not available: the default stays
+        }
+    }
+
+    private async Task ChooseAsync(ViewMode mode)
+    {
+        if (mode == Mode)
+        {
+            return;
+        }
+
+        Mode = mode;
+        await ModeChanged.InvokeAsync(mode);
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", Key, mode == ViewMode.Grid ? "grid" : "cards");
+        }
+        catch (Exception e) when (e is JSException or InvalidOperationException or JSDisconnectedException)
+        {
+            // not remembered, still switched
+        }
+    }
+}

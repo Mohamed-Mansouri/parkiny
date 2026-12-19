@@ -12,7 +12,7 @@
 
 <PageTitle>@L["Payments_MyPaymentsPageTitle"]</PageTitle>
 
-<div class="page page-narrow my-payments">
+<div class="page page-wide my-payments">
     <h1 class="page-title">@L["Payments_MyPaymentsHeading"]</h1>
     <p class="page-intro">@L["Payments_MyPaymentsIntro"]</p>
 
@@ -32,6 +32,55 @@
     }
     else
     {
+<div class="list-head"><ViewToggle StorageKey="payments" @bind-Mode="view" /></div>
+@if (view == ViewMode.Grid)
+{
+<div class="grid-wrap">
+    <table class="data-grid payments-grid" aria-label="@L["Payments_MyPaymentsHeading"]">
+        <thead>
+            <tr>
+                <th scope="col">@L["Grid_Parking"]</th>
+                <th scope="col">@L["Grid_Date"]</th>
+                <th scope="col">@L["Grid_Reference"]</th>
+                <th scope="col">@L["Grid_Amount"]</th>
+                <th scope="col">@L["Grid_Status"]</th>
+                <th scope="col"><span class="visually-hidden">@L["Grid_Actions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var payment in payments)
+            {
+                <tr class="payment-item" data-payment="@payment.Id">
+                    <th scope="row" class="main"><span class="result-name">@payment.ParkingName</span></th>
+                    <td class="nw" data-label="@L["Grid_Date"]">
+                        @if (payment.SettledAt is { } at)
+                        {
+                            @TunisTime.ToLocal(at.UtcDateTime).ToString("d MMM yyyy HH:mm", CultureInfo.CurrentCulture)
+                        }
+                    </td>
+                    <td class="nw" data-label="@L["Grid_Reference"]">@payment.Reference</td>
+                    <td class="nw" data-label="@L["Grid_Amount"]"><span class="result-price"><Money Millimes="payment.AmountMillimes" /></span></td>
+                    <td class="nw" data-label="@L["Grid_Status"]">
+                        <span class="badge payment-state-@payment.State.ToString().ToLowerInvariant()">@L[$"Payments_State_{payment.State}"]</span>
+                        @if (payment.Refund != PayDto.RefundDisplay.None)
+                        {
+                            <span class="grid-sub payment-refund">@L[$"Payments_Refund_{payment.Refund}"]</span>
+                        }
+                    </td>
+                    <td class="grid-actions">
+                        @if (payment.State == PayDto.PaymentState.Succeeded)
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Href="@($"/paiements/{payment.Id}/recu")">@L["Payments_OpenReceipt"]</MudButton>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
+else
+{
         <ul class="result-list">
             @foreach (var payment in payments)
             {
@@ -63,10 +112,12 @@
                 </li>
             }
         </ul>
+}
     }
 </div>
 
 @code {
+    private ViewMode view;
     private IReadOnlyList<PayDto.MyPaymentDto>? payments;
     private string? error;
 

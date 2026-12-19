@@ -1,0 +1,60 @@
+<h3>1. Où ça s'exécute</h3>
+<p>Les signalements de modération n'ont <b>aucun appel IA propre</b> : Claude n'est jamais lancé quand un administrateur ouvre la page. Un signalement est un champ de l'analyse des avis du propriétaire (voir l'aide de l'analyse des avis) : le tableau <code>flags</code> de la réponse, stocké sur l'étiquette de l'avis.</p>
+<table>
+<tr><th>Couche</th><th>Quoi</th></tr>
+<tr><td>Produit par</td><td><code>ReviewAnalysisService.RunAsync</code> (action du propriétaire), un seul appel <code>claude -p</code> pour toute l'analyse</td></tr>
+<tr><td>Stocké dans</td><td>table <code>ReviewTags</code> : <code>FlagCode</code>, <code>FlagReasonFr</code>, <code>FlagReasonEn</code>, et le <code>Stamp</code> de l'avis</td></tr>
+<tr><td>Lu par</td><td><code>ModerationService.ListAsync(…, aiFlagged)</code> et <code>ToDtosAsync</code> (politique Administrateur), <code>AdminModeration.razor</code></td></tr>
+<tr><td>Interrupteur</td><td>le <code>Assistant:Provider</code> partagé : avec <code>None</code>, aucun signalement IA n'est jamais créé</td></tr>
+</table>
+
+<h3>2. L'appel exact</h3>
+<p>Aucun à l'affichage. Au moment de l'analyse, c'est l'appel décrit dans l'aide de l'analyse des avis : CLI Claude Code connectée, prompt sur stdin, sans outils, dossier temporaire vide, 18 s.</p>
+<pre><code>claude -p --tools "" --output-format json --max-turns 3
+  --strict-mcp-config --mcp-config '{"mcpServers":{}}'
+  --setting-sources project --no-session-persistence</code></pre>
+
+<h3>3. Le prompt</h3>
+<p>La consigne des signalements est le dernier paragraphe de <code>review-prompt.txt</code> ; les textes d'avis sont entre <code>&lt;&lt;&lt;REVIEWS</code> et <code>REVIEWS&gt;&gt;&gt;</code>, comme données non fiables.</p>
+<pre><code>Finally list in flags only the reviews that are abusive, insulting or spam
+(code abusive, insulting or spam), each with a short reason of at most
+120 characters in French (reasonFr) and English (reasonEn). Use an empty
+list when there is none. Do not flag a review only because it is negative
+or critical.
+
+"flags":[{"n":3,"code":"insulting","reasonFr":"…","reasonEn":"…"}]</code></pre>
+
+<h3>4. Envoyé / non envoyé</h3>
+<p>Comme pour l'analyse : nombre d'étoiles et commentaire nettoyé des avis visibles du propriétaire. Ni auteur, ni identifiant, ni date. La page de l'administrateur n'envoie rien à Claude.</p>
+
+<h3>5. Après la réponse de Claude</h3>
+<ol>
+<li><code>ReviewAnswerParser.ReadFlags</code> n'accepte un signalement qu'avec exactement les clés <code>n</code>, <code>code</code>, <code>reasonFr</code>, <code>reasonEn</code> ; <code>n</code> une position valide utilisée une seule fois ; <code>code</code> parmi abusive, insulting, spam ; chaque raison non vide, 120 caractères au plus, sans caractère de contrôle. Un seul signalement invalide rejette toute la réponse.</li>
+<li>La position <code>n</code> est reliée au vrai avis et le signalement est stocké sur son étiquette.</li>
+<li>Seul le signalement <b>courant</b> d'une analyse <b>IA</b> est affiché : le <code>Stamp</code> de l'étiquette doit égaler <code>EditedAt ?? CreatedAt</code> de l'avis, donc un avis modifié perd son signalement ; les analyses par règles n'en ont pas.</li>
+<li><b>Masquer ou rétablir un avis supprime son étiquette</b> (<code>ModerationService.FlipAsync</code> : <code>ReviewTags.Where(ReviewId).ExecuteDelete</code>, dans la même transaction que le masquage) : le signalement et la pastille disparaissent jusqu'à la prochaine analyse.</li>
+</ol>
+
+<h3>6. Limites et protections</h3>
+<p>Le signalement est un conseil, jamais une action : aucun avis n'est masqué automatiquement, seul un administrateur en masque un, avec sa propre raison (règle <code>reason_length</code>). Les mêmes limites que l'analyse s'appliquent à l'exécution qui l'a créé (18 s, une par utilisateur, 2 à la fois, 5 par minute).</p>
+
+<h3>7. Repli</h3>
+<p>Pas d'analyse IA, pas de signalement. La liste de modération est inchangée, le filtre « signalés par l'IA » ne renvoie simplement rien, et une analyse par règles ne porte jamais de signalements.</p>
+
+<h3>8. Séquence</h3>
+<table>
+<tr><th>Étape</th><th>Qui</th><th>Quoi</th></tr>
+<tr><td>1</td><td>Propriétaire</td><td>lance l'analyse des avis (le seul appel à Claude)</td></tr>
+<tr><td>2</td><td>Serveur</td><td>valide <code>flags</code>, stocke code et raisons sur les étiquettes</td></tr>
+<tr><td>3</td><td>Administrateur</td><td>ouvre la modération, coche éventuellement le filtre IA (<code>aiFlagged=true</code>)</td></tr>
+<tr><td>4</td><td>Serveur</td><td>lit les étiquettes dont le stamp est encore courant, sans appel à Claude</td></tr>
+<tr><td>5</td><td>Administrateur</td><td>masque ou rétablit un avis : son étiquette est supprimée</td></tr>
+</table>
+
+<h3>Fichiers source</h3>
+<ul>
+<li><code>src/Parkiny.Api/Modules/Reviews/Analysis/ReviewAnswerParser.cs</code>, <code>ReviewAnalysisService.cs</code>, <code>review-prompt.txt</code></li>
+<li><code>src/Parkiny.Api/Modules/Reviews/Moderation/ModerationService.cs</code></li>
+<li><code>src/Parkiny.Shared/Feedback/ReviewAnalysisRules.cs</code></li>
+<li><code>src/Parkiny.Client/Modules/Reviews/Pages/AdminModeration.razor</code></li>
+</ul>

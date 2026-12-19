@@ -9,7 +9,7 @@
 
 <PageTitle>@L["Moderation_PageTitle"]</PageTitle>
 
-<div class="page page-narrow admin-moderation">
+<div class="page page-wide admin-moderation">
     <h1 class="page-title">@L["Moderation_Heading"]</h1>
 
     <label class="field-label" for="moderation-filter">@L["Moderation_Visibility"]</label>
@@ -19,10 +19,13 @@
         <option value="true" selected="@(filter == true)">@L["Moderation_Hidden"]</option>
     </select>
 
+    <div class="ai-help-inline">
     <label class="check-line review-ai-flag-filter" for="moderation-ai-filter">
         <input type="checkbox" id="moderation-ai-filter" checked="@aiFlagged" @onchange="AiFilterChanged" />
         @L["ReviewAi_AdminFilter"]
     </label>
+    <AiHelpButton Feature="@AiHelp.ReviewFlags" />
+    </div>
 
     @if (actionError is not null)
     {
@@ -48,6 +51,114 @@
             <p class="panel-note review-ai-no-analysis" id="moderation-ai-none">@L["ReviewAi_AdminNoAnalysis"]</p>
         }
 
+        <div class="list-head"><ViewToggle StorageKey="admin-moderation" @bind-Mode="view" /></div>
+        @if (view == ViewMode.Grid)
+        {
+            <div class="grid-wrap">
+                <table class="data-grid moderation-grid" aria-label="@L["Moderation_Heading"]">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Grid_Parking"]</th>
+                            <th scope="col">@L["Grid_Rating"]</th>
+                            <th scope="col">@L["Grid_Author"]</th>
+                            <th scope="col">@L["Grid_Comment"]</th>
+                            <th scope="col">@L["Grid_Status"]</th>
+                            <th scope="col"><span class="visually-hidden">@L["Grid_Actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var review in items)
+                        {
+                            <tr class="review-row @(review.Hidden ? "hidden-review" : null)" data-review="@review.Id">
+                                <th scope="row" class="main"><span class="result-name">@review.ParkingName</span></th>
+                                <td class="nw" data-label="@L["Grid_Rating"]"><StarsView Value="review.Stars" /></td>
+                                <td class="nw" data-label="@L["Grid_Author"]">
+                                    <strong class="review-author">@(string.IsNullOrWhiteSpace(review.AuthorName) ? L["Reviews_Anonymous"].Value : review.AuthorName)</strong>
+                                    <span class="grid-sub">@review.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</span>
+                                </td>
+                                <td class="main" data-label="@L["Grid_Comment"]">
+                                    @if (!string.IsNullOrEmpty(review.Comment))
+                                    {
+                                        <span class="review-comment">@review.Comment</span>
+                                    }
+                                    @if (review.AiFlag is { } flag)
+                                    {
+                                        <span class="grid-sub review-ai-flag-reason">
+                                            <strong>@L[$"ReviewAi_Flag_{ReviewChips.Capital(flag.Code)}"]</strong> ·
+                                            @string.Format(CultureInfo.CurrentCulture, L["ReviewAi_AdminFlagReason"].Value, English ? flag.ReasonEn : flag.ReasonFr)
+                                        </span>
+                                    }
+                                    @if (review.Reply is { } reply)
+                                    {
+                                        <span class="grid-sub">@string.Format(CultureInfo.CurrentCulture, L["Reviews_ReplyBy"], reply.OwnerName): @reply.Text</span>
+                                    }
+                                </td>
+                                <td class="nw" data-label="@(review.Hidden || review.AiFlag is not null ? L["Grid_Status"].Value : null)">
+                                    @if (review.Hidden)
+                                    {
+                                        <span class="claim-status claim-status-rejected review-hidden-badge">@L["Moderation_Hidden"]</span>
+                                    }
+                                    @if (review.AiFlag is not null)
+                                    {
+                                        <span class="badge badge-ai review-ai-flag">@L["ReviewAi_AdminBadge"]</span>
+                                    }
+                                </td>
+                                <td class="grid-actions">
+                                    @if (review.Hidden)
+                                    {
+                                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Class="restore-review" Disabled="busy" OnClick="() => RestoreAsync(review)">@L["Moderation_Restore"]</MudButton>
+                                    }
+                                    else
+                                    {
+                                        <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" Class="hide-review" Disabled="busy" OnClick="() => HideAsync(review)">@L["Moderation_Hide"]</MudButton>
+                                    }
+                                    <MudButton Variant="Variant.Text" Size="Size.Small" Class="history-review" OnClick="() => ToggleHistoryAsync(review)">@L["Moderation_History"]</MudButton>
+                                </td>
+                            </tr>
+                            @if (historyOf == review.Id)
+                            {
+                                <tr class="grid-form" data-review="@review.Id">
+                                    <td colspan="6">
+                                        @if (historyError is not null)
+                                        {
+                                            <p class="alert-error" role="alert" id="history-error">@historyError</p>
+                                        }
+                                        else if (history is null)
+                                        {
+                                            <p id="history-loading">@L["Common_Loading"]</p>
+                                        }
+                                        else if (history.Count == 0)
+                                        {
+                                            <p id="history-empty">@L["Moderation_NoHistory"]</p>
+                                        }
+                                        else
+                                        {
+                                            <ol class="thread-messages moderation-history" id="moderation-history">
+                                                @foreach (var entry in history)
+                                                {
+                                                    <li class="thread-message" data-action="@entry.Action">
+                                                        <p class="thread-author">
+                                                            <strong>@L[$"Moderation_Action_{entry.Action}"]</strong>
+                                                            <span class="review-meta">@string.Format(CultureInfo.CurrentCulture, L["Moderation_ByAt"], entry.AdminName, entry.At.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</span>
+                                                        </p>
+                                                        @if (!string.IsNullOrEmpty(entry.Reason))
+                                                        {
+                                                            <p class="review-comment">@string.Format(CultureInfo.CurrentCulture, L["Reviews_HiddenReason"], entry.Reason)</p>
+                                                        }
+                                                    </li>
+                                                }
+                                            </ol>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
         <ul class="review-list">
             @foreach (var review in items)
             {
@@ -131,6 +242,7 @@
                 </li>
             }
         </ul>
+        }
 
         @if (hasMore)
         {
@@ -141,6 +253,7 @@
 
 @code {
     private List<AdminReviewDto>? items;
+    private ViewMode view;
     private bool? filter;
     private bool aiFlagged;
     private int pageNumber = 1;

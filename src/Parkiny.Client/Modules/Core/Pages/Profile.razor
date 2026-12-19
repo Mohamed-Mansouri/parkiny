@@ -32,15 +32,15 @@
 
             <form @onsubmit="SaveAsync" novalidate>
                 <div class="profile-fields">
-                    <MudTextField T="string" @bind-Value="displayName" Label="@L["Profile_DisplayName"]" Variant="Variant.Outlined"
+                    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="displayName" Label="@L["Profile_DisplayName"]" Variant="Variant.Outlined"
                                   MaxLength="ProfileValidator.DisplayNameMax" Disabled="saving" Required="true"
                                   Error="nameError" ErrorText="@L["Profile_DisplayNameError"]" autocomplete="name" />
 
-                    <MudTextField T="string" @bind-Value="phone" Label="@L["Profile_Phone"]" Variant="Variant.Outlined"
+                    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="phone" Label="@L["Profile_Phone"]" Variant="Variant.Outlined"
                                   InputType="InputType.Telephone" Disabled="saving" HelperText="@L["Profile_PhoneHelp"]"
                                   Error="phoneError" ErrorText="@L["Profile_PhoneError"]" autocomplete="tel" />
 
-                    <MudTextField T="string" Value="profile.Email" Label="@L["Profile_Email"]" Variant="Variant.Outlined"
+                    <MudTextField Margin="Margin.Dense" T="string" Value="profile.Email" Label="@L["Profile_Email"]" Variant="Variant.Outlined"
                                   ReadOnly="true" HelperText="@L["Profile_EmailHelp"]" />
                 </div>
 
@@ -54,7 +54,7 @@
                 }
 
                 <div class="panel-actions">
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="saving">
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="saving">
                         @(saving ? L["Profile_Saving"] : L["Profile_Save"])
                     </MudButton>
                 </div>

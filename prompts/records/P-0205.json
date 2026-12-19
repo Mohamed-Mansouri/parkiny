@@ -1,0 +1,415 @@
+{
+  "id": "P-0205",
+  "timestamp": "2026-12-19T13:50:29",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "parent": "P-0204",
+  "raw_prompt": "no not like that i meant how it works the technical way how claude is claude what argements not how it works to the end user hhh\n",
+  "sent_prompt": "Context: branch v1.1. P-0204 (commit 3c1690f) added the \"?\" button, the dialog and 10 HTML templates (5 features x FR/EN) in src/Parkiny.Client/Help/Ai/. The infrastructure is right, but Med says the CONTENT is wrong: \"no not like that i meant how it works the technical way, how claude is called, what arguments, not how it works to the end user hhh\".\n\nSo rewrite the content of the 10 templates as a TECHNICAL explanation for a developer or a jury reading the code: how Claude is actually invoked by Parkiny. Keep the button, the dialog, the loading and the tests structure; only the template content (and the texts and tests that check the old wording) change.\n\nFor EACH feature (builder-detect, search-assistant, price-suggestion, review-analysis, review-flags), read the real code and write, in this order, using short sections, tables and code blocks (<pre><code>, styled by the ai-help block in app.css; add small styles for tables and code if missing, dark theme, wrapping or scrolling inside the code block only):\n1. Where it runs: the classes and files involved (for example IAssistant, ClaudeCliAssistant, FakeAssistant, the gate, the services, the endpoint route, the client call), the module, and the configuration key (for example Assistant:Provider = ClaudeCli or None).\n2. The exact call: how the process is started. Show the real command line and arguments as they are in the code (the claude executable, -p print mode, --model with the real model id from the configuration, output format flags, flags that disable tools and permissions, system prompt flags, max turns, any other flag), how the prompt is passed (stdin or argument), the working directory (an empty temporary folder), the environment, the timeout, how the process is killed, and what is NOT given to it (no tools, no file system, no network tools, no secrets). If images are used (Builder), say exactly how the image is given to Claude (temporary file path, base64 or another way) and how it is cleaned up. Quote the real flags; do not guess; if a value comes from configuration, show the configuration name and its default.\n3. The prompt: the structure of the system prompt and of the user message, with the real wording trimmed to the essential lines, placeholders for the data, the required output format (the JSON schema or fields the model must return), the language rule, and the anti-injection measures (for example review texts are wrapped as untrusted data and the model is told to ignore instructions inside them).\n4. What is sent and what is not (data minimisation): the exact fields that go into the prompt, and the ones that never do (emails, ids, names, ...). Check the code for this and be accurate.\n5. After Claude answers: parsing, validation against the schema, the checks made by the server (for example the counts and shares computed by the server from validated tags, the limits on the summary length and number of sentences, the allowed tag values), what happens on invalid output (retry or fallback), the caching and the minimum-reviews rule where they exist.\n6. Limits and protection: timeouts, one request per user at a time, at most N concurrent processes (real numbers from the code), rate limits, size limits, and the logging (what is and is not logged).\n7. Fallback when the provider is None or the call fails: which class replaces it (rule-based analyzer, the normal price formula, no suggestions), and how the UI shows that it was not AI.\n8. A small sequence in text or a table: user action -> client -> API -> gate -> process -> parse -> validate -> store -> response.\nFor review-flags (Admin): explain that there is no separate AI call and where the flags come from (the Owner's analysis tags), and how hiding or restoring a review deletes its tag.\nThe dialog title stays the feature name. Write the English and the French versions with the same content (same code blocks, translated prose). Keep each template readable (it may now be longer, about 300 to 500 words plus code blocks), with a \"Source files\" list of the real paths at the end of each. Never include secrets, API keys, emails or personal data; the configuration names and defaults are fine.\nRemove nothing from the rest of the UI. Update the tests: the template tests must now check that each template is non-empty in both languages and still contains its code block and its \"Source files\" section; fix tests that asserted the old end-user wording; no weakening. Update the design.md section 14 and the README line to say the explanations are technical. Targeted Debug tests only (filters AiHelp, UiText, Css, plus the components that carry a \"?\"), built into .dbg/. No full suite, no Slow tests, no Release. No Jira ticket.\nFinal report: for each feature, the real command line and the key facts you documented (so Med can proofread), the files changed, the tests run, and anything in the code that you could not document accurately.\n\n\nRecord: next number across all branches (P-0205), \"feature\": \"000\", \"stage\": \"other\", parent P-0204. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          302,
+          304
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          553,
+          565
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/builder-detect.en.html",
+      "added": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          27
+        ],
+        [
+          29,
+          43
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          47,
+          48
+        ],
+        [
+          51,
+          57
+        ],
+        [
+          59,
+          82
+        ]
+      ],
+      "deleted_lines": 23
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/builder-detect.fr.html",
+      "added": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          27
+        ],
+        [
+          29,
+          43
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          47,
+          48
+        ],
+        [
+          51,
+          57
+        ],
+        [
+          59,
+          82
+        ]
+      ],
+      "deleted_lines": 23
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/price-suggestion.en.html",
+      "added": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          24
+        ],
+        [
+          26,
+          47
+        ],
+        [
+          49,
+          49
+        ],
+        [
+          51,
+          52
+        ],
+        [
+          55,
+          61
+        ],
+        [
+          63,
+          87
+        ]
+      ],
+      "deleted_lines": 22
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/price-suggestion.fr.html",
+      "added": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          24
+        ],
+        [
+          26,
+          47
+        ],
+        [
+          49,
+          49
+        ],
+        [
+          51,
+          52
+        ],
+        [
+          55,
+          61
+        ],
+        [
+          63,
+          87
+        ]
+      ],
+      "deleted_lines": 22
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/review-analysis.en.html",
+      "added": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          24
+        ],
+        [
+          26,
+          47
+        ],
+        [
+          49,
+          49
+        ],
+        [
+          51,
+          52
+        ],
+        [
+          55,
+          61
+        ],
+        [
+          63,
+          87
+        ]
+      ],
+      "deleted_lines": 23
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/review-analysis.fr.html",
+      "added": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          24
+        ],
+        [
+          26,
+          47
+        ],
+        [
+          49,
+          49
+        ],
+        [
+          51,
+          52
+        ],
+        [
+          55,
+          61
+        ],
+        [
+          63,
+          87
+        ]
+      ],
+      "deleted_lines": 23
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/review-flags.en.html",
+      "added": [
+        [
+          1,
+          9
+        ],
+        [
+          11,
+          30
+        ],
+        [
+          32,
+          35
+        ],
+        [
+          38,
+          39
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          44,
+          52
+        ],
+        [
+          54,
+          60
+        ]
+      ],
+      "deleted_lines": 21
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/review-flags.fr.html",
+      "added": [
+        [
+          1,
+          9
+        ],
+        [
+          11,
+          30
+        ],
+        [
+          32,
+          35
+        ],
+        [
+          38,
+          39
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          44,
+          52
+        ],
+        [
+          54,
+          60
+        ]
+      ],
+      "deleted_lines": 21
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/search-assistant.en.html",
+      "added": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          27
+        ],
+        [
+          29,
+          40
+        ],
+        [
+          42,
+          42
+        ],
+        [
+          44,
+          45
+        ],
+        [
+          48,
+          54
+        ],
+        [
+          56,
+          80
+        ]
+      ],
+      "deleted_lines": 23
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/search-assistant.fr.html",
+      "added": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          27
+        ],
+        [
+          29,
+          40
+        ],
+        [
+          42,
+          42
+        ],
+        [
+          44,
+          45
+        ],
+        [
+          48,
+          54
+        ],
+        [
+          56,
+          80
+        ]
+      ],
+      "deleted_lines": 23
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          2332,
+          2381
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Layout/AiHelpTests.cs",
+      "added": [
+        [
+          116,
+          121
+        ],
+        [
+          126,
+          140
+        ],
+        [
+          149,
+          150
+        ],
+        [
+          154,
+          154
+        ],
+        [
+          198,
+          203
+        ],
+        [
+          214,
+          216
+        ]
+      ],
+      "deleted_lines": 12
+    }
+  ],
+  "completed": "2026-12-19T14:02:03"
+}

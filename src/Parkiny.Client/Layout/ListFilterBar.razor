@@ -1,0 +1,160 @@
+@* P-0203: the reusable filter toolbar of a list page. It edits a ListFilterModel (free text, multi-selects, one select, a
+   date range, a sort) and tells the page through OnChanged; the page filters its own rows and keeps the state in the URL.
+   Under it: the result count (aria-live), "Clear all filters" and the active filters as removable chips (buttons). *@
+
+<section class="filter-bar" aria-label="@L["Filter_Region"]">
+    <div class="filter-row">
+        <label class="filter-field filter-text">
+            <span class="filter-label">@L["Filter_Search"]</span>
+            <input type="search" class="filter-input filter-text-input" value="@Model.Text" placeholder="@L["Filter_SearchHint"]"
+                   @oninput="e => ChangeAsync(() => Model.Text = e.Value?.ToString() ?? string.Empty)" />
+        </label>
+
+        @foreach (var multi in Model.Multis)
+        {
+            <details class="filter-field filter-multi" data-filter="@multi.Key">
+                <summary class="filter-input">
+                    <span class="filter-label">@multi.Label</span>
+                    <span class="filter-multi-value">@(multi.Selected.Count == 0 ? L["Filter_Any"].Value : $"{multi.Selected.Count}")</span>
+                </summary>
+                <div class="filter-multi-menu" role="group" aria-label="@multi.Label">
+                    @foreach (var option in multi.Options)
+                    {
+                        <label class="filter-check">
+                            <input type="checkbox" value="@option.Value" checked="@multi.Selected.Contains(option.Value)"
+                                   @onchange="e => ChangeAsync(() => Toggle(multi, option.Value, e.Value is true))" />
+                            <span>@option.Label</span>
+                        </label>
+                    }
+                </div>
+            </details>
+        }
+
+        @foreach (var select in Model.Selects)
+        {
+            <label class="filter-field" data-filter="@select.Key">
+                <span class="filter-label">@select.Label</span>
+                <select class="filter-input" @onchange="e => ChangeAsync(() => select.Value = string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value!.ToString())">
+                    <option value="" selected="@(select.Value is null)">@select.AllLabel</option>
+                    @foreach (var option in select.Options)
+                    {
+                        <option value="@option.Value" selected="@(select.Value == option.Value)">@option.Label</option>
+                    }
+                </select>
+            </label>
+        }
+
+        <label class="filter-field filter-date">
+            <span class="filter-label">@L["Filter_From"]</span>
+            <input type="date" class="filter-input filter-from" value="@Format(Model.From)"
+                   @onchange="e => ChangeAsync(() => Model.From = Parse(e.Value?.ToString()))" />
+        </label>
+        <label class="filter-field filter-date">
+            <span class="filter-label">@L["Filter_To"]</span>
+            <input type="date" class="filter-input filter-to" value="@Format(Model.To)"
+                   @onchange="e => ChangeAsync(() => Model.To = Parse(e.Value?.ToString()))" />
+        </label>
+
+        @if (Model.SortOptions.Count > 0)
+        {
+            <div class="filter-field filter-sort">
+                <label class="filter-label" for="filter-sort-key">@L["Filter_Sort"]</label>
+                <div class="filter-sort-row">
+                    <select id="filter-sort-key" class="filter-input filter-sort-key" @onchange="e => ChangeAsync(() => Model.SortKey = string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value!.ToString())">
+                        <option value="" selected="@(Model.SortKey is null)">@L["Filter_SortDefault"]</option>
+                        @foreach (var option in Model.SortOptions)
+                        {
+                            <option value="@option.Value" selected="@(Model.SortKey == option.Value)">@option.Label</option>
+                        }
+                    </select>
+                    <button type="button" class="filter-dir" aria-label="@L[Model.Descending ? "Filter_SortDesc" : "Filter_SortAsc"]"
+                            title="@L[Model.Descending ? "Filter_SortDesc" : "Filter_SortAsc"]" disabled="@(Model.SortKey is null)"
+                            @onclick="() => ChangeAsync(() => Model.Descending = !Model.Descending)">@(Model.Descending ? "↓" : "↑")</button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="filter-status">
+        <p class="filter-count" role="status" aria-live="polite">@string.Format(L["Filter_Count"], Shown, Total)</p>
+        <button type="button" class="filter-clear" disabled="@(!Model.IsActive)" @onclick="() => ChangeAsync(Model.Clear)">@L["Filter_Clear"]</button>
+        @if (Extra is not null)
+        {
+            <div class="filter-extra">@Extra</div>
+        }
+    </div>
+
+    @if (Model.IsActive)
+    {
+        <ul class="filter-chips" aria-label="@L["Filter_Active"]">
+            @if (Model.Text.Trim().Length > 0)
+            {
+                <li><button type="button" class="filter-chip" aria-label="@string.Format(L["Filter_Remove"], Model.Text.Trim())"
+                            @onclick="() => ChangeAsync(() => Model.Text = string.Empty)">@Model.Text.Trim() <span aria-hidden="true">×</span></button></li>
+            }
+            @foreach (var multi in Model.Multis)
+            {
+                @foreach (var value in multi.Options.Select(o => o.Value).Where(multi.Selected.Contains))
+                {
+                    var chip = multi.LabelOf(value);
+                    <li><button type="button" class="filter-chip" data-chip="@multi.Key" aria-label="@string.Format(L["Filter_Remove"], multi.Label + ": " + chip)"
+                                @onclick="() => ChangeAsync(() => multi.Selected.Remove(value))">@multi.Label: @chip <span aria-hidden="true">×</span></button></li>
+                }
+            }
+            @foreach (var select in Model.Selects.Where(s => s.Value is not null))
+            {
+                var chip = select.LabelOfValue ?? select.Value!;
+                <li><button type="button" class="filter-chip" data-chip="@select.Key" aria-label="@string.Format(L["Filter_Remove"], select.Label + ": " + chip)"
+                            @onclick="() => ChangeAsync(() => select.Value = null)">@select.Label: @chip <span aria-hidden="true">×</span></button></li>
+            }
+            @if (Model.From is { } from)
+            {
+                <li><button type="button" class="filter-chip" data-chip="from" aria-label="@string.Format(L["Filter_Remove"], L["Filter_From"] + " " + Format(from))"
+                            @onclick="() => ChangeAsync(() => Model.From = null)">@L["Filter_From"] @Format(from) <span aria-hidden="true">×</span></button></li>
+            }
+            @if (Model.To is { } to)
+            {
+                <li><button type="button" class="filter-chip" data-chip="to" aria-label="@string.Format(L["Filter_Remove"], L["Filter_To"] + " " + Format(to))"
+                            @onclick="() => ChangeAsync(() => Model.To = null)">@L["Filter_To"] @Format(to) <span aria-hidden="true">×</span></button></li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ListFilterModel Model { get; set; } = default!;
+
+    /// <summary>Rows kept by the filters and rows before filtering, for the count.</summary>
+    [Parameter] public int Shown { get; set; }
+
+    [Parameter] public int Total { get; set; }
+
+    /// <summary>P-0207: optional content at the right end of the status row (the Cards / Grid switch of a page).</summary>
+    [Parameter] public RenderFragment? Extra { get; set; }
+
+    /// <summary>Raised after every change of the model; the page applies it and updates the URL.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await OnChanged.InvokeAsync();
+    }
+
+    private static void Toggle(MultiFilter multi, string value, bool on)
+    {
+        if (on)
+        {
+            multi.Selected.Add(value);
+        }
+        else
+        {
+            multi.Selected.Remove(value);
+        }
+    }
+
+    internal static string Format(DateOnly? date) => date?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+
+    internal static DateOnly? Parse(string? text) =>
+        DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date) ? date : null;
+}

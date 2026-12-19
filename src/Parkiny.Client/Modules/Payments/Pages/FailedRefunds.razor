@@ -12,7 +12,7 @@
 
 <PageTitle>@L["Payments_FailedRefundsPageTitle"]</PageTitle>
 
-<div class="page failed-refunds">
+<div class="page page-wide failed-refunds">
     <h1 class="page-title">@L["Payments_FailedRefundsHeading"]</h1>
     <p class="page-intro">@L["Payments_FailedRefundsIntro"]</p>
 
@@ -32,6 +32,41 @@
     }
     else
     {
+<div class="list-head"><ViewToggle StorageKey="failed-refunds" @bind-Mode="view" /></div>
+@if (view == ViewMode.Grid)
+{
+<div class="grid-wrap">
+    <table class="data-grid failed-refunds-grid" aria-label="@L["Payments_FailedRefundsHeading"]">
+        <thead>
+            <tr>
+                <th scope="col">@L["Grid_Reference"]</th>
+                <th scope="col">@L["Grid_Amount"]</th>
+                <th scope="col">@L["Grid_Driver"]</th>
+                <th scope="col">@L["Grid_Booking"]</th>
+                <th scope="col">@L["Payments_FailedRefundsSince"]</th>
+                <th scope="col">@L["Grid_Tries"]</th>
+                <th scope="col">@L["Grid_Error"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in rows)
+            {
+                <tr class="failed-refund" data-payment="@row.PaymentId">
+                    <th scope="row" class="nw"><span class="result-name">@row.Reference</span></th>
+                    <td class="nw" data-label="@L["Grid_Amount"]"><span class="result-price"><Money Millimes="row.AmountMillimes" /></span></td>
+                    <td class="main" data-label="@L["Grid_Driver"]">@row.DriverName</td>
+                    <td class="main" data-label="@L["Grid_Booking"]">@row.BookingId</td>
+                    <td class="nw" data-label="@L["Payments_FailedRefundsSince"]">@TunisTime.ToLocal(row.RequestedAt.UtcDateTime).ToString("d MMM yyyy HH:mm", CultureInfo.CurrentCulture)</td>
+                    <td class="nw" data-label="@L["Grid_Tries"]">@string.Format(L["Payments_FailedRefundsTries"], row.Tries)</td>
+                    <td class="nw" data-label="@(row.LastError is null ? null : L["Grid_Error"].Value)">@row.LastError</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
+else
+{
         <ul class="result-list">
             @foreach (var row in rows)
             {
@@ -52,10 +87,12 @@
                 </li>
             }
         </ul>
+}
     }
 </div>
 
 @code {
+    private ViewMode view;
     private IReadOnlyList<PayDto.FailedRefundDto>? rows;
     private string? error;
 

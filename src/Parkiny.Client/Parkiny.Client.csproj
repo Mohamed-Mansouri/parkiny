@@ -18,6 +18,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- P-0204: the HTML explanations behind the "?" of the AI features (fixed content, read by Layout/AiHelp.cs). -->
+    <!-- WithCulture="false": ".en.html" / ".fr.html" must not be taken for satellite-assembly resources. -->
+    <EmbeddedResource Include="Help\Ai\*.html" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Parkiny.Shared\Parkiny.Shared.csproj" />
   </ItemGroup>
 

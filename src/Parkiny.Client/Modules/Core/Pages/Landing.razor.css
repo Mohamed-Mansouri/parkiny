@@ -83,7 +83,7 @@
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
     background: var(--pk-success-light);
-    color: #067647;
+    color: var(--pk-success);
     font-weight: 500;
 }
 
@@ -105,14 +105,14 @@
 }
 
 .space.free, .space-dot.free {
-    border-color: #75E0A7;
+    border-color: var(--pk-success);
     background: var(--pk-success-light);
-    color: #067647;
+    color: var(--pk-success);
 }
 
 .space.occupied, .space-dot.occupied {
-    border-color: #D0D5DD;
-    background: #F2F4F7;
+    border-color: var(--pk-border-strong);
+    background: var(--pk-surface-2);
     color: var(--pk-text-secondary);
 }
 
@@ -147,4 +147,31 @@
     .hero {
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     }
+}
+
+/* v2: flat hero (no glow, no gradient), flat feature tiles. */
+.hero {
+    position: relative;
+    padding-top: clamp(1rem, 4vw, 3rem);
+}
+
+    .hero > * {
+        position: relative;
+    }
+
+.hero-title {
+    color: var(--pk-text);
+}
+
+.hero-text ::deep .google-button {
+    border-color: var(--pk-border-strong);
+    color: var(--pk-text);
+}
+
+    .hero-text ::deep .google-button:hover {
+        border-color: var(--pk-primary);
+    }
+
+.features .card {
+    background: transparent;
 }

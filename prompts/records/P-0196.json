@@ -1,0 +1,365 @@
+{
+  "id": "P-0196",
+  "timestamp": "2026-12-19T08:55:17",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "[Screenshots of /profile and /bookings] now lets us handle tweaks wich is enhancing the ui you see for example i am alreadzy at the menu mon profil and i am also presented with a huge text saying also mon prfil with huge cards keep in ,id that the diaplay is 15,6 inches same for Mes reservation and all views\n",
+  "sent_prompt": "Context: branch v1.1 (general fixes after v1.0). This is a UI tweak, not a bug: make the whole UI more compact for a 15.6 inch laptop display (about 1536x730 px visible area).\n\nMed's observation (two screenshots, /profile and /bookings, French UI): when the user is already on the menu entry \"Mon profil\", the page shows the same words again as a huge page title (\"Mon profil\", very large font, big space around it, plus a big subtitle). The cards are also huge: large inner padding, big headings inside the cards (\"Informations\", \"Mes rôles\"), big gaps between fields and between cards. The same applies to \"Mes réservations\" and to all other views. The result wastes the small screen: very little content is visible without scrolling.\n\nGoal: on a 15.6 inch screen, much more content visible at once, with the same look and feel (colours, fonts, MudBlazor style).\n- Page titles (h1 of every page): much smaller and tighter (a compact heading, a smaller subtitle, small margins above and below). The titles stay, since pages are also opened from links and on mobile; do not remove them and do not change the texts.\n- Cards: smaller inner padding, smaller card headings, smaller gaps between fields, between cards and between list items. Form fields compact (dense look) where possible.\n- Page container: use the width and height better (smaller top padding; reasonable max width so forms do not look stretched).\n- Do it once in the shared places (global CSS, shared layout, MudBlazor theme or typography, shared card and page-header components) so that ALL views follow, instead of patching pages one by one. Then scan every page of Driver, Owner and Admin for inline sizes that fight the new rules (fixed big margins, big font classes) and fix those.\n- Keep readability and touch targets (buttons at least about 36 px high), and keep the mobile layout at 360 px working (no horizontal scroll). Do not shrink the base body text below about 14 px.\n- Do not change behaviour, routes, texts or resx keys. No new text.\n- Use the sizes of what already exists; keep the changes consistent with V11-001/V11-002 result cards (already compact).\n\nHow to work: you cannot open a browser, so reason from the Razor and CSS. Run only targeted Debug tests (filters on Navigation, NavMenu, Css, Responsive, Profile, Bookings and a few component tests of shared components), built into .dbg/. No full suite, no Slow tests, no Release. No Jira ticket. Add a short note on the new compact sizes to specs/design/design.md.\nFinal report: what you changed and where (shared places first), the new sizes (title, card padding, gaps), the tests run, and the pages Med should look at in the browser (/profile, /bookings, /search, an Owner page, an Admin page, at 1536x730 and 360 px).\n\n\nRecord: next number across all branches (P-0196), \"feature\": \"000\", \"stage\": \"other\", parent P-0195. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "parent": "P-0195",
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          413,
+          414
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor",
+      "added": [
+        [
+          19,
+          19
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Admin/Users.razor.css",
+      "added": [
+        [
+          8,
+          9
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          94,
+          94
+        ],
+        [
+          106,
+          106
+        ],
+        [
+          190,
+          190
+        ]
+      ],
+      "deleted_lines": 12
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Profile.razor",
+      "added": [
+        [
+          35,
+          35
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          43,
+          43
+        ],
+        [
+          57,
+          57
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Profile.razor.css",
+      "added": [
+        [
+          9,
+          9
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          45,
+          46
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          63,
+          63
+        ]
+      ],
+      "deleted_lines": 12
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor",
+      "added": [
+        [
+          43,
+          43
+        ],
+        [
+          47,
+          47
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Vehicles.razor.css",
+      "added": [
+        [
+          9,
+          9
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          76,
+          76
+        ]
+      ],
+      "deleted_lines": 11
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/MyParkings.razor.css",
+      "added": [
+        [
+          14,
+          14
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          51,
+          51
+        ],
+        [
+          74,
+          74
+        ]
+      ],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor",
+      "added": [
+        [
+          77,
+          77
+        ],
+        [
+          80,
+          80
+        ],
+        [
+          86,
+          86
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor.css",
+      "added": [
+        [
+          36,
+          36
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          46,
+          46
+        ]
+      ],
+      "deleted_lines": 8
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Payments/Pages/Rates.razor",
+      "added": [
+        [
+          51,
+          51
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Theme/ParkinyTheme.cs",
+      "added": [
+        [
+          57,
+          62
+        ]
+      ],
+      "deleted_lines": 6
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          23,
+          23
+        ],
+        [
+          171,
+          171
+        ],
+        [
+          175,
+          175
+        ],
+        [
+          179,
+          181
+        ],
+        [
+          185,
+          185
+        ],
+        [
+          187,
+          187
+        ],
+        [
+          191,
+          191
+        ],
+        [
+          201,
+          201
+        ],
+        [
+          208,
+          211
+        ],
+        [
+          213,
+          214
+        ],
+        [
+          219,
+          220
+        ],
+        [
+          224,
+          230
+        ],
+        [
+          236,
+          237
+        ],
+        [
+          248,
+          248
+        ],
+        [
+          258,
+          258
+        ],
+        [
+          260,
+          261
+        ],
+        [
+          277,
+          277
+        ],
+        [
+          307,
+          307
+        ],
+        [
+          314,
+          314
+        ],
+        [
+          375,
+          375
+        ],
+        [
+          380,
+          380
+        ],
+        [
+          402,
+          402
+        ],
+        [
+          407,
+          412
+        ],
+        [
+          505,
+          505
+        ],
+        [
+          510,
+          510
+        ],
+        [
+          597,
+          597
+        ],
+        [
+          605,
+          605
+        ],
+        [
+          618,
+          619
+        ],
+        [
+          871,
+          871
+        ],
+        [
+          1294,
+          1294
+        ]
+      ],
+      "deleted_lines": 31
+    }
+  ],
+  "completed": "2026-12-19T08:58:56"
+}

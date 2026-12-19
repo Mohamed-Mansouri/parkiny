@@ -1,0 +1,233 @@
+{
+  "id": "P-0207",
+  "timestamp": "2026-12-19T14:15:59",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "parent": "P-0206",
+  "raw_prompt": "[Screenshot of /bookings with the Upcoming, Current and Past group headings circled] remove this there is already a filter\n",
+  "sent_prompt": "Context: branch v1.1. On /bookings (My bookings) P-0203 added the filter bar. Med circled the three group sections \"Upcoming (0)\", \"Current (0)\" and \"Past (10)\" (with their \"None.\" lines) in a screenshot and says: \"remove this there is already a filter\".\n\nDo, in ONE small commit, on /bookings only:\n- Remove the three group sections and their headings, counts and empty-state \"None.\" lines. Show ONE single list of all the driver's bookings (after filtering), in one Cards or Grid view (the existing toggle), sorted by the current sort (default: date and time descending, so upcoming and current bookings come first, then past ones). No headings between rows.\n- Move the Cards / Grid toggle into the filter bar row (right end, next to the sort control and the result count) since there is no group heading to hold it any more. The toggle's remembered choice is now ONE key for the page (keep the existing key of the Past group so Med's current choice stays, if easy).\n- Keep the result count (\"10 of 10 bookings\"), Clear all filters, chips, URL state, Show more (now one list: 25 rows then \"Show more\"), clickable column headers for sorting, the empty state when no booking matches (\"No booking matches your filters\") and a plain empty state when the driver has no booking at all (keep an existing text if there is one, with the \"Find a space\" button).\n- Nothing is lost: the Status filter and the date range keep covering what the groups gave. To keep the phase visible without headings, make sure each row shows the booking status badge as now (no new column). Do not add a new filter.\n- Keep every booking action (Pay, Cancel, Details, Leave or Edit a review, Report a problem, Check in or other existing buttons) working in both views, including the inline forms. The home page booking strip and other pages are not changed.\n- Update the tests that assumed the groups (headings \"Upcoming/Current/Past\", per-group toggles, per-group Show more); do not delete or weaken them, adapt them to the single list. Remove the group-only resx keys only if no longer used and if the key-parity tests allow it. Update specs/design/design.md where it mentions the groups.\n- Targeted Debug tests only (BookingPages, MyBookings, ListFilter, ViewToggle, UiText, Navigation, Responsive, Css), built into .dbg/. No full suite, no Slow tests, no Release. No Jira ticket.\nFinal report: what the page now shows, the tests changed, tests run, and what Med should look at in the browser (/bookings: one list, toggle position, filters, an upcoming booking's actions if any, at 1536x730 and 360 px).\n\n\nRecord: next number across all branches (P-0207), \"feature\": \"000\", \"stage\": \"other\", parent P-0206. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          271,
+          272
+        ],
+        [
+          482,
+          483
+        ],
+        [
+          504,
+          504
+        ],
+        [
+          521,
+          521
+        ],
+        [
+          527,
+          534
+        ],
+        [
+          538,
+          538
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/ListFilterBar.razor",
+      "added": [
+        [
+          81,
+          84
+        ],
+        [
+          132,
+          134
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/MyBookingsPage.razor",
+      "added": [
+        [
+          4,
+          6
+        ],
+        [
+          56,
+          67
+        ],
+        [
+          71,
+          71
+        ],
+        [
+          74,
+          74
+        ],
+        [
+          77,
+          78
+        ],
+        [
+          80,
+          80
+        ],
+        [
+          82,
+          82
+        ],
+        [
+          185,
+          185
+        ],
+        [
+          190,
+          190
+        ],
+        [
+          211,
+          212
+        ],
+        [
+          295,
+          296
+        ],
+        [
+          314,
+          314
+        ],
+        [
+          319,
+          319
+        ],
+        [
+          390,
+          390
+        ],
+        [
+          408,
+          410
+        ],
+        [
+          412,
+          412
+        ],
+        [
+          424,
+          424
+        ],
+        [
+          459,
+          459
+        ],
+        [
+          461,
+          461
+        ]
+      ],
+      "deleted_lines": 54
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [],
+      "deleted_lines": 4
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          2295,
+          2295
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/BookingPagesTests.cs",
+      "added": [
+        [
+          277,
+          277
+        ],
+        [
+          288,
+          291
+        ],
+        [
+          294,
+          296
+        ],
+        [
+          299,
+          299
+        ],
+        [
+          301,
+          301
+        ],
+        [
+          484,
+          484
+        ],
+        [
+          496,
+          501
+        ]
+      ],
+      "deleted_lines": 14
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/ListFilterTests.cs",
+      "added": [
+        [
+          105,
+          105
+        ],
+        [
+          113,
+          114
+        ],
+        [
+          116,
+          122
+        ],
+        [
+          210,
+          213
+        ],
+        [
+          215,
+          216
+        ],
+        [
+          219,
+          219
+        ],
+        [
+          221,
+          221
+        ],
+        [
+          225,
+          225
+        ]
+      ],
+      "deleted_lines": 11
+    }
+  ],
+  "completed": "2026-12-19T14:19:05"
+}

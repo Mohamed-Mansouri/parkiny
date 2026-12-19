@@ -1,0 +1,255 @@
+{
+  "id": "P-0199",
+  "timestamp": "2026-12-19T09:58:16",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "its kinda too datk and looks like neon can you ease it up a bit\n",
+  "sent_prompt": "Context: branch v1.1. The dark theme with the teal accent #1DE9C8 was just applied (P-0198, commit eed3006). Med looked at it in the browser: \"its kinda too dark and looks like neon can you ease it up a bit\".\n\nGoal: soften the dark theme. Same structure, same layout, same dark direction, but calmer.\n- Too dark: make the backgrounds less close to black. Use a softer dark slate or charcoal scale (for example page background around #14171C to #1A1D23, cards and panels a step lighter around #20242B to #272B33, borders a bit more visible), with a clear difference between page, card and raised surfaces. Pick the exact values yourself.\n- Neon look: replace the electric teal #1DE9C8 with a calmer, less saturated teal (for example in the range #2BB5A0 to #4CC9B0), and use a slightly darker or softer variant for hover and pressed states. Remove or strongly reduce glows: text-shadow, coloured box-shadow and drop-shadow with the accent colour, glowing borders and focus halos, bright gradients (including the hero, landing, welcome and call-to-action backgrounds). Use neutral soft shadows or none. Keep the focus outline visible but not glowing (a 2 px solid outline in the accent colour is fine).\n- Text: avoid pure white on dark; use a soft off-white for main text (around #E6E8EC) and a softer grey for secondary text, keeping contrast at least 4.5:1 for text and 3:1 for borders and icons that matter.\n- Map pins, the SVG pin colours in map-picker.js and search-map.js, the Leaflet attribution and the Builder canvas colours must follow the new accent. Status colours (success, error, warning, AI violet) should also be less saturated but stay clearly readable on the new surfaces.\n- Do it in the shared places (CSS variables in app.css, ParkinyTheme.cs palette, the page css files from the patch), so everything follows. Search the whole client for any remaining use of the old values (#1DE9C8 and the old near-black backgrounds, including rgba() forms and inline styles) and replace them.\n- Do not change layout, sizes, texts, behaviour or resx keys. The compact sizes stay.\n- Update the tests that check theme values if any, and specs/design/design.md (palette section) so the doc matches the code. Do not weaken contrast checks.\n\nHow to work: you cannot open a browser, so work from the CSS and compute the contrast ratios of the main pairs (text on page, text on card, secondary text, accent button text on accent, badges, status colours on their backgrounds) with a small python script and mention the lowest ratios in the report. Run only targeted Debug tests built into .dbg/ (filters on Theme, Css, Contrast, Navigation, NavMenu, Landing, Welcome, Home, Search, Responsive). No full suite, no Slow tests, no Release. No Jira ticket.\nFinal report: the old and new palette (page, card, raised, border, text, secondary text, accent, accent hover, status colours), what glow or neon effects you removed, the lowest contrast ratios, the tests run, and what Med should look at in the browser.\n\n\nRecord: next number across all branches (P-0199), \"feature\": \"000\", \"stage\": \"other\", parent P-0198. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "parent": "P-0198",
+  "changes": [
+    {
+      "file": "specs/003-ai-space-detection/spec.md",
+      "added": [
+        [
+          30,
+          30
+        ],
+        [
+          331,
+          332
+        ]
+      ],
+      "deleted_lines": 3
+    },
+    {
+      "file": "specs/003-ai-space-detection/tasks.md",
+      "added": [
+        [
+          231,
+          231
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          12,
+          12
+        ],
+        [
+          16,
+          27
+        ],
+        [
+          245,
+          245
+        ],
+        [
+          295,
+          295
+        ]
+      ],
+      "deleted_lines": 15
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/NavMenu.razor.css",
+      "added": [
+        [
+          40,
+          40
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Landing.razor.css",
+      "added": [
+        [
+          152,
+          152
+        ],
+        [
+          163,
+          163
+        ]
+      ],
+      "deleted_lines": 15
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/LevelCanvas.razor.css",
+      "added": [
+        [
+          14,
+          15
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          76,
+          76
+        ],
+        [
+          263,
+          263
+        ]
+      ],
+      "deleted_lines": 5
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/SuggestionBar.razor.css",
+      "added": [
+        [
+          1,
+          1
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/SuggestionLayer.razor",
+      "added": [
+        [
+          2,
+          2
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Theme/ParkinyTheme.cs",
+      "added": [
+        [
+          11,
+          23
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          56,
+          56
+        ]
+      ],
+      "deleted_lines": 16
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          6,
+          27
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          1877,
+          1877
+        ],
+        [
+          1886,
+          1886
+        ],
+        [
+          1890,
+          1890
+        ],
+        [
+          1912,
+          1912
+        ],
+        [
+          1918,
+          1919
+        ],
+        [
+          1935,
+          1935
+        ],
+        [
+          1939,
+          1939
+        ],
+        [
+          1944,
+          1944
+        ],
+        [
+          1960,
+          1961
+        ],
+        [
+          1979,
+          1979
+        ],
+        [
+          1981,
+          1981
+        ],
+        [
+          1984,
+          1984
+        ],
+        [
+          2032,
+          2032
+        ],
+        [
+          2036,
+          2036
+        ],
+        [
+          2038,
+          2039
+        ],
+        [
+          2051,
+          2053
+        ]
+      ],
+      "deleted_lines": 49
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/map-picker.js",
+      "added": [
+        [
+          12,
+          12
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/js/search-map.js",
+      "added": [
+        [
+          11,
+          11
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          58,
+          58
+        ]
+      ],
+      "deleted_lines": 4
+    }
+  ],
+  "completed": "2026-12-19T10:01:20"
+}

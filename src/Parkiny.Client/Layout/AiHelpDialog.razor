@@ -1,0 +1,37 @@
+@using System.Globalization
+@* P-0204: the dialog behind the "?" of an AI feature: its name as title, the fixed HTML explanation (Help/Ai/<feature>.<lang>.html) in a
+   scrollable body, and "Close". Escape, the Close button or a click outside close it; MudDialog traps the focus. The markup comes only from
+   our own embedded files, never from a user. *@
+
+<MudDialog Class="ai-help-dialog" aria-describedby="ai-help-body">
+    <TitleContent>
+        <span class="ai-help-title">@L[$"AiHelp_Title_{Feature}"]</span>
+    </TitleContent>
+    <DialogContent>
+        <div id="ai-help-body" class="ai-help" lang="@AiHelp.LanguageOf(CultureInfo.CurrentUICulture)">@((MarkupString)AiHelp.Template(Feature, CultureInfo.CurrentUICulture))</div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="ai-help-close" OnClick="Close">@L["AiHelp_Close"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>One of <see cref="AiHelp.Features"/>.</summary>
+    [Parameter, EditorRequired]
+    public string Feature { get; set; } = string.Empty;
+
+    private void Close() => Dialog.Close();
+
+    /// <summary>Escape closes it (MudBlazor listens for the key); the overlay keeps the focus inside while it is open.</summary>
+    public static readonly DialogOptions Options = new() { MaxWidth = MaxWidth.Large, FullWidth = true, CloseOnEscapeKey = true, CloseButton = false };
+
+    public static async Task ShowAsync(IDialogService dialogs, string feature, string title)
+    {
+        var parameters = new DialogParameters<AiHelpDialog> { { d => d.Feature, feature } };
+        var dialog = await dialogs.ShowAsync<AiHelpDialog>(title, parameters, Options);
+        await dialog.Result;
+    }
+}

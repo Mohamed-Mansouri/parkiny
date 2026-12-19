@@ -40,11 +40,11 @@
 
             <form @onsubmit="SaveAsync" novalidate>
                 <div class="vehicle-fields">
-                    <MudTextField T="string" @bind-Value="plate" Label="@L["Vehicles_Plate"]" Variant="Variant.Outlined"
+                    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="plate" Label="@L["Vehicles_Plate"]" Variant="Variant.Outlined"
                                   HelperText="@L["Vehicles_PlateHelp"]" Disabled="saving" Required="true" autocomplete="off"
                                   Error="plateError is not null" ErrorText="@plateError" />
 
-                    <MudSelect T="string" @bind-Value="type" Label="@L["Vehicles_Type"]" Variant="Variant.Outlined"
+                    <MudSelect Margin="Margin.Dense" T="string" @bind-Value="type" Label="@L["Vehicles_Type"]" Variant="Variant.Outlined"
                                Disabled="saving" Required="true" AnchorOrigin="Origin.BottomLeft"
                                Error="typeError" ErrorText="@L["Vehicles_TypeError"]">
                         @foreach (var option in Enum.GetValues<VehicleType>())

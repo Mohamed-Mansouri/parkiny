@@ -27,7 +27,7 @@
 
 UI reference: `specs/design/5-builder.png` (the "ASSISTANT" card "Détecter depuis une photo" and the
 violet dashed "Suggestion IA · 8 places détectées" layer with "Accepter" / "Ignorer") and
-`specs/design/design.md` (AI suggestion colours: dashed outline `#7A5AF8`, background `#F6F2FE`).
+`specs/design/design.md` (AI suggestion colours: dashed outline `#B1A3E8`, background `#252338`).
 
 This feature extends the Parking Builder of `specs/002-parking-builder/spec.md`; its rules (codes,
 zones, undo/redo, autosave, ownership, desktop/tablet only) apply unchanged unless stated here.
@@ -328,8 +328,8 @@ a plain field), run it: a message says no space was found.
 - **FR-006**: With an image on the level, Owners MUST be able to run detection. The system MUST propose
   parking spaces found in the image as rotated rectangles placed on the board where they appear in
   the image as currently lined up.
-- **FR-007**: Suggestions MUST be shown in the AI suggestion style of design.md (dashed `#7A5AF8`
-  outline, `#F6F2FE` fill) as in mockup 5, with the number of waiting suggestions ("Suggestion IA ·
+- **FR-007**: Suggestions MUST be shown in the AI suggestion style of design.md (dashed `#B1A3E8`
+  outline, `#252338` fill) as in mockup 5, with the number of waiting suggestions ("Suggestion IA ·
   N places détectées").
 - **FR-008**: Suggestions MUST NOT be part of the layout: they MUST NOT be saved as spaces, counted in
   the footer, offered to drivers or used by publishing until the Owner accepts them.

@@ -26,7 +26,7 @@
 }
 
     .role-option:hover {
-        border-color: #C7D2F5;
+        border-color: var(--pk-border-strong);
     }
 
     .role-option:focus-within {
@@ -36,7 +36,7 @@
 
     .role-option.selected {
         border-color: var(--pk-primary);
-        background: #F3F6FE;
+        background: var(--pk-primary-light);
     }
 
     .role-option input {

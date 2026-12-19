@@ -15,226 +15,346 @@
 
 <PageTitle>@L["Search_PageTitle"]</PageTitle>
 
-<div class="page search-page">
+<div class="page page-wide search-page">
     <h1 class="page-title">@L["Search_Heading"]</h1>
     <p class="page-intro">@L["Search_Intro"]</p>
 
     <AssistantBox OnSuggestion="ApplySuggestionAsync" />
 
-    <div class="search-layout">
-        <section class="panel search-form" aria-labelledby="search-form-title">
-            <h2 id="search-form-title" class="panel-title">@L["Search_SlotTitle"]</h2>
-            <form @onsubmit="SearchAsync" novalidate>
-                <div class="slot-fields">
-                    <label class="field">
-                        <span>@L["Search_Date"]</span>
-                        <input id="slot-start-date" type="date" value="@(Hinted(AssistRules.DateField) ? "" : slot.StartDateText)"
-                               @onchange="e => { slot.SetStartDate(e.Value as string); Filled(AssistRules.DateField); }" />
-                    </label>
-                    <label class="field">
-                        <span>@L["Search_Start"]</span>
-                        <select id="slot-start" value="@(Hinted(AssistRules.StartField) ? "" : slot.StartText)"
-                                @onchange="e => { slot.SetStart(e.Value as string); Filled(AssistRules.StartField); }">
-                            @if (Hinted(AssistRules.StartField))
-                            {
-                                <option value="">—</option>
-                            }
-                            @foreach (var time in SlotChoice.Times)
-                            {
-                                <option value="@time">@time</option>
-                            }
-                        </select>
-                    </label>
-                    <label class="field">
-                        <span>@L["Search_End"]</span>
-                        <select id="slot-end" value="@(Hinted(AssistRules.EndField) ? "" : slot.EndText)"
-                                @onchange="e => { slot.SetEnd(e.Value as string); Filled(AssistRules.EndField); }">
-                            @if (Hinted(AssistRules.EndField))
-                            {
-                                <option value="">—</option>
-                            }
-                            @foreach (var time in SlotChoice.Times)
-                            {
-                                <option value="@time">@time</option>
-                            }
-                        </select>
-                    </label>
-                    <label class="field">
-                        <span>@L["Search_EndDate"]</span>
-                        <input id="slot-end-date" type="date" value="@slot.EndDateText" @onchange="e => slot.SetEndDate(e.Value as string)" />
-                    </label>
-                </div>
-                @if (slot.EndDate != slot.StartDate && !Hinted(AssistRules.EndField))
-                {
-                    <p class="slot-hint" id="slot-next-day">@L["Search_EndsNextDay"]</p>
-                }
-                @foreach (var field in SlotHintFields.Where(Hinted))
-                {
-                    <p class="field-hint" id="hint-@field">@L["Assist_Hint_" + hints[field]]</p>
-                }
-
-                <div class="place-fields">
-                    <label class="field">
-                        <span>@L["Search_Radius"]</span>
-                        <select id="search-radius" value="@radiusKm" @onchange="ChangeRadius">
-                            @foreach (var radius in Radii)
-                            {
-                                <option value="@radius">@string.Format(L["Search_RadiusOption"], radius)</option>
-                            }
-                        </select>
-                    </label>
-                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.MyLocation" OnClick="LocateAsync" Disabled="searching">
-                        @L["Search_MyPosition"]
-                    </MudButton>
-                </div>
-                <p class="place-status" aria-live="polite">
-                    @if (lat is not null && placeName is not null)
-                    {
-                        @string.Format(L["Assist_PlaceParking"], placeName)
-                    }
-                    else if (lat is not null)
-                    {
-                        @L["Search_PlaceChosen"]
-                    }
-                    else
-                    {
-                        @L["Search_NoPlace"]
-                    }
-                </p>
-                @if (placeMessage is not null)
-                {
-                    <p class="alert-error" role="alert">@placeMessage</p>
-                }
-                @if (Hinted(AssistRules.PlaceField))
-                {
-                    <p class="field-hint" id="hint-place">@L["Assist_Hint_" + hints[AssistRules.PlaceField]]</p>
-                }
-
-                <div class="option-fields">
-                    <label class="pmr-check">
-                        <input id="search-pmr" type="checkbox" checked="@pmrWanted" @onchange="e => pmrWanted = e.Value is true" />
-                        <span>@L["Search_Pmr"]</span>
-                    </label>
-                    <label class="field">
-                        <span>@L["Search_Vehicle"]</span>
-                        <select id="search-vehicle" value="@(vehicleId?.ToString() ?? "")" @onchange="ChangeVehicle">
-                            <option value="">@L["Search_VehicleAny"]</option>
-                            @foreach (var vehicle in vehicles)
-                            {
-                                <option value="@vehicle.Id">@vehicle.Plate</option>
-                            }
-                        </select>
-                    </label>
-                </div>
-                @if (vehicleHint is not null)
-                {
-                    <p class="field-hint" id="hint-vehicle">@vehicleHint</p>
-                }
-
-                @if (formError is not null)
-                {
-                    <p class="alert-error" role="alert" id="search-error">@formError</p>
-                }
-
-                <div class="panel-actions">
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary"
-                               StartIcon="@Icons.Material.Filled.Search" Disabled="searching">
-                        @(searching ? L["Search_Searching"] : L["Search_Submit"])
-                    </MudButton>
-                </div>
-            </form>
-        </section>
-
-        <SearchMap @ref="map" Lat="lat" Lng="lng" RadiusKm="radiusKm" Results="mapResults"
-                   OnPlaceChosen="PlaceChosen" OnResultChosen="OpenParking" OnLocateFailed="LocateFailed" />
-    </div>
-
-    @if (results is not null)
-    {
-        <section class="search-results" aria-labelledby="results-title">
-            <h2 id="results-title" class="panel-title">
-                @string.Format(L["Search_ResultsTitle"], BookingText.Slot(searched!))
-            </h2>
-            @if (lat is null)
+    @* v1.1 (P-0201): one compact filter bar that folds into a one-line summary after a search; the fields stay in the
+       page (hidden) so nothing is lost when it is folded. *@
+    <section class="panel search-form filter-bar @(folded ? "folded" : null)" aria-labelledby="search-form-title">
+        <h2 id="search-form-title" class="visually-hidden">@L["Search_SlotTitle"]</h2>
+        @if (folded)
+        {
+            <div class="filter-summary" id="filter-summary">
+                <span class="filter-summary-text">@Summary</span>
+                <MudButton id="filter-edit" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Tune" OnClick="() => folded = false">
+                    @L["Search_Edit"]
+                </MudButton>
+            </div>
+        }
+        <form class="filter-form" @onsubmit="SearchAsync" novalidate hidden="@folded">
+            <div class="slot-fields">
+                <label class="field">
+                    <span>@L["Search_Date"]</span>
+                    <input id="slot-start-date" type="date" value="@(Hinted(AssistRules.DateField) ? "" : slot.StartDateText)"
+                           @onchange="e => { slot.SetStartDate(e.Value as string); Filled(AssistRules.DateField); }" />
+                </label>
+                <label class="field">
+                    <span>@L["Search_Start"]</span>
+                    <select id="slot-start" value="@(Hinted(AssistRules.StartField) ? "" : slot.StartText)"
+                            @onchange="e => { slot.SetStart(e.Value as string); Filled(AssistRules.StartField); }">
+                        @if (Hinted(AssistRules.StartField))
+                        {
+                            <option value="">—</option>
+                        }
+                        @foreach (var time in SlotChoice.Times)
+                        {
+                            <option value="@time">@time</option>
+                        }
+                    </select>
+                </label>
+                <label class="field">
+                    <span>@L["Search_End"]</span>
+                    <select id="slot-end" value="@(Hinted(AssistRules.EndField) ? "" : slot.EndText)"
+                            @onchange="e => { slot.SetEnd(e.Value as string); Filled(AssistRules.EndField); }">
+                        @if (Hinted(AssistRules.EndField))
+                        {
+                            <option value="">—</option>
+                        }
+                        @foreach (var time in SlotChoice.Times)
+                        {
+                            <option value="@time">@time</option>
+                        }
+                    </select>
+                </label>
+                <label class="field">
+                    <span>@L["Search_EndDate"]</span>
+                    <input id="slot-end-date" type="date" value="@slot.EndDateText" @onchange="e => slot.SetEndDate(e.Value as string)" />
+                </label>
+            </div>
+            @if (slot.EndDate != slot.StartDate && !Hinted(AssistRules.EndField))
             {
-                <p class="slot-hint">@L["Search_SortedByName"]</p>
+                <p class="slot-hint" id="slot-next-day">@L["Search_EndsNextDay"]</p>
+            }
+            @foreach (var field in SlotHintFields.Where(Hinted))
+            {
+                <p class="field-hint" id="hint-@field">@L["Assist_Hint_" + hints[field]]</p>
             }
 
-            @if (results.Results.Count == 0)
+            <div class="place-fields">
+                <label class="field">
+                    <span>@L["Search_Radius"]</span>
+                    <select id="search-radius" value="@radiusKm" @onchange="ChangeRadius">
+                        @foreach (var radius in Radii)
+                        {
+                            <option value="@radius">@string.Format(L["Search_RadiusOption"], radius)</option>
+                        }
+                    </select>
+                </label>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.MyLocation" OnClick="LocateAsync" Disabled="searching">
+                    @L["Search_MyPosition"]
+                </MudButton>
+            </div>
+
+            <div class="option-fields">
+                <label class="pmr-check">
+                    <input id="search-pmr" type="checkbox" checked="@pmrWanted" @onchange="e => pmrWanted = e.Value is true" />
+                    <span>@L["Search_Pmr"]</span>
+                </label>
+                <label class="field">
+                    <span>@L["Search_Vehicle"]</span>
+                    <select id="search-vehicle" value="@(vehicleId?.ToString() ?? "")" @onchange="ChangeVehicle">
+                        <option value="">@L["Search_VehicleAny"]</option>
+                        @foreach (var vehicle in vehicles)
+                        {
+                            <option value="@vehicle.Id">@vehicle.Plate</option>
+                        }
+                    </select>
+                </label>
+            </div>
+
+            <div class="panel-actions">
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Search" Disabled="searching">
+                    @(searching ? L["Search_Searching"] : L["Search_Submit"])
+                </MudButton>
+            </div>
+
+            <p class="place-status" aria-live="polite">
+                @if (lat is not null && placeName is not null)
+                {
+                    @string.Format(L["Assist_PlaceParking"], placeName)
+                }
+                else if (lat is not null)
+                {
+                    @L["Search_PlaceChosen"]
+                }
+                else
+                {
+                    @L["Search_NoPlace"]
+                }
+            </p>
+            @if (placeMessage is not null)
             {
-                <p class="panel search-empty">@L["Search_Empty"]</p>
+                <p class="alert-error" role="alert">@placeMessage</p>
             }
-            else
+            @if (Hinted(AssistRules.PlaceField))
             {
-                <ul class="result-list">
-                    @foreach (var result in results.Results)
+                <p class="field-hint" id="hint-place">@L["Assist_Hint_" + hints[AssistRules.PlaceField]]</p>
+            }
+            @if (vehicleHint is not null)
+            {
+                <p class="field-hint" id="hint-vehicle">@vehicleHint</p>
+            }
+            @if (formError is not null)
+            {
+                <p class="alert-error" role="alert" id="search-error">@formError</p>
+            }
+        </form>
+    </section>
+
+    @* Results (left, about 55 %) and the map (right, sticky, about 45 %); below 900 px the map comes first and can be hidden. *@
+    <div class="search-main @(mapHidden ? "map-off" : null) @(results is null ? "no-results" : null) @(searchView == ViewMode.Grid ? "grid-mode" : null)">
+        <div class="search-main-tools">
+            <MudButton id="map-toggle" Class="map-toggle" Variant="Variant.Outlined" Size="Size.Small"
+                       StartIcon="@(mapHidden ? Icons.Material.Filled.Map : Icons.Material.Filled.Layers)"
+                       aria-pressed="@(mapHidden ? "false" : "true")" aria-controls="search-map-col"
+                       OnClick="() => mapHidden = !mapHidden">
+                @(mapHidden ? L["Search_MapShow"] : L["Search_MapHide"])
+            </MudButton>
+        </div>
+
+        @if (results is not null)
+        {
+            <section class="search-results" aria-labelledby="results-title">
+                <div class="list-head">
+                    <h2 id="results-title" class="panel-title">
+                        @string.Format(L["Search_ResultsTitle"], BookingText.Slot(searched!))
+                    </h2>
+                    @if (results.Results.Count > 0)
                     {
-                        var recommended = results.Recommended?.ParkingId == result.Id;
-                        <li class="card result-card @(result.Full ? "full" : null) @(recommended ? "recommended" : null)">
-                            <div class="result-head">
-                                <h3 class="result-name">@result.Name</h3>
+                        <ViewToggle StorageKey="search" @bind-Mode="searchView" />
+                    }
+                </div>
+                @if (lat is null)
+                {
+                    <p class="slot-hint">@L["Search_SortedByName"]</p>
+                }
+
+                @if (results.Results.Count == 0)
+                {
+                    <p class="panel search-empty">@L["Search_Empty"]</p>
+                }
+                else if (searchView == ViewMode.Grid)
+                {
+                    <div class="grid-wrap">
+                        <table class="data-grid result-grid" id="result-grid" aria-labelledby="results-title">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Grid_Parking"]</th>
+                                    <th scope="col">@L["Grid_ReasonAddress"]</th>
+                                    <th scope="col">@L["Grid_Rating"]</th>
+                                    <th scope="col">@L["Grid_Price"]</th>
+                                    <th scope="col">@L["Grid_Hours"]</th>
+                                    <th scope="col"><span class="visually-hidden">@L["Grid_Actions"]</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var result in results.Results)
+                                {
+                                    var recommended = results.Recommended?.ParkingId == result.Id;
+                                    <tr class="@(result.Full ? "full" : null) @(recommended ? "recommended" : null)" data-parking="@result.Id">
+                                        <th scope="row" class="grid-name main">
+                                            <span class="result-name">@result.Name</span>
+                                            <span class="grid-badges">
+                                                @if (recommended)
+                                                {
+                                                    <span class="badge badge-recommended" id="badge-recommended">@L["Search_Recommended"]</span>
+                                                }
+                                                @if (result.Full)
+                                                {
+                                                    <span class="badge badge-full">@L["Search_Full"]</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-free">@string.Format(L["Search_FreeSpaces"], result.FreeSpaces)</span>
+                                                }
+                                            </span>
+                                        </th>
+                                        <td class="main" data-label="@L["Grid_ReasonAddress"]">
+                                            @if (recommended)
+                                            {
+                                                <span class="result-reason" id="recommended-reason">@ReasonLine(result, results.Recommended!)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="result-address">@result.Address</span>
+                                            }
+                                            @if (result.DistanceKm is { } km)
+                                            {
+                                                <span class="grid-sub result-distance">@string.Format(L["Search_Distance"], BookingText.Distance(km))</span>
+                                            }
+                                        </td>
+                                        <td class="nw" data-label="@(result.RatingAverage is null ? null : L["Grid_Rating"].Value)">
+                                            @if (result.RatingAverage is not null)
+                                            {
+                                                <RatingBadge Average="result.RatingAverage" ReviewCount="result.ReviewCount" />
+                                            }
+                                        </td>
+                                        <td class="nw" data-label="@L["Grid_Price"]"><span class="result-price"><PriceText Millimes="result.PriceFromMillimes" From="result.PriceVaries" Note="@result.PriceNote" /></span></td>
+                                        <td class="hours" data-label="@L["Grid_Hours"]">
+                                            @if (result.AlwaysOpen)
+                                            {
+                                                @L["Search_AlwaysOpen"]
+                                            }
+                                            else
+                                            {
+                                                @string.Join(" · ", BookingText.Hours(result.OpeningHours, d => L[$"Day_{d}"]))
+                                            }
+                                        </td>
+                                        <td class="grid-actions">
+                                            @if (result.Full)
+                                            {
+                                                <span class="result-full-note">@L["Search_FullNote"]</span>
+                                            }
+                                            else
+                                            {
+                                                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Href="@ParkingHref(result.Id)"
+                                                           aria-label="@string.Format(L["Search_OpenAria"], result.Name)">
+                                                    @L["Search_Open"]
+                                                </MudButton>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (results.More)
+                    {
+                        <p class="slot-hint" id="search-more">@L["Search_More"]</p>
+                    }
+                }
+                else
+                {
+                    <ul class="result-list">
+                        @foreach (var result in results.Results)
+                        {
+                            var recommended = results.Recommended?.ParkingId == result.Id;
+                            <li class="card result-card @(result.Full ? "full" : null) @(recommended ? "recommended" : null)">
+                                <div class="result-head">
+                                    <h3 class="result-name">@result.Name</h3>
+                                    @if (recommended)
+                                    {
+                                        <span class="badge badge-recommended" id="badge-recommended">@L["Search_Recommended"]</span>
+                                    }
+                                    @if (result.Full)
+                                    {
+                                        <span class="badge badge-full">@L["Search_Full"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-free">@string.Format(L["Search_FreeSpaces"], result.FreeSpaces)</span>
+                                    }
+                                </div>
                                 @if (recommended)
                                 {
-                                    <span class="badge badge-recommended" id="badge-recommended">@L["Search_Recommended"]</span>
+                                    <p class="result-reason" id="recommended-reason">@ReasonLine(result, results.Recommended!)</p>
                                 }
-                                @if (result.Full)
+                                <p class="result-address">@result.Address</p>
+                                @if (result.RatingAverage is not null)
                                 {
-                                    <span class="badge badge-full">@L["Search_Full"]</span>
+                                    <p class="result-rating"><RatingBadge Average="result.RatingAverage" ReviewCount="result.ReviewCount" /></p>
                                 }
-                                else
-                                {
-                                    <span class="badge badge-free">@string.Format(L["Search_FreeSpaces"], result.FreeSpaces)</span>
-                                }
-                            </div>
-                            @if (recommended)
-                            {
-                                <p class="result-reason" id="recommended-reason">@ReasonLine(result, results.Recommended!)</p>
-                            }
-                            <p class="result-address">@result.Address</p>
-                            @if (result.RatingAverage is not null)
-                            {
-                                <p class="result-rating"><RatingBadge Average="result.RatingAverage" ReviewCount="result.ReviewCount" /></p>
-                            }
-                            <p class="result-meta">
-                                @if (result.DistanceKm is { } km)
-                                {
-                                    <span class="result-distance">@string.Format(L["Search_Distance"], BookingText.Distance(km))</span>
-                                }
-                                <span class="result-price"><PriceText Millimes="result.PriceFromMillimes" From="result.PriceVaries" Note="@result.PriceNote" /></span>
-                            </p>
-                            <p class="result-hours">
-                                @if (result.AlwaysOpen)
-                                {
-                                    @L["Search_AlwaysOpen"]
-                                }
-                                else
-                                {
-                                    @string.Join(" · ", BookingText.Hours(result.OpeningHours, d => L[$"Day_{d}"]))
-                                }
-                            </p>
-                            <div class="result-actions">
-                                @if (result.Full)
-                                {
-                                    <span class="result-full-note">@L["Search_FullNote"]</span>
-                                }
-                                else
-                                {
-                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@ParkingHref(result.Id)"
-                                               aria-label="@string.Format(L["Search_OpenAria"], result.Name)">
-                                        @L["Search_Open"]
-                                    </MudButton>
-                                }
-                            </div>
-                        </li>
+                                <p class="result-meta">
+                                    @if (result.DistanceKm is { } km)
+                                    {
+                                        <span class="result-distance">@string.Format(L["Search_Distance"], BookingText.Distance(km))</span>
+                                    }
+                                    <span class="result-price"><PriceText Millimes="result.PriceFromMillimes" From="result.PriceVaries" Note="@result.PriceNote" /></span>
+                                </p>
+                                <p class="result-hours">
+                                    @if (result.AlwaysOpen)
+                                    {
+                                        @L["Search_AlwaysOpen"]
+                                    }
+                                    else
+                                    {
+                                        @string.Join(" · ", BookingText.Hours(result.OpeningHours, d => L[$"Day_{d}"]))
+                                    }
+                                </p>
+                                <div class="result-actions">
+                                    @if (result.Full)
+                                    {
+                                        <span class="result-full-note">@L["Search_FullNote"]</span>
+                                    }
+                                    else
+                                    {
+                                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@ParkingHref(result.Id)"
+                                                   aria-label="@string.Format(L["Search_OpenAria"], result.Name)">
+                                            @L["Search_Open"]
+                                        </MudButton>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    @if (results.More)
+                    {
+                        <p class="slot-hint" id="search-more">@L["Search_More"]</p>
                     }
-                </ul>
-                @if (results.More)
-                {
-                    <p class="slot-hint" id="search-more">@L["Search_More"]</p>
                 }
-            }
-        </section>
-    }
+            </section>
+        }
+
+        <div class="search-map-col" id="search-map-col" hidden="@mapHidden">
+            <SearchMap @ref="map" Lat="lat" Lng="lng" RadiusKm="radiusKm" Results="mapResults" Visible="!mapHidden"
+                       OnPlaceChosen="PlaceChosen" OnResultChosen="OpenParking" OnLocateFailed="LocateFailed" />
+        </div>
+    </div>
 </div>
 
 @code {
@@ -270,6 +390,29 @@
     private string? vehicleHint;
     private string? placeName;
     private Dictionary<string, string> hints = [];
+    private bool folded;
+    private bool mapHidden;
+    private ViewMode searchView;
+
+    /// <summary>The folded filter bar: « sam. 19 déc. 11:15 – 13:15 · 5 km · Tout véhicule ».</summary>
+    private string Summary
+    {
+        get
+        {
+            var parts = new List<string>
+            {
+                searched is null ? "" : BookingText.Slot(searched),
+                string.Format(L["Search_RadiusOption"], radiusKm),
+                vehicleId is { } id && vehicles.FirstOrDefault(v => v.Id == id) is { } car ? car.Plate : L["Search_VehicleAny"].Value,
+            };
+            if (pmrWanted)
+            {
+                parts.Add(L["Search_Pmr"].Value);
+            }
+
+            return string.Join(" · ", parts.Where(p => p.Length > 0));
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -372,6 +515,7 @@
     {
         vehicleHint = null;
         formError = null;
+        folded = false;
         slot.Apply(suggestion.StartDate, suggestion.Start, suggestion.EndDate, suggestion.End);
 
         if (suggestion.Place is { Kind: AssistRules.ParkingPlace, Lat: { } la, Lng: { } lo })
@@ -441,6 +585,7 @@
                 searched = asked;
                 results = value;
                 mapResults = value.Results;
+                folded = true;
                 KeepInUrl();
             }
             else

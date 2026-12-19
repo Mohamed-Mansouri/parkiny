@@ -2,28 +2,37 @@
    (Theme/ParkinyTheme.cs); these variables cover the custom styles. Layout and menu styles:
    Layout/MainLayout.razor.css and Layout/NavMenu.razor.css. */
 :root {
-    --pk-primary: #2448C9;
-    --pk-primary-hover: #1A3599;
-    --pk-primary-light: #E8EDFC;
-    --pk-background: #F6F7F9;
-    --pk-surface: #FFFFFF;
-    --pk-border: #E4E7EC;
-    --pk-text: #14161C;
-    --pk-text-secondary: #475467;
-    --pk-text-muted: #667085;
-    --pk-success: #12B76A;
-    --pk-success-light: #E7F8EF;
-    --pk-error: #B42318;
-    --pk-error-light: #FEF3F2;
-    --pk-ai: #7A5AF8;
-    --pk-ai-light: #F6F2FE;
+    color-scheme: dark;
+    --pk-primary: #3FBFAA;
+    --pk-primary-hover: #34A793;
+    --pk-primary-light: rgba(63, 191, 170, 0.12);
+    --pk-on-primary: #0D1F1C;
+    --pk-background: #171A1F;
+    --pk-surface: #1F2329;
+    --pk-surface-2: #272C33;
+    --pk-border: rgba(255, 255, 255, 0.14);
+    --pk-border-strong: #737B89; /* 3:1 on inputs */
+    --pk-text: #E6E8EC;
+    --pk-text-secondary: #B0B7C2;
+    --pk-text-muted: #9AA2AF;
+    --pk-success: #5BBF8F;
+    --pk-success-light: rgba(91, 191, 143, 0.12);
+    --pk-error: #EB8F98;
+    --pk-error-light: rgba(235, 143, 152, 0.12);
+    --pk-warning: #D9B45E;
+    --pk-warning-light: rgba(217, 180, 94, 0.12);
+    --pk-info: #8DB4E6;
+    --pk-info-light: rgba(141, 180, 230, 0.12);
+    --pk-ai: #B1A3E8;
+    --pk-ai-light: rgba(177, 163, 232, 0.10);
     --pk-radius-control: 10px;
-    --pk-radius-card: 16px;
-    --pk-radius-panel: 20px;
-    --pk-touch: 44px;
-    --pk-font-heading: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
-    --pk-font-text: "Barlow", system-ui, sans-serif;
-    --pk-shadow-panel: 0 12px 32px rgba(20, 22, 28, 0.06);
+    --pk-radius-card: 14px;
+    --pk-radius-panel: 18px;
+    --pk-touch: 40px; /* v1.1 compact: 44 px again on phones, see the 480 px rule */
+    --pk-font-heading: "Ubuntu", system-ui, sans-serif;
+    --pk-font-text: "Ubuntu", system-ui, sans-serif;
+    --pk-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.28);
+    --pk-glow: 0 4px 14px rgba(0, 0, 0, 0.28); /* neutral soft shadow, no accent glow */
 }
 
 /* Base, and usable down to 360 px with no horizontal scroll (T048, FR-014, SC-006). */
@@ -92,7 +101,7 @@ h1, h2, h3, .pk-heading {
     height: 2.25rem;
     border-radius: var(--pk-radius-control);
     background: var(--pk-primary);
-    color: #fff;
+    color: var(--pk-on-primary);
     font-family: var(--pk-font-heading);
     font-weight: 700;
     font-size: 1.25rem;
@@ -168,27 +177,54 @@ h1, h2, h3, .pk-heading {
 .page {
     max-width: 80rem;
     margin: 0 auto;
-    padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
+    padding: clamp(0.75rem, 1.6vw, 1.25rem) clamp(1rem, 3vw, 2rem);
 }
 
 .page-narrow {
-    max-width: 44rem;
+    max-width: 42rem;
 }
 
 .page-title {
-    margin: 0 0 0.25rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    line-height: 1.1;
+    margin: 0 0 0.125rem;
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+    line-height: 1.15;
+}
+
+/* v1.1: the side menu already says where the user is, so the page h1 is only read by screen readers
+   (same rules as .visually-hidden). Titles that are content (a greeting, a parking's name) carry
+   .page-title-keep and stay visible. On paper (receipt) the title is shown again. */
+.page-title:not(.page-title-keep) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media print {
+    .page-title:not(.page-title-keep) {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0 0 0.125rem;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
+    }
 }
 
 .page-intro {
-    margin: 0 0 1.5rem;
+    margin: 0 0 0.75rem;
     color: var(--pk-text-secondary);
-    font-size: 1.1rem;
+    font-size: 0.95rem;
 }
 
 .section-title {
-    margin: 1.75rem 0 0.75rem;
+    margin: 1rem 0 0.5rem;
     font-size: 0.85rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -198,30 +234,43 @@ h1, h2, h3, .pk-heading {
 
 /* Panel: one centred block (welcome, denied, suspended, owner). */
 .panel {
-    padding: clamp(1.25rem, 4vw, 2.5rem);
+    padding: clamp(0.875rem, 2vw, 1.25rem);
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-panel);
     background: var(--pk-surface);
     box-shadow: var(--pk-shadow-panel);
 }
 
+    .panel + .panel {
+        margin-top: 0.75rem;
+    }
+
     .panel h1 {
-        margin: 0 0 0.5rem;
-        font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+        margin: 0 0 0.375rem;
+        font-size: clamp(1.4rem, 2.4vw, 1.75rem);
         line-height: 1.15;
     }
 
     .panel p {
+        margin-top: 0.25rem;
+        margin-bottom: 0.5rem;
         color: var(--pk-text-secondary);
     }
+
+/* Heading of a panel or a section of a page (v1.1: one compact size for every page; the pages' own copies were removed). */
+.panel-title {
+    margin: 0 0 0.625rem;
+    font-size: 1.15rem;
+    line-height: 1.25;
+}
 
 .panel-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
 }
 
 .eyebrow {
@@ -232,7 +281,7 @@ h1, h2, h3, .pk-heading {
 /* Cards (home shortcuts, landing features). */
 .card-grid {
     display: grid;
-    gap: 1rem;
+    gap: 0.75rem;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
     margin: 0;
     padding: 0;
@@ -242,10 +291,10 @@ h1, h2, h3, .pk-heading {
 .card {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
     height: 100%;
-    min-height: 8.5rem;
-    padding: 1.5rem;
+    min-height: 5rem;
+    padding: 1rem 1.25rem;
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-card);
     background: var(--pk-surface);
@@ -261,7 +310,7 @@ a.card:hover, a.card:focus-visible {
     margin: 0;
     font-family: var(--pk-font-heading);
     font-weight: 700;
-    font-size: 1.4rem;
+    font-size: 1.2rem;
 }
 
 .card-text {
@@ -272,11 +321,11 @@ a.card:hover, a.card:focus-visible {
 .card.primary {
     border-color: var(--pk-primary);
     background: var(--pk-primary);
-    color: #fff;
+    color: var(--pk-on-primary);
 }
 
     .card.primary .card-title, .card.primary .card-text {
-        color: #fff;
+        color: var(--pk-on-primary);
     }
 
 a.card.primary:hover, a.card.primary:focus-visible {
@@ -291,14 +340,14 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
 .alert-error {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 0.75rem;
     border-radius: var(--pk-radius-control);
     background: var(--pk-error-light);
     color: var(--pk-error);
 }
 
 .alert-success {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 0.75rem;
     border-radius: var(--pk-radius-control);
     border-left: 4px solid var(--pk-success); /* the success green is too light for text */
     background: var(--pk-success-light);
@@ -359,12 +408,12 @@ a.card.primary:hover, a.card.primary:focus-visible {
     .mud-dialog.confirm-dialog .mud-dialog-title {
         font-family: var(--pk-font-heading);
         font-weight: 700;
-        font-size: 1.4rem;
+        font-size: 1.2rem;
     }
 
     .mud-dialog.confirm-dialog .mud-dialog-actions {
         gap: 0.5rem;
-        padding: 0.5rem 1.5rem 1.25rem;
+        padding: 0.25rem 1.25rem 0.875rem;
     }
 
         /* A title naming something (P-0073): the words regular, the name in bold, no quotes. */
@@ -386,9 +435,15 @@ a.card.primary:hover, a.card.primary:focus-visible {
         font-weight: 700;
     }
 
-/* MudBlazor buttons: touch target ≥ 44 px. */
+/* MudBlazor buttons: ≥ 40 px high on a laptop (v1.1 compact), 44 px on phones. Inputs are dense (MudGlobal.InputDefaults in Program.cs). */
 .mud-button-root.mud-button {
     min-height: var(--pk-touch);
+}
+
+@media (max-width: 480px) {
+    :root {
+        --pk-touch: 44px;
+    }
 }
 
 .mud-button-outlined.mud-button-outlined-default {
@@ -483,12 +538,12 @@ a.card.primary:hover, a.card.primary:focus-visible {
     align-items: flex-end;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.625rem;
 }
 
 .back-link {
     display: inline-block;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.375rem;
     color: var(--pk-primary);
     text-decoration: none;
     font-weight: 500;
@@ -575,7 +630,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
 .search-results {
-    margin-top: 1.5rem;
+    margin-top: 1rem;
 }
 
 .result-list {
@@ -583,19 +638,31 @@ a.card.primary:hover, a.card.primary:focus-visible {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
 }
 
 .result-card {
     display: flex;
+    /* .card is a column with min-height and height: 100%; a result card is a wrapping row sized by its content (V11-001, V11-002):
+       left as a column, the 260px flex-basis below became a height and space-between spread the lines. */
+    flex-direction: row;
+    height: auto;
+    min-height: 0;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 1rem;
 }
 
     .result-card > :first-child {
         flex: 1 1 260px;
+        min-width: 0;
+    }
+
+    /* The review and complaint forms that open inside a booking card take a full line. */
+    .result-card.booking-item > :not(.booking-card-body):not(.result-actions) {
+        flex: 1 1 100%;
         min-width: 0;
     }
 
@@ -672,11 +739,11 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 .badge-free, .status-upcoming, .status-checkedin {
     background: var(--pk-success-light);
-    color: #067647;
+    color: var(--pk-success);
 }
 
 .badge-full, .status-ended, .status-noshow, .status-cancelled {
-    background: #EAECF0;
+    background: var(--pk-surface-2);
     color: var(--pk-text-secondary);
 }
 
@@ -763,8 +830,8 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
     .swatch.free { background: var(--pk-success-light); border-color: var(--pk-success); }
-    .swatch.taken { background: #EAECF0; border-color: #98A2B3; }
-    .swatch.unavailable { background: #FFFFFF; border-color: #98A2B3; border-style: dashed; }
+    .swatch.taken { background: var(--pk-surface-2); border-color: var(--pk-text-muted); }
+    .swatch.unavailable { background: transparent; border-color: var(--pk-text-muted); border-style: dashed; }
     .swatch.chosen { background: var(--pk-primary); border-color: var(--pk-primary-hover); }
 
 .booking-side .field {
@@ -837,7 +904,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
     }
 
 .booking-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
 }
 
 .group-count {
@@ -991,7 +1058,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 .assist-box .assist-analyse:not(.mud-disabled) {
     background: var(--pk-ai);
-    color: #FFFFFF;
+    color: #12081F;
 }
 
 .assist-box .assist-mic {
@@ -1053,7 +1120,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 .badge-recommended {
     background: var(--pk-primary);
-    color: #FFFFFF;
+    color: var(--pk-on-primary);
 }
 
 .result-reason {
@@ -1157,7 +1224,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 .price-suggestions .price-suggest:not(.mud-disabled) {
     background: var(--pk-ai);
-    color: #FFFFFF;
+    color: #12081F;
 }
 
 .price-actions {
@@ -1260,7 +1327,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 /* 008 US4: history of decisions, a table on desktop, stacked cards from 480 px down */
 .price-history {
-    margin-top: 1.5rem;
+    margin-top: 1rem;
 }
 
 .price-history-title {
@@ -1277,7 +1344,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 .price-history-table td {
     padding: 0.4rem 0.6rem;
     text-align: left;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--pk-border);
 }
 
 @media (max-width: 480px) {
@@ -1297,7 +1364,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
     }
 
     .price-history-table tr {
-        border: 1px solid #e0e0e0;
+        border: 1px solid var(--pk-border);
         border-radius: 8px;
         padding: 0.4rem 0.6rem;
         margin-bottom: 0.6rem;
@@ -1328,7 +1395,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
 .stars .star-off {
-    color: #c8c8c8;
+    color: var(--pk-border-strong);
 }
 
 .stars-input {
@@ -1341,7 +1408,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
     min-height: 2.75rem;
     border: 0;
     background: transparent;
-    color: #c8c8c8;
+    color: var(--pk-border-strong);
     font-size: 1.8rem;
     cursor: pointer;
 }
@@ -1380,9 +1447,9 @@ a.card.primary:hover, a.card.primary:focus-visible {
 .reviews-filter button {
     min-height: 2.75rem;
     padding: 0 0.9rem;
-    border: 1px solid #c8c8c8;
+    border: 1px solid var(--pk-border-strong);
     border-radius: 999px;
-    background: #fff;
+    background: var(--pk-surface);
     cursor: pointer;
 }
 
@@ -1402,10 +1469,10 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
 .review-card {
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--pk-border);
     border-radius: 10px;
     padding: 0.75rem 1rem;
-    background: #fff;
+    background: var(--pk-surface);
 }
 
 .review-card .review-head {
@@ -1416,7 +1483,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
 .review-card .review-meta {
-    color: #5f6368;
+    color: var(--pk-text-muted);
     font-size: 0.9rem;
 }
 
@@ -1435,7 +1502,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 .review-card.hidden-review {
     border-style: dashed;
-    background: #fafafa;
+    background: var(--pk-surface-2);
 }
 
 .reply {
@@ -1460,7 +1527,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 .review-form .comment-count {
     text-align: right;
     font-size: 0.85rem;
-    color: #5f6368;
+    color: var(--pk-text-muted);
 }
 
 @media (max-width: 480px) {
@@ -1487,14 +1554,14 @@ a.card.primary:hover, a.card.primary:focus-visible {
     width: 100%;
     box-sizing: border-box;
     padding: 0.5rem 0.65rem;
-    border: 1px solid #9aa0a6;
+    border: 1px solid var(--pk-border-strong);
     border-radius: 8px;
     font: inherit;
     resize: vertical;
 }
 
 .review-form .field-error {
-    color: #b3261e;
+    color: var(--pk-error);
     margin: 0.25rem 0 0;
 }
 
@@ -1505,14 +1572,14 @@ a.card.primary:hover, a.card.primary:focus-visible {
     border-radius: 999px;
     font-size: 0.85rem;
     font-weight: 600;
-    background: #e8eaf0;
-    color: #22304a;
+    background: var(--pk-surface-2);
+    color: var(--pk-text-secondary);
 }
 
-.claim-status-open { background: #fff1d6; color: #7a4b00; }
-.claim-status-inprogress { background: #dbeafe; color: #1d3f7a; }
-.claim-status-resolved { background: #dcf5e3; color: #17512b; }
-.claim-status-rejected { background: #f9dcdc; color: #7a1d1d; }
+.claim-status-open { background: var(--pk-warning-light); color: var(--pk-warning); }
+.claim-status-inprogress { background: var(--pk-info-light); color: var(--pk-info); }
+.claim-status-resolved { background: var(--pk-success-light); color: var(--pk-success); }
+.claim-status-rejected { background: var(--pk-error-light); color: var(--pk-error); }
 
 .thread-head {
     display: flex;
@@ -1533,11 +1600,11 @@ a.card.primary:hover, a.card.primary:focus-visible {
 .thread-message {
     padding: 0.5rem 0.75rem;
     border-radius: 8px;
-    background: #f4f5f8;
+    background: var(--pk-surface-2);
 }
 
-.thread-message-owner { background: #eef6ff; }
-.thread-message-administrator { background: #fff7e6; }
+.thread-message-owner { background: var(--pk-info-light); }
+.thread-message-administrator { background: var(--pk-warning-light); }
 
 .thread-author {
     display: flex;
@@ -1561,7 +1628,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 .review-analysis .review-ai-run:not(.mud-disabled) {
     background: var(--pk-ai);
-    color: #FFFFFF;
+    color: #12081F;
 }
 
 .review-ai-actions {
@@ -1673,4 +1740,663 @@ a.card.primary:hover, a.card.primary:focus-visible {
 @media (max-width: 480px) {
     .share-row { grid-template-columns: 5rem 1fr 3rem; }
     .review-ai-filter { flex-basis: 100%; }
+}
+
+/* v1.1 Home (/home): hero with the slot search, the booking strip, step and feature cards, the shortcuts as a compact row.
+   Compact for a 15.6" screen; everything stacks at 480 px and below (buttons 44 px high there). */
+.home-hero .page-intro {
+    margin-bottom: 0.625rem;
+}
+
+.home-search {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 12rem)) auto;
+    align-items: end;
+    justify-content: start;
+    gap: 0.5rem 0.75rem;
+}
+
+.home-search .field select, .home-search .field input {
+    min-width: 0;
+}
+
+.home-search-button.mud-button-root {
+    min-width: 8rem;
+}
+
+.home-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--pk-border);
+    border-left: 4px solid var(--pk-primary);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+}
+
+.home-strip-badge {
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--pk-primary-light);
+    color: var(--pk-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.home-strip-name {
+    font-family: var(--pk-font-heading);
+    font-size: 1.1rem;
+}
+
+.home-strip-when {
+    color: var(--pk-text-secondary);
+}
+
+.home-strip-link {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--pk-touch);
+    color: var(--pk-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+}
+
+.home-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-primary-light);
+    color: var(--pk-primary);
+}
+
+.home-card-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.home-card-title {
+    font-family: var(--pk-font-heading);
+    font-size: 1.05rem;
+}
+
+.home-card .card-text {
+    font-size: 0.9rem;
+}
+
+.home-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--pk-touch);
+    padding: 0.4rem 0.875rem;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-surface);
+    color: var(--pk-text);
+    text-decoration: none;
+}
+
+    .home-link:hover, .home-link:focus-visible {
+        border-color: var(--pk-primary);
+    }
+
+    .home-link .card-title {
+        font-size: 1rem;
+    }
+
+    .home-link .card-text {
+        font-size: 0.85rem;
+    }
+
+@media (max-width: 480px) {
+    .home-search {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-search-button.mud-button-root {
+        width: 100%;
+    }
+
+    .home-strip-link {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+/* ==========================================================================
+   Parkiny v2 (v1.1): dark theme with one teal accent (the SmartPark mock-up). Rules of the look: soft slate base,
+   hairline borders instead of shadows, teal only for what can be acted on, surfaces only where the user acts (forms,
+   search, assistant, AI panels); lists are joined rows, not one card per item. The v1.1 compact sizes above stay:
+   where this block and the compact rules both set a size, the compact one is kept.
+   ========================================================================== */
+
+html { scrollbar-color: var(--pk-border-strong) transparent; }
+
+body {
+    background: var(--pk-background);
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(63, 191, 170, 0.3); }
+
+a { color: var(--pk-primary); }
+a:hover { color: var(--pk-primary-hover); }
+
+:focus-visible { outline: 2px solid var(--pk-primary); outline-offset: 2px; }
+
+/* Headings: the first page title word carries the accent when wrapped in <em> (optional). */
+.page-title em, .hero-title em { font-style: normal; color: var(--pk-primary); }
+
+.page-title { letter-spacing: -0.01em; }
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--pk-text-muted);
+}
+.section-title::after { content: ""; flex: 1; height: 1px; background: var(--pk-border); }
+
+/* Public header and mobile top bar: translucent, blurred. */
+.public-header, .topbar {
+    background: rgba(23, 26, 31, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+.public-header { position: sticky; top: 0; z-index: 10; }
+
+/* Brand mark: flat, no glow. */
+.brand-mark { box-shadow: none; }
+
+/* Buttons ---------------------------------------------------------------- */
+.mud-button-filled.mud-button-filled-primary {
+    color: var(--pk-on-primary);
+    font-weight: 700;
+    box-shadow: none;
+}
+.mud-button-filled.mud-button-filled-primary:hover { box-shadow: var(--pk-glow); }
+
+.mud-button-outlined.mud-button-outlined-default,
+.mud-button-outlined.mud-button-outlined-primary {
+    background: transparent;
+    color: var(--pk-text);
+    border-color: var(--pk-border-strong);
+}
+.mud-button-outlined.mud-button-outlined-primary { color: var(--pk-primary); border-color: rgba(63, 191, 170, 0.45); }
+.mud-button-outlined.mud-button-outlined-default:hover,
+.mud-button-outlined.mud-button-outlined-primary:hover { border-color: var(--pk-primary); background: var(--pk-primary-light); }
+
+/* Inputs: dark, 2 px teal border on focus (MudBlazor outlined fields and plain fields). */
+.mud-input-outlined .mud-input-outlined-border { border-color: var(--pk-border-strong); }
+.mud-input-outlined:hover:not(.mud-disabled):not(.mud-input-error) .mud-input-outlined-border { border-color: var(--pk-text-muted); }
+.mud-input-outlined.mud-focused:not(.mud-input-error) .mud-input-outlined-border {
+    border-color: var(--pk-primary);
+    border-width: 2px;
+}
+.mud-input-label.mud-input-label-outlined { background: transparent; }
+.mud-input-control > .mud-input-control-input-container > .mud-input-label-inputcontrol.mud-focused,
+.mud-input.mud-focused ~ .mud-input-label { color: var(--pk-primary); }
+
+.field input, .field select, .field textarea,
+.earnings-filters select, select, input[type="date"], input[type="time"], input[type="text"], textarea {
+    color: var(--pk-text);
+    background: var(--pk-surface-2);
+    border-color: var(--pk-border-strong);
+    border-radius: var(--pk-radius-control);
+    color-scheme: dark;
+}
+.field input:focus, .field select:focus, .field textarea:focus, select:focus, textarea:focus,
+input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
+    outline: 2px solid var(--pk-primary);
+    outline-offset: 1px;
+    border-color: var(--pk-primary);
+}
+
+/* Panels and cards ------------------------------------------------------- */
+.panel, .demo-map, .mud-dialog, .mud-popover-paper.mud-paper {
+    background: var(--pk-surface);
+    border-color: var(--pk-border);
+}
+.panel { box-shadow: var(--pk-shadow-panel); }
+
+.card {
+    background: var(--pk-surface);
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.card-title { font-size: 1.1rem; font-weight: 500; }
+a.card:hover, a.card:focus-visible { border-color: var(--pk-primary); box-shadow: var(--pk-glow); transform: translateY(-1px); }
+
+/* The highlighted card becomes a flat teal call to action. */
+.card.primary {
+    background: var(--pk-primary);
+    border-color: transparent;
+}
+a.card.primary:hover, a.card.primary:focus-visible { background: var(--pk-primary-hover); }
+
+/* Lists: one joined block, hairline dividers, no card per row ------------- */
+.result-list, .review-list {
+    display: block;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+}
+
+.result-list > li, .review-list > li,
+.result-list > .card {
+    border: 0;
+    border-bottom: 1px solid var(--pk-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+}
+.result-list > li:last-child, .review-list > li:last-child { border-bottom: 0; }
+.result-list > li:hover { background: rgba(255, 255, 255, 0.025); }
+
+.result-card { align-items: center; }
+.result-card.recommended { box-shadow: inset 3px 0 0 var(--pk-primary); }
+.review-card { background: transparent; border: 0; border-bottom: 1px solid var(--pk-border); border-radius: 0; }
+
+.result-name { font-size: 1.05rem; font-weight: 500; }
+.result-price .money, .booking-price .money { color: var(--pk-text); font-size: 1.05rem; }
+
+/* Status badges: tinted pill with a dot. */
+.badge, .parking-status, .claim-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid transparent;
+}
+.badge::before, .parking-status::before, .claim-status::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+.status-ended, .status-noshow, .status-cancelled, .badge-full { border-color: var(--pk-border); }
+.status-noshow { color: var(--pk-warning); background: var(--pk-warning-light); }
+.status-cancelled { color: var(--pk-error); background: var(--pk-error-light); }
+.parking-status.published { border-color: rgba(63, 191, 170, 0.3); }
+
+.alert-info { background: var(--pk-info-light); color: var(--pk-text); border-left: 4px solid var(--pk-info); border-radius: var(--pk-radius-control); }
+
+/* AI surfaces: dashed violet outline kept, soft tint, no glow. */
+.ai-suggestion, .assist-box, .review-analysis, .price-suggestions {
+    border-color: rgba(177, 163, 232, 0.55);
+    background: rgba(177, 163, 232, 0.08);
+}
+.assist-box { border-style: dashed; }
+
+/* Tables ------------------------------------------------------------------ */
+th { color: var(--pk-text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; }
+td, th { border-bottom-color: var(--pk-border); }
+.earnings-table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+.earnings-total th, .earnings-total td { color: var(--pk-primary); }
+.mud-table, .mud-table-container { background: transparent; }
+
+/* Maps: dark tiles from the standard OSM layer (no extra tile server). Pins/circle stay in colour. */
+.leaflet-container { background: #12151A; font-family: var(--pk-font-text); }
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55); }
+.leaflet-control-attribution { background: rgba(23, 26, 31, 0.8) !important; color: var(--pk-text-muted) !important; }
+.leaflet-control-attribution a { color: var(--pk-text-secondary) !important; }
+.leaflet-bar a { background: var(--pk-surface-2); color: var(--pk-text); border-bottom-color: var(--pk-border); }
+.leaflet-bar a:hover { background: var(--pk-surface); color: var(--pk-primary); }
+.search-map, .search-map-map, .map-picker { border-radius: var(--pk-radius-panel); border: 1px solid var(--pk-border); overflow: hidden; }
+
+/* Dialogs and menus */
+.mud-overlay-dialog, .mud-overlay-scrim { backdrop-filter: blur(3px); }
+.mud-dialog { box-shadow: var(--pk-shadow-panel); border: 1px solid var(--pk-border); }
+.mud-snackbar { border: 1px solid var(--pk-border); }
+
+/* QR and white-label payment gateway pages keep their own light look on purpose (QR needs contrast;
+   the gateway simulates an external bank page). */
+.qr-view { background: var(--pk-surface); }
+
+/* ==========================================================================
+   P-0201: /search layout (slim AI bar, one filter bar, results and a sticky map side by side), the shared
+   Cards / Grid toggle and the compact data grid (search results, My bookings).
+   ========================================================================== */
+
+.page.page-wide { max-width: 1400px; }
+
+[hidden].assist-body, .filter-form[hidden], .search-map-col[hidden] { display: none !important; }
+
+/* The assistant: a slim bar, collapsed by default. */
+.assist-box { margin-bottom: 0.5rem; padding: 0.375rem 0.75rem; }
+.assist-bar { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; }
+.assist-bar .panel-title { flex: 1 1 auto; margin: 0; font-size: 0.95rem; }
+.assist-icon { color: var(--pk-ai); flex: none; }
+.assist-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: var(--pk-touch);
+    padding: 0 0.625rem;
+    border: 1px solid var(--pk-border-strong);
+    border-radius: var(--pk-radius-control);
+    background: transparent;
+    color: var(--pk-ai);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.assist-toggle:hover { background: var(--pk-ai-light); }
+.assist-body { margin-top: 0.5rem; }
+.assist-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; }
+.assist-form .assist-field { flex: 1 1 18rem; min-width: 0; }
+.assist-form .assist-field textarea { min-height: var(--pk-touch); }
+.assist-form .assist-actions { flex: 0 0 auto; }
+.assist-form > .assist-note, .assist-form > .assist-status, .assist-form > .alert-error { flex: 1 1 100%; margin: 0; }
+
+/* The filter bar: slot, place and options on one wrapping row; folded into a summary after a search. */
+.filter-bar { margin-bottom: 0.75rem; padding: 0.625rem 0.875rem; }
+.filter-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+.filter-summary-text { font-weight: 500; color: var(--pk-text); }
+#filter-edit { min-height: var(--pk-touch); }
+.filter-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; }
+.filter-form > .slot-fields, .filter-form > .place-fields, .filter-form > .option-fields { display: contents; }
+.filter-form .field { flex: 1 1 8.5rem; min-width: 7rem; max-width: 13rem; }
+.filter-form .option-fields .field { flex: 1 1 8.5rem; }
+.filter-form .field input, .filter-form .field select { min-height: var(--pk-touch); }
+.filter-form > .slot-hint, .filter-form > .field-hint, .filter-form > .place-status, .filter-form > .alert-error { flex: 1 1 100%; margin: 0; }
+.filter-form > .place-status { font-size: 0.85rem; color: var(--pk-text-muted); }
+.filter-form > .panel-actions { margin: 0 0 0 auto; }
+
+/* Results (left) and the sticky map (right). */
+.search-main {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    grid-template-areas: "tools tools" "list map";
+    gap: 0.5rem 1rem;
+    align-items: start;
+}
+.search-main-tools { grid-area: tools; display: flex; justify-content: flex-end; }
+.search-main .map-toggle { min-height: var(--pk-touch); }
+.search-main .search-results { grid-area: list; min-width: 0; margin-top: 0; }
+.search-map-col {
+    grid-area: map;
+    position: sticky;
+    top: 0.75rem;
+    min-width: 0;
+    height: clamp(22rem, calc(100vh - 7rem), 48rem);
+}
+.search-map-col .search-map, .search-map-col .search-map-map { height: 100%; min-height: 0; }
+.search-main.no-results { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "map"; }
+.search-main.no-results .search-map-col { position: static; height: clamp(20rem, 52vh, 34rem); }
+.search-main.map-off { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "list"; }
+
+@media (max-width: 900px) {
+    .search-main, .search-main.no-results { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "map" "list"; }
+    .search-main.map-off { grid-template-areas: "tools" "list"; }
+    .search-map-col, .search-main.no-results .search-map-col { position: static; height: 16rem; }
+    .filter-form .field { max-width: none; }
+    .filter-form > .panel-actions { flex: 1 1 100%; margin: 0; }
+    .filter-form > .panel-actions .mud-button-root { width: 100%; }
+}
+
+/* A list heading with the Cards / Grid toggle at its right. */
+.list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.5rem; }
+.list-head .panel-title { margin: 0; }
+
+.view-toggle { display: inline-flex; overflow: hidden; border: 1px solid var(--pk-border-strong); border-radius: var(--pk-radius-control); }
+.view-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: var(--pk-touch);
+    padding: 0 0.625rem;
+    border: 0;
+    background: transparent;
+    color: var(--pk-text-secondary);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.view-toggle-btn + .view-toggle-btn { border-left: 1px solid var(--pk-border-strong); }
+.view-toggle-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--pk-text); }
+.view-toggle-btn[aria-pressed="true"] { background: var(--pk-primary-light); color: var(--pk-primary); }
+
+/* The data grid (one style for every list that has a Cards / Grid toggle, P-0202). Full width of the page, no inner
+   scroll box: the page scrolls. Short columns (.nw) never wrap, text columns (.main) take the rest and may wrap.
+   Below 900 px the same markup is shown as stacked cards (a row = a card, the td's data-label is its caption). */
+.grid-wrap {
+    width: 100%;
+    overflow: clip; /* rounds the corners without becoming a scroll container (so the sticky header follows the page) */
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-card);
+    background: var(--pk-surface);
+}
+.data-grid { width: 100%; table-layout: auto; border-collapse: separate; border-spacing: 0; font-size: 0.92rem; }
+.data-grid thead th {
+    padding: 0.5rem 0.75rem;
+    background: var(--pk-surface-2);
+    text-align: left;
+    white-space: nowrap;
+}
+.data-grid td, .data-grid tbody th {
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--pk-border);
+    vertical-align: middle;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    font-size: inherit;
+    color: var(--pk-text-secondary);
+}
+.data-grid tbody tr:last-child > * { border-bottom: 0; }
+.data-grid tbody tr:hover > * { background: rgba(255, 255, 255, 0.03); }
+.data-grid .nw { white-space: nowrap; }
+.data-grid .main { width: 32%; min-width: 11rem; overflow-wrap: anywhere; }
+.data-grid .num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-grid .result-name { display: block; font-size: 1rem; font-weight: 500; color: var(--pk-text); }
+.data-grid .result-reason, .data-grid .result-address { display: block; margin: 0; }
+.data-grid .result-price { margin: 0; color: var(--pk-text); font-size: inherit; }
+.data-grid .review-comment { margin: 0; color: var(--pk-text-secondary); }
+.data-grid .badge { vertical-align: middle; }
+.grid-badges { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; }
+.grid-sub { display: block; color: var(--pk-text-muted); font-size: 0.85rem; }
+.grid-actions { white-space: nowrap; text-align: right; }
+.grid-actions > * + * { margin-left: 0.25rem; }
+.data-grid .grid-actions .mud-button-root { min-height: 32px; padding-top: 0; padding-bottom: 0; }
+.data-grid tr.recommended > :first-child { box-shadow: inset 3px 0 0 var(--pk-primary); }
+.data-grid tr.full { opacity: 0.75; }
+.data-grid tr.grid-form > td { background: var(--pk-surface-2); white-space: normal; }
+
+/* The header follows the page scroll (no top bar on wide screens). */
+@media (min-width: 1025px) {
+    .data-grid thead th { position: sticky; top: 0; z-index: 1; }
+}
+
+@media (max-width: 900px) {
+    .view-toggle { display: none; }
+    .grid-wrap { border: 0; background: transparent; }
+    .data-grid, .data-grid tbody, .data-grid tr, .data-grid td, .data-grid tbody th { display: block; width: auto; }
+    .data-grid thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .data-grid tbody tr {
+        margin-bottom: 0.5rem;
+        padding: 0.5rem 0.875rem;
+        border: 1px solid var(--pk-border);
+        border-radius: var(--pk-radius-card);
+        background: var(--pk-surface);
+    }
+    .data-grid td, .data-grid tbody th { padding: 0.125rem 0; border: 0; white-space: normal; text-align: left; }
+    .data-grid .nw, .data-grid .main { white-space: normal; width: auto; min-width: 0; }
+    .data-grid td[data-label]::before { content: attr(data-label) ": "; color: var(--pk-text-muted); font-size: 0.85rem; }
+    .data-grid tr.grid-form > td { padding: 0; background: transparent; }
+    .grid-actions { text-align: left; padding-top: 0.25rem !important; }
+    .data-grid tbody tr:hover > * { background: transparent; }
+    .data-grid .grid-actions .mud-button-root { min-height: 44px; }
+}
+
+.list-head > .view-toggle:only-child { margin-left: auto; }
+.data-grid .hours { min-width: 8rem; }
+.search-main.grid-mode { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "list" "map"; }
+.search-main.grid-mode .search-map-col { position: static; height: clamp(18rem, 45vh, 28rem); }
+
+/* P-0203: filter toolbar (ListFilterBar), sortable grid headers, show more */
+.filter-bar { display: grid; gap: 0.5rem; margin: 0 0 0.875rem; padding: 0.625rem 0.75rem; background: var(--pk-surface); border: 1px solid var(--pk-border); border-radius: var(--pk-radius-control); }
+.filter-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; }
+.filter-field { display: grid; gap: 0.2rem; min-width: 0; position: relative; }
+.filter-text { flex: 1 1 14rem; max-width: 22rem; }
+.filter-label { font-size: 0.75rem; color: var(--pk-text-muted, #A5ABB6); }
+.filter-input { box-sizing: border-box; min-height: var(--pk-touch); width: 100%; padding: 0 0.625rem; font: inherit; color: var(--pk-text); background: var(--pk-surface-2); border: 1px solid var(--pk-border-strong); border-radius: var(--pk-radius-control); }
+.filter-input:focus-visible, .filter-dir:focus-visible, .filter-clear:focus-visible, .filter-chip:focus-visible, .sort-btn:focus-visible { outline: 2px solid var(--pk-primary); outline-offset: 2px; }
+.filter-multi > summary { display: flex; flex-direction: column; justify-content: center; cursor: pointer; list-style: none; min-width: 7rem; }
+.filter-multi > summary::-webkit-details-marker { display: none; }
+.filter-multi-value { font-size: 0.875rem; }
+.filter-multi-menu { position: absolute; z-index: 20; top: calc(100% + 0.25rem); left: 0; min-width: 12rem; display: grid; gap: 0.125rem; padding: 0.375rem; background: var(--pk-surface-2); border: 1px solid var(--pk-border-strong); border-radius: var(--pk-radius-control); }
+.filter-check { display: flex; align-items: center; gap: 0.5rem; min-height: var(--pk-touch); padding: 0 0.5rem; cursor: pointer; }
+.filter-date { width: 9.5rem; }
+.filter-sort-row { display: flex; gap: 0.25rem; }
+.filter-dir { min-width: var(--pk-touch); min-height: var(--pk-touch); font: inherit; color: var(--pk-text); background: var(--pk-surface-2); border: 1px solid var(--pk-border-strong); border-radius: var(--pk-radius-control); cursor: pointer; }
+.filter-dir:disabled { opacity: 0.5; cursor: default; }
+.filter-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.filter-extra { margin-left: auto; }
+.filter-count { margin: 0; font-size: 0.875rem; color: var(--pk-text-muted, #A5ABB6); }
+.filter-clear { min-height: var(--pk-touch); padding: 0 0.75rem; font: inherit; color: var(--pk-primary); background: transparent; border: 1px solid var(--pk-border-strong); border-radius: var(--pk-radius-control); cursor: pointer; }
+.filter-clear:disabled { opacity: 0.5; cursor: default; color: inherit; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.filter-chip { min-height: 2rem; padding: 0 0.625rem; font: inherit; font-size: 0.8125rem; color: var(--pk-text); background: var(--pk-primary-light); border: 1px solid var(--pk-primary); border-radius: 999px; cursor: pointer; }
+.sort-btn { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0; font: inherit; font-weight: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.sort-arrow { opacity: 0.6; }
+th[aria-sort="ascending"] .sort-arrow, th[aria-sort="descending"] .sort-arrow { opacity: 1; color: var(--pk-primary); }
+.show-more { display: flex; justify-content: center; margin: 0.75rem 0 0; }
+@media (max-width: 480px) { .filter-field, .filter-text, .filter-date { flex: 1 1 100%; max-width: none; width: 100%; } .filter-multi > summary { min-width: 0; } }
+
+/* P-0204: the "?" help button of the AI features and the explanation dialog */
+.ai-help-head { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.625rem; }
+.ai-help-head > h2 { margin: 0; }
+.ai-help-inline { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ai-help-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 50%;
+    font: inherit; font-size: 0.9rem; font-weight: 700; line-height: 1; cursor: pointer;
+    color: var(--pk-primary); background: transparent; border: 1px solid var(--pk-primary);
+}
+.ai-help-btn:hover { background: var(--pk-primary-light); }
+.ai-help-btn:focus-visible { outline: 2px solid var(--pk-primary); outline-offset: 2px; }
+.suggestion-actions .ai-help-btn { align-self: center; }
+.ai-help-title { font-weight: 600; }
+.mud-dialog.ai-help-dialog .mud-dialog-content { max-height: min(70vh, 40rem); overflow-y: auto; }
+.ai-help { font-size: 0.9375rem; line-height: 1.5; color: var(--pk-text); }
+.ai-help h3 { margin: 1rem 0 0.375rem; font-size: 1rem; color: var(--pk-primary); }
+.ai-help h3:first-child { margin-top: 0; }
+.ai-help p { margin: 0 0 0.5rem; }
+.ai-help ul, .ai-help ol { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+.ai-help li { margin: 0 0 0.25rem; }
+.ai-help .good-to-know { margin: 1rem 0 0; padding: 0.625rem 0.75rem; background: var(--pk-primary-light); border-left: 3px solid var(--pk-primary); border-radius: var(--pk-radius-control); }
+@media (max-width: 480px) {
+    .mud-dialog.ai-help-dialog { margin: 0.5rem; max-width: calc(100vw - 1rem); }
+    .ai-help-btn { width: 2.25rem; height: 2.25rem; }
+}
+
+/* P-0205: the AI help explains how Claude is called (tables, command lines, prompts). Wrapping and scrolling stay inside the code block. */
+.ai-help table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: .5rem 0 1rem;
+    font-size: .9rem;
+}
+
+.ai-help th,
+.ai-help td {
+    text-align: left;
+    vertical-align: top;
+    padding: .35rem .6rem;
+    border: 1px solid var(--pk-border, rgba(255, 255, 255, .15));
+    overflow-wrap: normal; /* P-0206: a normal word is never cut; only long code tokens may break (see "code") */
+}
+
+/* P-0206: the label column (first cell of each row) stays on one line */
+.ai-help tr > :first-child {
+    white-space: nowrap;
+    min-width: 7rem;
+}
+
+/* P-0206: wider dialog (about 1000 px), full width minus a small margin on a phone; the body scrolls inside */
+.mud-dialog.ai-help-dialog {
+    width: min(1000px, calc(100vw - 1rem));
+    max-width: min(1000px, calc(100vw - 1rem));
+}
+
+/* P-0206: below 700 px a table scrolls inside its own block; its words are still whole */
+@media (max-width: 700px) {
+    .ai-help table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+.ai-help th {
+    background: var(--pk-surface-2, rgba(255, 255, 255, .06));
+    font-weight: 600;
+}
+
+.ai-help code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em;
+    background: var(--pk-surface-2, rgba(255, 255, 255, .08));
+    padding: .05rem .3rem;
+    border-radius: 4px;
+    overflow-wrap: break-word;
+}
+
+.ai-help pre {
+    margin: .5rem 0 1rem;
+    padding: .75rem 1rem;
+    background: #0d1117;
+    color: #e6edf3;
+    border: 1px solid var(--pk-border, rgba(255, 255, 255, .15));
+    border-radius: 6px;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.ai-help pre code {
+    background: transparent;
+    padding: 0;
+    font-size: .82rem;
+    overflow-wrap: normal;
 }

@@ -1,0 +1,171 @@
+{
+  "id": "P-0203",
+  "timestamp": "2026-12-19T11:49:18",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "[Screenshot of /bookings grid view] in this view make a propper filter managment\n",
+  "sent_prompt": "Context: branch v1.1. Med reviewed /bookings (My bookings, Driver) with the full-width Grid (P-0202), screenshot attached to the raw message. He asks: \"in this view make a propper filter managment\". The grid itself looks right now.\n\nTwo things to do, in ONE commit.\n\n1. Layout glitch seen on the same screenshot (fix first): at the top of the page the intro sentence is on the left but the \"Find a space\" button, and then the group headings \"Upcoming (0)\" and \"Current (0)\", are pushed to the RIGHT edge, with big empty gaps (\"None.\" sits far below its heading). The cause is probably the flex \"space-between\" header row that held the hidden page title (P-0200), now capturing the group headings. Fix so that: the intro and the \"Find a space\" button are on one toolbar row (intro left, button right, small gap below), and each group (Upcoming, Current, Past) has its heading on the LEFT, directly followed by its content, with small spacing. Check the same pattern on the other pages that had an action button next to the hidden title (My parkings, Vehicles, Owner pages, Admin pages) and fix any that show the same right-aligned or gap problem.\n\n2. Proper filter management on /bookings (client-side, the bookings are already loaded; no API change):\n- A filter toolbar above the groups, compact (one row at 1536 px, wrapping below), dark theme styles:\n  - Free text search: parking name, address, space code, plate (case and accent insensitive).\n  - Status: multi-select chips or a dropdown with checkboxes for the booking statuses that exist (for example Awaiting payment, Confirmed, Checked in, Ended, Cancelled, No-show, Expired; use exactly the existing status values and their existing translated labels).\n  - Payment: multi-select (Paid, Refunded, Not paid / none) using the existing labels.\n  - Period: from date and to date (applied to the booking start).\n  - Parking: a select built from the parkings present in the driver's bookings.\n  - Sort: by date (newest first by default for Past, soonest first for Upcoming), price, status, parking; the grid column headers are clickable to sort too (aria-sort, arrow indicator); the sort also applies to the Cards view through the same sort control.\n- Filters apply to all three groups (Upcoming, Current, Past) and to both views (Cards and Grid). A group with no match shows \"No booking matches your filters\" (not the plain \"None.\"). Show a result count (\"7 of 10 bookings\") next to the toolbar, and a \"Clear all filters\" button (disabled when no filter is active).\n- Active filters are also shown as removable chips under the toolbar (click x to remove one).\n- The filter state is stored in the URL query string (so a filtered view can be reloaded, shared and used with the browser back button) and restored on load; invalid values in the URL are ignored. The sort and the view mode (Cards or Grid) behave as before (the view mode stays in localStorage).\n- Pagination: if a group has more than 25 rows, show 25 and a \"Show more\" button (client side); keep it simple.\n- Make the filter toolbar a reusable component (for example ListFilterBar with a small model for text, multi-selects, date range and chips) so other list pages can adopt it later; use it only on My bookings in this run.\n- Accessibility: labelled controls, keyboard operable, chips are buttons, the result count is in an aria-live region.\n- FR and EN resx keys for all new texts with key parity. No new packages. No behaviour change of the booking actions.\n- Tests: bUnit tests for the filters (text, status, payment, period, parking, combination, clear, chips removal, URL query restored, count text, empty-state message, sort by a header, \"Show more\"), and a test for the corrected header layout classes if there is a sensible one. Update existing tests that assumed the old header, without deleting or weakening them. Targeted Debug tests only, built into .dbg/ (filters on BookingPages, MyBookings, ViewToggle, ListFilter, UiText, Navigation, Responsive, Css). No full suite, no Slow tests, no Release. No Jira ticket. Update specs/design/design.md (list header and filter bar rules).\nFinal report: what changed for the layout glitch (and the other pages checked), the filter toolbar and its behaviours, files changed, tests run, and what Med should look at in the browser (/bookings at 1536x730 and 360 px: filter combinations, chips, URL reload, sort by header, Cards and Grid, Clear all).\n\n\nRecord: next number across all branches (P-0203), \"feature\": \"000\", \"stage\": \"other\", parent P-0202. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "parent": "P-0202",
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          511,
+          533
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/ListFilterBar.razor",
+      "added": [
+        [
+          1,
+          153
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/ListFilterModel.cs",
+      "added": [
+        [
+          1,
+          100
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/MyBookingsPage.razor",
+      "added": [
+        [
+          9,
+          9
+        ],
+        [
+          56,
+          58
+        ],
+        [
+          60,
+          61
+        ],
+        [
+          65,
+          65
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          74,
+          77
+        ],
+        [
+          84,
+          85
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          89,
+          89
+        ],
+        [
+          94,
+          94
+        ],
+        [
+          166,
+          166
+        ],
+        [
+          189,
+          196
+        ],
+        [
+          312,
+          500
+        ],
+        [
+          509,
+          509
+        ]
+      ],
+      "deleted_lines": 9
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          1083,
+          1100
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          1083,
+          1100
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          2272,
+          2272
+        ],
+        [
+          2276,
+          2304
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/BookingPagesTests.cs",
+      "added": [
+        [
+          293,
+          293
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Bookings/ListFilterTests.cs",
+      "added": [
+        [
+          1,
+          235
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Unit/Layout/DataGridCssTests.cs",
+      "added": [
+        [
+          32,
+          40
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-19T12:18:54"
+}

@@ -19,7 +19,7 @@
         @L["Payments_RatesBack"]
     </MudButton>
 
-    <h1 class="page-title">@L["Payments_RatesHeading"]@(parkingName is null ? "" : $" · {parkingName}")</h1>
+    <h1 class="page-title@(parkingName is null ? "" : " page-title-keep")">@L["Payments_RatesHeading"]@(parkingName is null ? "" : $" · {parkingName}")</h1>
     <p class="page-intro">@L["Payments_RatesIntro"]</p>
 
     @if (savedMessage is not null)
@@ -48,7 +48,7 @@
                 <div class="parking-fields">
                     @foreach (var field in fields)
                     {
-                        <MudTextField T="string" @bind-Value="field.Text" @bind-Value:after="ClearSaved"
+                        <MudTextField Margin="Margin.Dense" T="string" @bind-Value="field.Text" @bind-Value:after="ClearSaved"
                                       id="@($"rate-{field.Type.ToString().ToLowerInvariant()}")"
                                       Label="@L[$"SpaceType_{field.Type}"]" Placeholder="@L["Payments_RateNotSet"]"
                                       Adornment="Adornment.End" AdornmentText="@L["Payments_PerHourUnit"]"

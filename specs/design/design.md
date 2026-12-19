@@ -9,28 +9,34 @@ Implementation: MudBlazor with a `MudTheme` built from the values below
 
 ## Colors
 
+Dark theme only (v1.1, P-0198; softened in P-0199: slate instead of near-black, calmer teal, no glows): `MudThemeProvider IsDarkMode="true"`, `<html class="dark">`, one teal accent.
+
 | Use | Value |
 |---|---|
-| Primary (buttons, links, current menu entry, highlighted card) | `#2448C9` |
-| Primary hover | `#1A3599` |
-| Primary light (current menu entry background, badges, avatar) | `#E8EDFC` |
-| Page background | `#F6F7F9` |
-| Surface (cards, panels, menu, header) | `#FFFFFF` |
-| Border | `#E4E7EC` |
-| Text: main / secondary / muted | `#14161C` / `#475467` / `#667085` |
-| Success (free space, success messages) | `#12B76A` |
-| Error (error messages, "Sign out" in the drawer) | `#B42318` |
-| AI suggestions only: outline (dashed) / background | `#7A5AF8` / `#F6F2FE` |
+| Primary (buttons, links, focus, current menu entry, highlighted card) | `#3FBFAA` |
+| Primary hover / pressed (a little darker) | `#34A793` |
+| Text on primary | `#0D1F1C` |
+| Primary light (current menu entry background, badges, avatar) | `#203A3A` (tint `rgba(63,191,170,.14)`) |
+| Page background | `#171A1F` |
+| Surface (cards, panels, menu, header) / raised surface 2 (inputs, hover) | `#1F2329` / `#272C33` |
+| Border (hairline) / input border | `#363C45` (white 14 %) / `#737B89` (3:1) |
+| Text: main / secondary / muted | `#E6E8EC` / `#B0B7C2` / `#9AA2AF` |
+| Success / Error / Warning / Info | `#5BBF8F` / `#EB8F98` / `#D9B45E` / `#8DB4E6` |
+| AI suggestions only: outline (dashed) and text / background | `#B1A3E8` / `#252338` |
+
+Text keeps at least 4.5:1 against its background (WCAG AA; lowest pair 4.66:1, error text on a tinted raised surface); input borders 3:1; focus is a 2 px solid teal outline, never a glow. No text-shadow, no coloured box-shadow, no gradients on the hero, landing, welcome or call-to-action surfaces; shadows are neutral and soft. Status
+colours are used as tinted badges with a dot, on translucent backgrounds. Lists (search results,
+bookings, reviews) are one joined block with hairline dividers; vehicles and parkings stay separate cards.
+The QR code, the scanner video and the white-label payment gateway pages keep their own light look on
+purpose. Map tiles are darkened with a CSS filter; pins are teal (free) and grey (full).
 
 AI suggestions (constitution IV) are always shown with the AI color and a dashed outline until a person
 accepts them, so they are never mistaken for saved data.
 
 ## Fonts
 
-From Google Fonts:
-
-- Headings and card titles: **Barlow Semi Condensed** 600 / 700.
-- Text, buttons, menu: **Barlow** 400 / 500 / 600. Buttons are not upper-cased.
+From Google Fonts: **Ubuntu** 400 / 500 / 700 for headings, text, buttons and menu. Buttons are not
+upper-cased. (Barlow was used before v1.1.)
 
 ## Shapes and sizes
 
@@ -51,7 +57,7 @@ From Google Fonts:
   - Content: a title (a question, e.g. "Supprimer ce véhicule ?"), one sentence naming what is affected
     (e.g. the plate, or the user's name and email), a **red filled** button named after the action
     ("Supprimer", "Suspendre") on the right, and an outlined "Annuler" / "Cancel" on its left.
-  - Look: white dialog, 20 px radius, title in the heading font, narrow (extra-small width, full width
+  - Look: dark surface dialog with a border, 20 px radius, title in the heading font, narrow (extra-small width, full width
     on phones).
   - Use: `await ConfirmDialog.ShowAsync(dialogs, title, message, confirmText)` → true only when the red
     button is chosen; cancel, Escape or a click outside → false and nothing happens. All texts come
@@ -64,6 +70,7 @@ From Google Fonts:
 
 ## Layout
 
+- **Page header (v1.1, P-0200)**: the side menu already shows where the user is, so the page `h1` (`.page-title`) is not shown on screen: it stays in the markup for screen readers and the document outline (same rules as `.visually-hidden`) and is shown again when printing. The short intro (`.page-intro`) comes first, small and muted, on one row with the page action (e.g. "Trouver une place", "Nouveau parking"), which sits at the end of the row; with no intro the action is alone on the right. Titles that are content, not menu labels, stay visible with `.page-title-keep`: the Driver home greeting, a parking's name (booking page, saved parking details, builder top bar, rates of a parking). Landing, Welcome, error pages and dialog titles keep their headings. The browser tab title (`PageTitle`) is unchanged.
 - Signed-in users: from 1024 px a permanent side menu on the left; below 1024 px a top bar with a menu
   button that opens the same menu as a drawer (close button, dark backdrop; choosing an entry closes it).
 - Side menu width: **272 px** (fixed, border included), so about 18 % of a 1536 px viewport; mockup 3
@@ -236,7 +243,7 @@ the Owner is back on "Mes parkings"; after unpublishing, a success line says it 
   cela peut prendre jusqu'à une minute… », with a text button "Annuler"; "Détecter" is disabled. A
   failure (unavailable, too long, already running) is a red line; none found or all already drawn is a
   grey line; each comes with a text button "Réessayer".
-- **Suggestion layer**: dashed `#7A5AF8` outline and `#F6F2FE` fill above the drawing. A header bar
+- **Suggestion layer**: dashed `#B1A3E8` outline and `#252338` fill above the drawing. A header bar
   above the canvas: sparkle icon, « Suggestion IA · N places détectées » (with « · M déjà dessinées »
   when some lie on drawn spaces), "Accepter" (filled AI color, all of them, one undo step) and
   "Ignorer" (outlined AI color).
@@ -261,8 +268,8 @@ text is in `UiText` (FR + EN).
 - **Booking page** (`/search/parkings/{id}`): the M1 read-only canvas with each space coloured free /
   taken / unavailable, an accessible list of the free spaces, « Choisir pour moi » and the « Place PMR »
   toggle, then a summary naming the space; a PMR space needs the permit box ticked.
-- **« Mes réservations »** and the booking detail: three groups (à venir, en cours, passées) of booking
-  cards with a status badge; the detail shows the QR code inline (220 px, white background) with the
+- **« Mes réservations »** and the booking detail: one filtered list (since P-0207; no more groups à venir / en cours /
+  passées) of booking cards with a status badge; the detail shows the QR code inline (220 px, white background) with the
   short code under it (« ABCDE-FGHJK ») and « Annuler » for an upcoming booking through `ConfirmDialog`
   naming the space in bold.
 - **« Scanner »** (`/owner/scanner`, Parking Owner, narrow column): a « Caméra » panel with « Démarrer la
@@ -286,7 +293,7 @@ text is in `UiText` (FR + EN).
   « Réservations ». » and one line per booking (space · slot).
 
 **Search assistant (feature 007, P-0108, no mockup).** On « Trouver une place », above the form and map:
-- **The box**: a panel with the AI dashed outline (`#7A5AF8`) and a light AI wash at the top, title
+- **The box**: a panel with the AI dashed outline (`#B1A3E8`) and a light AI wash at the top, title
   « Décrivez votre recherche », a two-line field (300 characters, an example as placeholder), then
   « Dicter » (outlined AI color, mic icon; « Arrêter » with a mic-off icon and a pale AI fill while
   listening, `aria-pressed`) and « Analyser » (filled AI color, sparkle icon) on the right. Under them,
@@ -408,6 +415,10 @@ text of its code, never as server text.
 - **360 px**: the cards, the thread and the filters are one column; the action buttons of a card stack at full width
   (≤ 480 px); the stars row and the status chip never wrap inside; no horizontal scroll.
 
+> Layout rule (v1.1): `.card.result-card` (search results, bookings, payments) is a wrapping row sized by its content (`flex-direction: row`, `height: auto`, `min-height: 0`); it must not keep `.card`'s column, or the 260 px flex-basis of its first child becomes a height.
+
+> Compact sizes (v1.1, for a 15.6" laptop, about 1536 × 730): page `h1` `clamp(1.4rem, 2.2vw, 1.75rem)` (was up to 2.75rem), intro 0.95 rem, panel heading 1.15 rem (`.panel-title`, now only in `app.css`), panel and card padding about 1 × 1.25 rem (was 1.5 to 2.5 rem), list and card gaps 0.5 to 0.75 rem, page padding top `clamp(0.75rem, 1.6vw, 1.25rem)`, fields `Margin.Dense`, `--pk-touch` 40 px (44 px again at 480 px and below), MudBlazor heading sizes 1 to 1.75 rem, body text unchanged. Pages must not set their own sizes for these.
+
 ### 10. « Analyser les avis » panel and the AI flags (M4, feature 009, no mockup)
 
 New texts are in `UiText` (`ReviewAi_*`, FR + EN). The AI color (`--pk-ai`, as on the 007 and 008 panels) marks what the AI wrote or
@@ -429,3 +440,138 @@ flagged; the automatic analysis uses the neutral badge. Colors are never the onl
   Hiding keeps the same dialog; the flag never hides anything by itself.
 - **360 px**: the panel, the share rows and the filters are one column; chips and the head wrap; « Analyser les avis » is full width
   (≤ 480 px); no horizontal scroll.
+
+### 11. Home page « Accueil » (v1.1, no mockup)
+
+Inspired by a landing-page reference (structure only: the theme stays light with the blue accent). All sizes follow the v1.1 compact rules above.
+- **Driver**: a hero panel (« Bonjour <prénom> » as the usual compact page title, one sentence, then one row of date, start, end and « Rechercher »)
+  that opens `/search?startDate&start&endDate&end&radiusKm=5`, exactly the URL the search page writes (the search page has no place or name
+  field: the place is chosen there); the end must be after the start, as on the search page. Under it, a strip with the current booking, else the next
+  upcoming one (badge, parking name, slot, « Voir la réservation »), absent when there is none or the bookings can't be read. Then « Comment ça marche »
+  (3 step cards with an icon) and « Ce que Parkiny vous apporte » (availability for the slot, clear prices and refund, reviews and ratings, and the
+  search assistant card only when the assistant is on). Nothing invented: no figures, testimonials or FAQ. The assistant box itself stays on the
+  search page.
+- **Shortcuts**: below, a compact row of small link cards per role held (Driver, Owner, Administration) then General, same links as the menu. A user
+  without the Driver role sees only the greeting, the intro and that row.
+- **1536 × 730**: hero, strip and the first row of step cards are in the first screen. **360 px (≤ 480)**: the search fields stack, « Rechercher » and
+  the strip link are full width and 44 px high, the cards are one column.
+
+### 12. « Trouver une place » layout and the Cards / Grid toggle (v1.1, P-0201, Med's "option B")
+
+On a 15.6 inch screen (about 1536x730 visible) the results must be visible without scrolling.
+
+- **Page**: `page page-wide` (container up to 1400 px; other pages keep their width).
+- **Assistant** (`AssistantBox`): a slim bar, collapsed by default: AI icon, title "Décrivez votre recherche", an
+  expand button (`#assist-toggle`, `aria-expanded`). Open: the sentence field, "Dicter" and "Analyser" on one row;
+  the voice-privacy sentence stays as small muted text. All its elements stay in the page (hidden while collapsed).
+- **Filter bar** (`.filter-bar`, one panel): date, start, end, end date, radius, "Ma position", PMR box, vehicle
+  and "Rechercher" on one wrapping row (two rows at 1536 px). It is open without search parameters; after a
+  successful search it folds into one line ("sam. 19 déc. 11:15 – 13:15 · 5 km · Tout véhicule") with an
+  "Modifier" / "Edit" button (`#filter-edit`); applying an assistant suggestion opens it again. The form's fields stay in
+  the page when it is folded. The "no place chosen" line is one small muted line.
+- **Results and map**: the list on the left (about 55 %), the map on the right (about 45 %), sticky (full height of
+  the screen, between 22 and 48 rem), so it stays while the list scrolls. A "Masquer la carte" button
+  (`#map-toggle`, `aria-pressed`) collapses the map and the list takes the full width; Leaflet measures the map again
+  when it is shown. Before the first search the map is alone, full width.
+- **Below 900 px**: filter bar, then the map button, the map (16 rem high) above the results; everything stacks,
+  no horizontal scroll at 360 px, touch targets 44 px.
+
+**Cards / Grid toggle** (`Layout/ViewToggle.razor`, shared): two buttons "Cartes" / "Grille" (icon + label,
+`aria-pressed`) at the right of a list heading (`.list-head`). The choice is kept per list in `localStorage`
+(`parkiny.view.<key>`, default Cards) and applied after the first render. Used by the search results (`search`) and
+by "Mes réservations" (one switch in the filter bar, key `bookings-group-past`, the old « past » group's key so the choice
+stays); other lists can adopt it later.
+
+**The data grid** (P-0202, replaces the first version of P-0201, rejected by Med): one table style for every list
+that has the toggle (`.grid-wrap` > `table.data-grid` in `app.css`).
+
+- It stretches to the full width of the page (the pages with a grid use `page-wide`, up to 1400 px) and has **no scroll
+  box of its own**: no `overflow` or `max-height` on the wrapper, no horizontal scrollbar; the page scrolls. The header is
+  sticky relative to the page from 1025 px.
+- Column rules: short columns (date and time, space, status, payment, price, rating) carry `.nw` (never wrap); text
+  columns (parking name and address, comment, driver) carry `.main` and take the rest, wrapping if needed. Related
+  pieces share one cell ("Rez-de-chaussée / P259", with the plate or address as a small muted second line, `.grid-sub`).
+  Actions are in the last column, one row, small buttons (`.grid-actions`), never wrapped under each other.
+- Below 900 px the same markup is shown as stacked cards (a row is a card, each cell shows its `data-label`); the toggle
+  is hidden there. A review or complaint form opens in a full-width row under the row (`tr.grid-form`).
+- Search results: in Grid the list takes the full width and the map goes under it (Cards keep list and map side by side).
+
+Search grid (`#result-grid`): Parking (name + badges "Recommandé" and free places), Raison ou adresse (+ distance), Note,
+Prix, Horaires, "Voir les places". Bookings grid (`.bookings-grid`): Parking, Date et heure, Place, Statut, Paiement, Prix,
+Actions (details / QR / pay, leave or edit a review, report or view a complaint).
+
+**Pages with the toggle** (key in `localStorage` `parkiny.view.<key>`, default Cards): search results (`search`), My
+bookings (`bookings-group-past`, one list), My payments (`payments`), My reviews (`reviews-mine`), My
+complaints (`complaints-mine`), My parkings (`parkings`), Owner day view (`owner-day`), Owner reviews and complaints
+(`owner-reviews`, `owner-complaints`), Admin review moderation (`admin-moderation`), Admin complaints
+(`admin-complaints`), Failed refunds (`failed-refunds`).
+
+**Pages without it, on purpose**: My vehicles (two data columns, plate and type, a card is already one line), Users and
+Earnings (already real tables), the 009 analysis panel (chips and short summaries, not rows), the Scanner and every
+detail or form page.
+
+### 13. List header and filter bar (v1.1, P-0203)
+
+**List header** (`.list-head`): the group heading sits on the LEFT, directly followed by its content (small gap below);
+only the Cards/Grid toggle is pushed to the right (`.list-head > .view-toggle:only-child`). A heading with no toggle
+(an empty group) is never pushed right. The page's intro text and its main action ("Trouver une place") are one toolbar
+row (`.bookings-head`: intro left, button right).
+
+**Filter bar** (`ListFilterBar` + `ListFilterModel` in `Layout/`, used on My bookings only for now): a compact dark panel
+above the list, one row at 1536 px, wrapping below, one column at 480 px; every control 40/44 px high.
+- Controls: free text (parking, address, space, level, plate; case and accent insensitive, every word must match),
+  multi-selects as `<details>` with checkboxes (Statut = the 8 booking statuses, Paiement = Payé / Remboursement en
+  cours / Remboursé / Non payé), a Parking select (parkings present in the bookings), Du / Au dates (on the start day,
+  Tunis time) and a sort select with an ascending/descending button.
+- Below: result count "7 sur 10 réservations" (`role=status`, `aria-live=polite`), "Effacer tous les filtres" (disabled
+  when no filter is active) and the active filters as chips (buttons; × removes only that filter). **P-0207**: the
+  Cards/Grid switch sits at the right end of this count row (`ListFilterBar` `Extra` slot, `.filter-extra`).
+- **One list (P-0207)**: the three group sections (À venir / En cours / Passées, their counts and "Aucune." lines) are gone
+  from /bookings; Med: "there is already a filter". All the Driver's bookings are in one list, in Cards or Grid, with no
+  headings between rows; the status badge of each row shows its phase and the Statut filter and the date range cover what
+  the groups gave. A list with no match says "Aucune réservation ne correspond à vos filtres."; a Driver with no booking
+  sees the plain empty state with « Trouver une place ». Over 25 rows it shows 25 and "Afficher plus" (one button).
+  Filters apply to both views.
+- URL: `q`, `status`, `pay` (comma lists), `parking`, `from`, `to`, `sort` (`date|price|status|parking`), `dir`
+  (`desc`); read on load and on every navigation, invalid values ignored; typing replaces the history entry, other
+  changes add one. The Cards/Grid choice stays in localStorage.
+- Sort: default is date and time, newest first (upcoming and current bookings come before the past ones); grid headers Parking, Date et
+  heure, Statut and Prix are buttons (`aria-sort`, ↑ ↓ ↕) and the same sort applies to Cards.
+
+### 14. « ? » help on the AI features (v1.1, P-0204)
+
+Every AI feature has an `AiHelpButton` (`Layout/`): a 28 px round outlined « ? » (36 px at ≤ 480 px) in the teal accent,
+placed right after the feature's title or beside its main control. It is a real `<button type="button">` (Tab, Enter, Space),
+`aria-label` and tooltip « Comment ça marche ? » / "How does this work?", `aria-haspopup="dialog"`. It opens `AiHelpDialog`
+(MudDialog, small width, title = the feature name, scrollable body up to 70 vh, « Fermer » / "Close", Escape and outside
+click close it, focus stays inside while it is open).
+
+| Feature (`AiHelp` key) | Where the « ? » is |
+|---|---|
+| `builder-detect` | Builder, Assistant panel title, and the suggestion bar « Suggestion IA » (next to Accepter / Ignorer) |
+| `search-assistant` | « Décrivez votre recherche » bar on /search, next to its title |
+| `price-suggestion` | « Suggérer un prix » panel title (Tarifs) |
+| `review-analysis` | « Analyser les avis » panel title (Owner) |
+| `review-flags` | Administrator moderation, next to the « Signalé par l'IA » filter |
+
+**Content**: one fixed HTML fragment per feature and language, `src/Parkiny.Client/Help/Ai/<feature>.<fr|en>.html`, embedded in
+the client assembly (`WithCulture="false"`, or `.en.html` is taken for a satellite resource) and read by `AiHelp.Template`
+(cached). It is trusted static content shown as markup; nothing from a user ever reaches it. **The content is technical (P-0205):
+it explains how Claude is called by Parkiny, for a developer or a jury, not how the feature feels to an end user.** Nine `<h3>`
+sections in this order: 1 where it runs (classes, endpoint, client call, config switch such as `Assistant:Provider`), 2 the exact call (the real `claude -p`
+command line and arguments: `--tools ""`, `--output-format json`, `--max-turns 3`, `--strict-mcp-config`, `--setting-sources project`,
+`--no-session-persistence`; no `--model`, no API key; stdin or `@image.jpg` argument; empty temp folder; timeout; process-tree
+kill; concurrency), 3 the prompt (real wording trimmed, placeholders, JSON schema, anti-injection), 4 what is sent / not sent,
+5 after Claude answers (strict parsing, validation, server-computed numbers), 6 limits and protection, 7 fallback (the class
+that replaces the AI and how the UI shows it), 8 a sequence table; then « Source files ». Tables and `<pre><code>` blocks,
+about 300–500 words of prose plus code, FR and EN with the same code blocks. `review-flags` has no call of its own: flags are
+part of the Owner's analysis and hiding or restoring a review deletes its tag. Styles: the `ai-help` block at the end of
+`app.css` (headings, lists, tables, dark `pre` that scrolls inside the block only), dark theme and 360 px readable.
+`AiHelpTests` checks both languages, the code block, the tables, the « Source files » section, the real command and the absence of
+any address or key.
+
+**Adding an AI feature**: write both files, add the key to `AiHelp.Features`, add `AiHelp_Title_<key>` in both resx files, place
+`<AiHelpButton Feature="…" />`. `AiHelpTests` fails when a file, a title or a language is missing, or a file has no feature.
+
+**Not AI, so no « ? »**: « Choisir pour moi » on the booking page (a fixed order: level, then code), the automatic rule-based
+suggestions and analyses (they are the fallback, explained inside the AI dialogs).

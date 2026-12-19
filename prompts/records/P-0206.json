@@ -1,0 +1,49 @@
+{
+  "id": "P-0206",
+  "timestamp": "2026-12-19T14:10:06",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "parent": "P-0205",
+  "raw_prompt": "[Screenshot of the Search assistant help dialog] exceleent just make the cards all of them a bit bigger width wise to not get truncated lines in columns\n",
+  "sent_prompt": "Context: branch v1.1. The technical AI help dialogs (P-0204 and P-0205, \"?\" buttons) are approved by Med, with one layout remark (screenshot of the Search assistant dialog): the dialog is too narrow, so the table cells break words in the middle (\"Endpoi / nt\" in the first column) and lines in the columns are cut and wrapped too much. Med: \"just make the cards all of them a bit bigger width wise to not get truncated lines in columns\".\n\nDo, in ONE small commit:\n- Make the AI help dialog wider, for ALL five features and both languages: about 960 to 1040 px wide on desktop (for example MaxWidth.Large or a custom width such as min(1000px, 94vw)), still full width minus a small margin at 360 px. The height stays limited with the body scrolling inside the dialog, as today.\n- Fix the table columns inside the help templates so no word is ever broken in the middle: first column (the label column: Layer, Endpoint, Service, Switch, and similar) with white-space: nowrap and a sensible min-width, table-layout auto, width 100%; other columns may wrap between words but use overflow-wrap: break-word only for long code tokens (inline code), never for normal words (no word-break: break-all). Check all the templates' tables (every feature, FR and EN) for first-column labels and make sure they fit on one line.\n- Code blocks (pre) keep wrapping or scrolling inside the block only; the dialog itself must never get a horizontal scrollbar on desktop.\n- At narrow widths (below 700 px) tables may stack or scroll inside their own block, but words are still not broken.\n- Only CSS (app.css ai-help block), the dialog options and, if needed, minimal markup in the templates. No content change. Update the AiHelp tests if they check the dialog options; add a small test for the dialog width setting and a CSS test that the label column is nowrap and that no word-break: break-all exists in the ai-help block. Targeted Debug tests only (AiHelp, Css, UiText), built into .dbg/. No full suite, no Slow tests, no Release. No Jira ticket.\nFinal report: the new width, the CSS rules for the tables, the tests run, and what Med should look at (open each \"?\" in the browser at 1536x730 and 360 px).\n\n\nRecord: next number across all branches (P-0206), \"feature\": \"000\", \"stage\": \"other\", parent P-0205. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "src/Parkiny.Client/Layout/AiHelpDialog.razor",
+      "added": [
+        [
+          29,
+          29
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          2347,
+          2367
+        ],
+        [
+          2381,
+          2381
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Layout/AiHelpTests.cs",
+      "added": [
+        [
+          249,
+          280
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-19T14:10:50"
+}

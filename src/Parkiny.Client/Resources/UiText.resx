@@ -563,10 +563,6 @@
   <data name="MyBookings_Intro" xml:space="preserve"><value>Vos réservations à venir, en cours et passées.</value></data>
   <data name="MyBookings_Find" xml:space="preserve"><value>Trouver une place</value></data>
   <data name="MyBookings_Empty" xml:space="preserve"><value>Vous n'avez aucune réservation.</value></data>
-  <data name="MyBookings_GroupEmpty" xml:space="preserve"><value>Aucune.</value></data>
-  <data name="MyBookings_Upcoming" xml:space="preserve"><value>À venir</value></data>
-  <data name="MyBookings_Current" xml:space="preserve"><value>En cours</value></data>
-  <data name="MyBookings_Past" xml:space="preserve"><value>Passées</value></data>
   <data name="MyBookings_Where" xml:space="preserve"><value>Niveau {0} · place {1}</value></data>
   <data name="MyBookings_OwnerReason" xml:space="preserve"><value>Motif : {0}</value></data>
   <data name="MyBookings_Open" xml:space="preserve"><value>Détails</value></data>
@@ -1026,4 +1022,83 @@
   <data name="ReviewAi_Flag_Spam" xml:space="preserve"><value>Spam</value></data>
   <data name="Feedback_Error_analysis_running" xml:space="preserve"><value>Une analyse est déjà en cours. Patientez quelques secondes.</value></data>
   <data name="Feedback_Error_not_enough_reviews" xml:space="preserve"><value>Il faut au moins 5 avis avec commentaire pour lancer une analyse.</value></data>
+  <data name="Home_HeroText" xml:space="preserve"><value>Choisissez un créneau : nous cherchons les parkings ouverts avec des places libres.</value></data>
+  <data name="Home_StripLabel" xml:space="preserve"><value>Votre réservation</value></data>
+  <data name="Home_StripUpcoming" xml:space="preserve"><value>À venir</value></data>
+  <data name="Home_StripCurrent" xml:space="preserve"><value>En cours</value></data>
+  <data name="Home_StripOpen" xml:space="preserve"><value>Voir la réservation</value></data>
+  <data name="Home_StepsTitle" xml:space="preserve"><value>Comment ça marche</value></data>
+  <data name="Home_Step_Search_Title" xml:space="preserve"><value>1. Rechercher</value></data>
+  <data name="Home_Step_Search_Text" xml:space="preserve"><value>Indiquez la date et l'heure, puis choisissez un lieu sur la carte.</value></data>
+  <data name="Home_Step_Reserve_Title" xml:space="preserve"><value>2. Réserver</value></data>
+  <data name="Home_Step_Reserve_Text" xml:space="preserve"><value>Choisissez une place libre sur le plan du parking et payez en ligne.</value></data>
+  <data name="Home_Step_Park_Title" xml:space="preserve"><value>3. Se garer</value></data>
+  <data name="Home_Step_Park_Text" xml:space="preserve"><value>Présentez votre code QR à l'arrivée.</value></data>
+  <data name="Home_FeaturesTitle" xml:space="preserve"><value>Ce que Parkiny vous apporte</value></data>
+  <data name="Home_Feature_Availability_Title" xml:space="preserve"><value>Places libres pour votre créneau</value></data>
+  <data name="Home_Feature_Availability_Text" xml:space="preserve"><value>La recherche indique les places libres de chaque parking pour l'heure choisie.</value></data>
+  <data name="Home_Feature_Prices_Title" xml:space="preserve"><value>Tarif clair avant de payer</value></data>
+  <data name="Home_Feature_Prices_Text" xml:space="preserve"><value>Le tarif de chaque type de place et le remboursement en cas d'annulation sont affichés.</value></data>
+  <data name="Home_Feature_Reviews_Title" xml:space="preserve"><value>Avis et notes</value></data>
+  <data name="Home_Feature_Reviews_Text" xml:space="preserve"><value>La note des parkings s'affiche dans la recherche ; après une réservation terminée, laissez votre avis.</value></data>
+  <data name="Home_Feature_Assistant_Title" xml:space="preserve"><value>Assistant de recherche</value></data>
+  <data name="Home_Feature_Assistant_Text" xml:space="preserve"><value>Décrivez votre besoin en une phrase : il remplit la recherche, sans rien réserver.</value></data>
+  <data name="Home_ShortcutsLabel" xml:space="preserve"><value>Raccourcis</value></data>
+  <data name="View_Label" xml:space="preserve"><value>Affichage de la liste</value></data>
+  <data name="View_Cards" xml:space="preserve"><value>Cartes</value></data>
+  <data name="View_Grid" xml:space="preserve"><value>Grille</value></data>
+  <data name="Assist_Expand" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Assist_Collapse" xml:space="preserve"><value>Réduire</value></data>
+  <data name="Search_Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Search_MapShow" xml:space="preserve"><value>Afficher la carte</value></data>
+  <data name="Search_MapHide" xml:space="preserve"><value>Masquer la carte</value></data>
+  <data name="Grid_Parking" xml:space="preserve"><value>Parking</value></data>
+  <data name="Grid_ReasonAddress" xml:space="preserve"><value>Raison ou adresse</value></data>
+  <data name="Grid_Rating" xml:space="preserve"><value>Note</value></data>
+  <data name="Grid_Price" xml:space="preserve"><value>Prix</value></data>
+  <data name="Grid_Hours" xml:space="preserve"><value>Horaires</value></data>
+  <data name="Grid_Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Grid_When" xml:space="preserve"><value>Date et heure</value></data>
+  <data name="Grid_Space" xml:space="preserve"><value>Place</value></data>
+  <data name="Grid_Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Grid_Payment" xml:space="preserve"><value>Paiement</value></data>
+  <data name="Grid_PaymentDue" xml:space="preserve"><value>À payer</value></data>
+  <data name="Grid_PaymentPaid" xml:space="preserve"><value>Payé</value></data>
+  <data name="Grid_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Grid_Reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="Grid_Amount" xml:space="preserve"><value>Montant</value></data>
+  <data name="Grid_Category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Grid_LastActivity" xml:space="preserve"><value>Dernière activité</value></data>
+  <data name="Grid_Driver" xml:space="preserve"><value>Conducteur</value></data>
+  <data name="Grid_Booking" xml:space="preserve"><value>Réservation</value></data>
+  <data name="Grid_Tries" xml:space="preserve"><value>Essais</value></data>
+  <data name="Grid_Error" xml:space="preserve"><value>Erreur</value></data>
+  <data name="Grid_Comment" xml:space="preserve"><value>Commentaire</value></data>
+  <data name="Grid_Author" xml:space="preserve"><value>Auteur</value></data>
+  <data name="Grid_Spaces" xml:space="preserve"><value>Places</value></data>
+  <data name="Filter_Region" xml:space="preserve"><value>Filtrer les réservations</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Recherche</value></data>
+  <data name="Filter_SearchHint" xml:space="preserve"><value>Parking, adresse, place, plaque</value></data>
+  <data name="Filter_Any" xml:space="preserve"><value>Tous</value></data>
+  <data name="Filter_From" xml:space="preserve"><value>Du</value></data>
+  <data name="Filter_To" xml:space="preserve"><value>Au</value></data>
+  <data name="Filter_ParkingAll" xml:space="preserve"><value>Tous les parkings</value></data>
+  <data name="Filter_PaymentNone" xml:space="preserve"><value>Non payé</value></data>
+  <data name="Filter_Sort" xml:space="preserve"><value>Trier par</value></data>
+  <data name="Filter_SortDefault" xml:space="preserve"><value>Date (par défaut)</value></data>
+  <data name="Filter_SortAsc" xml:space="preserve"><value>Ordre croissant</value></data>
+  <data name="Filter_SortDesc" xml:space="preserve"><value>Ordre décroissant</value></data>
+  <data name="Filter_Count" xml:space="preserve"><value>{0} sur {1} réservations</value></data>
+  <data name="Filter_Clear" xml:space="preserve"><value>Effacer tous les filtres</value></data>
+  <data name="Filter_Active" xml:space="preserve"><value>Filtres actifs</value></data>
+  <data name="Filter_Remove" xml:space="preserve"><value>Retirer le filtre : {0}</value></data>
+  <data name="Filter_NoMatch" xml:space="preserve"><value>Aucune réservation ne correspond à vos filtres.</value></data>
+  <data name="Filter_ShowMore" xml:space="preserve"><value>Afficher plus ({0} sur {1})</value></data>
+  <data name="AiHelp_Button" xml:space="preserve"><value>Comment ça marche ?</value></data>
+  <data name="AiHelp_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="AiHelp_Title_builder-detect" xml:space="preserve"><value>Détection IA des places</value></data>
+  <data name="AiHelp_Title_search-assistant" xml:space="preserve"><value>Assistant de recherche</value></data>
+  <data name="AiHelp_Title_price-suggestion" xml:space="preserve"><value>Suggestion de prix par IA</value></data>
+  <data name="AiHelp_Title_review-analysis" xml:space="preserve"><value>Analyse IA des avis</value></data>
+  <data name="AiHelp_Title_review-flags" xml:space="preserve"><value>Signalements IA des avis</value></data>
 </root>

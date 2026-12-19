@@ -1,0 +1,60 @@
+<h3>1. Where it runs</h3>
+<p>The moderation flags have <b>no AI call of their own</b>: Claude is never started when an Administrator opens the page. A flag is one field of the Owner's review analysis (see the review analysis help): the <code>flags</code> array of the answer, stored on the review's tag.</p>
+<table>
+<tr><th>Layer</th><th>What</th></tr>
+<tr><td>Produced by</td><td><code>ReviewAnalysisService.RunAsync</code> (Owner action), one <code>claude -p</code> call for the whole analysis</td></tr>
+<tr><td>Stored in</td><td><code>ReviewTags</code> table: <code>FlagCode</code>, <code>FlagReasonFr</code>, <code>FlagReasonEn</code>, and the review's <code>Stamp</code></td></tr>
+<tr><td>Read by</td><td><code>ModerationService.ListAsync(…, aiFlagged)</code> and <code>ToDtosAsync</code> (Administrator policy), <code>AdminModeration.razor</code></td></tr>
+<tr><td>Switch</td><td>the shared <code>Assistant:Provider</code>: with <code>None</code> no AI flag is ever created</td></tr>
+</table>
+
+<h3>2. The exact call</h3>
+<p>None at display time. At analysis time it is the call documented in the review analysis help: the signed-in Claude Code CLI, prompt on stdin, no tools, empty temp folder, 18 s.</p>
+<pre><code>claude -p --tools "" --output-format json --max-turns 3
+  --strict-mcp-config --mcp-config '{"mcpServers":{}}'
+  --setting-sources project --no-session-persistence</code></pre>
+
+<h3>3. The prompt</h3>
+<p>The flag instruction is the last paragraph of <code>review-prompt.txt</code>; the review texts are between <code>&lt;&lt;&lt;REVIEWS</code> and <code>REVIEWS&gt;&gt;&gt;</code> as untrusted data.</p>
+<pre><code>Finally list in flags only the reviews that are abusive, insulting or spam
+(code abusive, insulting or spam), each with a short reason of at most
+120 characters in French (reasonFr) and English (reasonEn). Use an empty
+list when there is none. Do not flag a review only because it is negative
+or critical.
+
+"flags":[{"n":3,"code":"insulting","reasonFr":"…","reasonEn":"…"}]</code></pre>
+
+<h3>4. Sent / not sent</h3>
+<p>As for the analysis: star count and cleaned comment of the Owner's visible reviews. No author, no id, no date. The Administrator's page sends nothing to Claude.</p>
+
+<h3>5. After Claude answers</h3>
+<ol>
+<li><code>ReviewAnswerParser.ReadFlags</code> accepts a flag only with exactly the keys <code>n</code>, <code>code</code>, <code>reasonFr</code>, <code>reasonEn</code>; <code>n</code> a valid position used once; <code>code</code> one of abusive, insulting, spam; each reason non-empty, at most 120 characters, no control character. One bad flag rejects the whole answer.</li>
+<li>Position <code>n</code> is mapped to the real review and the flag is stored on its tag.</li>
+<li>Only the <b>current</b> flag of an <b>AI</b> analysis is shown: the tag's <code>Stamp</code> must equal the review's <code>EditedAt ?? CreatedAt</code>, so an edited review loses its flag; flags of rule-based analyses do not exist.</li>
+<li><b>Hiding or restoring a review deletes its tag</b> (<code>ModerationService.FlipAsync</code>: <code>ReviewTags.Where(ReviewId).ExecuteDelete</code>, in the same transaction as the hide), so the flag and the chip disappear until the next analysis.</li>
+</ol>
+
+<h3>6. Limits and protection</h3>
+<p>The flag is advice, never an action: no review is hidden automatically, only an Administrator hides one, with a reason of their own (<code>reason_length</code> rule). The same limits as the analysis apply to the run that created it (18 s, one per user, 2 at once, 5 per minute).</p>
+
+<h3>7. Fallback</h3>
+<p>No AI analysis, no flag. The moderation list is unchanged, the « AI flagged » filter simply returns nothing, and a rule-based analysis never carries flags.</p>
+
+<h3>8. Sequence</h3>
+<table>
+<tr><th>Step</th><th>Who</th><th>What</th></tr>
+<tr><td>1</td><td>Owner</td><td>runs the review analysis (the only Claude call)</td></tr>
+<tr><td>2</td><td>Server</td><td>validates <code>flags</code>, stores code and reasons on the review tags</td></tr>
+<tr><td>3</td><td>Administrator</td><td>opens moderation, optionally ticks the AI filter (<code>aiFlagged=true</code>)</td></tr>
+<tr><td>4</td><td>Server</td><td>reads the tags whose stamp is still current, no Claude call</td></tr>
+<tr><td>5</td><td>Administrator</td><td>hides or restores a review: its tag is deleted</td></tr>
+</table>
+
+<h3>Source files</h3>
+<ul>
+<li><code>src/Parkiny.Api/Modules/Reviews/Analysis/ReviewAnswerParser.cs</code>, <code>ReviewAnalysisService.cs</code>, <code>review-prompt.txt</code></li>
+<li><code>src/Parkiny.Api/Modules/Reviews/Moderation/ModerationService.cs</code></li>
+<li><code>src/Parkiny.Shared/Feedback/ReviewAnalysisRules.cs</code></li>
+<li><code>src/Parkiny.Client/Modules/Reviews/Pages/AdminModeration.razor</code></li>
+</ul>
