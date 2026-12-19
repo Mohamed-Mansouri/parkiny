@@ -1,30 +1,82 @@
-<h3>Ce que cela fait pour vous</h3>
-<p>Vous donnez au Builder une photo ou un plan d'un niveau. L'assistant l'examine et <strong>suggère où se trouvent les places</strong>, pour que vous n'ayez pas à dessiner chaque place à la main.</p>
+<h3>1. Où ça s'exécute</h3>
+<table>
+<tr><th>Couche</th><th>Quoi</th></tr>
+<tr><td>Client</td><td><code>AssistantPanel.razor</code> / <code>SuggestionBar.razor</code> → <code>BuilderApi.DetectAsync</code> (envoie une copie JPEG du plan)</td></tr>
+<tr><td>Endpoint</td><td><code>POST /api/builder/…/levels/{levelId}/image/detect</code> (<code>DetectionEndpoints</code>, politique Propriétaire) ; <code>GET /api/builder/detection</code> indique si la détection est disponible</td></tr>
+<tr><td>Détecteur</td><td><code>ISpaceDetector</code> → <code>ClaudeCliRowDetector</code></td></tr>
+<tr><td>Interrupteur</td><td><code>Detection:Provider</code> = <code>ClaudeCli</code>, ou <code>None</code> (défaut, <code>UnavailableSpaceDetector</code>)</td></tr>
+</table>
 
-<h3>Comment ça marche</h3>
+<h3>2. L'appel exact</h3>
+<p>La CLI Claude Code connectée est lancée comme processus enfant (sans shell, sans clé d'API, sans <code>--model</code> : modèle par défaut). Ici le prompt est l'<b>argument de <code>-p</code></b> et commence par <code>@image.jpg</code> : Claude Code transforme cette référence en image, aucun outil n'est donc nécessaire pour la lire.</p>
+<pre><code>claude -p "@image.jpg
+&lt;instruction fixe, voir 3&gt;"
+  --tools ""
+  --output-format json
+  --max-turns 3
+  --strict-mcp-config --mcp-config '{"mcpServers":{}}'
+  --setting-sources project
+  --no-session-persistence</code></pre>
+<table>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+<tr><td>Exécutable</td><td><code>Detection:ClaudePath</code> (défaut <code>claude</code>)</td></tr>
+<tr><td>Dossier de travail</td><td>nouveau dossier temporaire vide <code>parkiny-detect-&lt;guid&gt;</code> qui ne contient que <code>image.jpg</code> (la copie de détection) ; supprimé dans un <code>finally</code></td></tr>
+<tr><td>Stdin</td><td>fermé aussitôt (rien n'y est écrit)</td></tr>
+<tr><td>Délai</td><td><code>Detection:TimeoutSeconds</code> = 55 (le client abandonne à 60) ; l'arbre de processus est tué</td></tr>
+<tr><td>Concurrence</td><td><code>Detection:MaxConcurrent</code> = 2, une détection par propriétaire (<code>DetectionGate</code>)</td></tr>
+</table>
+
+<h3>3. Le prompt</h3>
+<p>Une constante (<code>RowInstruction.Prompt</code>) : aucun texte d'utilisateur n'y est jamais ajouté, il n'y a donc rien à injecter.</p>
+<pre><code>@image.jpg
+Answer with JSON only, no other text, in this shape:
+{ "rows": [ { "x1": 0, "y1": 0, "x2": 0, "y2": 0, "depth": 0,
+              "count": 0, "angle": 90, "side": "left" } ] }
+The image is an aerial view of a car park. Coordinates are pixels of the
+image, origin at the top left.
+A row is a straight run of same-size parking spaces side by side.
+(x1, y1)-(x2, y2) is the row's front edge, along the aisle. depth is how
+far the spaces reach from that edge.
+count counts every space in the row, including those under a car.
+angle is 90, 60, 45 or 0. side is left or right of the direction x1 -&gt; x2.
+Only parking spaces count: no aisles, entrances or zones.
+If there are none, answer { "rows": [] }.</code></pre>
+
+<h3>4. Envoyé / non envoyé</h3>
+<ul>
+<li>Envoyé : uniquement l'image du plan, en copie JPEG d'au plus 2 Mo (grand côté 1600 px au plus), écrite dans le dossier temporaire. Elle sort du serveur vers Claude : l'interface le signale (<code>SendsImageOutside = true</code>).</li>
+<li>Non envoyé : nom, adresse, propriétaire, autres niveaux, places déjà dessinées. Le fichier image d'origine n'est jamais transmis.</li>
+</ul>
+
+<h3>5. Après la réponse de Claude</h3>
 <ol>
-  <li>Vous importez une image PNG ou JPG de 10 Mo au plus. La page vérifie le fichier avant d'envoyer quoi que ce soit.</li>
-  <li>Quand vous appuyez sur <em>Détecter</em>, votre navigateur fabrique une copie JPEG réduite de l'image (côté le plus long : 1600 px) et l'envoie au serveur.</li>
-  <li>Le serveur demande à une IA de trouver les <strong>rangées de places</strong> sur l'image : où chaque rangée commence et finit, la profondeur des places, leur nombre et leur angle.</li>
-  <li>L'application transforme elle-même chaque rangée en places individuelles avec un code, et masque celles qui tombent sur des places déjà dessinées.</li>
-  <li>Le résultat apparaît en suggestions sur le canevas, avec un total comme « 8 places détectées ».</li>
+<li><code>ClaudeAnswerParser.ResultText</code> extrait le JSON de la CLI et refuse <code>is_error</code>, un <code>subtype</code> autre que <code>success</code> ou un résultat absent.</li>
+<li><code>ParseRows</code> est strict (une clôture <code>```json</code> tolérée). Chaque rangée doit avoir x1, y1, x2, y2 dans l'image ; depth &gt; 0 ; count entier de 1 à 99 ; angle 90, 60, 45 ou 0 ; side <code>left</code> ou <code>right</code>. Une seule rangée invalide rejette toute la réponse. <code>{"rows":[]}</code> est un « rien trouvé » valide.</li>
+<li><code>RowExpansion</code> transforme chaque rangée en places individuelles avec la même géométrie <code>AutoFill</code> que l'outil manuel.</li>
+<li><code>DetectionEndpoints.Keep</code> écarte les rectangles non finis, non positifs ou entièrement hors de l'image. Le client affiche le résultat comme des suggestions : le propriétaire accepte ou refuse.</li>
 </ol>
 
-<h3>Ce qui est utilisé</h3>
+<h3>6. Limites et protections</h3>
+<p>Envoi limité à 3 Mo pour la requête et 2 Mo pour la copie, JPEG reconnu d'après ses octets, largeur et hauteur validées ; délai de 55 s (<code>504 detection_timeout</code>) ; une exécution par propriétaire (<code>409 detection_running</code>) ; 2 à la fois (<code>503 detection_unavailable</code>). Les échecs ne journalisent que la raison (code de sortie ou message du lecteur, 500 caractères au plus).</p>
+
+<h3>7. Repli</h3>
+<p>Avec <code>Provider = None</code> (ou en cas d'échec), <code>UnavailableSpaceDetector</code> répond <code>503 detection_unavailable</code> ; l'interface indique que la détection n'est pas disponible. Le dessin manuel des places et le remplissage automatique continuent de fonctionner, sans IA.</p>
+
+<h3>8. Séquence</h3>
+<table>
+<tr><th>Étape</th><th>Qui</th><th>Quoi</th></tr>
+<tr><td>1</td><td>Propriétaire</td><td>clique sur détecter, sur un niveau qui a une image</td></tr>
+<tr><td>2</td><td>Client</td><td>réduit en copie JPEG, <code>POST …/image/detect</code> (multipart <code>copy</code>, width, height)</td></tr>
+<tr><td>3</td><td>API</td><td>valide la copie, vérifie la disponibilité, <code>DetectionGate</code>, jeton de 55 s</td></tr>
+<tr><td>4</td><td>Serveur</td><td>écrit <code>image.jpg</code>, lance <code>claude -p "@image.jpg …"</code>, supprime le dossier</td></tr>
+<tr><td>5</td><td>Serveur</td><td>extrait, valide les rangées, les étend en places, filtre</td></tr>
+<tr><td>6</td><td>Client</td><td>affiche les places proposées sur le plan</td></tr>
+</table>
+
+<h3>Fichiers source</h3>
 <ul>
-  <li><strong>Envoyé :</strong> seulement la copie de l'image, avec une consigne fixe. Aucun texte de votre part n'y est ajouté.</li>
-  <li><strong>Non envoyé :</strong> votre nom, votre e-mail, le nom ou l'adresse du parking.</li>
-  <li>L'image part vers un service d'IA externe : c'est pourquoi la page vous demande d'utiliser uniquement des images de test.</li>
+<li><code>src/Parkiny.Api/Modules/ParkingBuilder/Detection/ClaudeCliRowDetector.cs</code>, <code>RowInstruction.cs</code>, <code>ClaudeAnswerParser.cs</code></li>
+<li><code>src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionEndpoints.cs</code>, <code>DetectionGate.cs</code>, <code>DetectionOptions.cs</code>, <code>ISpaceDetector.cs</code>, <code>UnavailableSpaceDetector.cs</code></li>
+<li><code>src/Parkiny.Shared/ParkingBuilder/AutoFill.cs</code>, <code>LevelImageRules.cs</code></li>
+<li><code>src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs</code>, <code>Canvas/AssistantPanel.razor</code>, <code>Canvas/SuggestionBar.razor</code></li>
 </ul>
-
-<h3>Limites et sécurité</h3>
-<ul>
-  <li>Rien n'est ajouté à votre plan tant que vous n'appuyez pas sur <em>Accepter</em>. <em>Ignorer</em> écarte toutes les suggestions. Une seule annulation retire toutes les places acceptées.</li>
-  <li>La détection peut oublier des places ou en trouver de fausses : vérifiez toujours le résultat.</li>
-  <li>Une seule détection à la fois pour vous. Le serveur s'arrête après 55 secondes et vous pouvez appuyer sur <em>Annuler</em> à tout moment.</li>
-</ul>
-
-<h3>Quand l'IA est coupée ou échoue</h3>
-<p>La page affiche un message (« La détection automatique n'est pas disponible pour le moment », « La détection a pris trop de temps » ou « Aucune place détectée ») avec un bouton <em>Réessayer</em>. Vous pouvez toujours dessiner les places à la main sur l'image.</p>
-
-<div class="good-to-know"><strong>Bon à savoir :</strong> l'IA ne fait que proposer. Vous gardez la main sur le plan de votre parking.</div>

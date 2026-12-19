@@ -2329,3 +2329,53 @@ th[aria-sort="ascending"] .sort-arrow, th[aria-sort="descending"] .sort-arrow { 
     .mud-dialog.ai-help-dialog { margin: 0.5rem; max-width: calc(100vw - 1rem); }
     .ai-help-btn { width: 2.25rem; height: 2.25rem; }
 }
+
+/* P-0205: the AI help explains how Claude is called (tables, command lines, prompts). Wrapping and scrolling stay inside the code block. */
+.ai-help table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: .5rem 0 1rem;
+    font-size: .9rem;
+}
+
+.ai-help th,
+.ai-help td {
+    text-align: left;
+    vertical-align: top;
+    padding: .35rem .6rem;
+    border: 1px solid var(--pk-border, rgba(255, 255, 255, .15));
+    overflow-wrap: anywhere;
+}
+
+.ai-help th {
+    background: var(--pk-surface-2, rgba(255, 255, 255, .06));
+    font-weight: 600;
+}
+
+.ai-help code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em;
+    background: var(--pk-surface-2, rgba(255, 255, 255, .08));
+    padding: .05rem .3rem;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+
+.ai-help pre {
+    margin: .5rem 0 1rem;
+    padding: .75rem 1rem;
+    background: #0d1117;
+    color: #e6edf3;
+    border: 1px solid var(--pk-border, rgba(255, 255, 255, .15));
+    border-radius: 6px;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.ai-help pre code {
+    background: transparent;
+    padding: 0;
+    font-size: .82rem;
+    overflow-wrap: normal;
+}

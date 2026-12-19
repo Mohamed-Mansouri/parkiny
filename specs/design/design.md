@@ -550,10 +550,19 @@ click close it, focus stays inside while it is open).
 
 **Content**: one fixed HTML fragment per feature and language, `src/Parkiny.Client/Help/Ai/<feature>.<fr|en>.html`, embedded in
 the client assembly (`WithCulture="false"`, or `.en.html` is taken for a satellite resource) and read by `AiHelp.Template`
-(cached). It is trusted static content shown as markup; nothing from a user ever reaches it. Five `<h3>` sections in this order:
-what it does for you, how it works, what it uses (sent / not sent), limits and safety, when the AI is off or fails; then a
-`.good-to-know` box. About 150 to 250 words, plain language, same tone in FR and EN. Styles: the `ai-help` block at the end of
-`app.css` (headings in the accent colour, lists, the box on `--pk-primary-light`), dark theme and 360 px readable.
+(cached). It is trusted static content shown as markup; nothing from a user ever reaches it. **The content is technical (P-0205):
+it explains how Claude is called by Parkiny, for a developer or a jury, not how the feature feels to an end user.** Nine `<h3>`
+sections in this order: 1 where it runs (classes, endpoint, client call, config switch such as `Assistant:Provider`), 2 the exact call (the real `claude -p`
+command line and arguments: `--tools ""`, `--output-format json`, `--max-turns 3`, `--strict-mcp-config`, `--setting-sources project`,
+`--no-session-persistence`; no `--model`, no API key; stdin or `@image.jpg` argument; empty temp folder; timeout; process-tree
+kill; concurrency), 3 the prompt (real wording trimmed, placeholders, JSON schema, anti-injection), 4 what is sent / not sent,
+5 after Claude answers (strict parsing, validation, server-computed numbers), 6 limits and protection, 7 fallback (the class
+that replaces the AI and how the UI shows it), 8 a sequence table; then « Source files ». Tables and `<pre><code>` blocks,
+about 300–500 words of prose plus code, FR and EN with the same code blocks. `review-flags` has no call of its own: flags are
+part of the Owner's analysis and hiding or restoring a review deletes its tag. Styles: the `ai-help` block at the end of
+`app.css` (headings, lists, tables, dark `pre` that scrolls inside the block only), dark theme and 360 px readable.
+`AiHelpTests` checks both languages, the code block, the tables, the « Source files » section, the real command and the absence of
+any address or key.
 
 **Adding an AI feature**: write both files, add the key to `AiHelp.Features`, add `AiHelp_Title_<key>` in both resx files, place
 `<AiHelpButton Feature="…" />`. `AiHelpTests` fails when a file, a title or a language is missing, or a file has no feature.

@@ -113,10 +113,29 @@ public sealed class AiHelpTests : IAsyncDisposable
 
         var template = AiHelp.Template(feature, language);
         Assert.Equal(File.ReadAllText(file), template); // the embedded copy is the file
-        Assert.Equal(5, template.Split("<h3>").Length - 1); // what it does, how it works, what it uses, limits, when off
-        Assert.Contains("good-to-know", template);
+        // P-0205: the explanation is technical: 8 numbered sections (where, call, prompt, sent, after, limits, fallback, sequence) + source files.
+        Assert.Equal(9, template.Split("<h3>").Length - 1);
+        Assert.Contains("<pre><code>", template); // at least one command line, prompt or schema
+        Assert.Contains("<table>", template);
+        Assert.Contains(language == "fr" ? "<h3>Fichiers source</h3>" : "<h3>Source files</h3>", template);
+        Assert.Contains("src/Parkiny.", template); // real paths
         Assert.DoesNotContain("<script", template, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("onclick", template, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [MemberData(nameof(FeaturesAndLanguages))]
+    public void The_explanations_name_the_claude_command_and_hold_no_secret_or_address(string feature, string language)
+    {
+        var template = AiHelp.Template(feature, language);
+
+        Assert.Contains("claude -p", template);
+        Assert.Contains("--tools", template);
+        Assert.Contains("--output-format json", template);
+
+        Assert.DoesNotMatch(@"[\w.+-]+@[\w-]+\.[a-z]{2,}", template); // no e-mail address
+        Assert.DoesNotMatch(@"sk-[A-Za-z0-9]{10,}", template); // no API key
+        Assert.DoesNotContain("ANTHROPIC_API_KEY", template, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -127,12 +146,12 @@ public sealed class AiHelpTests : IAsyncDisposable
         var en = AiHelp.Template(feature, "en");
 
         Assert.NotEqual(fr, en);
-        Assert.Contains("Ce que cela fait pour vous", fr);
-        Assert.Contains("What it does for you", en);
+        Assert.Contains("L'appel exact", fr);
+        Assert.Contains("The exact call", en);
         foreach (var text in new[] { fr, en })
         {
             var words = System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", " ").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
-            Assert.InRange(words, 150, 400);
+            Assert.InRange(words, 300, 1500); // prose plus the command, prompt and schema blocks
         }
     }
 
@@ -176,12 +195,12 @@ public sealed class AiHelpTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData("en", AiHelp.BuilderDetect, "AI space detection", "What it does for you")]
-    [InlineData("fr", AiHelp.BuilderDetect, "Détection IA des places", "Ce que cela fait pour vous")]
-    [InlineData("en", AiHelp.SearchAssistant, "Search assistant", "What it does for you")]
-    [InlineData("fr", AiHelp.PriceSuggestion, "Suggestion de prix par IA", "Comment ça marche")]
-    [InlineData("en", AiHelp.ReviewAnalysis, "AI review analysis", "When the AI is off or fails")]
-    [InlineData("fr", AiHelp.ReviewFlags, "Signalements IA des avis", "Limites et sécurité")]
+    [InlineData("en", AiHelp.BuilderDetect, "AI space detection", "The exact call")]
+    [InlineData("fr", AiHelp.BuilderDetect, "Détection IA des places", "L'appel exact")]
+    [InlineData("en", AiHelp.SearchAssistant, "Search assistant", "The prompt")]
+    [InlineData("fr", AiHelp.PriceSuggestion, "Suggestion de prix par IA", "Le prompt")]
+    [InlineData("en", AiHelp.ReviewAnalysis, "AI review analysis", "Source files")]
+    [InlineData("fr", AiHelp.ReviewFlags, "Signalements IA des avis", "Fichiers source")]
     public void Clicking_the_button_opens_the_dialog_with_the_feature_title_and_the_explanation_in_the_page_language(
         string culture, string feature, string title, string heading)
     {
@@ -192,7 +211,9 @@ public sealed class AiHelpTests : IAsyncDisposable
 
         _dialogs.WaitForAssertion(() => Assert.NotEmpty(_dialogs.FindAll(".ai-help-dialog")), Wait);
         Assert.Equal(title, _dialogs.Find(".ai-help-title").TextContent.Trim());
-        Assert.Equal(AiHelp.Template(feature, culture).Trim(), _dialogs.Find(".ai-help").InnerHtml.Trim(), ignoreLineEndingDifferences: true);
+        // The HTML parser adds the implicit <tbody> of every table: it is not part of the file.
+        var shown = _dialogs.Find(".ai-help").InnerHtml.Replace("<tbody>", "").Replace("</tbody>", "");
+        Assert.Equal(AiHelp.Template(feature, culture).Trim(), shown.Trim(), ignoreLineEndingDifferences: true);
         Assert.Contains(_dialogs.FindAll(".ai-help h3"), h => h.TextContent.Contains(heading));
         Assert.Equal(culture, _dialogs.Find(".ai-help").GetAttribute("lang"));
         Assert.Equal(T("AiHelp_Close"), _dialogs.Find(".ai-help-close").TextContent.Trim());

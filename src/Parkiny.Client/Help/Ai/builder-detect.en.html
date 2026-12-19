@@ -1,30 +1,82 @@
-<h3>What it does for you</h3>
-<p>You give the Builder a photo or a plan of a level. The assistant looks at it and <strong>suggests where the parking spaces are</strong>, so you do not have to draw every space by hand.</p>
+<h3>1. Where it runs</h3>
+<table>
+<tr><th>Layer</th><th>What</th></tr>
+<tr><td>Client</td><td><code>AssistantPanel.razor</code> / <code>SuggestionBar.razor</code> → <code>BuilderApi.DetectAsync</code> (sends a JPEG copy of the plan)</td></tr>
+<tr><td>Endpoint</td><td><code>POST /api/builder/…/levels/{levelId}/image/detect</code> (<code>DetectionEndpoints</code>, Owner policy); <code>GET /api/builder/detection</code> says whether it is available</td></tr>
+<tr><td>Detector</td><td><code>ISpaceDetector</code> → <code>ClaudeCliRowDetector</code></td></tr>
+<tr><td>Switch</td><td><code>Detection:Provider</code> = <code>ClaudeCli</code>, or <code>None</code> (default, <code>UnavailableSpaceDetector</code>)</td></tr>
+</table>
 
-<h3>How it works</h3>
+<h3>2. The exact call</h3>
+<p>The signed-in Claude Code CLI is started as a child process (no shell, no API key, no <code>--model</code>: default model). Here the prompt is the <b>argument of <code>-p</code></b>, and it starts with <code>@image.jpg</code>: Claude Code expands that reference into the image, so no tool is needed to read it.</p>
+<pre><code>claude -p "@image.jpg
+&lt;fixed instruction, see 3&gt;"
+  --tools ""
+  --output-format json
+  --max-turns 3
+  --strict-mcp-config --mcp-config '{"mcpServers":{}}'
+  --setting-sources project
+  --no-session-persistence</code></pre>
+<table>
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Executable</td><td><code>Detection:ClaudePath</code> (default <code>claude</code>)</td></tr>
+<tr><td>Working folder</td><td>new empty temp folder <code>parkiny-detect-&lt;guid&gt;</code> that only contains <code>image.jpg</code> (the detection copy); deleted in a <code>finally</code></td></tr>
+<tr><td>Stdin</td><td>closed at once (nothing is written to it)</td></tr>
+<tr><td>Timeout</td><td><code>Detection:TimeoutSeconds</code> = 55 (the client gives up at 60); the process tree is killed</td></tr>
+<tr><td>Concurrency</td><td><code>Detection:MaxConcurrent</code> = 2, one detection per Owner (<code>DetectionGate</code>)</td></tr>
+</table>
+
+<h3>3. The prompt</h3>
+<p>A constant (<code>RowInstruction.Prompt</code>): no user text is ever added to it, so there is nothing to inject into.</p>
+<pre><code>@image.jpg
+Answer with JSON only, no other text, in this shape:
+{ "rows": [ { "x1": 0, "y1": 0, "x2": 0, "y2": 0, "depth": 0,
+              "count": 0, "angle": 90, "side": "left" } ] }
+The image is an aerial view of a car park. Coordinates are pixels of the
+image, origin at the top left.
+A row is a straight run of same-size parking spaces side by side.
+(x1, y1)-(x2, y2) is the row's front edge, along the aisle. depth is how
+far the spaces reach from that edge.
+count counts every space in the row, including those under a car.
+angle is 90, 60, 45 or 0. side is left or right of the direction x1 -&gt; x2.
+Only parking spaces count: no aisles, entrances or zones.
+If there are none, answer { "rows": [] }.</code></pre>
+
+<h3>4. Sent / not sent</h3>
+<ul>
+<li>Sent: only the plan image, as a JPEG copy of at most 2 MB (long side at most 1600 px), written to the temp folder. It leaves the server for Claude: the UI warns about it (<code>SendsImageOutside = true</code>).</li>
+<li>Not sent: parking name, address, owner, other levels, spaces already drawn. The original image file is never given.</li>
+</ul>
+
+<h3>5. After Claude answers</h3>
 <ol>
-  <li>You upload a PNG or JPG image of at most 10 MB. The page checks the file before sending anything.</li>
-  <li>When you press <em>Detect</em>, your browser makes a reduced JPEG copy of the image (longest side 1600 px) and sends it to the server.</li>
-  <li>The server asks an AI to find the <strong>rows of spaces</strong> in the picture: where each row starts and ends, how deep the spaces are, how many there are and at what angle.</li>
-  <li>The app itself turns each row into single spaces with a code, and hides the ones that fall on spaces you have already drawn.</li>
-  <li>The result appears as suggestions on the canvas, with a count such as "8 spaces detected".</li>
+<li><code>ClaudeAnswerParser.ResultText</code> unwraps the CLI JSON and refuses <code>is_error</code>, a <code>subtype</code> other than <code>success</code>, or a missing result.</li>
+<li><code>ParseRows</code> is strict (one <code>```json</code> fence tolerated). Each row must have x1, y1, x2, y2 inside the image; depth &gt; 0; count a whole number 1–99; angle 90, 60, 45 or 0; side <code>left</code> or <code>right</code>. One bad row rejects the whole answer. <code>{"rows":[]}</code> is a valid "nothing found".</li>
+<li><code>RowExpansion</code> turns every row into individual spaces with the same <code>AutoFill</code> geometry as the manual tool.</li>
+<li><code>DetectionEndpoints.Keep</code> drops rectangles that are not finite, not positive, or entirely outside the image. The client shows the result as suggestions: the Owner accepts or rejects.</li>
 </ol>
 
-<h3>What it uses</h3>
+<h3>6. Limits and protection</h3>
+<p>Upload limited to 3 MB at the request and 2 MB for the copy, JPEG sniffed from its bytes, width and height validated; 55 s timeout (<code>504 detection_timeout</code>); one run per Owner (<code>409 detection_running</code>); 2 at once (<code>503 detection_unavailable</code>). Failures log only the reason (exit code or parser message, 500 characters at most).</p>
+
+<h3>7. Fallback</h3>
+<p>With <code>Provider = None</code> (or any failure) <code>UnavailableSpaceDetector</code> answers <code>503 detection_unavailable</code>; the UI says detection is not available. Drawing spaces by hand and the auto-fill tool keep working, they use no AI.</p>
+
+<h3>8. Sequence</h3>
+<table>
+<tr><th>Step</th><th>Who</th><th>What</th></tr>
+<tr><td>1</td><td>Owner</td><td>clicks detect on a level that has an image</td></tr>
+<tr><td>2</td><td>Client</td><td>resizes to a JPEG copy, <code>POST …/image/detect</code> (multipart <code>copy</code>, width, height)</td></tr>
+<tr><td>3</td><td>API</td><td>validates the copy, checks availability, <code>DetectionGate</code>, 55 s token</td></tr>
+<tr><td>4</td><td>Server</td><td>writes <code>image.jpg</code>, runs <code>claude -p "@image.jpg …"</code>, deletes the folder</td></tr>
+<tr><td>5</td><td>Server</td><td>unwraps, validates rows, expands to spaces, filters</td></tr>
+<tr><td>6</td><td>Client</td><td>shows the proposed spaces on the plan</td></tr>
+</table>
+
+<h3>Source files</h3>
 <ul>
-  <li><strong>Sent:</strong> only the image copy, with a fixed instruction. No text of yours is added.</li>
-  <li><strong>Not sent:</strong> your name, your email, the parking name or address.</li>
-  <li>The image goes to an outside AI service, which is why the page asks you to use test images only.</li>
+<li><code>src/Parkiny.Api/Modules/ParkingBuilder/Detection/ClaudeCliRowDetector.cs</code>, <code>RowInstruction.cs</code>, <code>ClaudeAnswerParser.cs</code></li>
+<li><code>src/Parkiny.Api/Modules/ParkingBuilder/Detection/DetectionEndpoints.cs</code>, <code>DetectionGate.cs</code>, <code>DetectionOptions.cs</code>, <code>ISpaceDetector.cs</code>, <code>UnavailableSpaceDetector.cs</code></li>
+<li><code>src/Parkiny.Shared/ParkingBuilder/AutoFill.cs</code>, <code>LevelImageRules.cs</code></li>
+<li><code>src/Parkiny.Client/Modules/ParkingBuilder/BuilderApi.cs</code>, <code>Canvas/AssistantPanel.razor</code>, <code>Canvas/SuggestionBar.razor</code></li>
 </ul>
-
-<h3>Limits and safety</h3>
-<ul>
-  <li>Nothing is added to your plan until you press <em>Accept</em>. <em>Ignore</em> throws every suggestion away. One undo removes all accepted spaces.</li>
-  <li>Detection can miss spaces or find the wrong ones: always check the result.</li>
-  <li>One detection at a time for you. The server stops after 55 seconds and you can press <em>Cancel</em> at any time.</li>
-</ul>
-
-<h3>When the AI is off or fails</h3>
-<p>The page shows a message ("Automatic detection isn't available right now", "Detection took too long" or "No space detected") with a <em>Try again</em> button. You can always draw the spaces by hand over the image.</p>
-
-<div class="good-to-know"><strong>Good to know:</strong> the AI only proposes. You stay in control of your parking plan.</div>
