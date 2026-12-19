@@ -21,7 +21,7 @@
     </MudButton>
 
     <div class="parking-details-head">
-        <h1 class="page-title">@Heading</h1>
+        <h1 class="page-title@(savedName is null ? "" : " page-title-keep")">@Heading</h1>
         @if (status is { } current)
         {
             <span class="parking-status @current.ToString().ToLowerInvariant()">@L[$"ParkingStatus_{current}"]</span>

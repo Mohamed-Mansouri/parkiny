@@ -1,0 +1,79 @@
+{
+  "id": "P-0200",
+  "timestamp": "2026-12-19T10:20:55",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "raw_prompt": "[Screenshot of /bookings in the dark theme] is this better as a grid or cards ?   ...   remove the title from every view\n",
+  "sent_prompt": "Context: branch v1.1. After the compact sizes (P-0196), Med still finds the big page title on every page redundant: the side menu already shows where the user is (for example on \"My bookings\" the page repeats \"My bookings\" as a big heading). Med: \"remove the title from every view\".\n\nGoal: remove the visible page title (the h1 heading at the top of each page, class page-title or equivalent) from EVERY view: Driver, Owner, Admin, the Builder pages, reviews and complaints, payments, profile, home and so on.\n\nRules:\n- Make the h1 visually hidden, do not delete it: keep an h1 in the markup with a screen-reader-only class (add a reusable .visually-hidden / sr-only rule in app.css if none exists), so accessibility, the document outline and the existing tests that look for the page heading keep working. The browser tab title (PageTitle) stays unchanged.\n- The Home page keeps its greeting (it is content, not a menu title). The Landing and Welcome pages (public, not in the side menu) keep their headings.\n- Many pages put an action button on the same row as the title (for example \"Find a space\" on My bookings, \"New parking\" on My parkings). Those actions must stay visible and well placed: turn that row into a small toolbar aligned to the right (or left, as the page's other actions), without leaving empty space where the title was. The short intro sentence under the title (page-intro) stays, shown directly at the top, small and muted; if a page has an intro and an action, put them on one row.\n- Do it in the shared place if there is one (a shared page header component or the .page-title style), then check every page for its own title markup (including titles inside pages with custom headers, the Builder, dialogs excluded: dialog titles stay) and for pages whose title is not an h1.\n- Do not change texts or resx keys, routes or behaviour. Keep dark theme and compact sizes.\n- Update the component tests only where they check the visible title (keep checking that the heading exists; do not delete tests). Update specs/design/design.md (page header rule).\n- Tests: targeted Debug only, built into .dbg/ (filters on the page names you touched, Navigation, NavMenu, Home, Responsive, UiText). No full suite, no Slow, no Release. No Jira ticket.\nFinal report: the shared change, the list of pages that needed their own change, tests run, and what Med should look at (a few pages with an action button next to the title: My bookings, My parkings, Owner bookings, Users; at 1536x730 and 360 px).\n\n\nRecord: next number across all branches (P-0200), \"feature\": \"000\", \"stage\": \"other\", parent P-0199. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "parent": "P-0199",
+  "changes": [
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          73,
+          73
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Pages/ParkingBooking.razor",
+      "added": [
+        [
+          29,
+          29
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Core/Pages/Home.razor",
+      "added": [
+        [
+          22,
+          22
+        ],
+        [
+          104,
+          104
+        ]
+      ],
+      "deleted_lines": 2
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Pages/ParkingDetailsPage.razor",
+      "added": [
+        [
+          24,
+          24
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Payments/Pages/Rates.razor",
+      "added": [
+        [
+          22,
+          22
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          193,
+          219
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-19T10:34:03"
+}

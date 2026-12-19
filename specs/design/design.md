@@ -70,6 +70,7 @@ upper-cased. (Barlow was used before v1.1.)
 
 ## Layout
 
+- **Page header (v1.1, P-0200)**: the side menu already shows where the user is, so the page `h1` (`.page-title`) is not shown on screen: it stays in the markup for screen readers and the document outline (same rules as `.visually-hidden`) and is shown again when printing. The short intro (`.page-intro`) comes first, small and muted, on one row with the page action (e.g. "Trouver une place", "Nouveau parking"), which sits at the end of the row; with no intro the action is alone on the right. Titles that are content, not menu labels, stay visible with `.page-title-keep`: the Driver home greeting, a parking's name (booking page, saved parking details, builder top bar, rates of a parking). Landing, Welcome, error pages and dialog titles keep their headings. The browser tab title (`PageTitle`) is unchanged.
 - Signed-in users: from 1024 px a permanent side menu on the left; below 1024 px a top bar with a menu
   button that opens the same menu as a drawer (close button, dark backdrop; choosing an entry closes it).
 - Side menu width: **272 px** (fixed, border included), so about 18 % of a 1536 px viewport; mockup 3

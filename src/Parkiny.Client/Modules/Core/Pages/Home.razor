@@ -19,7 +19,7 @@
     @if (IsDriver)
     {
         <section class="panel home-hero" id="home-hero" aria-labelledby="home-title">
-            <h1 id="home-title" class="page-title">@Greeting</h1>
+            <h1 id="home-title" class="page-title page-title-keep">@Greeting</h1>
             <p class="page-intro">@L["Home_HeroText"]</p>
             <form class="home-search" id="home-search-form" @onsubmit="SearchAsync" novalidate>
                 <label class="field">
@@ -101,7 +101,7 @@
     }
     else
     {
-        <h1 class="page-title">@Greeting</h1>
+        <h1 class="page-title page-title-keep">@Greeting</h1>
         <p class="page-intro">@L["Home_Intro"]</p>
     }
 
