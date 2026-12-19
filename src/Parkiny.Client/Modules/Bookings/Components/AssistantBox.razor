@@ -14,6 +14,7 @@
     <div class="assist-bar">
         <MudIcon Icon="@Icons.Material.Filled.AutoAwesome" Size="Size.Small" Class="assist-icon" />
         <h2 id="assist-title" class="panel-title">@L["Assist_Title"]</h2>
+        <AiHelpButton Feature="@AiHelp.SearchAssistant" />
         <button type="button" id="assist-toggle" class="assist-toggle" aria-expanded="@(expanded ? "true" : "false")" aria-controls="assist-body"
                 @onclick="() => expanded = !expanded">
             <span>@(expanded ? L["Assist_Collapse"] : L["Assist_Expand"])</span>

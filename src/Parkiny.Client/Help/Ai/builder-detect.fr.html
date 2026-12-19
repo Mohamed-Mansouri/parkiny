@@ -1,0 +1,30 @@
+<h3>Ce que cela fait pour vous</h3>
+<p>Vous donnez au Builder une photo ou un plan d'un niveau. L'assistant l'examine et <strong>suggère où se trouvent les places</strong>, pour que vous n'ayez pas à dessiner chaque place à la main.</p>
+
+<h3>Comment ça marche</h3>
+<ol>
+  <li>Vous importez une image PNG ou JPG de 10 Mo au plus. La page vérifie le fichier avant d'envoyer quoi que ce soit.</li>
+  <li>Quand vous appuyez sur <em>Détecter</em>, votre navigateur fabrique une copie JPEG réduite de l'image (côté le plus long : 1600 px) et l'envoie au serveur.</li>
+  <li>Le serveur demande à une IA de trouver les <strong>rangées de places</strong> sur l'image : où chaque rangée commence et finit, la profondeur des places, leur nombre et leur angle.</li>
+  <li>L'application transforme elle-même chaque rangée en places individuelles avec un code, et masque celles qui tombent sur des places déjà dessinées.</li>
+  <li>Le résultat apparaît en suggestions sur le canevas, avec un total comme « 8 places détectées ».</li>
+</ol>
+
+<h3>Ce qui est utilisé</h3>
+<ul>
+  <li><strong>Envoyé :</strong> seulement la copie de l'image, avec une consigne fixe. Aucun texte de votre part n'y est ajouté.</li>
+  <li><strong>Non envoyé :</strong> votre nom, votre e-mail, le nom ou l'adresse du parking.</li>
+  <li>L'image part vers un service d'IA externe : c'est pourquoi la page vous demande d'utiliser uniquement des images de test.</li>
+</ul>
+
+<h3>Limites et sécurité</h3>
+<ul>
+  <li>Rien n'est ajouté à votre plan tant que vous n'appuyez pas sur <em>Accepter</em>. <em>Ignorer</em> écarte toutes les suggestions. Une seule annulation retire toutes les places acceptées.</li>
+  <li>La détection peut oublier des places ou en trouver de fausses : vérifiez toujours le résultat.</li>
+  <li>Une seule détection à la fois pour vous. Le serveur s'arrête après 55 secondes et vous pouvez appuyer sur <em>Annuler</em> à tout moment.</li>
+</ul>
+
+<h3>Quand l'IA est coupée ou échoue</h3>
+<p>La page affiche un message (« La détection automatique n'est pas disponible pour le moment », « La détection a pris trop de temps » ou « Aucune place détectée ») avec un bouton <em>Réessayer</em>. Vous pouvez toujours dessiner les places à la main sur l'image.</p>
+
+<div class="good-to-know"><strong>Bon à savoir :</strong> l'IA ne fait que proposer. Vous gardez la main sur le plan de votre parking.</div>

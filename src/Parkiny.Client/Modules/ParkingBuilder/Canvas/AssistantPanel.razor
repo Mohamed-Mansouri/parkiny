@@ -12,7 +12,10 @@
    with "Réessayer" (runs detection again); "Détecter" is disabled while detection runs in this tab. *@
 
 <section class="assistant-panel" aria-labelledby="assistant-title">
-    <h2 id="assistant-title" class="builder-group-title">@L["Builder_Ai_Title"]</h2>
+    <div class="ai-help-head">
+        <h2 id="assistant-title" class="builder-group-title">@L["Builder_Ai_Title"]</h2>
+        <AiHelpButton Feature="@AiHelp.BuilderDetect" />
+    </div>
 
     <InputFile @ref="input" class="assistant-file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" OnChange="OnFileAsync"
                tabindex="-1" aria-hidden="true" />

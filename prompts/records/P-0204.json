@@ -1,0 +1,279 @@
+{
+  "id": "P-0204",
+  "timestamp": "2026-12-19T12:22:40",
+  "branch": "v1.1",
+  "author": "Mohamed Mansouri",
+  "feature": "000",
+  "stage": "other",
+  "parent": "P-0203",
+  "raw_prompt": "all seems to god next thing explain the ai faetures how do they work in a html template visble as a dialog opened by the click on the question mark added to very ai feature\n",
+  "sent_prompt": "Context: branch v1.1. Med validated the previous UI work and now asks: \"explain the ai features how do they work in a html template visible as a dialog opened by the click on the question mark added to every ai feature\".\n\nGoal: every AI feature of Parkiny gets a small \"?\" help button next to its title or control. Clicking it opens a dialog that explains, in plain language, how that feature works. The explanation is written as an HTML template (a static HTML fragment with headings, short paragraphs and lists), shown inside the dialog.\n\nSteps:\n1. Inventory. Read the specs (specs/*, README, design.md) and the code to list EVERY place where AI is used and visible to a user. At least expect: the Builder (image analysis that detects the parking spaces and rows, and the AI suggestions bar), the search assistant on /search (\"Describe your search\", text and voice to filters), the price suggestion for the Owner (005/008, with its automatic fallback), the 009 analysis of reviews for the Owner (summary, themes, counts, minimum of reviews, Réanalyser) and the Admin flags on reviews that come from that analysis, and any other you find (for example anything in 006 moderation or 007). List what you found in the report, including any AI feature that has no visible UI to attach a \"?\" to.\n2. For each feature write an explanation that is TRUE to the code. Read the code to get the facts right; do not invent. Cover, in this order, short sections: What it does for you; How it works (the steps: what you provide, what is sent to the AI, what comes back, what the app checks or computes itself, for example \"the server computes the counts, the AI only suggests tags\"); What it uses (which data is sent and which is NOT sent, for example no email or personal data; review texts are treated as untrusted; voice is transcribed by the browser's speech service for the search assistant); Limits and safety (timeouts, one request at a time, minimum number of reviews, results can be wrong, you stay in control: you accept or ignore suggestions, nothing is changed without your action); When the AI is off or fails (the automatic fallback, for example rule-based analysis or the normal price formula) and how the page tells you. Keep each explanation short (about 150 to 250 words), friendly, no jargon, and consistent in tone.\n3. Build:\n   - A reusable component AiHelpButton (a small round \"?\" icon button, accessible: aria-label \"How does this work?\", tooltip, keyboard operable) with a parameter for the feature key, placed next to every AI feature's title or main control (on the Builder AI actions and suggestion bar, the search assistant bar, the price suggestion panel, the 009 analysis panel, and the Admin review flags area).\n   - A dialog (reuse the existing dialog service and style) titled with the feature name, containing the HTML template for that feature in the current UI language (FR or EN), with a Close button, scrollable body when long, focus trap and Escape to close, readable on the dark theme and on 360 px.\n   - The templates: store each explanation as an HTML fragment file per feature and language (for example wwwroot/help/ai/<feature>.fr.html and <feature>.en.html, loaded with HttpClient and cached) OR as embedded resources; choose the simplest that works for Blazor WebAssembly and the tests. The content is trusted static content written by us, never user input; render it as markup safely (MarkupString only for these fixed files). Use the existing CSS variables; add a small \"ai-help\" style block in app.css for headings, lists and a highlighted \"Good to know\" box.\n   - FR and EN versions of every template and of the dialog texts, with key parity for resx texts; a test must check that every feature has both language files and that they are not empty.\n4. Do not change the AI behaviour, the prompts, the endpoints or any other UI. No new packages.\n5. Tests: bUnit tests (the \"?\" button exists next to each AI feature, clicking opens the dialog with the right title and content, FR and EN content differ and are present, Escape or Close closes, the button is keyboard operable) and a unit test for the template files. Targeted Debug only, built into .dbg/ (filters on AiHelp, Assistant, Builder, PriceSuggestion, ReviewAnalysis or Feedback analysis tests you touched, UiText, Navigation, Responsive, Css). No full suite, no Slow tests, no Release. No Jira ticket. Add a short section to specs/design/design.md and a line in the README about the in-app AI explanations.\nFinal report: the inventory of AI features (and where each \"?\" is), how the templates are stored, files changed, tests run, and what Med should look at in the browser (each \"?\" in FR and EN, at 1536x730 and 360 px). Also paste the English text of each explanation in the report so Med can proofread it.\n\n\nRecord: next number across all branches (P-0204), \"feature\": \"000\", \"stage\": \"other\", parent P-0203. Commit with a plain git commit -m (the author and committer are set by the environment: do not prefix GIT_* variables). Don't push. The pending file in prompts/pending is THIS prompt (its raw field is Med's message): use it for the record, then delete it and do not commit it.",
+  "enhanced": true,
+  "changes": [
+    {
+      "file": "README.md",
+      "added": [
+        [
+          297,
+          307
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "specs/design/design.md",
+      "added": [
+        [
+          534,
+          562
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/builder-detect.en.html",
+      "added": [
+        [
+          1,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/builder-detect.fr.html",
+      "added": [
+        [
+          1,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/price-suggestion.en.html",
+      "added": [
+        [
+          1,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/price-suggestion.fr.html",
+      "added": [
+        [
+          1,
+          29
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/review-analysis.en.html",
+      "added": [
+        [
+          1,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/review-analysis.fr.html",
+      "added": [
+        [
+          1,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/review-flags.en.html",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/review-flags.fr.html",
+      "added": [
+        [
+          1,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/search-assistant.en.html",
+      "added": [
+        [
+          1,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Help/Ai/search-assistant.fr.html",
+      "added": [
+        [
+          1,
+          30
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/AiHelp.cs",
+      "added": [
+        [
+          1,
+          50
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/AiHelpButton.razor",
+      "added": [
+        [
+          1,
+          20
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Layout/AiHelpDialog.razor",
+      "added": [
+        [
+          1,
+          37
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Bookings/Components/AssistantBox.razor",
+      "added": [
+        [
+          17,
+          17
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/AssistantPanel.razor",
+      "added": [
+        [
+          15,
+          18
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/ParkingBuilder/Canvas/SuggestionBar.razor",
+      "added": [
+        [
+          14,
+          14
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Payments/Components/PriceSuggestions.razor",
+      "added": [
+        [
+          15,
+          18
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Components/ReviewAnalysisPanel.razor",
+      "added": [
+        [
+          11,
+          14
+        ]
+      ],
+      "deleted_lines": 1
+    },
+    {
+      "file": "src/Parkiny.Client/Modules/Reviews/Pages/AdminModeration.razor",
+      "added": [
+        [
+          22,
+          22
+        ],
+        [
+          27,
+          28
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Parkiny.Client.csproj",
+      "added": [
+        [
+          20,
+          25
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.en.resx",
+      "added": [
+        [
+          1101,
+          1107
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/Resources/UiText.resx",
+      "added": [
+        [
+          1101,
+          1107
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "src/Parkiny.Client/wwwroot/css/app.css",
+      "added": [
+        [
+          2305,
+          2331
+        ]
+      ],
+      "deleted_lines": 0
+    },
+    {
+      "file": "tests/Parkiny.Tests/Components/Layout/AiHelpTests.cs",
+      "added": [
+        [
+          1,
+          327
+        ]
+      ],
+      "deleted_lines": 0
+    }
+  ],
+  "completed": "2026-12-19T12:34:00"
+}

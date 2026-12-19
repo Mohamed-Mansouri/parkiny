@@ -531,3 +531,32 @@ above the groups, one row at 1536 px, wrapping below, one column at 480 px; ever
   changes add one. The Cards/Grid choice stays in localStorage.
 - Sort: default per group is date (Past newest first, Upcoming and Current soonest first); grid headers Parking, Date et
   heure, Statut and Prix are buttons (`aria-sort`, ↑ ↓ ↕) and the same sort applies to Cards.
+
+### 14. « ? » help on the AI features (v1.1, P-0204)
+
+Every AI feature has an `AiHelpButton` (`Layout/`): a 28 px round outlined « ? » (36 px at ≤ 480 px) in the teal accent,
+placed right after the feature's title or beside its main control. It is a real `<button type="button">` (Tab, Enter, Space),
+`aria-label` and tooltip « Comment ça marche ? » / "How does this work?", `aria-haspopup="dialog"`. It opens `AiHelpDialog`
+(MudDialog, small width, title = the feature name, scrollable body up to 70 vh, « Fermer » / "Close", Escape and outside
+click close it, focus stays inside while it is open).
+
+| Feature (`AiHelp` key) | Where the « ? » is |
+|---|---|
+| `builder-detect` | Builder, Assistant panel title, and the suggestion bar « Suggestion IA » (next to Accepter / Ignorer) |
+| `search-assistant` | « Décrivez votre recherche » bar on /search, next to its title |
+| `price-suggestion` | « Suggérer un prix » panel title (Tarifs) |
+| `review-analysis` | « Analyser les avis » panel title (Owner) |
+| `review-flags` | Administrator moderation, next to the « Signalé par l'IA » filter |
+
+**Content**: one fixed HTML fragment per feature and language, `src/Parkiny.Client/Help/Ai/<feature>.<fr|en>.html`, embedded in
+the client assembly (`WithCulture="false"`, or `.en.html` is taken for a satellite resource) and read by `AiHelp.Template`
+(cached). It is trusted static content shown as markup; nothing from a user ever reaches it. Five `<h3>` sections in this order:
+what it does for you, how it works, what it uses (sent / not sent), limits and safety, when the AI is off or fails; then a
+`.good-to-know` box. About 150 to 250 words, plain language, same tone in FR and EN. Styles: the `ai-help` block at the end of
+`app.css` (headings in the accent colour, lists, the box on `--pk-primary-light`), dark theme and 360 px readable.
+
+**Adding an AI feature**: write both files, add the key to `AiHelp.Features`, add `AiHelp_Title_<key>` in both resx files, place
+`<AiHelpButton Feature="…" />`. `AiHelpTests` fails when a file, a title or a language is missing, or a file has no feature.
+
+**Not AI, so no « ? »**: « Choisir pour moi » on the booking page (a fixed order: level, then code), the automatic rule-based
+suggestions and analyses (they are the fallback, explained inside the AI dialogs).

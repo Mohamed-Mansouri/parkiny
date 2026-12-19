@@ -12,7 +12,10 @@
    and a link to its field. All text comes from UiText (Pricing_*); the server sends codes and numbers. *@
 
 <section class="panel price-suggestions" aria-labelledby="price-title">
-    <h2 id="price-title" class="panel-title">@L["Pricing_Heading"]</h2>
+    <div class="ai-help-head">
+        <h2 id="price-title" class="panel-title">@L["Pricing_Heading"]</h2>
+        <AiHelpButton Feature="@AiHelp.PriceSuggestion" />
+    </div>
     <p class="panel-note" id="price-intro">@L["Pricing_Intro"]</p>
 
     @if (loadError is not null)

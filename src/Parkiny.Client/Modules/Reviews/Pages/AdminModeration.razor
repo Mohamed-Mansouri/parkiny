@@ -19,10 +19,13 @@
         <option value="true" selected="@(filter == true)">@L["Moderation_Hidden"]</option>
     </select>
 
+    <div class="ai-help-inline">
     <label class="check-line review-ai-flag-filter" for="moderation-ai-filter">
         <input type="checkbox" id="moderation-ai-filter" checked="@aiFlagged" @onchange="AiFilterChanged" />
         @L["ReviewAi_AdminFilter"]
     </label>
+    <AiHelpButton Feature="@AiHelp.ReviewFlags" />
+    </div>
 
     @if (actionError is not null)
     {

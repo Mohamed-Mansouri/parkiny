@@ -294,6 +294,17 @@ and handle complaints ([spec](specs/006-reviews-claims/spec.md), [quickstart](sp
 - **API**: `/api/feedback/…` (public reviews, `driver`, `owner`, `admin` groups; [contracts](specs/006-reviews-claims/contracts/api.md)).
   Data in schema `feedback`.
 
+## Explications des fonctions IA dans l'application (v1.1, P-0204)
+
+Every AI feature has a small round « ? » (« Comment ça marche ? ») next to its title or main control: the Builder's AI assistant
+and its suggestion bar (003), the search assistant on « Trouver une place » (007), « Suggérer un prix » (008), « Analyser les
+avis » (009) and the « Signalé par l'IA » filter of the Administrator's moderation (009). It opens a dialog that explains, in the
+page language (FR or EN), what the feature does, how it works, what data it uses and does not use, its limits, and what happens when
+the AI is off or fails. The explanations are fixed HTML files written by us, one per feature and language, in
+`src/Parkiny.Client/Help/Ai/<feature>.<fr|en>.html` (embedded in the client; a test checks that every feature has both). To add an AI
+feature: write its two files, add its key to `AiHelp.Features` and its `AiHelp_Title_<feature>` texts, and place
+`<AiHelpButton Feature="…" />` (see [design.md](specs/design/design.md), section 14).
+
 ## Analyse IA des avis (009)
 
 On « Avis & réclamations », the Owner's « Analyser les avis » button sums up a parking's reviews: the share of positive, neutral and

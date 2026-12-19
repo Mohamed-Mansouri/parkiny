@@ -1098,4 +1098,11 @@
   <data name="Filter_Remove" xml:space="preserve"><value>Remove filter: {0}</value></data>
   <data name="Filter_NoMatch" xml:space="preserve"><value>No booking matches your filters.</value></data>
   <data name="Filter_ShowMore" xml:space="preserve"><value>Show more ({0} of {1})</value></data>
+  <data name="AiHelp_Button" xml:space="preserve"><value>How does this work?</value></data>
+  <data name="AiHelp_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="AiHelp_Title_builder-detect" xml:space="preserve"><value>AI space detection</value></data>
+  <data name="AiHelp_Title_search-assistant" xml:space="preserve"><value>Search assistant</value></data>
+  <data name="AiHelp_Title_price-suggestion" xml:space="preserve"><value>AI price suggestion</value></data>
+  <data name="AiHelp_Title_review-analysis" xml:space="preserve"><value>AI review analysis</value></data>
+  <data name="AiHelp_Title_review-flags" xml:space="preserve"><value>AI flags on reviews</value></data>
 </root>

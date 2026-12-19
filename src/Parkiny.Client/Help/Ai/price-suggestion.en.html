@@ -1,0 +1,29 @@
+<h3>What it does for you</h3>
+<p>For each type of space that has an hourly rate, the tool <strong>suggests a new rate</strong> based on how full your parking has been. You decide whether to use it.</p>
+
+<h3>How it works</h3>
+<ol>
+  <li>When you press <em>Suggest a price</em>, the server computes figures from the last 30 days of bookings: how many bookings, the share cancelled or expired, and how full each type of space was, by hour and by weekday.</li>
+  <li>An AI receives only these figures and proposes a rate for each type, with a short reason in French and English and a confidence level (low, medium or high).</li>
+  <li>The app then keeps the proposal <strong>within 30 % of your current rate</strong> (and inside the allowed price range). If a limit cuts the price, the card says so.</li>
+  <li>You see current rate, suggested rate, confidence and reason. <em>Apply</em> asks you to confirm "old → new" and then saves the rate like a normal rate change. <em>Ignore</em> changes nothing.</li>
+</ol>
+
+<h3>What it uses</h3>
+<ul>
+  <li><strong>Sent:</strong> totals and percentages only.</li>
+  <li><strong>Not sent:</strong> the parking name or address, any booking, any driver, plate or email.</li>
+</ul>
+
+<h3>Limits and safety</h3>
+<ul>
+  <li>No rate changes until you press <em>Apply</em>. A new request replaces the suggestions you have not decided yet.</li>
+  <li>With fewer than 10 bookings in 30 days there is too little data to trust an AI, so the formula below is used.</li>
+  <li>One request at a time for you. The server stops after 18 seconds, the page after 20.</li>
+  <li>A suggestion can be wrong: it only looks at the past.</li>
+</ul>
+
+<h3>When the AI is off or fails</h3>
+<p>The tool uses a simple formula and labels the result "Automatic suggestion (no AI)": when a type is more than 80 % full the rate goes up 10 %, when it is less than 30 % full it goes down 10 %, otherwise it stays. A note above the results says why: too little data, AI not available, AI busy, too slow, or an answer that could not be used.</p>
+
+<div class="good-to-know"><strong>Good to know:</strong> the AI proposes, you decide. Types without a rate get no suggestion.</div>

@@ -1,0 +1,29 @@
+<h3>Ce que cela fait pour vous</h3>
+<p>Pour chaque type de place qui a un tarif horaire, l'outil <strong>suggère un nouveau tarif</strong> selon le remplissage de votre parking. C'est vous qui décidez de l'utiliser ou non.</p>
+
+<h3>Comment ça marche</h3>
+<ol>
+  <li>Quand vous appuyez sur <em>Suggérer un prix</em>, le serveur calcule des chiffres sur les 30 derniers jours de réservations : le nombre de réservations, la part annulée ou expirée, et le taux de remplissage de chaque type de place, par heure et par jour de la semaine.</li>
+  <li>Une IA reçoit uniquement ces chiffres et propose un tarif pour chaque type, avec une courte raison en français et en anglais et un niveau de confiance (faible, moyen ou élevé).</li>
+  <li>L'application garde ensuite la proposition <strong>à 30 % au plus de votre tarif actuel</strong> (et dans la plage de prix autorisée). Si une limite coupe le prix, la carte le dit.</li>
+  <li>Vous voyez le tarif actuel, le tarif suggéré, la confiance et la raison. <em>Appliquer</em> vous demande de confirmer « ancien → nouveau » puis enregistre le tarif comme une modification normale. <em>Ignorer</em> ne change rien.</li>
+</ol>
+
+<h3>Ce qui est utilisé</h3>
+<ul>
+  <li><strong>Envoyé :</strong> uniquement des totaux et des pourcentages.</li>
+  <li><strong>Non envoyé :</strong> le nom ou l'adresse du parking, aucune réservation, aucun conducteur, plaque ou e-mail.</li>
+</ul>
+
+<h3>Limites et sécurité</h3>
+<ul>
+  <li>Aucun tarif ne change tant que vous n'appuyez pas sur <em>Appliquer</em>. Une nouvelle demande remplace les suggestions que vous n'avez pas encore tranchées.</li>
+  <li>Avec moins de 10 réservations en 30 jours, il y a trop peu de données pour faire confiance à une IA : la formule ci-dessous est alors utilisée.</li>
+  <li>Une seule demande à la fois pour vous. Le serveur s'arrête après 18 secondes, la page après 20.</li>
+  <li>Une suggestion peut être fausse : elle ne regarde que le passé.</li>
+</ul>
+
+<h3>Quand l'IA est coupée ou échoue</h3>
+<p>L'outil applique une formule simple et marque le résultat « Suggestion automatique (sans IA) » : quand un type est rempli à plus de 80 %, le tarif monte de 10 % ; quand il est rempli à moins de 30 %, il baisse de 10 % ; sinon il reste. Une note au-dessus des résultats en donne la raison : trop peu de données, IA indisponible, IA occupée, trop lente, ou réponse inutilisable.</p>
+
+<div class="good-to-know"><strong>Bon à savoir :</strong> l'IA propose, vous décidez. Les types sans tarif n'ont pas de suggestion.</div>

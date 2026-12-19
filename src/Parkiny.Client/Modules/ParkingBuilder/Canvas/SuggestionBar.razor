@@ -11,6 +11,7 @@
             <span>@L["Builder_Ai_SuggestionTitle"] · @Text(L, State.Wording, State.Suggestions.Count, State.AlreadyDrawn)</span>
         </p>
         <div class="suggestion-actions">
+            <AiHelpButton Feature="@AiHelp.BuilderDetect" />
             <button type="button" class="suggestion-accept" title="@L["Builder_Ai_AcceptHint"]" disabled="@State.ReadOnly" @onclick="Accept">
                 @L["Builder_Ai_Accept"]
             </button>

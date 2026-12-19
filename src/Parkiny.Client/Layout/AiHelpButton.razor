@@ -1,0 +1,20 @@
+@inject IServiceProvider Services
+@* P-0204: the small round "?" next to the title or main control of an AI feature. A real button (keyboard: Tab, Enter, Space), with the
+   accessible name and tooltip "How does this work?"; it opens AiHelpDialog for its Feature. *@
+
+<button type="button" class="ai-help-btn" data-feature="@Feature" aria-haspopup="dialog"
+        aria-label="@Label" title="@Label" @onclick="OpenAsync" @onclick:stopPropagation="true">
+    <span aria-hidden="true">?</span>
+</button>
+
+@code {
+    /// <summary>One of <see cref="AiHelp.Features"/>.</summary>
+    [Parameter, EditorRequired]
+    public string Feature { get; set; } = string.Empty;
+
+    private string Label => L["AiHelp_Button"];
+
+    // The dialog service is taken on the click, so a page that never opens the help needs nothing from it.
+    private Task OpenAsync() =>
+        AiHelpDialog.ShowAsync(Services.GetRequiredService<IDialogService>(), Feature, L[$"AiHelp_Title_{Feature}"]);
+}

@@ -1,0 +1,30 @@
+<h3>What it does for you</h3>
+<p>You give the Builder a photo or a plan of a level. The assistant looks at it and <strong>suggests where the parking spaces are</strong>, so you do not have to draw every space by hand.</p>
+
+<h3>How it works</h3>
+<ol>
+  <li>You upload a PNG or JPG image of at most 10 MB. The page checks the file before sending anything.</li>
+  <li>When you press <em>Detect</em>, your browser makes a reduced JPEG copy of the image (longest side 1600 px) and sends it to the server.</li>
+  <li>The server asks an AI to find the <strong>rows of spaces</strong> in the picture: where each row starts and ends, how deep the spaces are, how many there are and at what angle.</li>
+  <li>The app itself turns each row into single spaces with a code, and hides the ones that fall on spaces you have already drawn.</li>
+  <li>The result appears as suggestions on the canvas, with a count such as "8 spaces detected".</li>
+</ol>
+
+<h3>What it uses</h3>
+<ul>
+  <li><strong>Sent:</strong> only the image copy, with a fixed instruction. No text of yours is added.</li>
+  <li><strong>Not sent:</strong> your name, your email, the parking name or address.</li>
+  <li>The image goes to an outside AI service, which is why the page asks you to use test images only.</li>
+</ul>
+
+<h3>Limits and safety</h3>
+<ul>
+  <li>Nothing is added to your plan until you press <em>Accept</em>. <em>Ignore</em> throws every suggestion away. One undo removes all accepted spaces.</li>
+  <li>Detection can miss spaces or find the wrong ones: always check the result.</li>
+  <li>One detection at a time for you. The server stops after 55 seconds and you can press <em>Cancel</em> at any time.</li>
+</ul>
+
+<h3>When the AI is off or fails</h3>
+<p>The page shows a message ("Automatic detection isn't available right now", "Detection took too long" or "No space detected") with a <em>Try again</em> button. You can always draw the spaces by hand over the image.</p>
+
+<div class="good-to-know"><strong>Good to know:</strong> the AI only proposes. You stay in control of your parking plan.</div>

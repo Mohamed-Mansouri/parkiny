@@ -8,7 +8,10 @@
    UiText (ReviewAi_*); the server sends codes and numbers. *@
 
 <section class="panel review-analysis" id="review-analysis" aria-labelledby="review-ai-title">
-    <h2 id="review-ai-title" class="panel-title">@L["ReviewAi_Heading"]</h2>
+    <div class="ai-help-head">
+        <h2 id="review-ai-title" class="panel-title">@L["ReviewAi_Heading"]</h2>
+        <AiHelpButton Feature="@AiHelp.ReviewAnalysis" />
+    </div>
     <p class="panel-note" id="review-ai-intro">@L["ReviewAi_Intro"]</p>
 
     @if (loadError is not null)
