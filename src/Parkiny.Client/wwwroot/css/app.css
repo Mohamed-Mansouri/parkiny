@@ -20,7 +20,7 @@
     --pk-radius-control: 10px;
     --pk-radius-card: 16px;
     --pk-radius-panel: 20px;
-    --pk-touch: 44px;
+    --pk-touch: 40px; /* v1.1 compact: 44 px again on phones, see the 480 px rule */
     --pk-font-heading: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
     --pk-font-text: "Barlow", system-ui, sans-serif;
     --pk-shadow-panel: 0 12px 32px rgba(20, 22, 28, 0.06);
@@ -168,27 +168,27 @@ h1, h2, h3, .pk-heading {
 .page {
     max-width: 80rem;
     margin: 0 auto;
-    padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
+    padding: clamp(0.75rem, 1.6vw, 1.25rem) clamp(1rem, 3vw, 2rem);
 }
 
 .page-narrow {
-    max-width: 44rem;
+    max-width: 42rem;
 }
 
 .page-title {
-    margin: 0 0 0.25rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    line-height: 1.1;
+    margin: 0 0 0.125rem;
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+    line-height: 1.15;
 }
 
 .page-intro {
-    margin: 0 0 1.5rem;
+    margin: 0 0 0.75rem;
     color: var(--pk-text-secondary);
-    font-size: 1.1rem;
+    font-size: 0.95rem;
 }
 
 .section-title {
-    margin: 1.75rem 0 0.75rem;
+    margin: 1rem 0 0.5rem;
     font-size: 0.85rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -198,30 +198,43 @@ h1, h2, h3, .pk-heading {
 
 /* Panel: one centred block (welcome, denied, suspended, owner). */
 .panel {
-    padding: clamp(1.25rem, 4vw, 2.5rem);
+    padding: clamp(0.875rem, 2vw, 1.25rem);
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-panel);
     background: var(--pk-surface);
     box-shadow: var(--pk-shadow-panel);
 }
 
+    .panel + .panel {
+        margin-top: 0.75rem;
+    }
+
     .panel h1 {
-        margin: 0 0 0.5rem;
-        font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+        margin: 0 0 0.375rem;
+        font-size: clamp(1.4rem, 2.4vw, 1.75rem);
         line-height: 1.15;
     }
 
     .panel p {
+        margin-top: 0.25rem;
+        margin-bottom: 0.5rem;
         color: var(--pk-text-secondary);
     }
+
+/* Heading of a panel or a section of a page (v1.1: one compact size for every page; the pages' own copies were removed). */
+.panel-title {
+    margin: 0 0 0.625rem;
+    font-size: 1.15rem;
+    line-height: 1.25;
+}
 
 .panel-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
 }
 
 .eyebrow {
@@ -232,7 +245,7 @@ h1, h2, h3, .pk-heading {
 /* Cards (home shortcuts, landing features). */
 .card-grid {
     display: grid;
-    gap: 1rem;
+    gap: 0.75rem;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
     margin: 0;
     padding: 0;
@@ -242,10 +255,10 @@ h1, h2, h3, .pk-heading {
 .card {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
     height: 100%;
-    min-height: 8.5rem;
-    padding: 1.5rem;
+    min-height: 5rem;
+    padding: 1rem 1.25rem;
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-card);
     background: var(--pk-surface);
@@ -261,7 +274,7 @@ a.card:hover, a.card:focus-visible {
     margin: 0;
     font-family: var(--pk-font-heading);
     font-weight: 700;
-    font-size: 1.4rem;
+    font-size: 1.2rem;
 }
 
 .card-text {
@@ -291,14 +304,14 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
 .alert-error {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 0.75rem;
     border-radius: var(--pk-radius-control);
     background: var(--pk-error-light);
     color: var(--pk-error);
 }
 
 .alert-success {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 0.75rem;
     border-radius: var(--pk-radius-control);
     border-left: 4px solid var(--pk-success); /* the success green is too light for text */
     background: var(--pk-success-light);
@@ -359,12 +372,12 @@ a.card.primary:hover, a.card.primary:focus-visible {
     .mud-dialog.confirm-dialog .mud-dialog-title {
         font-family: var(--pk-font-heading);
         font-weight: 700;
-        font-size: 1.4rem;
+        font-size: 1.2rem;
     }
 
     .mud-dialog.confirm-dialog .mud-dialog-actions {
         gap: 0.5rem;
-        padding: 0.5rem 1.5rem 1.25rem;
+        padding: 0.25rem 1.25rem 0.875rem;
     }
 
         /* A title naming something (P-0073): the words regular, the name in bold, no quotes. */
@@ -386,9 +399,15 @@ a.card.primary:hover, a.card.primary:focus-visible {
         font-weight: 700;
     }
 
-/* MudBlazor buttons: touch target ≥ 44 px. */
+/* MudBlazor buttons: ≥ 40 px high on a laptop (v1.1 compact), 44 px on phones. Inputs are dense (MudGlobal.InputDefaults in Program.cs). */
 .mud-button-root.mud-button {
     min-height: var(--pk-touch);
+}
+
+@media (max-width: 480px) {
+    :root {
+        --pk-touch: 44px;
+    }
 }
 
 .mud-button-outlined.mud-button-outlined-default {
@@ -483,12 +502,12 @@ a.card.primary:hover, a.card.primary:focus-visible {
     align-items: flex-end;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.625rem;
 }
 
 .back-link {
     display: inline-block;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.375rem;
     color: var(--pk-primary);
     text-decoration: none;
     font-weight: 500;
@@ -575,7 +594,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 }
 
 .search-results {
-    margin-top: 1.5rem;
+    margin-top: 1rem;
 }
 
 .result-list {
@@ -583,7 +602,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
 }
 
 .result-card {
@@ -596,7 +615,8 @@ a.card.primary:hover, a.card.primary:focus-visible {
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 1rem;
 }
 
     .result-card > :first-child {
@@ -848,7 +868,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
     }
 
 .booking-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
 }
 
 .group-count {
@@ -1271,7 +1291,7 @@ a.card.primary:hover, a.card.primary:focus-visible {
 
 /* 008 US4: history of decisions, a table on desktop, stacked cards from 480 px down */
 .price-history {
-    margin-top: 1.5rem;
+    margin-top: 1rem;
 }
 
 .price-history-title {

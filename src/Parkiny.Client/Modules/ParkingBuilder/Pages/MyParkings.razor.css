@@ -11,7 +11,7 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.625rem;
 }
 
     .my-parkings-head .page-intro {
@@ -36,7 +36,7 @@
 .parking-list {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -48,7 +48,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1rem;
-    padding: 1rem 1.25rem;
+    padding: 0.625rem 1rem;
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-card);
     background: var(--pk-surface);
@@ -71,7 +71,7 @@
 .parking-name {
     font-family: var(--pk-font-heading);
     font-weight: 700;
-    font-size: 1.4rem;
+    font-size: 1.2rem;
     overflow-wrap: anywhere;
 }
 

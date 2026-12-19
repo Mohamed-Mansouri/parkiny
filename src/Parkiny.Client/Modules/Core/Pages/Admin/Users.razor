@@ -16,7 +16,7 @@
     <p class="page-intro">@L["Users_Intro"]</p>
 
     <form class="users-search" role="search" @onsubmit="SearchAsync">
-        <MudTextField T="string" @bind-Value="search" Label="@L["Users_Search"]" Variant="Variant.Outlined"
+        <MudTextField Margin="Margin.Dense" T="string" @bind-Value="search" Label="@L["Users_Search"]" Variant="Variant.Outlined"
                       Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable="true"
                       OnClearButtonClick="ClearSearchAsync" autocomplete="off" />
         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">@L["Users_SearchButton"]</MudButton>

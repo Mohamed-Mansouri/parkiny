@@ -410,6 +410,8 @@ text of its code, never as server text.
 
 > Layout rule (v1.1): `.card.result-card` (search results, bookings, payments) is a wrapping row sized by its content (`flex-direction: row`, `height: auto`, `min-height: 0`); it must not keep `.card`'s column, or the 260 px flex-basis of its first child becomes a height.
 
+> Compact sizes (v1.1, for a 15.6" laptop, about 1536 × 730): page `h1` `clamp(1.4rem, 2.2vw, 1.75rem)` (was up to 2.75rem), intro 0.95 rem, panel heading 1.15 rem (`.panel-title`, now only in `app.css`), panel and card padding about 1 × 1.25 rem (was 1.5 to 2.5 rem), list and card gaps 0.5 to 0.75 rem, page padding top `clamp(0.75rem, 1.6vw, 1.25rem)`, fields `Margin.Dense`, `--pk-touch` 40 px (44 px again at 480 px and below), MudBlazor heading sizes 1 to 1.75 rem, body text unchanged. Pages must not set their own sizes for these.
+
 ### 10. « Analyser les avis » panel and the AI flags (M4, feature 009, no mockup)
 
 New texts are in `UiText` (`ReviewAi_*`, FR + EN). The AI color (`--pk-ai`, as on the 007 and 008 panels) marks what the AI wrote or

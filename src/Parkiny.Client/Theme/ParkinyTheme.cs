@@ -54,12 +54,12 @@ public static class ParkinyTheme
         Typography = new Typography
         {
             Default = new DefaultTypography { FontFamily = TextFont, FontWeight = "400" },
-            H1 = new H1Typography { FontFamily = HeadingFont, FontWeight = "700", FontSize = "3rem", LineHeight = "1.1", LetterSpacing = "-0.01em" },
-            H2 = new H2Typography { FontFamily = HeadingFont, FontWeight = "700", FontSize = "2.25rem", LineHeight = "1.15", LetterSpacing = "-0.01em" },
-            H3 = new H3Typography { FontFamily = HeadingFont, FontWeight = "700", FontSize = "1.75rem", LineHeight = "1.2", LetterSpacing = "0" },
-            H4 = new H4Typography { FontFamily = HeadingFont, FontWeight = "700", FontSize = "1.5rem", LineHeight = "1.25", LetterSpacing = "0" },
-            H5 = new H5Typography { FontFamily = HeadingFont, FontWeight = "600", FontSize = "1.25rem", LineHeight = "1.3", LetterSpacing = "0" },
-            H6 = new H6Typography { FontFamily = HeadingFont, FontWeight = "600", FontSize = "1.1rem", LineHeight = "1.3", LetterSpacing = "0" },
+            H1 = new H1Typography { FontFamily = HeadingFont, FontWeight = "700", FontSize = "1.75rem", LineHeight = "1.1", LetterSpacing = "-0.01em" },
+            H2 = new H2Typography { FontFamily = HeadingFont, FontWeight = "700", FontSize = "1.5rem", LineHeight = "1.15", LetterSpacing = "-0.01em" },
+            H3 = new H3Typography { FontFamily = HeadingFont, FontWeight = "700", FontSize = "1.3rem", LineHeight = "1.2", LetterSpacing = "0" },
+            H4 = new H4Typography { FontFamily = HeadingFont, FontWeight = "700", FontSize = "1.2rem", LineHeight = "1.25", LetterSpacing = "0" },
+            H5 = new H5Typography { FontFamily = HeadingFont, FontWeight = "600", FontSize = "1.1rem", LineHeight = "1.3", LetterSpacing = "0" },
+            H6 = new H6Typography { FontFamily = HeadingFont, FontWeight = "600", FontSize = "1rem", LineHeight = "1.3", LetterSpacing = "0" },
             Subtitle1 = new Subtitle1Typography { FontFamily = TextFont, FontWeight = "500" },
             Subtitle2 = new Subtitle2Typography { FontFamily = TextFont, FontWeight = "600" },
             Body1 = new Body1Typography { FontFamily = TextFont, FontWeight = "400" },

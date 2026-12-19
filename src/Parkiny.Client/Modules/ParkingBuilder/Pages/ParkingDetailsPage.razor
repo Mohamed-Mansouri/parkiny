@@ -74,16 +74,16 @@
             <section class="panel parking-section" aria-labelledby="parking-info-title">
                 <h2 id="parking-info-title" class="panel-title">@L["Parkings_InfoTitle"]</h2>
                 <div class="parking-fields">
-                    <MudTextField T="string" @bind-Value="name" @bind-Value:after="ClearSaved" Label="@L["Parkings_Name"]"
+                    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="name" @bind-Value:after="ClearSaved" Label="@L["Parkings_Name"]"
                                   Variant="Variant.Outlined" Required="true" Disabled="saving" MaxLength="ParkingValidation.NameMax"
                                   autocomplete="off" Error="nameError" ErrorText="@L["Parkings_NameError"]" />
-                    <MudTextField T="string" @bind-Value="address" @bind-Value:after="ClearSaved" Label="@L["Parkings_Address"]"
+                    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="address" @bind-Value:after="ClearSaved" Label="@L["Parkings_Address"]"
                                   HelperText="@L["Parkings_AddressHelp"]" Variant="Variant.Outlined" Required="true" Disabled="saving"
                                   Lines="2" MaxLength="ParkingValidation.AddressMax" autocomplete="off"
                                   Error="addressError" ErrorText="@L["Parkings_AddressError"]" />
                     @if (IsNew)
                     {
-                        <MudTextField T="string" @bind-Value="firstLevelName" Label="@L["Parkings_FirstLevelName"]"
+                        <MudTextField Margin="Margin.Dense" T="string" @bind-Value="firstLevelName" Label="@L["Parkings_FirstLevelName"]"
                                       HelperText="@L["Parkings_FirstLevelNameHelp"]" Variant="Variant.Outlined" Required="true"
                                       Disabled="saving" MaxLength="ParkingValidation.LevelNameMax" autocomplete="off"
                                       Error="levelNameError" ErrorText="@L["Parkings_FirstLevelNameError"]" />

@@ -48,7 +48,7 @@
                 <div class="parking-fields">
                     @foreach (var field in fields)
                     {
-                        <MudTextField T="string" @bind-Value="field.Text" @bind-Value:after="ClearSaved"
+                        <MudTextField Margin="Margin.Dense" T="string" @bind-Value="field.Text" @bind-Value:after="ClearSaved"
                                       id="@($"rate-{field.Type.ToString().ToLowerInvariant()}")"
                                       Label="@L[$"SpaceType_{field.Type}"]" Placeholder="@L["Payments_RateNotSet"]"
                                       Adornment="Adornment.End" AdornmentText="@L["Payments_PerHourUnit"]"
